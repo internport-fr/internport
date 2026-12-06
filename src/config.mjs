@@ -2,7 +2,7 @@
 export const SITE = {
   name: "Internport",
   // Adresse publique du site, sans barre finale. À changer le jour où vous avez votre nom de domaine.
-  url: (process.env.SITE_URL || "https://internport-eight.vercel.app").replace(/\/$/, ""),
+  url: (process.env.SITE_URL || "https://internport-one.vercel.app").replace(/\/$/, ""),
   locale: "fr_FR",
   // Adresse de contact affichée (confidentialité, mentions légales). Laisse vide pour ne rien afficher.
   contactEmail: process.env.CONTACT_EMAIL || "",
