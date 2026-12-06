@@ -25,6 +25,13 @@ Les stages racontés par ceux qui y sont passés. Site statique généré à par
 
 Référencement : titres et descriptions uniques, adresses propres, `sitemap.xml`, `robots.txt` (moteurs IA autorisés), données structurées (Organization, WebSite + recherche, BreadcrumbList, EmployerAggregateRating, FAQPage, Article), images de partage par page, `llms.txt` et `llms-full.txt` pour les assistants IA.
 
+## Travailler à plusieurs
+
+- Le code vit dans l'organisation GitHub [internport-fr](https://github.com/internport-fr). Chaque collaborateur garde son propre compte GitHub : un propriétaire l'invite dans People > Invite member, en « Owner » pour avoir les mêmes droits que tout le monde.
+- Toute modification poussée sur la branche `main` met le site en ligne automatiquement (Vercel, en une à deux minutes). Pas besoin d'accès Vercel pour modifier le site.
+- Supabase : inviter chaque collaborateur dans l'organisation Supabase (Organization > Team), et ajouter son email dans la table `admins` pour qu'il accède à `/admin`.
+- Ne partagez pas de mots de passe : chacun se connecte avec son propre compte, et on retire l'accès d'une personne qui part sans rien changer pour les autres.
+
 ## Lancer en local
 
 ```bash
