@@ -1,0 +1,302 @@
+// Internport : fonctions partagées entre le générateur (Node) et le navigateur.
+// Aucune dépendance, aucun accès au DOM ici.
+
+export const SUPA = {
+  url: "https://jbduwifupglfzinphinz.supabase.co",
+  key: "sb_publishable_lQ35G5-ZvdRbdmLyYOYVww_VcjaPoDt",
+};
+export const FIELDS = "id,created_at,company,city,country,lat,lon,type,role,duration,rating,pay,channel,advice,missions,recruitment,offer,author_display,contact,school";
+export const OFIELDS = "id,title,company,city,country,zone,domain,posted_at,pay,source,url,checked_at";
+
+/* ---------- texte ---------- */
+export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+export const norm = (s) => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+export const slug = (s) => norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+export const hash = (s) => [...String(s ?? "")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+export const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
+export const host = (u) => String(u || "").replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
+export const clean = (s) => { const t = String(s ?? "").trim(); return t || null; };
+
+const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+export const frDate = (iso, withDay = true) => {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d)) return "";
+  return `${withDay ? d.getUTCDate() + (d.getUTCDate() === 1 ? "er" : "") + " " : ""}${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+};
+
+/* ---------- référentiels ---------- */
+export const VERDICTS = {
+  top: { label: "Incroyable", score: 4 },
+  bien: { label: "Bien", score: 3 },
+  moyen: { label: "Moyen", score: 2 },
+  eviter: { label: "À éviter", score: 1 },
+};
+export const verdictKey = (x) => (VERDICTS[x && x.rating] ? x.rating : "moyen");
+export const verdict = (x) => ({ key: verdictKey(x), ...VERDICTS[verdictKey(x)] });
+
+export const PAY = ["Non rémunéré", "Moins de 600 €", "600 à 1 000 €", "1 000 à 1 500 €", "Plus de 1 500 €"];
+export const DURATIONS = ["Moins d'un mois", "1 à 2 mois", "3 à 4 mois", "5 à 6 mois", "1 an ou plus"];
+export const TYPES = ["Stage", "Alternance", "VIE", "Job étudiant", "Autre"];
+export const CHANNELS = ["Candidature spontanée", "LinkedIn", "JobTeaser", "Indeed", "Welcome to the Jungle", "Réseau, bouche-à-oreille", "Via l'école", "Autre"];
+export const isPaid = (x) => !!x.pay && x.pay !== "Non rémunéré";
+
+// Pays : code à trois lettres (ISO 3166), adresse France Diplomatie, zone pour les conseils pratiques.
+// zone : fr (France), ue (Union européenne / EEE / Suisse), uk, us, ca, th, monde
+const C = (name, iso, zone, photo = null, diplo = null) => ({ name, iso, zone, photo, diplo, slug: slug(name) });
+export const COUNTRIES = Object.fromEntries([
+  C("France", "FRA", "fr", "france"),
+  C("Belgique", "BEL", "ue", "belgique", "belgique"),
+  C("Luxembourg", "LUX", "ue", "luxembourg", "luxembourg"),
+  C("Pays-Bas", "NLD", "ue", "pays-bas", "pays-bas"),
+  C("Irlande", "IRL", "ue", "irlande", "irlande"),
+  C("Malte", "MLT", "ue", "malte", "malte"),
+  C("Norvège / Groenland", "NOR", "ue", "norvege-groenland", "norvege"),
+  C("Canada", "CAN", "ca", "canada", "canada"),
+  C("États-Unis", "USA", "us", "etats-unis", "etats-unis"),
+  C("Thaïlande", "THA", "th", "thailande", "thailande"),
+  C("Espagne", "ESP", "ue", null, "espagne"),
+  C("Portugal", "PRT", "ue", null, "portugal"),
+  C("Allemagne", "DEU", "ue", null, "allemagne"),
+  C("Italie", "ITA", "ue", null, "italie"),
+  C("Grèce", "GRC", "ue", null, "grece"),
+  C("Autriche", "AUT", "ue", null, "autriche"),
+  C("Pologne", "POL", "ue", null, "pologne"),
+  C("Suède", "SWE", "ue", null, "suede"),
+  C("Norvège", "NOR", "ue", null, "norvege"),
+  C("Danemark", "DNK", "ue", null, "danemark"),
+  C("Finlande", "FIN", "ue", null, "finlande"),
+  C("Suisse", "CHE", "ue", null, "suisse"),
+  C("Royaume-Uni", "GBR", "uk", null, "royaume-uni"),
+  C("Mexique", "MEX", "monde", null, "mexique"),
+  C("Costa Rica", "CRI", "monde", null, "costa-rica"),
+  C("Brésil", "BRA", "monde", null, "bresil"),
+  C("Argentine", "ARG", "monde", null, "argentine"),
+  C("Chili", "CHL", "monde", null, "chili"),
+  C("Maroc", "MAR", "monde", null, "maroc"),
+  C("Tunisie", "TUN", "monde", null, "tunisie"),
+  C("Sénégal", "SEN", "monde", null, "senegal"),
+  C("Émirats arabes unis", "ARE", "monde", null, "emirats-arabes-unis"),
+  C("Inde", "IND", "monde", null, "inde"),
+  C("Chine", "CHN", "monde", null, "chine"),
+  C("Japon", "JPN", "monde", null, "japon"),
+  C("Corée du Sud", "KOR", "monde", null, "coree-du-sud"),
+  C("Vietnam", "VNM", "monde", null, "vietnam"),
+  C("Indonésie", "IDN", "monde", null, "indonesie"),
+  C("Singapour", "SGP", "monde", null, "singapour"),
+  C("Hong Kong", "HKG", "monde", null, "hong-kong"),
+  C("Australie", "AUS", "monde", null, "australie"),
+  C("Nouvelle-Zélande", "NZL", "monde", null, "nouvelle-zelande"),
+].map((c) => [norm(c.name), c]));
+export const COUNTRY_NAMES = Object.values(COUNTRIES).map((c) => c.name).filter((n) => n !== "Norvège / Groenland");
+export function countryMeta(name) {
+  const m = COUNTRIES[norm(name)];
+  if (m) return m;
+  const n = String(name || "Autre").trim();
+  return { name: n, iso: norm(n).replace(/[^a-z]/g, "").slice(0, 3).toUpperCase() || "---", zone: "monde", photo: null, diplo: null, slug: slug(n) };
+}
+export const abroad = (x) => norm(x.country) !== "france";
+
+// Sites officiels (vérifiés en décembre 2026) et logos disponibles dans /assets/img/logos
+export const SITES = {
+  "alliance real estate": { site: "https://alliance.mt" },
+  "buildyoursales": { site: "https://buildyoursales.tech" },
+  "carrefour": { site: "https://www.carrefour.fr", careers: "https://recrute.carrefour.fr" },
+  "cfl multimodal": { site: "https://www.cfl-mm.lu" },
+  "cool classic club": { site: "https://coolclassicclub.com" },
+  "credit agricole": { site: "https://www.credit-agricole.fr", careers: "https://groupecreditagricole.jobs" },
+  "egarri trade": { site: "https://www.egarri-trade.com" },
+  "hotel minella": { site: "https://www.hotelminella.ie" },
+  "inrae": { site: "https://www.inrae.fr", careers: "https://jobs.inrae.fr" },
+  "la canopee": { site: "https://lacanopee-serrescastet.com" },
+  "la financiere basque": { site: "https://www.linkedin.com/company/la-financi%C3%A8re-basque-by-cozanet-cie" },
+  "la fromagerie": { site: "https://lafromageriesf.com" },
+  "latitude blanche": { site: "https://www.latitudeblanche.com" },
+  "luxinnovation": { site: "https://www.luxinnovation.lu" },
+  "mie caline": { site: "https://www.lamiecaline.com" },
+  "posa sdm": { site: "https://www.posasdm.com" },
+  "renault trucks": { site: "https://www.renault-trucks.fr" },
+  "voltaire group": { site: "https://www.voltairegroup.com" },
+};
+// Rempli par le générateur (logos trouvés) ; côté navigateur, lu depuis la page.
+export const LOGOS = new Set(["alliance-real-estate", "buildyoursales", "carrefour", "cool-classic-club", "credit-agricole", "egarri-trade", "inrae", "la-canopee", "la-fromagerie", "latitude-blanche", "mie-caline", "posa-sdm", "renault-trucks", "voltaire-group"]);
+
+/* ---------- domaines (même nomenclature que les offres) ---------- */
+export const DOMAINS = [
+  ["Hôtellerie & restauration", /hotel|restaura|serveu|reception|barman|cuisin|polyvalent|preparateur de repas/],
+  ["Événementiel & tourisme", /evenement|tourism|voyage|animat|croisiere|matelot|event/],
+  ["Marketing & communication", /marketing|communication|reseaux sociaux|community|digital|contenu|content|instagram|graphi|brand|seo/],
+  ["Finance & gestion", /financ|compta|audit|controle de gestion|banque|patrimoine|tresor|assurance/],
+  ["Ressources humaines", /\brh\b|ressources humaines|recrut|talent|paie/],
+  ["Supply chain & achats", /supply|logisti|achat|acheteu|approvision|transport|stock|negoce/],
+  ["Data & gestion de projet", /\bdata\b|donnees|chef de projet|gestion de projet|analys/],
+  ["Qualité & RSE", /qualite|\brse\b|environnement|developpement durable/],
+  ["Commerce & vente", /commerc|vente|vendeu|business|sales|client|conseill|caiss|magasin|boutique|retail|immobili/],
+];
+export const domainOf = (x) => {
+  for (const t of [x.role, [x.role, x.missions, x.company].join(" ")]) {
+    const n = norm(t);
+    for (const [d, r] of DOMAINS) if (r.test(n)) return d;
+  }
+  return "";
+};
+
+// Conseils de méthode par domaine, rédigés avec l'IA Claude (affichés comme tels).
+export const METHOD_TIPS = {
+  "Marketing & communication": "Joins 2 ou 3 réalisations concrètes (posts, visuels, une campagne faite en cours) dans un mini-portfolio en lien. Cite un de leurs posts récents dans ta lettre : ça prouve que tu suis la marque.",
+  "Commerce & vente": "Mets en avant chaque expérience au contact des clients, même un job d'été, avec un chiffre (objectif atteint, ventes, panier moyen). En entretien, on peut te demander de vendre quelque chose : prépare-toi.",
+  "Finance & gestion": "Zéro faute dans le CV : en finance, la rigueur se voit dès la candidature. Cite précisément ce que tu sais faire sur Excel et révise les bases (bilan, compte de résultat), elles tombent souvent en entretien.",
+  "Ressources humaines": "Montre ton sens de l'organisation et de la discrétion. Renseigne-toi sur la taille de l'entreprise et ses besoins de recrutement pour poser une question précise en entretien.",
+  "Hôtellerie & restauration": "La réactivité fait la différence : après ta candidature, appelle ou passe directement sur place. Indique dès le premier message tes langues et tes disponibilités (week-ends, saison).",
+  "Événementiel & tourisme": "Cite un événement que tu as organisé ou aidé à monter (asso, BDE, tournoi) avec un chiffre : participants, budget. Les postes de saison partent tôt : postule dès maintenant.",
+  "Supply chain & achats": "Montre ton goût pour l'organisation et les chiffres : Excel, suivi de stocks, relation fournisseurs. Si l'offre touche l'international, mets ton niveau de langues en avant.",
+  "Data & gestion de projet": "Cite des outils précis (Excel, Power BI, Notion, Python…) et un projet que tu as mené du début à la fin, avec son résultat.",
+  "Qualité & RSE": "Renseigne-toi sur leurs engagements (labels, rapport RSE) et cite-les dans ta lettre. Une initiative personnelle sur le sujet (asso, projet d'école) fait la différence.",
+  _: "Personnalise chaque candidature avec 3 lignes sur pourquoi cette entreprise. Sans réponse après une semaine, relance poliment par mail ou par téléphone.",
+};
+export const ABROAD_TIP = "Pour un stage à l'étranger, vérifie tôt la convention de stage avec ton école et candidate dans la langue de l'offre.";
+
+/* ---------- composants ---------- */
+const MONO = ["#16181C", "#2449B3", "#0E7A53", "#9C6410", "#C23D0B", "#3F4A56"];
+export const companySlug = (name) => slug(name);
+export function logo(name, size = "m", logos = LOGOS) {
+  const s = slug(name);
+  const px = size === "l" ? 72 : size === "s" ? 32 : 44;
+  if (logos.has(s)) return `<span class="logo logo--${size}"><img src="/assets/img/logos/${s}.png" alt="" width="${px}" height="${px}" loading="lazy" decoding="async"></span>`;
+  const letter = esc((String(name || "?").replace(/^(la|le|les|l')\s+/i, "").trim()[0] || "?").toUpperCase());
+  return `<span class="logo logo--${size} logo--mono" style="--mc:${MONO[hash(name) % MONO.length]}" aria-hidden="true">${letter}</span>`;
+}
+
+export function stamp(rating, seed = "", size = "") {
+  const k = VERDICTS[rating] ? rating : "moyen";
+  const rot = (hash(seed) % 15) - 8;
+  return `<span class="stamp stamp--${k}${size ? " stamp--" + size : ""}" style="--rot:${rot}deg"><span class="sr">Verdict : </span><span class="stamp__in">${VERDICTS[k].label}</span></span>`;
+}
+
+const field = (label, value) => (value ? `<div class="tf"><dt>${label}</dt><dd>${esc(value)}</dd></div>` : "");
+const place = (x) => clean(x.city) || clean(x.country) || "";
+const author = (x) => clean(x.author_display) || "Anonyme";
+const schoolOf = (x) => (clean(x.school) && norm(x.school) !== "autre ecole" ? x.school : null);
+export { schoolOf, author, place };
+
+function dots(n) {
+  const v = Math.max(0, Math.min(5, Math.round(+n || 0)));
+  return `<span class="dots" role="img" aria-label="${v} sur 5">${[1, 2, 3, 4, 5].map((i) => `<i${i <= v ? ' class="on"' : ""}></i>`).join("")}</span>`;
+}
+
+/**
+ * Billet d'embarquement d'un témoignage.
+ * opts.full : version complète (fiche entreprise) ; opts.h : niveau de titre ; opts.link : lien vers la fiche.
+ */
+export function ticket(x, opts = {}) {
+  const { full = false, h = 3, link = true, logos = LOGOS } = opts;
+  const meta = countryMeta(x.country);
+  const href = `/entreprises/${slug(x.company)}#t-${esc(x.id)}`;
+  const sch = schoolOf(x);
+  const d = x.details || {};
+  const quote = clean(x.advice);
+  const title = link
+    ? `<a class="ticket__link" href="${href}">${esc(x.company)}</a>`
+    : esc(x.company);
+  const route = `<p class="ticket__route">${sch ? `<span class="lbl">De</span> ${esc(sch)} <span class="arr" aria-hidden="true">→</span> ` : ""}<span class="lbl">À</span> ${esc(place(x))}${clean(x.city) ? `, ${esc(meta.name)}` : ""}</p>`;
+  const fields = `<dl class="ticket__fields">${field("Type", x.type)}${field("Durée", x.duration)}${field("Gratif. / mois", x.pay)}${field("Trouvé via", x.channel)}${d.year ? field("Année", String(d.year)) : ""}</dl>`;
+
+  let body = "";
+  if (full) {
+    const blocks = [];
+    if (clean(x.missions)) blocks.push(["Les missions", x.missions]);
+    if (clean(x.recruitment)) blocks.push(["Le recrutement", x.recruitment]);
+    if (clean(d.pros)) blocks.push(["Ce qui était bien", d.pros]);
+    if (clean(d.cons)) blocks.push(["Ce qui l'était moins", d.cons]);
+    const scores = d.scores && (d.scores.mentoring || d.scores.learning || d.scores.ambiance)
+      ? `<div class="ticket__scores">${[["Encadrement", d.scores.mentoring], ["Apprentissage", d.scores.learning], ["Ambiance", d.scores.ambiance]].filter((s) => s[1]).map(([l, v]) => `<div><span class="lbl">${l}</span>${dots(v)}</div>`).join("")}</div>` : "";
+    const extra = [
+      d.recommend ? ["Recommande", d.recommend] : null,
+      d.hours ? ["Heures / semaine", d.hours] : null,
+      d.language ? ["Langue de travail", d.language] : null,
+      d.remote ? ["Télétravail", d.remote] : null,
+      d.response_time ? ["Délai de réponse", d.response_time] : null,
+      Array.isArray(d.perks) && d.perks.length ? ["Avantages", d.perks.join(", ")] : null,
+      x.offer === "Oui" ? ["Après le stage", "Embauche ou prolongation proposée"] : null,
+    ].filter(Boolean);
+    const life = [
+      d.housing ? ["Logement", d.housing] : null,
+      d.rent ? ["Loyer", d.rent] : null,
+      d.budget ? ["Budget total / mois", d.budget] : null,
+      d.visa ? ["Visa et démarches", d.visa] : null,
+      d.settle_tip ? ["Pour s'installer", d.settle_tip] : null,
+    ].filter(Boolean);
+    body = `${scores}${extra.length ? `<dl class="ticket__fields ticket__fields--extra">${extra.map(([l, v]) => field(l, v)).join("")}</dl>` : ""}
+      ${blocks.map(([l, v]) => `<div class="ticket__block"><h${h + 1} class="lbl">${l}</h${h + 1}><p>${esc(v)}</p></div>`).join("")}
+      ${life.length ? `<div class="ticket__life"><h${h + 1} class="lbl">Vivre sur place</h${h + 1}><dl>${life.map(([l, v]) => `<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></div>` : ""}
+      ${quote ? `<blockquote class="ticket__quote"><p>${esc(quote)}</p></blockquote>` : ""}
+      ${!blocks.length && !quote && !life.length ? `<p class="ticket__empty">Pas encore de récit détaillé pour ce témoignage.</p>` : ""}`;
+  } else {
+    body = quote
+      ? `<blockquote class="ticket__quote"><p>${esc(quote)}</p></blockquote>`
+      : clean(x.missions) ? `<p class="ticket__missions"><span class="lbl">Missions</span> ${esc(x.missions)}</p>` : "";
+  }
+
+  const by = `<p class="ticket__by">${esc(author(x))}${sch ? ` · ${esc(sch)}` : ""}${x.created_at && full ? ` · publié en ${frDate(x.created_at, false)}` : ""}</p>`;
+  const contact = full && d.linkedin && d.linkedin_ok ? `<a class="btn btn--quiet btn--s" href="${esc(d.linkedin)}" target="_blank" rel="noopener nofollow ugc">Écrire à ${esc(author(x))} sur LinkedIn ↗</a>` : "";
+  const foot = full
+    ? `<div class="ticket__foot">${by}${contact}<button class="linkbtn" type="button" data-report="${esc(x.id)}">Signaler</button></div>`
+    : by;
+
+  return `<article class="ticket${full ? " ticket--full" : ""}" id="${full ? "t-" + esc(x.id) : ""}" data-id="${esc(x.id)}">
+  <div class="ticket__main">
+    <div class="ticket__head">${logo(x.company, "m", logos)}<div><h${h} class="ticket__co">${title}</h${h}><p class="ticket__role">${esc(x.role || "")}</p></div></div>
+    ${route}${fields}${body}${foot}
+  </div>
+  <div class="ticket__stub"><span class="ticket__iso" aria-hidden="true">${esc(meta.iso)}</span>${stamp(x.rating, x.id)}<span class="ticket__type" aria-hidden="true">${esc(x.type || "")}</span></div>
+</article>`.replace(/ id=""/, "");
+}
+
+/* ---------- offres ---------- */
+export const ZONES = ["Pays basque & Landes", "Béarn & Bigorre", "Bordeaux & Nouvelle-Aquitaine", "Étranger"];
+export const offerPlace = (o) => [o.city, o.country && o.country !== "France" ? o.country : ""].filter(Boolean).join(", ");
+export function postedLabel(d, now = Date.now()) {
+  if (!d) return "";
+  const n = Math.max(0, Math.floor((now - new Date(d + "T12:00:00Z")) / 864e5));
+  return n === 0 ? "Publiée aujourd'hui" : n === 1 ? "Publiée hier" : n < 7 ? `Publiée il y a ${n} jours` : n < 60 ? `Publiée il y a ${Math.round(n / 7)} sem.` : `Publiée il y a ${Math.round(n / 30)} mois`;
+}
+
+export function offerTips(o, exps) {
+  const P = [];
+  const ex = exps.filter((x) => norm(x.company) === norm(o.company));
+  if (ex.length) {
+    const best = ex.slice().sort((a, b) => verdict(b).score - verdict(a).score)[0];
+    const a = ex.find((x) => clean(x.advice));
+    const ch = ex.map((x) => x.channel).find(Boolean);
+    P.push(`<div class="tip"><p class="tip__h">${plural(ex.length, "étudiant y est passé", "étudiants y sont passés")}</p><p>Verdict : ${verdict(best).label}${ch ? ` · place trouvée via ${esc(ch.toLowerCase())}` : ""}.${a ? ` Son conseil : « ${esc(a.advice)} »` : ""}</p><a class="tlink" href="/entreprises/${slug(o.company)}">Lire ${ex.length > 1 ? "leurs témoignages" : "son témoignage"}</a></div>`);
+  } else {
+    const sim = o.domain ? exps.filter((x) => (x.dom || domainOf(x)) === o.domain) : [];
+    const pool = (sim.length ? sim : exps).filter((x) => clean(x.advice) && x.advice.length > 20);
+    const a = pool.length ? pool[hash(o.id || o.title) % pool.length] : null;
+    if (a) {
+      const who = `${clean(a.author_display) ? esc(a.author_display) : "Un étudiant"} (${esc(a.role)}, ${esc(a.company)})`;
+      const sp = sim.filter((x) => x.channel === "Candidature spontanée").length;
+      P.push(`<div class="tip"><p class="tip__h">${sim.length ? `Ce que disent les étudiants en ${esc(o.domain.toLowerCase())}` : "Le conseil d'un étudiant"}</p><p>${sim.length ? `${plural(sim.length, "témoignage", "témoignages")} dans ce domaine${sp ? `, dont ${sp} décroché${sp > 1 ? "s" : ""} en candidature spontanée` : ""}. ` : ""}${who} : « ${esc(a.advice)} »</p></div>`);
+    }
+  }
+  P.push(`<div class="tip tip--ai"><p class="tip__h">Conseil de méthode, rédigé avec l'IA Claude</p><p>${esc(METHOD_TIPS[o.domain] || METHOD_TIPS._)}${o.country && o.country !== "France" ? " " + esc(ABROAD_TIP) : ""}</p></div>`);
+  return `<details class="otips"><summary>Conseils des anciens pour cette offre</summary><div class="otips__in">${P.join("")}</div></details>`;
+}
+
+export function offerRow(o, exps, opts = {}) {
+  const { now = null, logos = LOGOS } = opts;
+  const co = o.company || "Entreprise";
+  const posted = o.posted_at ? (now ? postedLabel(o.posted_at, now) : `Publiée le ${frDate(o.posted_at)}`) : "";
+  const isNew = now && o.posted_at && (now - new Date(o.posted_at + "T12:00:00Z")) / 864e5 <= 3;
+  const src = o.source === "Site carrières" ? "le site de l'entreprise" : esc(o.source || "le site source");
+  return `<article class="offer">
+  ${logo(co, "m", logos)}
+  <div class="offer__main">
+    <h3 class="offer__t">${esc(o.title)}</h3>
+    <p class="offer__co">${esc(co)}${offerPlace(o) ? ` · ${esc(offerPlace(o))}` : ""}</p>
+    <p class="chips">${isNew ? '<span class="chip chip--new">Nouvelle</span>' : ""}${o.domain ? `<span class="chip">${esc(o.domain)}</span>` : ""}${o.pay ? `<span class="chip">${esc(o.pay)}</span>` : ""}${posted ? `<span class="chip chip--quiet">${posted}</span>` : ""}</p>
+  </div>
+  <div class="offer__go"><a class="btn btn--ink btn--s" href="${esc(o.url)}" target="_blank" rel="noopener nofollow">Voir l'offre ↗</a><span class="offer__src">sur ${src}</span></div>
+  ${offerTips(o, exps)}
+</article>`;
+}

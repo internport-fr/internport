@@ -1,0 +1,71 @@
+<p align="center"><img src="public/icon-192.png" width="96" height="96" alt="Logo Internport"></p>
+
+<h1 align="center">Internport</h1>
+
+<p align="center">Les stages racontés par ceux qui y sont passés.</p>
+
+![Aperçu](public/assets/og/default.png)
+
+Les stages racontés par ceux qui y sont passés. Site statique généré à partir de la base Supabase existante, optimisé pour Google et pour les assistants IA.
+
+## Ce qu'il y a dedans
+
+| Page | Adresse |
+|---|---|
+| Accueil | `/` |
+| Tous les témoignages (filtres + carte) | `/experiences` |
+| Annuaire des entreprises + une fiche par entreprise | `/entreprises`, `/entreprises/carrefour`… |
+| Destinations + une page par pays | `/destinations`, `/destinations/thailande`… |
+| Écoles + une page par école | `/ecoles`, `/ecoles/kedge-bayonne`… |
+| Offres de stage (en direct) | `/offres` |
+| Questionnaire en 5 étapes | `/partager` |
+| Guides (étranger, gratification, candidature spontanée) | `/guides/…` |
+| Notre histoire, confidentialité, mentions légales, 404 | `/a-propos`, `/confidentialite`, `/mentions-legales` |
+
+Référencement : titres et descriptions uniques, adresses propres, `sitemap.xml`, `robots.txt` (moteurs IA autorisés), données structurées (Organization, WebSite + recherche, BreadcrumbList, EmployerAggregateRating, FAQPage, Article), images de partage par page, `llms.txt` et `llms-full.txt` pour les assistants IA.
+
+## Lancer en local
+
+```bash
+npm run dev
+```
+
+Puis ouvrir http://localhost:4321. Aucune dépendance à installer (Node 20 ou plus).
+
+## Mettre en ligne sur Vercel
+
+1. Pousser ce dossier sur le dépôt GitHub relié au projet Vercel (ou `vercel deploy`).
+2. Vercel lit `vercel.json` : commande `node scripts/build.mjs`, dossier `dist`.
+3. Variables d'environnement (facultatives) : `SITE_URL` (ton futur nom de domaine), `CONTACT_EMAIL`, `PUBLISHER`.
+4. Dans Google Search Console, ajouter le site et soumettre `https://…/sitemap.xml`.
+
+## Une fois, dans Supabase
+
+Exécuter `supabase/2026-12-06_questionnaire_v2.sql` dans le SQL Editor. Cela ajoute la colonne `details` qui reçoit les nouvelles questions (année, notes, logement, visa, LinkedIn…). Avant ça, le site fonctionne : il envoie seulement les champs de base.
+
+## Garder les pages à jour
+
+Les fiches entreprise, pays et école sont générées au déploiement. Les listes (témoignages, offres, chiffres de l'accueil) se mettent à jour en direct. Pour que les nouvelles fiches apparaissent :
+
+- créer un *Deploy Hook* dans Vercel (Settings > Git > Deploy Hooks) ;
+- l'appeler chaque nuit (GitHub Actions planifiée, cron externe) ou après validation d'un témoignage (Supabase > Database Webhooks).
+
+## Réglages
+
+- `src/config.mjs` : adresse du site, email de contact, éditeur, fondateurs (nom, photo, ligne) affichés sur la page À propos.
+- `public/assets/js/shared.mjs` : sites officiels des entreprises (`SITES`), pays.
+- `npm run og` : régénère les images de partage et les icônes (Chrome requis, en local). Si une page n'a pas d'image dédiée, l'image par défaut est utilisée.
+
+## Structure
+
+```
+scripts/build.mjs     génération du site (dist/)
+scripts/og.mjs        images de partage et icônes
+scripts/serve.mjs     serveur local
+src/pages.mjs         toutes les pages
+src/content/guides.mjs les guides
+src/lib/              gabarit HTML et données
+public/               styles, scripts, polices, photos, logos (copiés tels quels)
+supabase/             migration SQL
+PRODUCT.md, DESIGN.md cadrage produit et système visuel
+```

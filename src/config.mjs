@@ -1,0 +1,35 @@
+// Réglages du site. Modifie ici, puis relance `npm run build`.
+export const SITE = {
+  name: "Internport",
+  // Adresse publique du site, sans barre finale. À changer le jour où vous avez votre nom de domaine.
+  url: (process.env.SITE_URL || "https://internport-eight.vercel.app").replace(/\/$/, ""),
+  locale: "fr_FR",
+  // Adresse de contact affichée (confidentialité, mentions légales). Laisse vide pour ne rien afficher.
+  contactEmail: process.env.CONTACT_EMAIL || "",
+  // Éditeurs du site pour les mentions légales (prénoms et noms). Laisse vide : « projet étudiant indépendant ».
+  publisher: process.env.PUBLISHER || "",
+  // Fondateurs affichés sur la page À propos. Exemple :
+  // { name: "Prénom Nom", role: "Cofondateur", line: "6 mois de stage à Bangkok", photo: "/assets/img/team/prenom.webp" }
+  founders: [],
+  // Réseaux (facultatif)
+  instagram: "",
+  linkedin: "",
+};
+
+// Photos (Unsplash, licence Unsplash), dimensions de l'original, auteur, description.
+export const PHOTOS = {
+  "etudiants-discussion": { w: 2000, h: 1333, by: "Timur Shakerzianov", alt: "Trois étudiantes discutent autour d'une table en terrasse" },
+  "cafe-recit": { w: 2000, h: 1333, by: "Julio Lopez", alt: "Deux jeunes femmes discutent à la table d'un café" },
+  "equipe-table": { w: 2000, h: 1333, by: "CoWomen", alt: "Un groupe d'étudiantes travaille autour d'une grande table" },
+  "sac-a-dos": { w: 2000, h: 2500, by: "Mika Baumeister", alt: "Un jeune homme avec un sac à dos marche dans une rue" },
+  "france": { w: 2000, h: 1426, by: "Hans-Jürgen Weinhardt", alt: "Les façades colorées des quais de la Nive à Bayonne" },
+  "belgique": { w: 2000, h: 1333, by: "Stephanie LeBlanc", alt: "Les maisons de la Grand-Place de Bruxelles" },
+  "luxembourg": { w: 2000, h: 1333, by: "Marc Blue", alt: "Un tramway traverse le pont Adolphe à Luxembourg" },
+  "pays-bas": { w: 2000, h: 1696, by: "Gaurav Jain", alt: "Des vélos garés sur un pont au-dessus d'un canal d'Amsterdam" },
+  "irlande": { w: 2000, h: 1333, by: "Anne Laure P", alt: "Une église en pierre dans la campagne irlandaise" },
+  "malte": { w: 2000, h: 1333, by: "Michail Tsapas", alt: "Une rue de La Valette et ses balcons en bois" },
+  "norvege-groenland": { w: 2000, h: 1336, by: "Hubert Neufeld", alt: "Un navire d'expédition près d'un iceberg" },
+  "canada": { w: 2000, h: 1571, by: "Sadia Afreen", alt: "Une rue pavée du Vieux-Montréal" },
+  "etats-unis": { w: 2000, h: 3000, by: "clement proust", alt: "Un cable car monte une rue de San Francisco" },
+  "thailande": { w: 2000, h: 2500, by: "Mentozs Sys", alt: "Les enseignes au néon de Yaowarat, à Bangkok, la nuit" },
+};

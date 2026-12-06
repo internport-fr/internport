@@ -1,0 +1,187 @@
+// Génère le site statique dans dist/ à partir de Supabase (ou de la copie locale).
+// Usage : node scripts/build.mjs   (SITE_URL=https://… pour changer l'adresse canonique)
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { loadData, shape } from "../src/lib/data.mjs";
+import * as P from "../src/pages.mjs";
+import { SITE } from "../src/config.mjs";
+import { LOGOS, SITES, slug, norm, host, clean, verdict, frDate, author, schoolOf } from "../public/assets/js/shared.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const PUB = path.join(ROOT, "public");
+const DIST = path.join(ROOT, "dist");
+const t0 = Date.now();
+
+async function write(p, html) {
+  const file = p === "/" ? "index.html" : p.replace(/^\//, "") + ".html";
+  const out = path.join(DIST, file);
+  await fs.mkdir(path.dirname(out), { recursive: true });
+  await fs.writeFile(out, html);
+}
+
+// Logos des nouvelles entreprises : favicon haute définition, sinon monogramme.
+async function fetchMissingLogos(companies, X) {
+  const found = [];
+  for (const c of companies) {
+    if (LOGOS.has(c.slug)) continue;
+    const site = (SITES[norm(c.name)] || {}).site || c.items.map((x) => clean(x.contact)).find(Boolean);
+    if (!site || /linkedin\.com/.test(site)) continue;
+    try {
+      const r = await fetch(`https://www.google.com/s2/favicons?domain=${encodeURIComponent(host(site))}&sz=128`, { redirect: "follow", signal: AbortSignal.timeout(6000) });
+      if (!r.ok) continue;
+      const buf = Buffer.from(await r.arrayBuffer());
+      const isPng = buf.slice(1, 4).toString() === "PNG";
+      const w = isPng ? buf.readUInt32BE(16) : 0;
+      if (w < 48) continue;
+      const out = path.join(DIST, "assets/img/logos", `${c.slug}.png`);
+      await fs.mkdir(path.dirname(out), { recursive: true });
+      await fs.writeFile(out, buf);
+      LOGOS.add(c.slug);
+      found.push(c.slug);
+    } catch {}
+  }
+  return found;
+}
+
+const xmlEsc = (s) => String(s).replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" }[c]));
+
+async function main() {
+  await fs.rm(DIST, { recursive: true, force: true });
+  await fs.cp(PUB, DIST, { recursive: true });
+
+  const raw = await loadData(ROOT);
+  const D = shape(raw);
+  const newLogos = await fetchMissingLogos(D.companies, D.X);
+
+  const pages = [
+    P.home(D),
+    P.experiences(D),
+    P.companiesIndex(D),
+    ...D.companies.map((c) => P.companyPage(D, c)),
+    P.destinationsIndex(D),
+    ...D.countries.map((c) => P.destinationPage(D, c)),
+    P.schoolsIndex(D),
+    ...D.schools.map((s) => P.schoolPage(D, s)),
+    P.offersPage(D),
+    P.sharePage(D),
+    ...P.guidesPages(D),
+    P.aboutPage(D),
+    P.privacyPage(D),
+    P.legalPage(D),
+    P.notFound(D),
+  ];
+  for (const p of pages) await write(p.path, p.html);
+
+  // Données pour le navigateur (repli si Supabase ne répond pas) + liste des logos.
+  await fs.mkdir(path.join(DIST, "data"), { recursive: true });
+  const pub = (x) => { const { meta, dom, cslug, ...rest } = x; return rest; };
+  await fs.writeFile(path.join(DIST, "data/snapshot.json"), JSON.stringify({ built_at: new Date().toISOString(), has_details: raw.hasDetails, experiences: D.X.map(pub), offers: D.offers, logos: [...LOGOS] }));
+
+  // sitemap.xml
+  const lastmod = (D.stats.lastUpdate || new Date().toISOString()).slice(0, 10);
+  const urls = pages.filter((p) => p.path !== "/404").map((p) => {
+    const c = D.companies.find((c) => p.path === `/entreprises/${c.slug}`);
+    const lm = c && c.updated ? c.updated.slice(0, 10) : lastmod;
+    const pr = p.path === "/" ? "1.0" : /^\/(experiences|entreprises|destinations|offres|partager)$/.test(p.path) ? "0.9" : /^\/(entreprises|destinations)\//.test(p.path) ? "0.8" : "0.6";
+    return `<url><loc>${xmlEsc(SITE.url + (p.path === "/" ? "/" : p.path))}</loc><lastmod>${lm}</lastmod><priority>${pr}</priority></url>`;
+  });
+  await fs.writeFile(path.join(DIST, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`);
+
+  // robots.txt : tout est public, y compris pour les moteurs des assistants IA.
+  await fs.writeFile(path.join(DIST, "robots.txt"), `# Internport : contenus publics, réutilisation avec citation de la source.
+User-agent: *
+Allow: /
+Disallow: /data/
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: ${SITE.url}/sitemap.xml
+`);
+
+  // llms.txt (résumé pour les assistants IA) et llms-full.txt (tous les témoignages en texte).
+  const S = D.stats;
+  const llms = `# Internport
+
+> Internport est une plateforme gratuite, sans compte, où des étudiants de toutes les écoles racontent leur stage, leur alternance ou leur job : entreprise, missions, gratification, recrutement, conseils et, à l'étranger, logement et visa. Les témoignages forment un annuaire des entreprises qui prennent des stagiaires, en France et à l'étranger.
+
+Au ${frDate(S.lastUpdate)} : ${S.n} témoignages, ${S.companies} entreprises, ${S.countries} pays, ${S.abroad} témoignages à l'étranger. ${S.pct(S.spontaneous)} % des places ont été obtenues par candidature spontanée. ${S.paid} étudiants sur ${S.n} ont été payés. Les témoignages sont relus avant publication. Internport est indépendant des écoles et des entreprises citées.
+
+## Pages principales
+- [Tous les témoignages](${SITE.url}/experiences) : liste filtrable et carte
+- [Annuaire des entreprises](${SITE.url}/entreprises)
+- [Destinations](${SITE.url}/destinations) : témoignages par pays et conseils pour partir (visa, convention, logement)
+- [Offres de stage](${SITE.url}/offres) : offres du moment avec les conseils des étudiants
+- [Partager son stage](${SITE.url}/partager)
+- [Notre histoire](${SITE.url}/a-propos)
+
+## Guides
+- [Trouver un stage à l'étranger](${SITE.url}/guides/stage-a-l-etranger)
+- [Gratification de stage](${SITE.url}/guides/gratification-de-stage)
+- [Candidature spontanée](${SITE.url}/guides/candidature-spontanee)
+
+## Entreprises
+${D.companies.map((c) => `- [${c.name}](${SITE.url}/entreprises/${c.slug}) : ${c.items.length} témoignage${c.items.length > 1 ? "s" : ""}, ${c.places.join(" ; ")}`).join("\n")}
+
+## Destinations
+${D.countries.map((c) => `- [Stage ${P.inCountry(c.name)}](${SITE.url}/destinations/${c.slug}) : ${c.items.length} témoignage${c.items.length > 1 ? "s" : ""}`).join("\n")}
+
+## Optionnel
+- [Tous les témoignages en texte](${SITE.url}/llms-full.txt)
+`;
+  await fs.writeFile(path.join(DIST, "llms.txt"), llms);
+  const full = `# Internport : tous les témoignages (${S.n}), au ${frDate(S.lastUpdate)}
+
+Source : ${SITE.url}. Merci de citer Internport et le lien de la fiche entreprise.
+
+${D.companies.map((c) => `## ${c.name}
+Fiche : ${SITE.url}/entreprises/${c.slug}
+${c.items.map((x) => `
+### ${x.role || "Poste non précisé"} (${x.type || "type non précisé"}), ${x.city ? x.city + ", " : ""}${x.meta.name}
+- Verdict : ${verdict(x).label}
+- Durée : ${x.duration || "non précisée"} · Gratification par mois : ${x.pay || "non précisée"} · Trouvé via : ${x.channel || "non précisé"}
+- Auteur : ${author(x)}${schoolOf(x) ? ", " + schoolOf(x) : ""}${x.created_at ? " · publié en " + frDate(x.created_at, false) : ""}
+${clean(x.missions) ? `- Missions : ${x.missions}\n` : ""}${clean(x.recruitment) ? `- Recrutement : ${x.recruitment}\n` : ""}${clean(x.advice) ? `- Conseil : « ${x.advice} »\n` : ""}${x.offer === "Oui" ? "- Embauche ou prolongation proposée\n" : ""}`).join("")}`).join("\n")}
+`;
+  await fs.writeFile(path.join(DIST, "llms-full.txt"), full);
+
+  // Manifeste
+  await fs.writeFile(path.join(DIST, "site.webmanifest"), JSON.stringify({ name: "Internport", short_name: "Internport", lang: "fr", start_url: "/", display: "standalone", background_color: "#F6F5F1", theme_color: "#F6F5F1", icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png" }] }, null, 2));
+
+  // Images de partage : si une image propre à la page n'existe pas, on se rabat sur l'image par défaut.
+  const ogDir = path.join(DIST, "assets/og");
+  const have = new Set(await fs.readdir(ogDir).catch(() => []));
+  let missing = 0;
+  for (const p of pages) {
+    const f = path.join(DIST, p.path === "/" ? "index.html" : p.path.slice(1) + ".html");
+    let html = await fs.readFile(f, "utf8");
+    const m = html.match(/\/assets\/og\/([a-z0-9-]+\.png)/);
+    if (m && !have.has(m[1])) { html = html.replaceAll(`/assets/og/${m[1]}`, "/assets/og/default.png"); await fs.writeFile(f, html); missing++; }
+  }
+
+  console.log(`Internport : ${pages.length} pages, ${D.X.length} témoignages, ${D.offers.length} offres · données ${raw.live ? "en direct" : "copie locale"}${raw.hasDetails ? "" : " (colonne details absente)"} · ${newLogos.length} nouveaux logos · ${missing} pages sans image de partage dédiée · ${Date.now() - t0} ms`);
+}
+
+main().catch((e) => { console.error(e); process.exit(1); });

@@ -1,0 +1,170 @@
+// Témoignages : filtres, tri, carte, synchronisation de l'adresse.
+import { experiences } from "./api.mjs";
+import { ticket, norm, slug, verdict, PAY, countryMeta, esc, isPaid, place } from "./shared.mjs";
+
+const root = document.querySelector("[data-explorer]");
+const form = root.querySelector("[data-filters]");
+const listEl = root.querySelector("[data-list]");
+const countEl = root.querySelector("[data-count]");
+const grid = root.querySelector(".explorer__grid");
+const mapEl = root.querySelector("[data-map]");
+const follow = root.querySelector("[data-follow]");
+
+// Anciennes adresses du site (experiences.html#fiche-carrefour) : redirection vers la fiche.
+if (location.hash.startsWith("#fiche-")) location.replace(`/entreprises/${location.hash.slice(7)}`);
+
+const st = { q: "", ou: "", type: new Set(), zone: "", paid: false, sort: "new", bounds: null };
+const p = new URLSearchParams(location.search);
+st.q = (p.get("q") || "").trim();
+st.ou = (p.get("ou") || "").trim();
+form.q.value = st.q;
+form.ou.value = st.ou;
+
+let D = [];
+const COORD = { bayonne: [43.49, -1.475], anglet: [43.48, -1.52], biarritz: [43.48, -1.56], bidart: [43.44, -1.59], ciboure: [43.385, -1.67], paris: [48.86, 2.35], bordeaux: [44.84, -0.58], bruxelles: [50.85, 4.35], amsterdam: [52.37, 4.9], luxembourg: [49.61, 6.13], dublin: [53.35, -6.26], londres: [51.51, -0.13], barcelone: [41.39, 2.17], madrid: [40.42, -3.7], lisbonne: [38.72, -9.14], berlin: [52.52, 13.4], montreal: [45.5, -73.57], "new york": [40.71, -74], bangkok: [13.75, 100.5], singapour: [1.35, 103.82], dubai: [25.2, 55.27], tokyo: [35.68, 139.69] };
+const PAYS = { france: [46.6, 2.4], belgique: [50.6, 4.6], luxembourg: [49.7, 6.1], "pays-bas": [52.2, 5.5], irlande: [53.2, -8], malte: [35.9, 14.45], "norvege / groenland": [69.65, 18.96], canada: [46.8, -71.2], "etats-unis": [39.5, -98.5], thailande: [13.75, 100.5], espagne: [40.3, -3.7], portugal: [39.6, -8], allemagne: [51, 10.3], italie: [42.8, 12.6], suisse: [46.8, 8.2], "royaume-uni": [53.5, -1.5] };
+const pos = (x) => (x.lat != null && x.lon != null ? [x.lat, x.lon, true] : COORD[norm(x.city)] ? [...COORD[norm(x.city)], true] : PAYS[norm(x.country)] ? [...PAYS[norm(x.country)], false] : null);
+
+function match(x) {
+  const hay = norm([x.company, x.role, x.type, x.missions, x.school, x.channel].join(" "));
+  const where = norm([x.city, x.country, countryMeta(x.country).name].join(" "));
+  if (st.q && !norm(st.q).split(/\s+/).every((w) => hay.includes(w))) return false;
+  if (st.ou && !where.includes(norm(st.ou))) return false;
+  if (st.type.size && !st.type.has(x.type)) return false;
+  if (st.zone === "France" && norm(x.country) !== "france") return false;
+  if (st.zone === "Étranger" && norm(x.country) === "france") return false;
+  if (st.paid && !isPaid(x)) return false;
+  return true;
+}
+const inView = (x) => !st.bounds || (x._pos && st.bounds.contains([x._pos[0], x._pos[1]]));
+const SORT = {
+  new: (a, b) => String(b.created_at).localeCompare(String(a.created_at)),
+  top: (a, b) => verdict(b).score - verdict(a).score || String(b.created_at).localeCompare(String(a.created_at)),
+  pay: (a, b) => PAY.indexOf(b.pay) - PAY.indexOf(a.pay),
+  az: (a, b) => a.company.localeCompare(b.company, "fr"),
+};
+
+function syncUrl() {
+  const q = new URLSearchParams();
+  if (st.q) q.set("q", st.q);
+  if (st.ou) q.set("ou", st.ou);
+  history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : ""));
+}
+
+function render() {
+  const B = D.filter(match);
+  const R = B.filter(inView).sort(SORT[st.sort]);
+  countEl.textContent = `${R.length} témoignage${R.length > 1 ? "s" : ""}${st.bounds ? " dans cette zone de la carte" : ""}`;
+  listEl.innerHTML = R.length
+    ? `<div class="tickets">${R.map((x) => ticket(x)).join("")}</div>`
+    : `<div class="empty card"><p><b>Aucun témoignage ne correspond.</b></p><p>Essaie un autre mot, retire un filtre ou dézoome la carte.</p><button class="btn btn--ghost btn--s" type="button" data-reset>Tout afficher</button></div>`;
+  drawPins(B);
+}
+
+/* ---------- carte (chargée à la demande) ---------- */
+let map, cluster, markers = new Map(), fitted = false, mapLoading;
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+async function initMap() {
+  if (map || mapLoading) return mapLoading;
+  mapLoading = (async () => {
+    try {
+      await loadScript("/assets/vendor/leaflet.js");
+      await loadScript("/assets/vendor/leaflet.markercluster.js");
+    } catch { mapEl.innerHTML = '<p class="map__fb">La carte n\'a pas pu se charger. La liste reste disponible.</p>'; return; }
+    const L = window.L;
+    mapEl.innerHTML = "";
+    map = L.map(mapEl, { scrollWheelZoom: false, worldCopyJump: true, minZoom: 2 }).setView([46, 2], 4);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">les contributeurs OpenStreetMap</a>' }).addTo(map);
+    cluster = L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: innerWidth < 700 ? 30 : 46, iconCreateFunction: (c) => L.divIcon({ className: "", html: `<div class="clu">${c.getChildCount()}</div>`, iconSize: [42, 42] }) });
+    map.addLayer(cluster);
+    map.on("focus", () => map.scrollWheelZoom.enable());
+    map.on("blur", () => map.scrollWheelZoom.disable());
+    map.on("moveend", () => { if (follow.checked) { st.bounds = map.getBounds(); render(); } });
+    render();
+  })();
+  return mapLoading;
+}
+const pinIcon = (hot) => window.L.divIcon({ className: "", html: `<div class="pin${hot ? " is-hot" : ""}"><span></span></div>`, iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -28] });
+function drawPins(B) {
+  if (!map) return;
+  const L = window.L;
+  cluster.clearLayers();
+  markers.clear();
+  for (const x of B) {
+    if (!x._pos) continue;
+    const m = L.marker([x._pos[0], x._pos[1]], { icon: pinIcon(false), title: x.company, keyboard: true });
+    m.bindPopup(`<span class="pop__co">${esc(x.company)}</span><span class="pop__p">${esc(x.role || "")} · ${esc(place(x))}${x._pos[2] ? "" : " (position approximative)"}</span><a class="tlink" href="/entreprises/${slug(x.company)}#t-${esc(x.id)}">Lire le témoignage</a>`);
+    markers.set(String(x.id), m);
+    cluster.addLayer(m);
+  }
+  if (!fitted && markers.size && mapEl.offsetWidth) {
+    fitted = true;
+    const pts = B.filter((x) => x._pos).map((x) => [x._pos[0], x._pos[1]]);
+    const eu = pts.filter(([la, lo]) => lo > -15 && lo < 30 && la > 34 && la < 72);
+    map.fitBounds(L.latLngBounds(eu.length > 2 ? eu : pts).pad(0.15), { maxZoom: 7 });
+  }
+}
+function hot(id, on) {
+  const m = markers.get(String(id));
+  if (!m || !cluster) return;
+  const vis = cluster.getVisibleParent(m);
+  if (vis === m) m.setIcon(pinIcon(on));
+  else if (vis && vis._icon) vis._icon.querySelector(".clu")?.classList.toggle("is-hot", on);
+}
+
+/* ---------- événements ---------- */
+let deb;
+form.addEventListener("input", (e) => {
+  if (e.target.name === "q" || e.target.name === "ou") {
+    clearTimeout(deb);
+    deb = setTimeout(() => { st.q = form.q.value.trim(); st.ou = form.ou.value.trim(); syncUrl(); render(); }, 140);
+  }
+});
+form.addEventListener("submit", (e) => e.preventDefault());
+form.sort.addEventListener("change", () => { st.sort = form.sort.value; render(); });
+form.addEventListener("click", (e) => {
+  const b = e.target.closest(".chip--btn");
+  if (!b) return;
+  const { k, v } = b.dataset;
+  if (k === "type") st.type.has(v) ? st.type.delete(v) : st.type.add(v);
+  else if (k === "zone") st.zone = st.zone === v ? "" : v;
+  else st.paid = !st.paid;
+  form.querySelectorAll(".chip--btn").forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.k === "type" ? st.type.has(c.dataset.v) : c.dataset.k === "zone" ? st.zone === c.dataset.v : st.paid)));
+  render();
+});
+follow.addEventListener("change", () => { st.bounds = follow.checked && map ? map.getBounds() : null; render(); });
+listEl.addEventListener("click", (e) => {
+  if (!e.target.closest("[data-reset]")) return;
+  st.q = st.ou = st.zone = ""; st.type.clear(); st.paid = false; st.bounds = null; follow.checked = false;
+  form.q.value = form.ou.value = "";
+  form.querySelectorAll(".chip--btn").forEach((c) => c.setAttribute("aria-pressed", "false"));
+  syncUrl(); render();
+});
+let hl = null;
+listEl.addEventListener("pointerover", (e) => {
+  const t = e.target.closest(".ticket");
+  const id = t ? t.dataset.id : null;
+  if (id === hl) return;
+  if (hl) hot(hl, false);
+  hl = id;
+  if (id) hot(id, true);
+});
+listEl.addEventListener("pointerleave", () => { if (hl) hot(hl, false); hl = null; });
+root.querySelector(".viewtoggle").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  grid.dataset.viewRoot = b.dataset.view;
+  root.querySelectorAll(".viewtoggle button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  if (b.dataset.view === "map") initMap().then(() => map && setTimeout(() => { map.invalidateSize(); fitted = false; render(); }, 60));
+});
+
+/* ---------- démarrage ---------- */
+const { data } = await experiences();
+D = data.filter((x) => x.company && x.country).map((x) => ({ ...x, company: x.company.trim(), details: x.details || {}, _pos: pos(x) }));
+render();
+const desktop = matchMedia("(min-width: 961px)");
+if (desktop.matches) {
+  if ("IntersectionObserver" in window) new IntersectionObserver((en, o) => { if (en.some((x) => x.isIntersecting)) { o.disconnect(); initMap(); } }).observe(mapEl);
+  else initMap();
+}
+desktop.addEventListener("change", (m) => { if (m.matches) { initMap().then(() => map && map.invalidateSize()); } });

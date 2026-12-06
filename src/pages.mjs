@@ -1,0 +1,953 @@
+// Toutes les pages du site. Chaque fonction renvoie { path, html } ou une liste.
+import {
+  esc, norm, slug, plural, clean, frDate, verdict, VERDICTS, PAY, DURATIONS, TYPES, CHANNELS, COUNTRY_NAMES,
+  ticket, logo, stamp, offerRow, SITES, host, isPaid, abroad, schoolOf, author, ZONES,
+} from "../public/assets/js/shared.mjs";
+import { page, photo, crumbs, crumbsLd, faq, faqLd, abs } from "./lib/html.mjs";
+import { SITE, PHOTOS } from "./config.mjs";
+import { guides } from "./content/guides.mjs";
+
+/* ---------- petits outils ---------- */
+const ORG = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": abs("/") + "#org",
+  name: "Internport",
+  url: abs("/"),
+  logo: abs("/apple-touch-icon.png"),
+  description: "Plateforme gratuite de témoignages de stage écrits par des étudiants de toutes les écoles : missions, gratification, recrutement, conseils.",
+  ...(SITE.contactEmail ? { email: SITE.contactEmail } : {}),
+  sameAs: [SITE.instagram, SITE.linkedin].filter(Boolean),
+};
+const BRANDS = /^(LinkedIn|JobTeaser|Indeed|Welcome to the Jungle|KEDGE)/;
+const lower1 = (s) => (!s || BRANDS.test(s) ? s : s[0].toLowerCase() + s.slice(1));
+const vowel = (s) => /^[aeiouyhéèêàâîôû]/i.test(s || "");
+const theNoun = (n) => (vowel(n) ? `l'${n}` : `le ${n}`);
+const TheNoun = (n) => (vowel(n) ? `L'${n}` : `Le ${n}`);
+const nounFor = (types) => (types.includes("Stage") ? "stage" : types.length === 1 ? lower1(types[0]) : "expérience");
+const storyNoun = (types) => (types.length === 1 ? lower1(types[0]) : "expérience");
+const aNoun = (n) => (fem(n) ? `une ${n}` : `un ${n}`);
+const deNoun = (n) => (vowel(n) ? `d'${n}` : `de ${n}`);
+const fem = (n) => /alternance|expérience/.test(n);
+
+export function inCountry(name) {
+  const n = norm(name);
+  if (n === "norvege / groenland") return "en Norvège et au Groenland";
+  if (["pays-bas", "etats-unis", "emirats arabes unis"].includes(n)) return `aux ${name}`;
+  if (["malte", "singapour", "hong kong", "cuba", "chypre"].includes(n)) return `à ${name}`;
+  if (["canada", "luxembourg", "japon", "maroc", "bresil", "chili", "mexique", "costa rica", "portugal", "danemark", "senegal", "vietnam", "royaume-uni", "perou", "quebec"].includes(n)) return `au ${name}`;
+  return `en ${name}`;
+}
+const list = (arr) => (arr.length <= 1 ? arr.join("") : arr.slice(0, -1).join(", ") + " et " + arr[arr.length - 1]);
+const countBy = (arr, f) => arr.reduce((m, x) => { const k = f(x); if (k) m.set(k, (m.get(k) || 0) + 1); return m; }, new Map());
+
+function bars(entries, total) {
+  const max = Math.max(1, ...entries.map((e) => e[1]));
+  return `<div class="bars">${entries
+    .map(([k, v]) => `<div class="bar"><span class="bar__k">${esc(k)}</span><span class="bar__t"><i style="--w:${((v / max) * 100).toFixed(1)}%"></i></span><span class="bar__v">${v}${total ? `<small> / ${total}</small>` : ""}</span></div>`)
+    .join("")}</div>`;
+}
+const tickets = (items, opts = {}) => `<div class="tickets">${items.map((x) => ticket(x, opts)).join("")}</div>`;
+
+function companyRow(c, { h = 3 } = {}) {
+  const v = c.items.slice().sort((a, b) => verdict(b).score - verdict(a).score)[0];
+  return `<li class="corow"><a class="corow__a" href="/entreprises/${c.slug}">${logo(c.name, "s")}<span class="corow__t"><span class="corow__n">${esc(c.name)}</span><span class="corow__p">${esc(c.places.slice(0, 2).join(" · "))}${c.places.length > 2 ? " …" : ""}</span></span><span class="corow__c mono">${c.items.length}</span><span class="dot dot--${v.rating}" title="${VERDICTS[v.rating]?.label || ""}"></span></a></li>`;
+}
+
+function destCard(ct, { big = false } = {}) {
+  const key = ct.meta.photo;
+  return `<a class="dest${big ? " dest--big" : ""}" href="/destinations/${ct.slug}">
+    <span class="dest__img">${key ? photo(key, { sizes: big ? "(min-width: 900px) 40vw, 90vw" : "(min-width: 1100px) 240px, (min-width: 700px) 30vw, 46vw", alt: "" }) : `<span class="dest__ph" aria-hidden="true">${esc(ct.meta.iso)}</span>`}</span>
+    <span class="dest__txt"><span class="dest__iso mono">${esc(ct.meta.iso)}</span><span class="dest__n">${esc(ct.name)}</span><span class="dest__c">${plural(ct.items.length, "témoignage", "témoignages")}</span></span>
+  </a>`;
+}
+
+const share = (path, text) => `<div class="sharebar"><button class="btn btn--ghost btn--s" type="button" data-copy="${abs(path)}">Copier le lien</button><a class="btn btn--ghost btn--s" href="https://wa.me/?text=${encodeURIComponent(text + " " + abs(path))}" target="_blank" rel="noopener">Envoyer sur WhatsApp</a></div>`;
+
+/* ============================================================
+   ACCUEIL
+   ============================================================ */
+export function home(D) {
+  const { X, companies, countries, schools, offers, stats } = D;
+  const latest = X.slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  const heroT = latest.filter((x) => clean(x.advice) && schoolOf(x) && abroad(x)).slice(0, 2);
+  while (heroT.length < 2 && latest[heroT.length]) heroT.push(latest.find((x) => !heroT.includes(x)));
+  const abroadC = countries.filter((c) => c.slug !== "france");
+  const fr = countries.find((c) => c.slug === "france");
+  const destList = [...abroadC, ...(fr ? [fr] : [])];
+  const others = X.filter((x) => !schoolOf(x)).length;
+  const zoneCount = (z) => offers.filter((o) => o.zone === z).length;
+  const sp = stats.pct(stats.spontaneous);
+
+  const FAQ = [
+    ["Qu'est-ce qu'Internport ?", `Internport rassemble des témoignages de stage écrits par des étudiants : entreprise, missions, gratification, recrutement, conseils et, pour l'étranger, logement et visa. Ensemble, ils forment un annuaire des entreprises qui prennent des stagiaires, en France et à l'étranger. Aujourd'hui : ${stats.n} témoignages, ${stats.companies} entreprises, ${stats.countries} pays.`],
+    ["C'est gratuit ? Faut-il créer un compte ?", "C'est gratuit et il n'y a aucun compte à créer. Tu lis tout librement, et tu partages ton stage avec un questionnaire de quelques minutes."],
+    ["Qui peut partager son stage ?", "Tous les étudiants, quelle que soit leur école : stage, alternance, VIE ou job étudiant, en France ou à l'étranger."],
+    ["Les témoignages sont-ils vérifiés ?", "Chaque témoignage est relu avant d'être publié : on retire les noms et coordonnées de personnes et on écarte les contenus faux ou offensants. Un bouton « Signaler » permet d'alerter sur un témoignage déjà en ligne."],
+    ["Mon nom apparaît-il sur le site ?", "Seulement le prénom que tu choisis d'afficher. Laisse le champ vide et ton témoignage est publié de façon anonyme."],
+    ["Comment trouver un stage à l'étranger ?", `Dans les témoignages publiés, ${sp} % des places ont été obtenues par candidature spontanée, sans offre publiée. Les étudiants conseillent d'écrire directement aux entreprises qui les intéressent, puis de relancer par téléphone quelques jours après. <a href="/guides/stage-a-l-etranger">Lire le guide du stage à l'étranger</a>.`],
+  ];
+
+  const body = `
+<section class="hero" aria-labelledby="h1">
+  <div class="wrap hero__grid">
+    <div class="hero__text" data-enter>
+      <p class="kicker">Retours de stage · toutes écoles</p>
+      <h1 class="display" id="h1">Trouve ton stage grâce à ceux qui <em>y&nbsp;sont&nbsp;passés.</em></h1>
+      <p class="lead">Missions réelles, gratification, recrutement, logement à l'étranger : des étudiants racontent leur stage, sans filtre. Gratuit, sans compte.</p>
+      <form class="search" action="/experiences" method="get" role="search" aria-label="Chercher un témoignage">
+        <label class="search__f"><span class="lbl">Quoi</span><input name="q" placeholder="Métier, entreprise, secteur" list="dl-q" autocomplete="off"></label>
+        <label class="search__f"><span class="lbl">Où</span><input name="ou" placeholder="Ville ou pays" list="dl-ou" autocomplete="off"></label>
+        <button class="btn btn--signal" type="submit">Rechercher</button>
+        <datalist id="dl-q">${companies.map((c) => `<option value="${esc(c.name)}">`).join("")}</datalist>
+        <datalist id="dl-ou">${[...new Set([...X.map((x) => clean(x.city)), ...countries.map((c) => c.name)].filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr")).map((v) => `<option value="${esc(v)}">`).join("")}</datalist>
+      </form>
+      <p class="facts" data-stats><b>${stats.n}</b> témoignages <span>·</span> <b>${stats.companies}</b> entreprises <span>·</span> <b>${stats.countries}</b> pays <span>·</span> mis à jour le ${frDate(stats.lastUpdate)}</p>
+    </div>
+    <div class="hero__visual">
+      <div class="hero__photo">${photo("etudiants-discussion", { eager: true, sizes: "(min-width: 1100px) 520px, (min-width: 800px) 45vw, 100vw" })}</div>
+      <div class="hero__tickets" data-enter-tickets>${heroT.map((x) => ticket(x)).join("")}</div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="why-h">
+  <div class="wrap band__grid">
+    <h2 class="h2" id="why-h">Une offre LinkedIn ne te dit jamais ce qui se passe derrière.</h2>
+    <div class="band__txt">
+      <p>On est deux étudiants de KEDGE. Pour nos six mois de stage à l'étranger, trouver a été vraiment dur : les sites d'offres ne disent pas s'il y a quelqu'un derrière l'annonce, si le stage vaut le coup, ni comment les autres ont été pris.</p>
+      <p>Internport, c'est le carnet qu'on aurait voulu avoir. Chaque étudiant raconte son stage, et l'ensemble devient l'annuaire des entreprises qui prennent vraiment des stagiaires.</p>
+      <a class="tlink tlink--light" href="/a-propos">Lire notre histoire</a>
+    </div>
+  </div>
+  <div class="wrap figures">
+    <div class="figure"><p class="figure__n">${sp}<span class="u">&#8239;%</span></p><p>des places décrochées en candidature spontanée, sans offre publiée.</p></div>
+    <div class="figure"><p class="figure__n">${stats.paid}<small> sur ${stats.n}</small></p><p>étudiants payés pendant leur stage, leur alternance ou leur job.</p></div>
+    <div class="figure"><p class="figure__n">${stats.abroad}<small> à l'étranger</small></p><p>témoignages hors de France, de Bangkok à San Francisco.</p></div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="dest-h">
+  <div class="wrap">
+    <div class="shead"><h2 class="h2" id="dest-h">Où ils sont partis</h2>
+      <p>${stats.countries} pays pour l'instant. Chaque destination réunit les témoignages, les entreprises et l'essentiel pour partir : visa, convention, logement.</p>
+      <a class="tlink" href="/destinations">Toutes les destinations</a></div>
+    <div class="dests">${destList.map((c) => destCard(c)).join("")}</div>
+  </div>
+</section>
+
+<section class="section section--white" aria-labelledby="last-h">
+  <div class="wrap">
+    <div class="shead"><h2 class="h2" id="last-h">Les derniers témoignages</h2>
+      <p>Chaque billet, c'est un stage : l'entreprise, le poste, la route depuis l'école, la gratification et le verdict de l'étudiant.</p>
+      <a class="tlink" href="/experiences">Voir les ${stats.n} témoignages</a></div>
+    <div data-latest>${tickets(latest.slice(0, 6))}</div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="dir-h">
+  <div class="wrap">
+    <div class="shead"><h2 class="h2" id="dir-h">L'annuaire des entreprises qui prennent des stagiaires</h2>
+      <p>${stats.companies} entreprises, de la PME basque au grand groupe. Pour chacune : le verdict des étudiants, la gratification, comment ils ont été recrutés et où postuler.</p>
+      <a class="tlink" href="/entreprises">Ouvrir l'annuaire</a></div>
+    <ul class="corows">${companies.map((c) => companyRow(c)).join("")}</ul>
+  </div>
+</section>
+
+<section class="section section--white" aria-labelledby="off-h">
+  <div class="wrap offers-teaser">
+    <div class="shead shead--col"><h2 class="h2" id="off-h">${offers.length} offres de stage du moment</h2>
+      <p>Repérées sur Indeed, LinkedIn et les sites carrières, au Pays basque, en Nouvelle-Aquitaine et à l'étranger. Sous chaque offre, les conseils des étudiants qui sont passés par la même entreprise ou le même métier.</p>
+      <ul class="zonecount">${ZONES.map((z) => `<li><span>${esc(z)}</span><b class="mono">${zoneCount(z)}</b></li>`).join("")}</ul>
+      <a class="btn btn--ink" href="/offres">Voir les offres</a></div>
+    <div class="offers offers--teaser">${offers.slice(0, 3).map((o) => offerRow(o, X)).join("")}</div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="share-h">
+  <div class="wrap split">
+    <div class="split__img">${photo("cafe-recit", { sizes: "(min-width: 900px) 46vw, 100vw" })}</div>
+    <div class="split__txt">
+      <h2 class="h2" id="share-h">Tu as fait un stage ? Raconte-le en trois minutes.</h2>
+      <ol class="steps">
+        <li><span class="steps__n mono">01</span><div><h3 class="h3">L'essentiel</h3><p>L'entreprise, ton poste, ton verdict et la gratification. Une minute.</p></div></li>
+        <li><span class="steps__n mono">02</span><div><h3 class="h3">Ton récit</h3><p>Missions, recrutement, conseils et, si tu étais à l'étranger, logement et visa. Tout est facultatif.</p></div></li>
+        <li><span class="steps__n mono">03</span><div><h3 class="h3">Relu, puis publié</h3><p>On vérifie qu'aucune donnée personnelle ne traîne, puis ton témoignage rejoint l'annuaire.</p></div></li>
+      </ol>
+      <a class="btn btn--signal" href="/partager">Partager mon stage</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section--white" aria-labelledby="ecoles-h">
+  <div class="wrap schools">
+    <div class="shead shead--col"><h2 class="h2" id="ecoles-h">Pour toutes les écoles, pas seulement la nôtre</h2>
+      <p>Internport est né à KEDGE, mais il sert à tous les étudiants. Plus il y a d'écoles, plus l'annuaire est utile : fais tourner le lien dans le groupe de ta promo.</p>
+      ${share("/partager", "Raconte ton stage sur Internport, ça aide la promo suivante :")}</div>
+    <ul class="schoollist">${schools.map((s) => `<li><a href="/ecoles/${s.slug}"><span>${esc(s.name)}</span><b class="mono">${s.items.length}</b></a></li>`).join("")}${others ? `<li class="schoollist__other"><span>Autres écoles</span><b class="mono">${others}</b></li>` : ""}</ul>
+  </div>
+</section>
+
+${faq(FAQ)}
+`;
+  return {
+    path: "/",
+    html: page({
+      path: "/",
+      title: "Internport · Trouve ton stage grâce à ceux qui y sont passés",
+      description: `${stats.n} témoignages de stage écrits par des étudiants : missions, gratification, recrutement, conseils, dans ${stats.companies} entreprises. Gratuit, sans compte, toutes écoles.`,
+      body,
+      preload: `<link rel="preload" as="image" href="/assets/img/photos/etudiants-discussion-1200.webp" imagesrcset="/assets/img/photos/etudiants-discussion-640.webp 640w, /assets/img/photos/etudiants-discussion-1200.webp 1200w, /assets/img/photos/etudiants-discussion-1800.webp 1800w" imagesizes="(min-width: 1100px) 520px, (min-width: 800px) 45vw, 100vw">`,
+      jsonld: [
+        ORG,
+        { "@context": "https://schema.org", "@type": "WebSite", "@id": abs("/") + "#site", name: "Internport", url: abs("/"), inLanguage: "fr-FR", publisher: { "@id": abs("/") + "#org" }, potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: abs("/experiences") + "?q={search_term_string}" }, "query-input": "required name=search_term_string" } },
+        faqLd(FAQ),
+      ],
+      ogImage: "/assets/og/default.png",
+      scripts: ["/assets/js/home.mjs"],
+      bodyClass: "is-home",
+    }),
+  };
+}
+
+/* ============================================================
+   EXPLORATEUR
+   ============================================================ */
+export function experiences(D) {
+  const { X, stats } = D;
+  const items = X.slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  const C = [["type", "Stage"], ["type", "Alternance"], ["type", "Job étudiant"], ["zone", "France"], ["zone", "Étranger"], ["paid", "Rémunéré"]];
+  const cr = [["/", "Accueil"], ["/experiences", "Témoignages"]];
+  const body = `
+<section class="pagehead pagehead--tight"><div class="wrap">
+  ${crumbs(cr)}
+  <h1 class="h1">Les témoignages de stage</h1>
+  <p class="lead">${stats.n} stages, alternances et jobs racontés par des étudiants : ce qu'ils faisaient vraiment, combien ils étaient payés, comment ils ont été recrutés et ce qu'ils conseillent.</p>
+</div></section>
+<section class="explorer" data-explorer aria-label="Explorer les témoignages">
+  <div class="wrap">
+    <form class="filters" role="search" data-filters>
+      <div class="filters__search">
+        <label class="search__f"><span class="lbl">Quoi</span><input name="q" placeholder="Métier, entreprise, secteur" autocomplete="off"></label>
+        <label class="search__f"><span class="lbl">Où</span><input name="ou" placeholder="Ville ou pays" autocomplete="off"></label>
+      </div>
+      <div class="filters__row">
+        <div class="chips" role="group" aria-label="Filtres">${C.map(([k, v]) => `<button class="chip chip--btn" type="button" data-k="${k}" data-v="${v}" aria-pressed="false">${v}</button>`).join("")}</div>
+        <label class="sortsel"><span class="lbl">Trier</span><select name="sort"><option value="new">Plus récents</option><option value="top">Mieux notés</option><option value="pay">Mieux payés</option><option value="az">De A à Z</option></select></label>
+      </div>
+    </form>
+    <div class="explorer__bar"><p class="count" data-count aria-live="polite">${stats.n} témoignages</p>
+      <div class="viewtoggle" role="group" aria-label="Affichage"><button type="button" data-view="list" aria-pressed="true">Liste</button><button type="button" data-view="map" aria-pressed="false">Carte</button></div></div>
+    <div class="explorer__grid" data-view-root="list">
+      <div class="explorer__list" data-list>${tickets(items)}</div>
+      <div class="explorer__map"><div class="map" data-map role="region" aria-label="Carte des témoignages"><p class="map__fb">La carte se charge…</p></div>
+        <label class="follow"><input type="checkbox" data-follow> Limiter la liste à la zone visible</label></div>
+    </div>
+  </div>
+</section>`;
+  return {
+    path: "/experiences",
+    html: page({
+      path: "/experiences",
+      title: `Témoignages de stage : ${stats.n} retours d'étudiants | Internport`,
+      description: `Lis ${stats.n} témoignages de stage, d'alternance et de job étudiant : missions, gratification, recrutement, conseils, sur une carte. ${stats.countries} pays, ${stats.companies} entreprises.`,
+      body,
+      jsonld: [crumbsLd(cr), { "@context": "https://schema.org", "@type": "CollectionPage", name: "Témoignages de stage", url: abs("/experiences"), isPartOf: { "@id": abs("/") + "#site" }, mainEntity: { "@type": "ItemList", numberOfItems: stats.n, itemListElement: D.companies.map((c, i) => ({ "@type": "ListItem", position: i + 1, url: abs(`/entreprises/${c.slug}`), name: c.name })) } }],
+      preload: `<link rel="stylesheet" href="/assets/vendor/leaflet.css">`,
+      scripts: ["/assets/js/explorer.mjs"],
+      close: false,
+      bodyClass: "is-explorer",
+    }),
+  };
+}
+
+/* ============================================================
+   ANNUAIRE DES ENTREPRISES
+   ============================================================ */
+export function companiesIndex(D) {
+  const { companies, stats } = D;
+  const byLetter = new Map();
+  for (const c of companies) {
+    const L = norm(c.name)[0].toUpperCase();
+    if (!byLetter.has(L)) byLetter.set(L, []);
+    byLetter.get(L).push(c);
+  }
+  const cr = [["/", "Accueil"], ["/entreprises", "Entreprises"]];
+  const body = `
+<section class="pagehead"><div class="wrap">
+  ${crumbs(cr)}
+  <h1 class="h1">Annuaire des entreprises qui prennent des stagiaires</h1>
+  <p class="lead">${stats.companies} entreprises racontées par ${stats.n} étudiants, en France et dans ${stats.countries - 1} autres pays. Pour chacune : verdict, gratification, recrutement et où postuler.</p>
+  <label class="search__f search__f--solo"><span class="lbl">Filtrer</span><input type="search" placeholder="Nom, ville ou pays" data-cofilter autocomplete="off" aria-label="Filtrer l'annuaire"></label>
+</div></section>
+<section class="section section--tight"><div class="wrap">
+  <nav class="az" aria-label="Lettres">${[...byLetter.keys()].map((L) => `<a href="#lettre-${L}">${L}</a>`).join("")}</nav>
+  ${[...byLetter].map(([L, cs]) => `<div class="azgroup" id="lettre-${L}"><h2 class="azgroup__l mono">${L}</h2><ul class="corows corows--wide">${cs.map((c) => companyRow(c)).join("")}</ul></div>`).join("")}
+  <p class="empty" data-coempty hidden>Aucune entreprise ne correspond. <a href="/partager">Ajoute la tienne</a>.</p>
+</div></section>`;
+  return {
+    path: "/entreprises",
+    html: page({
+      path: "/entreprises",
+      title: "Entreprises qui prennent des stagiaires : l'annuaire | Internport",
+      description: `${stats.companies} entreprises qui accueillent des stagiaires, avec l'avis des étudiants qui y sont passés : gratification, missions, recrutement. France et étranger.`,
+      body,
+      scripts: ["/assets/js/directory.mjs"],
+      jsonld: [crumbsLd(cr), { "@context": "https://schema.org", "@type": "CollectionPage", name: "Annuaire des entreprises", url: abs("/entreprises"), mainEntity: { "@type": "ItemList", itemListElement: companies.map((c, i) => ({ "@type": "ListItem", position: i + 1, url: abs(`/entreprises/${c.slug}`), name: c.name })) } }],
+    }),
+  };
+}
+
+/* ============================================================
+   FICHE ENTREPRISE
+   ============================================================ */
+function companySummary(c) {
+  const n = c.items.length;
+  const noun = storyNoun(c.types);
+  const vc = countBy(c.items, (x) => verdict(x).label);
+  const verdicts = [...vc].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${v} « ${k} »`);
+  const pays = [...countBy(c.items, (x) => x.pay)].map(([k, v]) => (n > 1 ? `${lower1(k)} (${v})` : lower1(k)));
+  const ch = [...countBy(c.items, (x) => x.channel)].map(([k]) => lower1(k));
+  const off = c.items.filter((x) => x.offer === "Oui").length;
+  return `${n > 1 ? `${n} étudiants ont raconté leur ${noun}` : `Un étudiant a raconté ${fem(noun) ? "son" : "son"} ${noun}`} chez ${esc(c.name)} (${esc(c.places.join(" ; "))}). Verdict : ${verdicts.join(", ")}.${pays.length ? ` Gratification déclarée : ${esc(list(pays))}.` : ""}${ch.length ? ` Place trouvée via : ${esc(list(ch))}.` : ""}${off ? ` ${off > 1 ? `${off} se sont vu` : "Un s'est vu"} proposer une embauche ou une prolongation.` : ""}`;
+}
+
+function companyFaq(c) {
+  const noun = nounFor(c.types);
+  const Q = [];
+  const pays = [...countBy(c.items, (x) => x.pay)];
+  if (pays.length) Q.push([`${TheNoun(noun)} chez ${c.name} est-${fem(noun) ? "elle" : "il"} payé${fem(noun) ? "e" : ""} ?`, `D'après ${plural(c.items.length, "témoignage", "témoignages")} : ${esc(list(pays.map(([k, v]) => (c.items.length > 1 ? `${lower1(k)} par mois (${v})` : `${lower1(k)}${k === "Non rémunéré" ? "" : " par mois"}`))))}.`]);
+  const rec = c.items.filter((x) => clean(x.recruitment));
+  const ch = [...new Set(c.items.map((x) => x.channel).filter(Boolean))];
+  const adv = c.items.filter((x) => clean(x.advice));
+  if (rec.length || ch.length) Q.push([`Comment décrocher ${aNoun(noun)} chez ${c.name} ?`, `${ch.length ? `Les étudiants ont trouvé leur place via : ${esc(list(ch.map(lower1)))}. ` : ""}${rec.map((x) => `Recrutement décrit : ${esc(x.recruitment)}`).join(" ")}${adv.length ? ` Conseil de ${esc(author(adv[0]))} : « ${esc(adv[0].advice)} »` : ""}`]);
+  const mis = c.items.filter((x) => clean(x.missions));
+  if (mis.length) Q.push([`Que fait-on en ${noun} chez ${c.name} ?`, mis.map((x) => `${esc(x.role)} : ${esc(x.missions)}`).join(" ")]);
+  Q.push([`Où se trouvent les postes chez ${c.name} ?`, `Les témoignages concernent : ${esc(c.places.join(" ; "))}.`]);
+  return Q;
+}
+
+export function companyPage(D, c) {
+  const { companies } = D;
+  const n = c.items.length;
+  const noun = nounFor(c.types);
+  const s = SITES[norm(c.name)] || {};
+  const shared = c.items.map((x) => clean(x.contact)).find(Boolean);
+  const sharedUrl = shared ? (/^https?:\/\//.test(shared) ? shared : "https://" + shared) : null;
+  const links = [];
+  if (s.site) links.push([s.site, /linkedin\.com/.test(s.site) ? "Page LinkedIn de l'entreprise" : "Site de l'entreprise"]);
+  if (s.careers) links.push([s.careers, "Offres et candidatures"]);
+  if (sharedUrl && ![s.site, s.careers].some((u) => u && host(u) === host(sharedUrl))) links.push([sharedUrl, "Page carrières partagée par un étudiant"]);
+  const ch = [...new Set(c.items.map((x) => x.channel).filter(Boolean))];
+  const how = ch.includes("Candidature spontanée")
+    ? "Les étudiants y sont entrés par candidature spontanée : écris directement à l'entreprise, puis relance quelques jours après."
+    : ch.length ? `Les étudiants ont trouvé leur place via : ${esc(list(ch.map(lower1)))}.` : "Les étudiants conseillent souvent la candidature spontanée, avec une relance quelques jours après.";
+  const best = c.items.slice().sort((a, b) => verdict(b).score - verdict(a).score);
+  const vc = countBy(c.items, (x) => x.rating);
+  const top = [...vc].sort((a, b) => b[1] - a[1])[0][0];
+  const related = companies.filter((o) => o.slug !== c.slug && (o.countries.some((k) => c.countries.includes(k)) || o.domains.some((d) => c.domains.includes(d)))).slice(0, 6);
+  const FAQ = companyFaq(c);
+  const cr = [["/", "Accueil"], ["/entreprises", "Entreprises"], [`/entreprises/${c.slug}`, c.name]];
+  const facts = [
+    ["Verdict le plus fréquent", `${VERDICTS[top].label}${n > 1 ? ` (${vc.get(top)} sur ${n})` : ""}`],
+    ["Gratification", [...new Set(c.items.map((x) => x.pay).filter(Boolean))].join(" · ") || "Non précisée"],
+    ["Durée", [...new Set(c.items.map((x) => x.duration).filter(Boolean))].join(" · ") || "Non précisée"],
+    ["Type", c.types.join(" · ")],
+  ];
+  const body = `
+<section class="pagehead"><div class="wrap cohead">
+  ${crumbs(cr)}
+  <div class="cohead__grid">
+    <div class="cohead__id">${logo(c.name, "l")}
+      <div><h1 class="h1">${esc(c.name)}</h1>
+      <p class="cohead__sub">Avis ${deNoun(noun)} · ${plural(n, "témoignage", "témoignages")} · ${esc(c.places.join(" ; "))}</p></div></div>
+    <div class="cohead__stamp">${stamp(top, c.slug, "l")}</div>
+  </div>
+  <div class="brief"><p class="lbl">En bref</p><p>${companySummary(c)}</p></div>
+  <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+</div></section>
+
+<section class="section section--tight"><div class="wrap cobody">
+  <div class="cobody__main">
+    <h2 class="h2 h2--s">${n > 1 ? `Les ${n} témoignages` : "Le témoignage"}</h2>
+    <div class="tickets tickets--one">${best.map((x) => ticket(x, { full: true, link: false, h: 3 })).join("")}</div>
+  </div>
+  <aside class="cobody__side" aria-label="Postuler chez ${esc(c.name)}">
+    <div class="card">
+      <h2 class="h3">Postuler chez ${esc(c.name)}</h2>
+      ${links.length ? `<ul class="golinks">${links.map(([u, t]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener nofollow"><span><b>${t}</b><small>${esc(host(u))}</small></span><span aria-hidden="true">↗</span></a></li>`).join("")}</ul>` : ""}
+      <p>${how}</p>
+    </div>
+    ${c.offers.length ? `<div class="card"><h2 class="h3">Offres en cours</h2><ul class="golinks">${c.offers.map((o) => `<li><a href="${esc(o.url)}" target="_blank" rel="noopener nofollow"><span><b>${esc(o.title)}</b><small>${esc([o.city, o.country].filter(Boolean).join(", "))} · ${frDate(o.posted_at)}</small></span><span aria-hidden="true">↗</span></a></li>`).join("")}</ul></div>` : ""}
+    <div class="card card--signal">
+      <h2 class="h3">Tu es passé par ${esc(c.name)} ?</h2>
+      <p>Ajoute ton témoignage : chaque avis rend la fiche plus juste.</p>
+      <a class="btn btn--ink btn--block" href="/partager?entreprise=${encodeURIComponent(c.name)}">Ajouter mon témoignage</a>
+    </div>
+    ${share(`/entreprises/${c.slug}`, `Les avis de stage chez ${c.name} :`)}
+  </aside>
+</div></section>
+
+${faq(FAQ, { title: `Questions sur ${theNoun(noun)} chez ${esc(c.name)}` })}
+
+${related.length ? `<section class="section section--white" aria-labelledby="rel-h"><div class="wrap">
+  <div class="shead"><h2 class="h2 h2--s" id="rel-h">Entreprises proches</h2><a class="tlink" href="/entreprises">Tout l'annuaire</a></div>
+  <ul class="corows">${related.map((o) => companyRow(o)).join("")}</ul></div></section>` : ""}
+
+<div class="sheet" data-report-sheet hidden>
+  <form class="sheet__in card" data-report-form>
+    <h2 class="h3">Signaler ce témoignage</h2>
+    <label class="field"><span>Pourquoi ?</span><select name="reason"><option>Information fausse</option><option>Donnée personnelle visible</option><option>Contenu offensant</option><option>Doublon</option><option>Autre</option></select></label>
+    <label class="field"><span>Précision (facultatif)</span><input name="more" maxlength="300"></label>
+    <div class="sheet__acts"><button class="btn btn--ghost" type="button" data-report-close>Annuler</button><button class="btn btn--ink" type="submit">Envoyer le signalement</button></div>
+  </form>
+</div>`;
+
+  const rating = {
+    "@context": "https://schema.org",
+    "@type": "EmployerAggregateRating",
+    itemReviewed: { "@type": "Organization", name: c.name, ...(s.site && !/linkedin/.test(s.site) ? { sameAs: s.site } : {}) },
+    ratingValue: Math.round(c.score * 10) / 10,
+    bestRating: 4,
+    worstRating: 1,
+    ratingCount: n,
+  };
+  return {
+    path: `/entreprises/${c.slug}`,
+    html: page({
+      path: `/entreprises/${c.slug}`,
+      title: `Stage chez ${c.name} : avis d'étudiants | Internport`,
+      description: `Avis ${deNoun(noun)} chez ${c.name} : ${plural(n, "témoignage", "témoignages")} d'étudiants (${c.places.map((p) => p.split(",")[0]).join(", ")}). Verdict, gratification, missions, recrutement et conseils pour postuler.`,
+      body,
+      jsonld: [crumbsLd(cr), rating, faqLd(FAQ)],
+      ogImage: `/assets/og/entreprise-${c.slug}.png`,
+      scripts: ["/assets/js/company.mjs"],
+      type: "article",
+    }),
+  };
+}
+
+/* ============================================================
+   DESTINATIONS
+   ============================================================ */
+const ZONE_NOTES = {
+  fr: [
+    ["Convention de stage", "Obligatoire pour tout stage : elle est signée par ton école, l'entreprise et toi avant le début du stage."],
+    ["Gratification", "Obligatoire au-delà de deux mois de stage (plus de 308 heures). En 2026, le minimum légal est de 4,50 € par heure, soit environ 680 € pour un mois complet à 35 heures par semaine. <a href=\"/guides/gratification-de-stage\">Tout comprendre sur la gratification</a>."],
+  ],
+  ue: [
+    ["Visa", "Aucun visa ni permis de travail pour un citoyen de l'Union européenne. Au-delà de trois mois, certains pays demandent de t'enregistrer auprès de la commune."],
+    ["Santé", "Demande ta carte européenne d'assurance maladie (CEAM) à ta caisse avant de partir, et vérifie que ta convention couvre ta responsabilité civile à l'étranger."],
+    ["Gratification", "Le minimum français ne s'applique pas : elle dépend du pays et de l'entreprise. Regarde ce que déclarent les étudiants ci-dessus."],
+  ],
+  uk: [
+    ["Visa", "Depuis le Brexit, un stage au Royaume-Uni demande en général un visa (Temporary Worker, Government Authorised Exchange) obtenu via un organisme sponsor agréé. Anticipe plusieurs semaines."],
+  ],
+  us: [
+    ["Visa", "Un stage aux États-Unis passe en général par un visa J-1 « Intern », délivré via un organisme sponsor agréé par le Département d'État, avec des frais et un entretien au consulat. Compte plusieurs semaines de démarches."],
+    ["Gratification", "Pas de minimum français : elle dépend de l'entreprise. Prévois le coût de la vie, souvent élevé dans les grandes villes."],
+  ],
+  ca: [
+    ["Visa", "Pour un stage obligatoire dans ton cursus, le programme Expérience internationale Canada propose la catégorie « Stage coop (international) », avec un permis de travail dédié. Les places sont limitées : anticipe."],
+  ],
+  th: [
+    ["Visa", "Un stage en Thaïlande demande un visa adapté (non-immigrant) et, selon les cas, un permis de travail. Les règles évoluent : vérifie auprès de l'ambassade de Thaïlande avant de signer ta convention."],
+    ["Gratification", "Pas de minimum français : de nombreux stages y sont peu ou pas payés. Calcule ton budget logement et vie courante avant de dire oui."],
+  ],
+  monde: [
+    ["Visa", "Renseigne-toi auprès de l'ambassade du pays sur le visa adapté à un stage avant de signer ta convention : un visa touriste ne suffit généralement pas pour travailler."],
+  ],
+};
+const ALWAYS_ABROAD = [
+  ["Convention de stage", "Elle reste obligatoire à l'étranger : signée par ton école, l'entreprise et toi. Fais-la valider tôt, certaines écoles demandent plusieurs semaines."],
+  ["Avant de partir", "Inscris-toi sur Ariane, le service du ministère des Affaires étrangères qui permet d'être contacté en cas de crise, et lis la fiche pays de France Diplomatie."],
+];
+
+export function destinationsIndex(D) {
+  const { countries, stats } = D;
+  const cr = [["/", "Accueil"], ["/destinations", "Destinations"]];
+  const ab = countries.filter((c) => c.slug !== "france");
+  const fr = countries.find((c) => c.slug === "france");
+  const body = `
+<section class="pagehead"><div class="wrap">
+  ${crumbs(cr)}
+  <h1 class="h1">Stage à l'étranger et en France : les destinations</h1>
+  <p class="lead">${stats.countries} pays racontés par ${stats.n} étudiants. Choisis une destination pour lire les témoignages, voir les entreprises et préparer ton départ : visa, convention, logement.</p>
+</div></section>
+<section class="section section--tight"><div class="wrap">
+  <h2 class="h2 h2--s">À l'étranger</h2>
+  <div class="dests dests--index">${ab.map((c) => destCard(c)).join("")}</div>
+  ${fr ? `<h2 class="h2 h2--s" style="margin-top:var(--s-7)">En France</h2><div class="dests dests--index">${destCard(fr)}</div>` : ""}
+</div></section>`;
+  return {
+    path: "/destinations",
+    html: page({
+      path: "/destinations",
+      title: `Stage à l'étranger : ${stats.countries} destinations | Internport`,
+      description: `Thaïlande, Pays-Bas, Malte, Irlande, Canada, États-Unis… Les témoignages de stage par pays, avec l'essentiel pour partir : visa, convention, logement.`,
+      body,
+      jsonld: [crumbsLd(cr)],
+    }),
+  };
+}
+
+export function destinationPage(D, ct) {
+  const { companies, countries } = D;
+  const n = ct.items.length;
+  const inC = inCountry(ct.name);
+  const paid = ct.items.filter(isPaid).length;
+  const chans = [...countBy(ct.items, (x) => x.channel)].sort((a, b) => b[1] - a[1]);
+  const cos = companies.filter((c) => ct.companies.includes(c.slug));
+  const cr = [["/", "Accueil"], ["/destinations", "Destinations"], [`/destinations/${ct.slug}`, ct.name]];
+  const notes = ct.slug === "france" ? ZONE_NOTES.fr : [...(ZONE_NOTES[ct.meta.zone] || ZONE_NOTES.monde), ...ALWAYS_ABROAD];
+  const lifeTips = ct.items.filter((x) => x.details && (x.details.housing || x.details.visa || x.details.settle_tip));
+  const payList = [...countBy(ct.items, (x) => x.pay)].sort((a, b) => b[1] - a[1]).map(([k, v]) => (n > 1 ? `${lower1(k)} (${v})` : lower1(k)));
+  const summary = `${plural(n, "étudiant raconte", "étudiants racontent")} ${n > 1 ? "leur" : "son"} expérience ${inC} sur Internport, chez ${plural(cos.length, "entreprise", "entreprises")}${ct.cities.length ? ` (${esc(list(ct.cities))})` : ""}.${payList.length ? ` Gratification déclarée : ${esc(list(payList))}.` : ""}${chans.length ? ` Canal le plus cité pour trouver sa place : ${esc(lower1(chans[0][0]))}.` : ""}`;
+  const others = countries.filter((c) => c.slug !== ct.slug).slice(0, 6);
+  const FAQ = [
+    [`Comment trouver un stage ${inC} ?`, `${chans.length ? `D'après ${plural(n, "témoignage", "témoignages")} : ${esc(list(chans.map(([k, v]) => `${lower1(k)} (${v})`)))}.` : ""} ${ct.items.filter((x) => clean(x.advice)).slice(0, 2).map((x) => `Conseil de ${esc(author(x))} : « ${esc(x.advice)} »`).join(" ")}`.trim()],
+    [`Un stage ${inC} est-il payé ?`, `Sur ${plural(n, "témoignage", "témoignages")}, ${paid} ${paid > 1 ? "déclarent" : "déclare"} une gratification. Détail : ${esc(list([...countBy(ct.items, (x) => x.pay)].map(([k, v]) => `${lower1(k)} (${v})`)))}.`],
+    ...(ct.slug !== "france" ? [[`Faut-il un visa pour un stage ${inC} ?`, (ZONE_NOTES[ct.meta.zone] || ZONE_NOTES.monde).find((z) => z[0] === "Visa")?.[1] || ""]] : []),
+  ].filter((q) => q[1]);
+  const heroKey = ct.meta.photo;
+  const body = `
+<section class="dhero${heroKey ? "" : " dhero--plain"}">
+  ${heroKey ? `<div class="dhero__img">${photo(heroKey, { eager: true, sizes: "100vw" })}</div>` : ""}
+  <div class="wrap dhero__in">
+    ${crumbs(cr)}
+    <p class="dhero__iso mono">${esc(ct.meta.iso)}</p>
+    <h1 class="display display--s">Stage ${esc(inC)}</h1>
+    <p class="dhero__sub">${plural(n, "témoignage", "témoignages")} · ${plural(cos.length, "entreprise", "entreprises")}${ct.cities.length ? ` · ${esc(ct.cities.slice(0, 4).join(", "))}` : ""}</p>
+  </div>
+</section>
+<section class="section section--tight"><div class="wrap">
+  <div class="brief"><p class="lbl">En bref</p><p>${summary}</p></div>
+  <div class="dgrid">
+    <div>
+      <h2 class="h2 h2--s">Ce qu'ils en racontent</h2>
+      ${tickets(ct.items)}
+    </div>
+    <aside class="dside">
+      <div class="card"><h2 class="h3">Les entreprises</h2><ul class="corows corows--side">${cos.map((c) => companyRow(c)).join("")}</ul></div>
+      <div class="card"><h2 class="h3">Gratification déclarée</h2>${bars(PAY.map((p) => [p, ct.items.filter((x) => x.pay === p).length]).filter((e) => e[1]), n)}</div>
+    </aside>
+  </div>
+</div></section>
+<section class="section section--white" aria-labelledby="go-h"><div class="wrap">
+  <div class="shead"><h2 class="h2" id="go-h">${ct.slug === "france" ? "Le cadre d'un stage en France" : `Partir en stage ${esc(inC)} : l'essentiel`}</h2>
+  <p>Les règles générales à connaître avant de signer. Elles évoluent : vérifie toujours sur les sites officiels.</p></div>
+  <div class="notes">${notes.map(([t, d]) => `<div class="note"><h3 class="h3">${t}</h3><p>${d}</p></div>`).join("")}</div>
+  ${ct.meta.diplo ? `<p class="official">Sources officielles : <a href="https://www.diplomatie.gouv.fr/fr/information-par-pays/${ct.meta.diplo}/" target="_blank" rel="noopener">fiche ${esc(ct.name.split(" / ")[0])} de France Diplomatie</a> · <a href="https://pastel.diplomatie.gouv.fr/fildariane/" target="_blank" rel="noopener">inscription Ariane</a></p>` : ct.slug === "france" ? `<p class="official">Source officielle : <a href="https://entreprendre.service-public.gouv.fr/vosdroits/F32131" target="_blank" rel="noopener">gratification minimale d'un stagiaire, Service-Public</a></p>` : ""}
+  ${lifeTips.length ? `<div class="life">${lifeTips.map((x) => `<blockquote class="lifeq"><p>${esc([x.details.housing && `Logement : ${x.details.housing}${x.details.rent ? ` (${x.details.rent})` : ""}.`, x.details.visa && `Démarches : ${x.details.visa}`, x.details.settle_tip].filter(Boolean).join(" "))}</p><footer>${esc(author(x))}, ${esc(x.company)}</footer></blockquote>`).join("")}</div>` : ""}
+</div></section>
+${ct.offers.length ? `<section class="section" aria-labelledby="doff-h"><div class="wrap">
+  <div class="shead"><h2 class="h2 h2--s" id="doff-h">Offres de stage ${esc(inC)}</h2><a class="tlink" href="/offres">Toutes les offres</a></div>
+  <div class="offers">${ct.offers.slice(0, 6).map((o) => offerRow(o, D.X)).join("")}</div></div></section>` : ""}
+${faq(FAQ, { title: `Questions sur le stage ${esc(inC)}` })}
+<section class="section section--white" aria-labelledby="other-h"><div class="wrap">
+  <div class="shead"><h2 class="h2 h2--s" id="other-h">Autres destinations</h2><a class="tlink" href="/destinations">Toutes les destinations</a></div>
+  <div class="dests">${others.map((c) => destCard(c)).join("")}</div>
+</div></section>`;
+  return {
+    path: `/destinations/${ct.slug}`,
+    html: page({
+      path: `/destinations/${ct.slug}`,
+      title: `Stage ${inC} : témoignages d'étudiants | Internport`,
+      description: `${plural(n, "témoignage", "témoignages")} de stage ${inC} : entreprises, gratification, recrutement et l'essentiel pour partir (visa, convention, logement).`,
+      body,
+      jsonld: [crumbsLd(cr), faqLd(FAQ), { "@context": "https://schema.org", "@type": "CollectionPage", name: `Stage ${inC}`, url: abs(`/destinations/${ct.slug}`), about: { "@type": "Country", name: ct.name }, mainEntity: { "@type": "ItemList", itemListElement: cos.map((c, i) => ({ "@type": "ListItem", position: i + 1, url: abs(`/entreprises/${c.slug}`), name: c.name })) } }],
+      ogImage: `/assets/og/destination-${ct.slug}.png`,
+      preload: heroKey ? `<link rel="preload" as="image" href="/assets/img/photos/${heroKey}-1800.webp" imagesrcset="/assets/img/photos/${heroKey}-640.webp 640w, /assets/img/photos/${heroKey}-1200.webp 1200w, /assets/img/photos/${heroKey}-1800.webp 1800w" imagesizes="100vw">` : "",
+      bodyClass: heroKey ? "has-dhero" : "",
+    }),
+  };
+}
+
+/* ============================================================
+   ÉCOLES
+   ============================================================ */
+export function schoolsIndex(D) {
+  const { schools, X } = D;
+  const cr = [["/", "Accueil"], ["/ecoles", "Écoles"]];
+  const others = X.filter((x) => !schoolOf(x)).length;
+  const body = `
+<section class="pagehead"><div class="wrap">
+  ${crumbs(cr)}
+  <h1 class="h1">Les stages des étudiants, école par école</h1>
+  <p class="lead">Où partent les étudiants de ton école, dans quelles entreprises, et ce qu'ils en pensent. Internport est indépendant des écoles citées.</p>
+</div></section>
+<section class="section section--tight"><div class="wrap">
+  <ul class="schoollist schoollist--big">${schools.map((s) => `<li><a href="/ecoles/${s.slug}"><span>${esc(s.name)}<small>${esc(list(s.countries))}</small></span><b class="mono">${s.items.length}</b></a></li>`).join("")}${others ? `<li class="schoollist__other"><span>Autres écoles<small>Écoles non précisées par les étudiants</small></span><b class="mono">${others}</b></li>` : ""}</ul>
+  <div class="card card--signal invite"><div><h2 class="h3">Ton école n'est pas dans la liste ?</h2><p>Il suffit d'un premier témoignage pour qu'elle apparaisse. Partage le tien, puis fais tourner le lien à ta promo.</p></div>
+  <a class="btn btn--ink" href="/partager">Partager mon stage</a></div>
+</div></section>`;
+  return { path: "/ecoles", html: page({ path: "/ecoles", title: "Stages par école : où partent les étudiants | Internport", description: "Les stages des étudiants classés par école : destinations, entreprises, gratification et avis. Toutes écoles, indépendant des établissements.", body, jsonld: [crumbsLd(cr)] }) };
+}
+
+export function schoolPage(D, s) {
+  const { companies } = D;
+  const n = s.items.length;
+  const cr = [["/", "Accueil"], ["/ecoles", "Écoles"], [`/ecoles/${s.slug}`, s.name]];
+  const ab = s.items.filter(abroad).length;
+  const cos = companies.filter((c) => s.companies.includes(c.slug));
+  const summary = `${plural(n, "étudiant", "étudiants")} de ${esc(s.name)} ${n > 1 ? "ont" : "a"} raconté ${n > 1 ? "leur" : "son"} stage sur Internport, dans ${plural(cos.length, "entreprise", "entreprises")} et ${plural(s.countries.length, "pays", "pays")} (${esc(list(s.countries))}). ${ab} ${ab > 1 ? "se sont passés" : "s'est passé"} à l'étranger.`;
+  const body = `
+<section class="pagehead"><div class="wrap">
+  ${crumbs(cr)}
+  <h1 class="h1">Les stages des étudiants de ${esc(s.name)}</h1>
+  <div class="brief"><p class="lbl">En bref</p><p>${summary}</p></div>
+</div></section>
+<section class="section section--tight"><div class="wrap">
+  <h2 class="h2 h2--s">Leurs témoignages</h2>
+  ${tickets(s.items)}
+  <p class="disclaimer">Internport est indépendant de ${esc(s.name)}. Les témoignages sont les avis personnels de leurs auteurs.</p>
+</div></section>`;
+  return { path: `/ecoles/${s.slug}`, html: page({ path: `/ecoles/${s.slug}`, title: `Stages des étudiants de ${s.name} | Internport`, description: summary.replace(/&#39;/g, "'").slice(0, 155), body, jsonld: [crumbsLd(cr)] }) };
+}
+
+/* ============================================================
+   OFFRES
+   ============================================================ */
+export function offersPage(D) {
+  const { offers, X, stats } = D;
+  const cr = [["/", "Accueil"], ["/offres", "Offres de stage"]];
+  const doms = [...new Set(offers.map((o) => o.domain).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
+  const last = offers.reduce((m, o) => (o.checked_at && o.checked_at > m ? o.checked_at : m), "");
+  const relance = X.filter((x) => /relanc|rappel|appel|telephon/.test(norm([x.advice, x.recruitment].join(" ")))).length;
+  const body = `
+<section class="pagehead pagehead--tight"><div class="wrap">
+  ${crumbs(cr)}
+  <h1 class="h1">Offres de stage du moment</h1>
+  <p class="lead">${offers.length} offres repérées au Pays basque, en Nouvelle-Aquitaine et à l'étranger${last ? `, vérifiées le ${frDate(last)}` : ""}. Sous chaque offre, les conseils des étudiants qui sont passés par la même entreprise ou le même métier.</p>
+</div></section>
+<section class="section section--tight" data-offers><div class="wrap ogrid">
+  <div>
+    <div class="ofilters">
+      <div class="zones" role="group" aria-label="Zone"><button class="chip chip--btn" type="button" data-zone="" aria-pressed="true">Toutes <b>${offers.length}</b></button>${ZONES.map((z) => `<button class="chip chip--btn" type="button" data-zone="${esc(z)}" aria-pressed="false">${esc(z)} <b>${offers.filter((o) => o.zone === z).length}</b></button>`).join("")}</div>
+      <div class="ofilters__row">
+        <label class="search__f"><span class="lbl">Chercher</span><input type="search" data-oq placeholder="Poste, entreprise, ville" autocomplete="off"></label>
+        <label class="sortsel"><span class="lbl">Domaine</span><select data-odom><option value="">Tous les domaines</option>${doms.map((d) => `<option>${esc(d)}</option>`).join("")}</select></label>
+      </div>
+    </div>
+    <p class="count" data-ocount aria-live="polite">${offers.length} offres</p>
+    <div class="offers" data-olist>${offers.map((o) => offerRow(o, X)).join("")}</div>
+    <button class="btn btn--ghost btn--block" type="button" data-omore hidden>Voir plus d'offres</button>
+  </div>
+  <aside class="oside">
+    <div class="card"><p class="lbl">Avant de postuler</p>
+      <h2 class="h3">${stats.pct(stats.spontaneous)} % des places décrochées sans offre</h2>
+      <p>Sur ${stats.n} témoignages, ${stats.spontaneous} sont passés par une candidature spontanée. Postule aux offres, mais écris aussi aux entreprises qui te plaisent. <a href="/guides/candidature-spontanee">La méthode</a>.</p></div>
+    <div class="card"><h2 class="h3">La relance paie</h2><p>${plural(relance, "étudiant parle", "étudiants parlent")} de relance ou d'appel dans leur témoignage. Sans réponse après une semaine, relance par mail ou par téléphone.</p></div>
+    <div class="card card--quiet"><p class="lbl">Les offres viennent de</p><p>Indeed, LinkedIn, Welcome to the Jungle et les sites carrières des entreprises. Internport ne gère pas les candidatures : le bouton « Voir l'offre » t'emmène sur le site d'origine.</p></div>
+  </aside>
+</div></section>`;
+  return {
+    path: "/offres",
+    html: page({
+      path: "/offres",
+      title: `Offres de stage : ${offers.length} offres avec l'avis des étudiants | Internport`,
+      description: `${offers.length} offres de stage au Pays basque, en Nouvelle-Aquitaine et à l'étranger, avec les conseils des étudiants passés par la même entreprise ou le même métier.`,
+      body,
+      jsonld: [crumbsLd(cr)],
+      scripts: ["/assets/js/offers.mjs"],
+    }),
+  };
+}
+
+/* ============================================================
+   PARTAGER (questionnaire)
+   ============================================================ */
+export function sharePage(D) {
+  const { companies, schools } = D;
+  const cr = [["/", "Accueil"], ["/partager", "Partager mon stage"]];
+  const opt = (arr, sel = "") => arr.map((v) => `<option${v === sel ? " selected" : ""}>${esc(v)}</option>`).join("");
+  const radios = (name, arr, req = false) => arr.map((v, i) => `<label class="pill"><input type="radio" name="${name}" value="${esc(v)}"${req && i === 0 ? " required" : ""}><span>${esc(v)}</span></label>`).join("");
+  const scale = (name, label) => `<fieldset class="scale"><legend>${label}</legend><div class="scale__row">${[1, 2, 3, 4, 5].map((i) => `<label><input type="radio" name="${name}" value="${i}"><span>${i}</span></label>`).join("")}</div><div class="scale__ends"><span>Faible</span><span>Excellent</span></div></fieldset>`;
+  const years = Array.from({ length: 12 }, (_, i) => String(2027 - i));
+  const schoolNames = [...new Set(["KEDGE Bayonne", "KEDGE Bordeaux", "KEDGE Marseille", "KEDGE Paris", "KEDGE Toulon", ...schools.map((s) => s.name)])];
+
+  const body = `
+<section class="pagehead pagehead--tight"><div class="wrap">
+  ${crumbs(cr)}
+</div></section>
+<section class="section section--flush"><div class="wrap sharegrid">
+  <aside class="sharegrid__side">
+    <h1 class="h1">Raconte ton stage</h1>
+    <p class="lead">Trois minutes pour éviter une galère à quelqu'un. L'essentiel tient en une minute, le reste est facultatif mais précieux.</p>
+    <div class="sharegrid__img">${photo("cafe-recit", { sizes: "(min-width: 1000px) 360px, 100vw" })}</div>
+    <ul class="reassure">
+      <li><b>Anonyme si tu veux.</b> Seul le prénom que tu choisis s'affiche.</li>
+      <li><b>Relu avant publication.</b> On retire tout nom ou coordonnée de personne.</li>
+      <li><b>Brouillon automatique.</b> Tu peux fermer la page et reprendre plus tard sur ce navigateur.</li>
+    </ul>
+  </aside>
+  <div class="sharegrid__form">
+    <noscript><p class="card">Le questionnaire a besoin de JavaScript pour envoyer ton témoignage. Active-le, puis recharge la page.</p></noscript>
+    <form class="sform card" data-share novalidate>
+      <div class="sform__top">
+        <p class="sform__step mono" data-steplabel>Étape 1 sur 5 · Le stage</p>
+        <div class="progress" aria-hidden="true"><i data-progress></i></div>
+        <p class="sform__save" data-saved aria-live="polite"></p>
+      </div>
+      <input class="hp" type="text" name="website2" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <fieldset class="step" data-step="1" data-title="Le stage">
+        <legend class="sr">Le stage</legend>
+        <label class="field"><span>Entreprise <i>obligatoire</i></span><input name="company" required maxlength="120" placeholder="Ex. Crédit Agricole" list="dl-co" autocomplete="organization"></label>
+        <datalist id="dl-co">${companies.map((c) => `<option value="${esc(c.name)}">`).join("")}</datalist>
+        <div class="two">
+          <label class="field"><span>Ville</span><input name="city" maxlength="120" placeholder="Ex. Bangkok" autocomplete="off"></label>
+          <label class="field"><span>Pays <i>obligatoire</i></span><input name="country" required maxlength="80" value="France" list="dl-pays" autocomplete="off"></label>
+        </div>
+        <datalist id="dl-pays">${COUNTRY_NAMES.map((p) => `<option value="${esc(p)}">`).join("")}</datalist>
+        <fieldset class="field"><legend>Type <i>obligatoire</i></legend><div class="pills">${radios("type", TYPES, true)}</div></fieldset>
+        <label class="field"><span>Ton poste <i>obligatoire</i></span><input name="role" required maxlength="160" placeholder="Ex. Assistant marketing"></label>
+        <div class="two">
+          <label class="field"><span>Durée</span><select name="duration"><option value="">Choisir</option>${opt(DURATIONS)}</select></label>
+          <label class="field"><span>Année du début</span><select name="year"><option value="">Choisir</option>${opt(years)}</select></label>
+        </div>
+        <label class="field"><span>Site de l'entreprise ou page carrières</span><input name="contact" maxlength="200" placeholder="Ex. jobs.entreprise.com" inputmode="url"><small>Sert à afficher le logo et le lien pour postuler. Pas d'email personnel.</small></label>
+      </fieldset>
+
+      <fieldset class="step" data-step="2" data-title="Ton verdict" hidden>
+        <legend class="sr">Ton verdict</legend>
+        <fieldset class="field"><legend>Ton avis global <i>obligatoire</i></legend>
+          <div class="verdicts">${Object.entries(VERDICTS).map(([k, v], i) => `<label class="verdict verdict--${k}"><input type="radio" name="rating" value="${k}"${i === 0 ? " required" : ""}><span class="verdict__s">${v.label}</span></label>`).join("")}</div></fieldset>
+        <div class="scales">${scale("mentoring", "Encadrement, tuteur")}${scale("learning", "Ce que tu as appris")}${scale("ambiance", "Ambiance")}</div>
+        <fieldset class="field"><legend>Le recommanderais-tu à un ami ?</legend><div class="pills">${radios("recommend", ["Oui, sans hésiter", "Oui, avec des réserves", "Non"])}</div></fieldset>
+        <div class="two">
+          <label class="field"><span>Gratification par mois</span><select name="pay"><option value="">Je préfère ne pas dire</option>${opt(PAY)}</select></label>
+          <label class="field"><span>Heures par semaine</span><select name="hours"><option value="">Choisir</option>${opt(["Moins de 35 h", "35 h", "36 à 40 h", "Plus de 40 h"])}</select></label>
+        </div>
+        <fieldset class="field"><legend>Avantages</legend><div class="pills">${["Logement fourni ou aidé", "Repas ou tickets resto", "Transport pris en charge", "Prime ou bonus", "Télétravail possible"].map((v) => `<label class="pill"><input type="checkbox" name="perks" value="${esc(v)}"><span>${esc(v)}</span></label>`).join("")}</div></fieldset>
+        <label class="field"><span>Langue de travail</span><input name="language" maxlength="60" list="dl-lang" placeholder="Ex. Anglais"></label>
+        <datalist id="dl-lang">${["Français", "Anglais", "Espagnol", "Allemand", "Italien", "Néerlandais", "Portugais", "Luxembourgeois", "Thaï"].map((l) => `<option value="${l}">`).join("")}</datalist>
+      </fieldset>
+
+      <fieldset class="step" data-step="3" data-title="Ton récit" hidden>
+        <legend class="sr">Ton récit</legend>
+        <label class="field"><span>Tes missions</span><textarea name="missions" maxlength="800" rows="3" placeholder="Ce que tu faisais vraiment au quotidien"></textarea></label>
+        <div class="two">
+          <label class="field"><span>Comment tu l'as trouvé</span><select name="channel"><option value="">Choisir</option>${opt(CHANNELS)}</select></label>
+          <label class="field"><span>Délai de réponse</span><select name="response_time"><option value="">Choisir</option>${opt(["Moins d'une semaine", "1 à 2 semaines", "3 à 4 semaines", "Plus d'un mois"])}</select></label>
+        </div>
+        <label class="field"><span>Le recrutement</span><textarea name="recruitment" maxlength="800" rows="3" placeholder="Étapes, entretiens, questions posées"></textarea></label>
+        <div class="two">
+          <label class="field"><span>Ce qui était bien</span><textarea name="pros" maxlength="500" rows="3"></textarea></label>
+          <label class="field"><span>Ce qui l'était moins</span><textarea name="cons" maxlength="500" rows="3"></textarea></label>
+        </div>
+        <label class="field"><span>Ton conseil pour décrocher ce poste</span><textarea name="advice" maxlength="600" rows="2" placeholder="Une phrase suffit"></textarea></label>
+        <label class="field"><span>Embauche ou prolongation proposée ?</span><select name="offer"><option value="">Je préfère ne pas dire</option><option>Oui</option><option>Non</option></select></label>
+      </fieldset>
+
+      <fieldset class="step" data-step="4" data-title="Vivre sur place" hidden>
+        <legend class="sr">Vivre sur place</legend>
+        <p class="step__intro">Pour ceux qui partiront après toi, la vie sur place compte autant que le stage.</p>
+        <div class="two">
+          <label class="field"><span>Ton logement</span><select name="housing"><option value="">Choisir</option>${opt(["Fourni par l'entreprise", "Colocation", "Studio ou appartement seul", "Résidence étudiante", "Famille d'accueil", "Autre"])}</select></label>
+          <label class="field"><span>Loyer par mois</span><select name="rent"><option value="">Choisir</option>${opt(["Gratuit", "Moins de 300 €", "300 à 500 €", "500 à 800 €", "800 à 1 200 €", "Plus de 1 200 €"])}</select></label>
+        </div>
+        <label class="field"><span>Budget total par mois, loyer compris</span><select name="budget"><option value="">Choisir</option>${opt(["Moins de 600 €", "600 à 1 000 €", "1 000 à 1 500 €", "1 500 à 2 000 €", "Plus de 2 000 €"])}</select></label>
+        <label class="field"><span>Visa, permis, démarches</span><textarea name="visa" maxlength="500" rows="2" placeholder="Ex. Visa J-1 via un organisme sponsor, 6 semaines de démarches"></textarea></label>
+        <label class="field"><span>Ton conseil pour s'installer</span><textarea name="settle_tip" maxlength="500" rows="2" placeholder="Quartier, logement, banque, transport…"></textarea></label>
+      </fieldset>
+
+      <fieldset class="step" data-step="5" data-title="Toi" hidden>
+        <legend class="sr">Toi</legend>
+        <div class="two">
+          <label class="field"><span>Prénom affiché</span><input name="author_display" maxlength="40" placeholder="Vide = anonyme" autocomplete="given-name"></label>
+          <label class="field"><span>École</span><input name="school" maxlength="80" placeholder="Ex. KEDGE Bayonne" list="dl-ecole"></label>
+        </div>
+        <datalist id="dl-ecole">${schoolNames.map((s) => `<option value="${esc(s)}">`).join("")}</datalist>
+        <label class="field"><span>Niveau d'études pendant le stage</span><select name="level"><option value="">Choisir</option>${opt(["Bac+1", "Bac+2", "Bac+3", "Bac+4", "Bac+5 et plus"])}</select></label>
+        <label class="field"><span>Ton profil LinkedIn (facultatif)</span><input name="linkedin" maxlength="200" placeholder="linkedin.com/in/ton-profil" inputmode="url"></label>
+        <label class="check"><input type="checkbox" name="linkedin_ok"><span>J'accepte que les étudiants intéressés me contactent sur LinkedIn. Le lien apparaîtra sur mon témoignage.</span></label>
+        <label class="check check--req"><input type="checkbox" name="consent" required><span>Ce témoignage est sincère, il ne contient le nom ni les coordonnées de personne, et j'accepte qu'il soit publié après relecture. <a href="/confidentialite" target="_blank">Comment mes données sont utilisées</a></span></label>
+      </fieldset>
+
+      <p class="err" data-err role="alert"></p>
+      <div class="sform__acts">
+        <button class="btn btn--ghost" type="button" data-prev hidden>Retour</button>
+        <button class="linkbtn" type="button" data-skip hidden>Passer cette étape</button>
+        <button class="btn btn--ink" type="button" data-next>Continuer</button>
+        <button class="btn btn--signal" type="submit" data-send hidden>Envoyer mon témoignage</button>
+      </div>
+    </form>
+    <div class="done card" data-done hidden tabindex="-1">
+      <div class="done__stamp">${stamp("top", "merci", "l").replace("Incroyable", "Merci")}</div>
+      <h2 class="h2 h2--s">C'est envoyé, merci !</h2>
+      <p>Ton témoignage va être relu puis publié. Il aidera les prochains à choisir leur stage. Dernier coup de pouce : fais tourner le questionnaire à ta promo.</p>
+      ${share("/partager", "J'ai raconté mon stage sur Internport, raconte le tien, ça aide la promo suivante :")}
+      <a class="tlink" href="/experiences">Lire les autres témoignages</a>
+    </div>
+  </div>
+</div></section>`;
+  return {
+    path: "/partager",
+    html: page({
+      path: "/partager",
+      title: "Partage ton expérience de stage en 3 minutes | Internport",
+      description: "Raconte ton stage, ton alternance ou ton job étudiant : missions, gratification, recrutement, logement à l'étranger. Anonyme si tu veux, relu avant publication.",
+      body,
+      jsonld: [crumbsLd(cr)],
+      scripts: ["/assets/js/share.mjs"],
+      close: false,
+      bodyClass: "is-share",
+    }),
+  };
+}
+
+/* ============================================================
+   GUIDES
+   ============================================================ */
+export function guidesPages(D) {
+  const G = guides(D, { tickets, bars, photo, inCountry });
+  const cr0 = [["/", "Accueil"], ["/guides", "Guides"]];
+  const index = page({
+    path: "/guides",
+    title: "Guides pour trouver un stage | Internport",
+    description: "Stage à l'étranger, gratification, candidature spontanée : des guides pratiques nourris par les témoignages des étudiants.",
+    jsonld: [crumbsLd(cr0)],
+    body: `
+<section class="pagehead"><div class="wrap">
+  ${crumbs(cr0)}
+  <h1 class="h1">Les guides</h1>
+  <p class="lead">Des méthodes concrètes, appuyées sur ce que racontent les étudiants qui ont décroché leur place.</p>
+</div></section>
+<section class="section section--tight"><div class="wrap guidecards">
+  ${G.map((g) => `<a class="guidecard" href="/guides/${g.slug}"><span class="guidecard__img">${photo(g.photo, { sizes: "(min-width: 900px) 30vw, 100vw", alt: "" })}</span><span class="guidecard__t">${esc(g.h1)}</span><span class="guidecard__p">${esc(g.description)}</span></a>`).join("")}
+</div></section>`,
+  });
+  const pages = G.map((g) => {
+    const cr = [...cr0, [`/guides/${g.slug}`, g.short]];
+    return {
+      path: `/guides/${g.slug}`,
+      html: page({
+        path: `/guides/${g.slug}`,
+        title: g.title,
+        description: g.description,
+        type: "article",
+        ogImage: `/assets/og/guide-${g.slug}.png`,
+        jsonld: [crumbsLd(cr), { "@context": "https://schema.org", "@type": "Article", headline: g.h1, description: g.description, inLanguage: "fr-FR", datePublished: "2026-12-06", dateModified: (D.stats.lastUpdate || "2026-12-06").slice(0, 10), author: { "@id": abs("/") + "#org" }, publisher: { "@id": abs("/") + "#org" }, image: abs(`/assets/img/photos/${g.photo}-1200.webp`), mainEntityOfPage: abs(`/guides/${g.slug}`) }, g.faq.length ? faqLd(g.faq) : null],
+        body: `
+<article class="guide">
+  <header class="ghead"><div class="wrap ghead__grid">
+    <div>${crumbs(cr)}
+      <p class="kicker">Guide · mis à jour le ${frDate(D.stats.lastUpdate)}</p>
+      <h1 class="h1">${esc(g.h1)}</h1>
+      <p class="lead">${g.lead}</p></div>
+    <div class="ghead__img">${photo(g.photo, { eager: true, sizes: "(min-width: 900px) 420px, 100vw" })}</div>
+  </div></header>
+  <div class="wrap gbody">
+    <nav class="toc" aria-label="Sommaire"><p class="lbl">Sommaire</p><ol>${g.sections.map((s, i) => `<li><a href="#s${i + 1}">${esc(s[0])}</a></li>`).join("")}</ol></nav>
+    <div class="prose">
+      <div class="brief"><p class="lbl">En bref</p><p>${g.brief}</p></div>
+      ${g.sections.map((s, i) => `<section id="s${i + 1}"><h2>${esc(s[0])}</h2>${s[1]}</section>`).join("")}
+    </div>
+  </div>
+  ${g.after || ""}
+</article>
+${faq(g.faq)}`,
+      }),
+    };
+  });
+  return [{ path: "/guides", html: index }, ...pages];
+}
+
+/* ============================================================
+   À PROPOS, CONFIDENTIALITÉ, MENTIONS, 404
+   ============================================================ */
+export function aboutPage(D) {
+  const { stats } = D;
+  const cr = [["/", "Accueil"], ["/a-propos", "Notre histoire"]];
+  const F = SITE.founders || [];
+  const body = `
+<section class="pagehead"><div class="wrap about">
+  ${crumbs(cr)}
+  <div class="about__grid">
+    <div>
+      <h1 class="h1">Le carnet qu'on aurait voulu avoir</h1>
+      <p class="lead">Internport est né de deux étudiants de KEDGE qui ont fait six mois de stage à l'étranger, et qui ont trouvé ça vraiment dur.</p>
+      <div class="prose prose--flush">
+        <p>LinkedIn, Indeed, JobTeaser : on y trouve des offres, mais jamais la réponse aux vraies questions. Y a-t-il quelqu'un derrière l'annonce ? Le stage est-il formateur ou juste de la photocopie ? Combien c'est payé ? Comment les autres ont-ils été pris ? Et une fois sur place, où se loge-t-on ?</p>
+        <p>Les réponses existent : elles sont dans la tête des étudiants qui y sont passés. On a donc commencé par un questionnaire, puis par un site pour rassembler leurs récits. Chaque témoignage enrichit un annuaire des entreprises qui prennent vraiment des stagiaires.</p>
+        <p>On ne veut pas le faire que pour KEDGE : Internport est ouvert à toutes les écoles, gratuit et sans compte.</p>
+      </div>
+    </div>
+    <div class="about__img">${photo("equipe-table", { eager: true, sizes: "(min-width: 900px) 44vw, 100vw" })}</div>
+  </div>
+</div></section>
+${F.length ? `<section class="section section--white" aria-labelledby="team-h"><div class="wrap"><h2 class="h2" id="team-h">Les fondateurs</h2><ul class="team">${F.map((f) => `<li class="team__m">${f.photo ? `<img src="${esc(f.photo)}" alt="" width="320" height="400" loading="lazy">` : ""}<p class="team__n">${esc(f.name)}</p><p class="team__r">${esc(f.role || "")}</p>${f.line ? `<p class="team__l">${esc(f.line)}</p>` : ""}</li>`).join("")}</ul></div></section>` : ""}
+<section class="section ${F.length ? "" : "section--white"}" aria-labelledby="how-h"><div class="wrap">
+  <div class="shead"><h2 class="h2" id="how-h">Comment ça marche</h2></div>
+  <div class="notes">
+    <div class="note"><p class="mono note__n">01</p><h3 class="h3">Les étudiants racontent</h3><p>Un questionnaire de quelques minutes : l'entreprise, le poste, le verdict, la gratification, le recrutement, les conseils et, à l'étranger, la vie sur place.</p></div>
+    <div class="note"><p class="mono note__n">02</p><h3 class="h3">On relit chaque témoignage</h3><p>Avant publication, on retire les noms et coordonnées de personnes et on écarte les contenus faux, offensants ou en double. Un bouton « Signaler » reste sur chaque témoignage publié.</p></div>
+    <div class="note"><p class="mono note__n">03</p><h3 class="h3">L'annuaire grandit</h3><p>Chaque entreprise a sa fiche, chaque pays sa page, chaque école la sienne. Aujourd'hui : ${stats.n} témoignages, ${stats.companies} entreprises, ${stats.countries} pays.</p></div>
+  </div>
+</div></section>
+<section class="section ${F.length ? "section--white" : ""}" aria-labelledby="prin-h"><div class="wrap">
+  <div class="shead"><h2 class="h2" id="prin-h">Nos principes</h2></div>
+  <ul class="principles">
+    <li><b>Gratuit et sans compte.</b> Lire et partager ne coûte rien et ne demande aucune inscription.</li>
+    <li><b>Indépendant.</b> Ni les écoles ni les entreprises citées ne financent ou ne valident les témoignages.</li>
+    <li><b>Des faits, pas de notes inventées.</b> Chaque chiffre affiché vient des témoignages publiés.</li>
+    <li><b>Ta vie privée d'abord.</b> Prénom facultatif, aucun cookie publicitaire, aucune revente de données.</li>
+  </ul>
+</div></section>`;
+  return { path: "/a-propos", html: page({ path: "/a-propos", title: "Notre histoire : pourquoi Internport existe | Internport", description: "Deux étudiants de KEDGE, six mois de stage à l'étranger, et l'envie de rassembler les retours de stage de toutes les écoles dans un annuaire gratuit.", body, jsonld: [crumbsLd(cr), { ...ORG, foundingDate: "2026" }] }) };
+}
+
+export function privacyPage() {
+  const cr = [["/", "Accueil"], ["/confidentialite", "Confidentialité"]];
+  const contact = SITE.contactEmail ? `écris-nous à <a href="mailto:${esc(SITE.contactEmail)}">${esc(SITE.contactEmail)}</a>, ou ` : "";
+  const body = `
+<section class="pagehead"><div class="wrap">${crumbs(cr)}<h1 class="h1">Confidentialité</h1><p class="lead">Ce que nous collectons, pourquoi, et comment tu gardes la main.</p></div></section>
+<section class="section section--tight"><div class="wrap"><div class="prose">
+<h2>Ce que nous collectons</h2>
+<p>Quand tu partages un témoignage : les réponses du questionnaire (entreprise, ville, pays, poste, durée, avis, gratification, récit, conseils, vie sur place) et, seulement si tu les remplis, ton prénom affiché, ton école, ton niveau d'études et ton profil LinkedIn. Nous ne demandons ni nom de famille, ni email, ni téléphone.</p>
+<p>Quand tu lis le site : rien. Pas de compte, pas de cookie publicitaire, pas d'outil de mesure d'audience. Ton brouillon de questionnaire est enregistré uniquement dans ton navigateur, jusqu'à l'envoi.</p>
+<h2>Pourquoi</h2>
+<p>Pour publier ton témoignage après relecture, et l'agréger dans les fiches entreprise, destination et école. La base légale est ton consentement, donné en cochant la case au moment de l'envoi.</p>
+<h2>Qui y a accès</h2>
+<p>Les témoignages relus sont publics. Les données sont stockées chez Supabase (base de données) et le site est hébergé par Vercel. Nous ne vendons ni ne cédons aucune donnée.</p>
+<h2>Combien de temps</h2>
+<p>Tant que le témoignage est en ligne. Tu peux en demander le retrait à tout moment.</p>
+<h2>Tes droits</h2>
+<p>Tu peux accéder à tes données, les corriger ou les faire supprimer. Pour cela, ${contact}utilise le bouton « Signaler » sur ton témoignage avec le motif « Donnée personnelle visible » ou « Autre », en précisant ta demande : nous le traitons rapidement. Tu peux aussi saisir la CNIL (cnil.fr).</p>
+<h2>Les cartes et les liens</h2>
+<p>La carte des témoignages charge ses fonds de carte depuis les serveurs d'OpenStreetMap, qui reçoivent ton adresse IP comme tout serveur web. Les liens vers les offres et les sites des entreprises t'emmènent sur des sites tiers, avec leurs propres règles.</p>
+</div></div></section>`;
+  return { path: "/confidentialite", html: page({ path: "/confidentialite", title: "Confidentialité | Internport", description: "Les données collectées par Internport, pourquoi, combien de temps, et comment exercer tes droits.", body, jsonld: [crumbsLd(cr)], close: false }) };
+}
+
+export function legalPage() {
+  const cr = [["/", "Accueil"], ["/mentions-legales", "Mentions légales"]];
+  const body = `
+<section class="pagehead"><div class="wrap">${crumbs(cr)}<h1 class="h1">Mentions légales</h1></div></section>
+<section class="section section--tight"><div class="wrap"><div class="prose">
+<h2>Éditeur</h2>
+<p>${SITE.publisher ? esc(SITE.publisher) : "Internport, projet étudiant indépendant."}${SITE.contactEmail ? ` Contact : <a href="mailto:${esc(SITE.contactEmail)}">${esc(SITE.contactEmail)}</a>.` : ""}</p>
+<h2>Hébergement</h2>
+<p>Site : Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis. Base de données : Supabase Inc., San Francisco, États-Unis.</p>
+<h2>Contenus</h2>
+<p>Les témoignages sont rédigés par des étudiants et reflètent leur avis personnel. Ils sont relus avant publication. Internport est indépendant des écoles et des entreprises citées ; les logos restent la propriété de leurs entreprises et ne servent qu'à les identifier.</p>
+<h2>Photographies</h2>
+<ul>${Object.entries(PHOTOS).map(([k, p]) => `<li>${esc(p.alt)} : ${esc(p.by)}, Unsplash (licence Unsplash).</li>`).join("")}</ul>
+<p>Ces photos illustrent les destinations et la vie étudiante ; les personnes photographiées ne sont pas des contributeurs d'Internport.</p>
+<h2>Polices et carte</h2>
+<p>Newsreader, Schibsted Grotesk et IBM Plex Mono, sous licence SIL Open Font License. Carte : Leaflet, © les contributeurs OpenStreetMap.</p>
+</div></div></section>`;
+  return { path: "/mentions-legales", html: page({ path: "/mentions-legales", title: "Mentions légales | Internport", description: "Éditeur, hébergement, crédits photos et licences d'Internport, la plateforme de témoignages de stage écrits par des étudiants.", body, jsonld: [crumbsLd(cr)], close: false }) };
+}
+
+export function notFound(D) {
+  const body = `
+<section class="pagehead nf"><div class="wrap nf__in">
+  <div class="nf__ticket">${stamp("eviter", "404", "l").replace("À éviter", "Vol annulé")}</div>
+  <h1 class="h1">Cette page n'existe pas (ou plus).</h1>
+  <p class="lead">Le lien est peut-être ancien. Tu trouveras sûrement ce que tu cherches par ici :</p>
+  <p class="nf__links"><a class="btn btn--signal" href="/experiences">Lire les témoignages</a><a class="btn btn--ghost" href="/entreprises">Ouvrir l'annuaire</a></p>
+</div></section>`;
+  return { path: "/404", html: page({ path: "/404", title: "Page introuvable | Internport", description: "Cette page n'existe pas.", body, noindex: true, close: false }) };
+}

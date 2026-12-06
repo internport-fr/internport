@@ -1,0 +1,42 @@
+// Offres : données en direct, zones, domaines, recherche, pagination.
+import { offers, experiences } from "./api.mjs";
+import { offerRow, norm, domainOf } from "./shared.mjs";
+
+const root = document.querySelector("[data-offers]");
+const listEl = root.querySelector("[data-olist]");
+const countEl = root.querySelector("[data-ocount]");
+const more = root.querySelector("[data-omore]");
+const qEl = root.querySelector("[data-oq]");
+const domEl = root.querySelector("[data-odom]");
+const st = { zone: "", dom: "", q: "", n: 15 };
+let O = [], X = [];
+
+function match(o) {
+  if (st.zone && o.zone !== st.zone) return false;
+  if (st.dom && o.domain !== st.dom) return false;
+  if (st.q) { const hay = norm([o.title, o.company, o.domain, o.city, o.country, o.zone].join(" ")); if (!norm(st.q).split(/\s+/).every((w) => hay.includes(w))) return false; }
+  return true;
+}
+function render() {
+  const R = O.filter(match);
+  countEl.textContent = `${R.length} offre${R.length > 1 ? "s" : ""}`;
+  listEl.innerHTML = R.length ? R.slice(0, st.n).map((o) => offerRow(o, X, { now: Date.now() })).join("") : `<div class="empty card"><p><b>Aucune offre ne correspond.</b></p><p>Change de zone ou de domaine, ou efface ta recherche.</p></div>`;
+  more.hidden = R.length <= st.n;
+  more.textContent = `Voir plus d'offres (${Math.max(0, R.length - st.n)} restantes)`;
+}
+root.addEventListener("click", (e) => {
+  const z = e.target.closest("[data-zone]");
+  if (!z) return;
+  st.zone = z.dataset.zone; st.n = 15;
+  root.querySelectorAll("[data-zone]").forEach((b) => b.setAttribute("aria-pressed", String(b === z)));
+  render();
+});
+domEl.addEventListener("change", () => { st.dom = domEl.value; st.n = 15; render(); });
+let deb;
+qEl.addEventListener("input", () => { clearTimeout(deb); deb = setTimeout(() => { st.q = qEl.value.trim(); st.n = 15; render(); }, 140); });
+more.addEventListener("click", () => { st.n += 15; render(); });
+
+const [o, x] = await Promise.all([offers(), experiences()]);
+O = o.data.filter((v) => v && v.title);
+X = x.data.filter((v) => v.company).map((v) => ({ ...v, dom: domainOf(v) }));
+render();
