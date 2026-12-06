@@ -46,12 +46,23 @@ Exécuter `supabase/2026-12-06_questionnaire_v2.sql` dans le SQL Editor. Cela aj
 
 Présentations des entreprises et repères des villes : `src/data/context.mjs`.
 
+## Valider les avis et les photos (/admin)
+
+1. Lancer `supabase/2026-12-07_espace_validation.sql` dans Supabase (SQL Editor). Il contient aussi la colonne `details`.
+2. Créer vos comptes : Authentication > Users > Add user (mot de passe, « Auto Confirm User » coché).
+3. Ajouter vos emails dans la table `admins` (ligne prévue en bas du fichier SQL).
+4. Conseillé : Authentication > Sign In / Providers > désactiver « Allow new users to sign up », pour que personne d'autre ne crée de compte.
+5. Se connecter sur `/admin`. Onglets : À valider, Publiés, Refusés, Signalements, Réglages.
+
+Chaque avis envoyé arrive « à valider ». Sur sa carte : les photos (décocher celles à ne pas publier), toutes les réponses, les textes modifiables (retirer un nom, corriger une faute), puis « Publier » ou « Refuser ». Les photos validées sont copiées dans l'espace public `photos`, les autres sont supprimées.
+
 ## Garder les pages à jour
 
 Les fiches entreprise, pays et école sont générées au déploiement. Les listes (témoignages, offres, chiffres de l'accueil) se mettent à jour en direct. Pour que les nouvelles fiches apparaissent :
 
 - créer un *Deploy Hook* dans Vercel (Settings > Git > Deploy Hooks) ;
-- l'appeler chaque nuit (GitHub Actions planifiée, cron externe) ou après validation d'un témoignage (Supabase > Database Webhooks).
+- l'appeler chaque nuit (GitHub Actions planifiée, cron externe) ou après validation d'un témoignage (Supabase > Database Webhooks) ;
+- ou le coller dans /admin > Réglages : un bouton « Mettre le site à jour » apparaît.
 
 ## Réglages
 

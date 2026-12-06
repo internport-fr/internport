@@ -1,7 +1,7 @@
 // Toutes les pages du site. Chaque fonction renvoie { path, html } ou une liste.
 import {
   esc, norm, slug, plural, clean, frDate, verdict, VERDICTS, PAY, DURATIONS, TYPES, CHANNELS, COUNTRY_NAMES, scoreOf, fmtScore, labelFor, meter, reviewPath, keyFacts, shortPay, shortDur, SCORE_LABELS, ICON, countryMeta, place, host as hostOf,
-  ticket, logo, stamp, offerRow, SITES, host, isPaid, abroad, schoolOf, author, ZONES, LOGOS,
+  ticket, logo, stamp, offerRow, SITES, host, isPaid, abroad, schoolOf, author, ZONES, LOGOS, SUPA,
 } from "../public/assets/js/shared.mjs";
 import { page, photo, crumbs, crumbsLd, faq, faqLd, abs, GUIDE_CATS } from "./lib/html.mjs";
 import { SITE, PHOTOS } from "./config.mjs";
@@ -731,7 +731,8 @@ export function sharePage(D) {
   <div class="done card" data-done hidden tabindex="-1">
     <div class="done__stamp">${stamp(5, "merci", "l", "Merci")}</div>
     <h2 class="h2 h2--s">C'est envoyé, merci !</h2>
-    <p>Ton avis va être vérifié puis publié. Il aidera les prochains à choisir leur stage. Dernier coup de pouce : fais tourner le questionnaire à ta promo.</p>
+    <p>Ton avis va être vérifié puis publié, avec tes photos. Il aidera les prochains à choisir leur stage. Dernier coup de pouce : fais tourner le questionnaire à ta promo.</p>
+    <p class="qz__err" data-photo-note hidden></p>
     ${share("/partager", "J'ai partagé mon avis de stage sur Internport, partage le tien, ça aide la promo suivante :")}
     <a class="tlink" href="/experiences">Lire les autres avis</a>
   </div>
@@ -867,7 +868,8 @@ export function privacyPage() {
 <section class="pagehead"><div class="wrap">${crumbs(cr)}<h1 class="h1">Confidentialité</h1><p class="lead">Ce que nous collectons, pourquoi, et comment tu gardes la main.</p></div></section>
 <section class="section section--tight"><div class="wrap"><div class="prose">
 <h2>Ce que nous collectons</h2>
-<p>Quand tu partages un témoignage : les réponses du questionnaire (entreprise, ville, pays, poste, durée, avis, gratification, récit, conseils, vie sur place) et, seulement si tu les remplis, ton prénom affiché, ton école, ton niveau d'études et ton profil LinkedIn. Nous ne demandons ni nom de famille, ni email, ni téléphone.</p>
+<p>Quand tu partages un témoignage : les réponses du questionnaire (entreprise, ville, pays, poste, durée, note, gratification, récit, conseils, vie sur place) et, seulement si tu les ajoutes, ton prénom affiché, ta photo de profil, tes photos de stage, ton école, ton niveau d'études et ton profil LinkedIn. Nous ne demandons ni nom de famille, ni email, ni téléphone.</p>
+<p>Les photos sont réduites et débarrassées de leurs métadonnées (dont la localisation GPS) sur ton appareil avant l'envoi. Elles restent privées jusqu'à leur vérification par l'équipe ; seules celles que nous validons sont publiées, les autres sont supprimées.</p>
 <p>Quand tu lis le site : rien. Pas de compte, pas de cookie publicitaire, pas d'outil de mesure d'audience. Ton brouillon de questionnaire est enregistré uniquement dans ton navigateur, jusqu'à l'envoi.</p>
 <h2>Pourquoi</h2>
 <p>Pour publier ton témoignage après relecture, et l'agréger dans les fiches entreprise, destination et école. La base légale est ton consentement, donné en cochant la case au moment de l'envoi.</p>
@@ -986,7 +988,9 @@ export function reviewPage(D, x) {
   const tot = tasks.reduce((a, t) => a + +t.pct, 0) || 1;
   const scores = d.scores ? [["Encadrement", d.scores.mentoring], ["Ce qu'il y avait à apprendre", d.scores.learning], ["Ambiance", d.scores.ambiance]].filter((e) => +e[1] >= 1) : [];
   const life = [["Logement", d.housing], ["Loyer", d.rent], ["Budget total par mois", d.budget], ["Langue de travail", d.language], ["Visa et démarches", d.visa], ["Pour s'installer", d.settle_tip]].filter((e) => clean(e[1]));
-  const nav = [["stage", "Le stage"], ["entreprise", "L'entreprise"], ["ville", pl.name === meta.name ? "Le pays" : "La ville"], life.length ? ["sur-place", "Vivre sur place"] : null, clean(x.advice) ? ["conseil", "Son conseil"] : null].filter(Boolean);
+  const pics = Array.isArray(d.photos) ? d.photos.filter((p) => typeof p === "string" && /^approved\//.test(p)) : [];
+  const pub = (p) => `${SUPA.url}/storage/v1/object/public/photos/${p.split("/").map(encodeURIComponent).join("/")}`;
+  const nav = [["stage", "Le stage"], pics.length ? ["photos", "Photos"] : null, ["entreprise", "L'entreprise"], ["ville", pl.name === meta.name ? "Le pays" : "La ville"], life.length ? ["sur-place", "Vivre sur place"] : null, clean(x.advice) ? ["conseil", "Son conseil"] : null].filter(Boolean);
   const cr = [["/", "Accueil"], ["/experiences", "Avis de stage"], [`/entreprises/${slug(x.company)}`, x.company], [path, name ? `Avis de ${name}` : "Avis anonyme"]];
   const empty = (t) => `<p class="rv-empty">${t}</p>`;
 
@@ -1020,6 +1024,8 @@ export function reviewPage(D, x) {
     </div>
   </section>
 
+  ${pics.length ? `<section class="rv-sec" id="photos" aria-labelledby="photos-h"><h2 class="h2 h2--s" id="photos-h">${name ? `Les photos de ${esc(name)}` : "Les photos du stage"}</h2><div class="gallery gallery--${Math.min(pics.length, 4)}">${pics.map((p, i) => `<a class="gallery__i" href="${pub(p)}" target="_blank" rel="noopener"><img src="${pub(p)}" alt="Photo ${i + 1} du stage chez ${esc(x.company)}" loading="lazy" decoding="async"></a>`).join("")}</div></section>` : ""}
+
   <section class="rv-sec" id="entreprise" aria-labelledby="entreprise-h">
     <h2 class="h2 h2--s" id="entreprise-h">L'entreprise</h2>
     <div class="rv-card rv-co">
@@ -1049,7 +1055,7 @@ export function reviewPage(D, x) {
   ${clean(x.advice) ? `<section class="rv-sec" id="conseil" aria-labelledby="conseil-h"><h2 class="h2 h2--s" id="conseil-h">Son conseil</h2><blockquote class="rv-quote"><p>${esc(x.advice)}</p></blockquote></section>` : ""}
 
   <div class="rv-author">
-    <span class="avatar" aria-hidden="true">${esc((name || "?")[0].toUpperCase())}</span>
+    ${d.avatar && /^avatars\//.test(d.avatar) && name ? `<img class="avatar avatar--img" src="${pub(d.avatar)}" alt="" width="48" height="48" loading="lazy">` : `<span class="avatar" aria-hidden="true">${esc((name || "?")[0].toUpperCase())}</span>`}
     <div><p class="rv-author__n">${esc(name || "Avis anonyme")}</p><p class="rv-author__m">${[sch, d.level, x.created_at ? `publié en ${frDate(x.created_at, false)}` : null].filter(Boolean).map(esc).join(" · ")}</p></div>
     ${d.linkedin && d.linkedin_ok ? `<a class="btn btn--ghost btn--s" href="${esc(d.linkedin)}" target="_blank" rel="noopener nofollow ugc">Écrire sur LinkedIn ↗</a>` : ""}
     <button class="linkbtn" type="button" data-report="${esc(x.id)}">Signaler cet avis</button>
@@ -1089,5 +1095,44 @@ ${near.length ? `<section class="section${others.length ? "" : " section--white"
         publisher: { "@id": abs("/") + "#org" },
       }],
     }),
+  };
+}
+
+/* ============================================================
+   ESPACE DE VALIDATION (réservé à l'équipe, non indexé)
+   ============================================================ */
+export function adminPage() {
+  const body = `
+<section class="pagehead pagehead--tight"><div class="wrap">
+  <h1 class="h1">Espace de validation</h1>
+  <p class="lead">Réservé à l'équipe Internport : vérifier les avis et les photos avant publication, traiter les signalements.</p>
+</div></section>
+<section class="section section--flush"><div class="wrap adm" data-admin>
+  <form class="card adm-login" data-login hidden>
+    <h2 class="h3">Connexion</h2>
+    <label class="field"><span>Email</span><input name="email" type="email" autocomplete="username" required></label>
+    <label class="field"><span>Mot de passe</span><input name="password" type="password" autocomplete="current-password" required></label>
+    <p class="err" data-login-err role="alert"></p>
+    <button class="btn btn--ink btn--block" type="submit">Se connecter</button>
+  </form>
+  <div class="card adm-setup" data-setup hidden>
+    <h2 class="h3">L'espace n'est pas encore activé</h2>
+    <p>Lance une fois le fichier <code>supabase/2026-12-07_espace_validation.sql</code> dans Supabase (SQL Editor), ajoute vos emails dans la table <code>admins</code>, puis crée vos comptes dans Authentication &gt; Users.</p>
+    <button class="btn btn--ghost" type="button" data-logout>Se déconnecter</button>
+  </div>
+  <div data-app hidden>
+    <div class="adm-bar">
+      <p class="adm-me" data-me></p>
+      <button class="btn btn--ghost btn--s" type="button" data-reload>Actualiser</button>
+      <button class="btn btn--signal btn--s" type="button" data-deploy hidden>Mettre le site à jour</button>
+      <button class="linkbtn" type="button" data-logout>Se déconnecter</button>
+    </div>
+    <div class="adm-tabs" role="tablist" data-tabs></div>
+    <div class="adm-list" data-list aria-live="polite"></div>
+  </div>
+</div></section>`;
+  return {
+    path: "/admin",
+    html: page({ path: "/admin", title: "Espace de validation | Internport", description: "Espace réservé à l'équipe Internport.", body, noindex: true, close: false, scripts: ["/assets/js/admin.mjs"], bodyClass: "is-admin" }),
   };
 }

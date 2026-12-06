@@ -42,3 +42,27 @@ export async function insert(table, row) {
   if (!r.ok) { const t = await r.text().catch(() => ""); const e = new Error(`HTTP ${r.status} ${t}`); e.status = r.status; e.body = t; throw e; }
   return true;
 }
+
+// Dépôt d'un fichier dans le stockage Supabase (photos en attente de validation).
+export async function upload(bucket, path, blob) {
+  const r = await withTimeout(fetch(`${SUPA.url}/storage/v1/object/${bucket}/${path}`, { method: "POST", headers: { ...H, "Content-Type": blob.type || "image/jpeg", "x-upsert": "false", "cache-control": "3600" }, body: blob }), 30000);
+  if (!r.ok) { const e = new Error(`upload ${r.status}`); e.status = r.status; throw e; }
+  return path;
+}
+
+// Réduit une image (JPEG, côté le plus long = max) ; le ré-encodage retire les métadonnées (GPS, appareil).
+export async function toJpeg(file, max = 1600, square = false) {
+  let src;
+  try { src = await createImageBitmap(file); }
+  catch {
+    src = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+  }
+  const sw = src.width, sh = src.height;
+  let sx = 0, sy = 0, cw = sw, ch = sh;
+  if (square) { const m = Math.min(sw, sh); sx = (sw - m) / 2; sy = (sh - m) / 2; cw = ch = m; }
+  const k = Math.min(1, max / Math.max(cw, ch));
+  const c = document.createElement("canvas");
+  c.width = Math.round(cw * k); c.height = Math.round(ch * k);
+  c.getContext("2d").drawImage(src, sx, sy, cw, ch, 0, 0, c.width, c.height);
+  return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("conversion impossible"))), "image/jpeg", 0.82));
+}

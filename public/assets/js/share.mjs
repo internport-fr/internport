@@ -1,5 +1,5 @@
 // Questionnaire « Partager mon avis » : une question par écran, un clic suffit, récapitulatif avant l'envoi.
-import { insert } from "./api.mjs";
+import { insert, upload, toJpeg } from "./api.mjs";
 import { esc, norm, slug, PAY, DURATIONS, TYPES, CHANNELS, SCORE_LABELS, legacyRating } from "./shared.mjs";
 
 const root = document.querySelector("[data-quiz]");
@@ -18,6 +18,9 @@ let hist = [];         // pile des questions vues (pour Retour)
 let cur = null;        // id de la question affichée
 let editing = false;   // vrai quand on modifie depuis le récapitulatif
 let lastSent = 0;
+let PH = [];           // photos choisies : { file, url }
+let AV = null;         // photo de profil : { file, url }
+const MAXPH = 6;
 
 const abroad = () => !!A.country && norm(A.country) !== "france";
 const place = () => A.city || A.country || "la ville";
@@ -54,8 +57,11 @@ const Q = [
   { id: "language", sec: "La ville", title: "Ta langue de travail ?", type: "choice", when: abroad, opts: () => ["Français", "Anglais", "Espagnol", "Allemand", "Autre"] },
   { id: "visa", sec: "La ville", title: "Visa, permis, démarches ?", hint: "Ce que tu as dû faire, et combien de temps ça a pris.", type: "long", when: abroad, ph: "ex. Visa J-1 via un organisme sponsor, 6 semaines" },
 
+  { id: "photos", sec: "Tes photos", title: "Des photos de ton stage ?", hint: "Ton bureau, la ville, la vue… jusqu'à 6. Elles sont vérifiées avant d'être publiées. Évite les photos où l'on reconnaît quelqu'un sans son accord.", type: "photos" },
+
   { id: "show_name", sec: "Toi", title: "On affiche ton prénom ?", type: "choice", req: true, opts: () => ["Oui, mon prénom", "Non, reste anonyme"] },
   { id: "author_display", sec: "Toi", title: "Ton prénom ?", type: "text", req: true, ph: "ex. Léa", when: () => A.show_name === "Oui, mon prénom" },
+  { id: "avatar", sec: "Toi", title: "Une photo de profil ?", hint: "Facultatif. Elle apparaîtra à côté de ton prénom, après vérification.", type: "avatar", when: () => A.show_name === "Oui, mon prénom" },
   { id: "school", sec: "Toi", title: "Ton école ?", type: "text", ph: "ex. KEDGE Bayonne", sugg: () => DATA.schools },
   { id: "level", sec: "Toi", title: "Ton niveau d'études pendant le stage ?", type: "choice", opts: () => ["Bac+1", "Bac+2", "Bac+3", "Bac+4", "Bac+5 et plus"] },
   { id: "contact_ok", sec: "Toi", title: "Les étudiants peuvent te contacter sur LinkedIn ?", type: "choice", opts: () => ["Oui", "Non"] },
@@ -64,7 +70,7 @@ const Q = [
   { id: "recap", sec: "Vérifie", title: "Tout est bon ?", type: "recap" },
 ];
 const byId = Object.fromEntries(Q.map((q) => [q.id, q]));
-const RK = { company: "Entreprise", contact: "Site", country: "Pays", city: "Ville", type: "Type", role: "Poste", duration: "Durée", year: "Début", score: "Note", pay: "Gratification", scores: "Notes détaillées", recommend: "Recommande", missions: "Missions", tasks: "Journée", typical_day: "Journée type", channel: "Trouvé via", recruitment: "Recrutement", advice: "Conseil", offer: "Embauche proposée", city_scores: "Notes de la ville", housing: "Logement", rent: "Loyer", language: "Langue", visa: "Démarches", show_name: "Prénom affiché", author_display: "Prénom", school: "École", level: "Niveau", contact_ok: "Contact LinkedIn", linkedin: "LinkedIn" };
+const RK = { photos: "Photos", avatar: "Photo de profil", company: "Entreprise", contact: "Site", country: "Pays", city: "Ville", type: "Type", role: "Poste", duration: "Durée", year: "Début", score: "Note", pay: "Gratification", scores: "Notes détaillées", recommend: "Recommande", missions: "Missions", tasks: "Journée", typical_day: "Journée type", channel: "Trouvé via", recruitment: "Recrutement", advice: "Conseil", offer: "Embauche proposée", city_scores: "Notes de la ville", housing: "Logement", rent: "Loyer", language: "Langue", visa: "Démarches", show_name: "Prénom affiché", author_display: "Prénom", school: "École", level: "Niveau", contact_ok: "Contact LinkedIn", linkedin: "LinkedIn" };
 const active = () => Q.filter((q) => !q.when || q.when());
 const T = (v) => (typeof v === "function" ? v() : v);
 
@@ -156,6 +162,10 @@ function render() {
     html = shell(q, tasksUI(), `${skip(q)}${cont()}`);
   } else if (q.type === "company") {
     html = shell(q, `<div class="combo"><input class="qz__input" data-company value="${esc(A.company || "")}" placeholder="Tape le nom de l'entreprise" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="combo-list" aria-autocomplete="list"><ul class="combo__list" id="combo-list" role="listbox" data-list></ul></div>`);
+  } else if (q.type === "photos") {
+    html = shell(q, `<div class="phs">${PH.map((p, i) => `<figure class="ph"><img src="${p.url}" alt="Photo ${i + 1}"><button type="button" class="ph__x" data-phx="${i}" aria-label="Retirer la photo ${i + 1}">×</button></figure>`).join("")}${PH.length < MAXPH ? `<label class="ph ph--add"><input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple data-files hidden><span aria-hidden="true">+</span><span>${PH.length ? "Ajouter" : "Choisir des photos"}</span></label>` : ""}</div><p class="qz__hint">${PH.length}/${MAXPH} photo${PH.length > 1 ? "s" : ""}. Elles sont réduites et leurs données de localisation retirées avant l'envoi.</p>`, `${skip(q)}${cont()}`);
+  } else if (q.type === "avatar") {
+    html = shell(q, `<div class="av">${AV ? `<img class="av__img" src="${AV.url}" alt="Ta photo de profil">` : `<span class="av__img av__img--empty" aria-hidden="true">${esc((A.author_display || "?")[0].toUpperCase())}</span>`}<label class="btn btn--ghost"><input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" data-avatar hidden>${AV ? "Changer la photo" : "Choisir une photo"}</label>${AV ? `<button class="linkbtn" type="button" data-avx>Retirer</button>` : ""}</div>`, `${skip(q)}${cont()}`);
   } else if (q.type === "recap") {
     html = shell(q, recapUI(), "");
   }
@@ -224,6 +234,8 @@ function tasksUpdate() {
 
 /* ---------- récapitulatif ---------- */
 const SHOW = {
+  photos: () => (PH.length ? `${PH.length} photo${PH.length > 1 ? "s" : ""}` : ""),
+  avatar: () => (AV ? "Oui" : ""),
   company: (v) => v + (A.companyIsNew ? " (nouvelle)" : ""),
   score: (v) => `${v}/5 · ${SCORE_LABELS[v]}`,
   scores: (v) => Object.entries(v || {}).filter(([, n]) => n).map(([k, n]) => `${{ mentoring: "Encadrement", learning: "Apprentissage", ambiance: "Ambiance" }[k]} ${n}/5`).join(" · "),
@@ -239,7 +251,7 @@ function recapUI() {
     (groups[q.sec] ||= []).push(`<li><span class="rc__k">${esc(RK[q.id] || T(q.title))}</span><span class="rc__v${val ? "" : " rc__v--empty"}">${val ? esc(String(val)) : "Pas de réponse"}</span><button class="linkbtn" type="button" data-edit="${q.id}">Modifier</button></li>`);
   }
   return `<div class="recap">${Object.entries(groups).map(([g, li]) => `<section class="rc"><h3 class="lbl">${esc(g)}</h3><ul>${li.join("")}</ul></section>`).join("")}</div>
-  <label class="check check--req"><input type="checkbox" data-consent${A.consent ? " checked" : ""}><span>Cet avis est sincère, il ne contient le nom ni les coordonnées de personne, et j'accepte qu'il soit publié après vérification. <a href="/confidentialite" target="_blank">Comment mes données sont utilisées</a></span></label>
+  <label class="check check--req"><input type="checkbox" data-consent${A.consent ? " checked" : ""}><span>Cet avis est sincère, il ne contient le nom ni les coordonnées de personne, mes photos ne montrent personne de reconnaissable sans son accord, et j'accepte que le tout soit publié après vérification. <a href="/confidentialite" target="_blank">Comment mes données sont utilisées</a></span></label>
   <input class="hp" type="text" data-hp tabindex="-1" autocomplete="off" aria-hidden="true">
   <button class="btn btn--signal btn--block qz__send" type="button" data-send>Envoyer mon avis</button>`;
 }
@@ -269,7 +281,12 @@ stage.addEventListener("click", (e) => {
   if (fill) { const i = stage.querySelector("[data-input]"); i.value = fill.dataset.fill; A[q.id] = fill.dataset.fill; setTimeout(advance, reduce ? 0 : 120); return; }
   const opt = e.target.closest(".combo__list li");
   if (opt) { comboPick(+opt.dataset.i); return; }
-  if (e.target.closest("[data-skip]")) { if (q.type !== "choice") A[q.id] = q.type === "tasks" ? [] : q.type === "scales" ? {} : ""; advance(); return; }
+  if (e.target.closest("[data-skip]")) {
+    if (q.type === "photos") { PH.forEach((p) => URL.revokeObjectURL(p.url)); PH = []; }
+    else if (q.type === "avatar") { if (AV) URL.revokeObjectURL(AV.url); AV = null; }
+    else if (q.type !== "choice") A[q.id] = q.type === "tasks" ? [] : q.type === "scales" ? {} : "";
+    advance(); return;
+  }
   if (e.target.closest("[data-continue]")) { submitStep(); return; }
   if (e.target.closest("[data-to-recap]")) { submitStep(true); return; }
   const ed = e.target.closest("[data-edit]");
@@ -284,6 +301,9 @@ stage.addEventListener("click", (e) => {
     if (i >= 0) { A.tasks[i].label = idea.dataset.tidea; render(); }
     return;
   }
+  const phx = e.target.closest("[data-phx]");
+  if (phx) { const [p] = PH.splice(+phx.dataset.phx, 1); if (p) URL.revokeObjectURL(p.url); render(); return; }
+  if (e.target.closest("[data-avx]")) { if (AV) URL.revokeObjectURL(AV.url); AV = null; render(); return; }
   if (e.target.closest("[data-send]")) { send(); return; }
 });
 stage.addEventListener("input", (e) => {
@@ -294,7 +314,21 @@ stage.addEventListener("input", (e) => {
   if (e.target.matches("[data-input]")) { err(""); }
   if (e.target.matches("[data-consent]")) A.consent = e.target.checked;
 });
-stage.addEventListener("change", (e) => { if (e.target.matches("[data-consent]")) { A.consent = e.target.checked; save(); } });
+stage.addEventListener("change", (e) => {
+  if (e.target.matches("[data-consent]")) { A.consent = e.target.checked; save(); return; }
+  if (e.target.matches("[data-files]")) {
+    const files = [...e.target.files].filter((f) => /^image\//.test(f.type) || /\.(heic|heif)$/i.test(f.name));
+    const room = MAXPH - PH.length;
+    for (const f of files.slice(0, room)) PH.push({ file: f, url: URL.createObjectURL(f) });
+    render();
+    if (files.length > room) err(`${MAXPH} photos maximum : les suivantes n'ont pas été ajoutées.`);
+    return;
+  }
+  if (e.target.matches("[data-avatar]")) {
+    const f = e.target.files[0];
+    if (f) { if (AV) URL.revokeObjectURL(AV.url); AV = { file: f, url: URL.createObjectURL(f) }; render(); }
+  }
+});
 stage.addEventListener("keydown", (e) => {
   const q = byId[cur];
   if (e.target.matches("[data-company]")) {
@@ -367,19 +401,36 @@ async function send() {
     status: "pending", source: "site",
   };
   btn.disabled = true; btn.textContent = "Envoi…";
+  let photoNote = "";
+  if (PH.length || AV) {
+    const id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)).toLowerCase();
+    const ok = [];
+    let failed = 0;
+    for (let i = 0; i < PH.length; i++) {
+      btn.textContent = `Envoi des photos (${i + 1}/${PH.length})…`;
+      try { ok.push(await upload("photos-pending", `pending/${id}/${i + 1}.jpg`, await toJpeg(PH[i].file, 1600))); } catch { failed++; }
+    }
+    if (AV) { try { details.avatar_pending = await upload("photos-pending", `pending/${id}/avatar.jpg`, await toJpeg(AV.file, 480, true)); } catch { failed++; } }
+    if (ok.length) details.pending_photos = ok;
+    if (ok.length || details.avatar_pending) details.upload_id = id;
+    if (failed) photoNote = failed === PH.length + (AV ? 1 : 0) ? "Tes photos n'ont pas pu être envoyées : ton avis part sans elles." : "Certaines photos n'ont pas pu être envoyées.";
+    btn.textContent = "Envoi…";
+  }
   try {
     try { await insert("experiences", { ...row, details }); }
     catch (er) { if (/details/.test(er.body || "") || er.status === 400) await insert("experiences", row); else throw er; }
     lastSent = Date.now();
-    finish();
+    finish(photoNote);
   } catch (er) {
     console.warn(er);
     err("L'envoi a échoué. Vérifie ta connexion et réessaie : ton brouillon est conservé.");
     btn.disabled = false; btn.textContent = "Envoyer mon avis";
   }
 }
-function finish() {
+function finish(note = "") {
   try { localStorage.removeItem(KEY); } catch {}
+  const n = done.querySelector("[data-photo-note]");
+  if (n) { n.textContent = note; n.hidden = !note; }
   root.hidden = true; done.hidden = false; done.focus();
   done.scrollIntoView({ block: "start" });
 }

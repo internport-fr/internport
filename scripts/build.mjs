@@ -73,6 +73,7 @@ async function main() {
     P.privacyPage(D),
     P.legalPage(D),
     P.notFound(D),
+    P.adminPage(D),
   ];
   for (const p of pages) await write(p.path, p.html);
 
@@ -83,7 +84,7 @@ async function main() {
 
   // sitemap.xml
   const lastmod = (D.stats.lastUpdate || new Date().toISOString()).slice(0, 10);
-  const urls = pages.filter((p) => p.path !== "/404").map((p) => {
+  const urls = pages.filter((p) => p.path !== "/404" && p.path !== "/admin").map((p) => {
     const c = D.companies.find((c) => p.path === `/entreprises/${c.slug}`);
     const lm = c && c.updated ? c.updated.slice(0, 10) : lastmod;
     const pr = p.path === "/" ? "1.0" : /^\/(experiences|entreprises|destinations|offres|partager)$/.test(p.path) ? "0.9" : /^\/(entreprises|destinations)\//.test(p.path) ? "0.8" : "0.6";
@@ -96,6 +97,7 @@ async function main() {
 User-agent: *
 Allow: /
 Disallow: /data/
+Disallow: /admin
 
 User-agent: GPTBot
 Allow: /
