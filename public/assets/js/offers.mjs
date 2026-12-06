@@ -36,6 +36,22 @@ let deb;
 qEl.addEventListener("input", () => { clearTimeout(deb); deb = setTimeout(() => { st.q = qEl.value.trim(); st.n = 15; render(); }, 140); });
 more.addEventListener("click", () => { st.n += 15; render(); });
 
+// Liens directs : /offres?zone=Étranger&domaine=Finance%20%26%20gestion
+const qs = new URLSearchParams(location.search);
+st.zone = qs.get("zone") || "";
+st.dom = qs.get("domaine") || "";
+if (![...root.querySelectorAll("[data-zone]")].some((b) => b.dataset.zone === st.zone)) st.zone = "";
+root.querySelectorAll("[data-zone]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.zone === st.zone)));
+if (st.dom) domEl.value = st.dom;
+function syncUrl() {
+  const q = new URLSearchParams();
+  if (st.zone) q.set("zone", st.zone);
+  if (st.dom) q.set("domaine", st.dom);
+  history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : ""));
+}
+root.addEventListener("click", (e) => { if (e.target.closest("[data-zone]")) syncUrl(); });
+domEl.addEventListener("change", syncUrl);
+
 const [o, x] = await Promise.all([offers(), experiences()]);
 O = o.data.filter((v) => v && v.title);
 X = x.data.filter((v) => v.company).map((v) => ({ ...v, dom: domainOf(v) }));

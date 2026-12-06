@@ -3,7 +3,7 @@ import {
   esc, norm, slug, plural, clean, frDate, verdict, VERDICTS, PAY, DURATIONS, TYPES, CHANNELS, COUNTRY_NAMES,
   ticket, logo, stamp, offerRow, SITES, host, isPaid, abroad, schoolOf, author, ZONES,
 } from "../public/assets/js/shared.mjs";
-import { page, photo, crumbs, crumbsLd, faq, faqLd, abs } from "./lib/html.mjs";
+import { page, photo, crumbs, crumbsLd, faq, faqLd, abs, GUIDE_CATS } from "./lib/html.mjs";
 import { SITE, PHOTOS } from "./config.mjs";
 import { guides } from "./content/guides.mjs";
 
@@ -78,6 +78,7 @@ export function home(D) {
   const others = X.filter((x) => !schoolOf(x)).length;
   const zoneCount = (z) => offers.filter((o) => o.zone === z).length;
   const sp = stats.pct(stats.spontaneous);
+  const G = guides(D, { tickets, bars, photo, inCountry });
 
   const FAQ = [
     ["Qu'est-ce qu'Internport ?", `Internport rassemble des témoignages de stage écrits par des étudiants : entreprise, missions, gratification, recrutement, conseils et, pour l'étranger, logement et visa. Ensemble, ils forment un annuaire des entreprises qui prennent des stagiaires, en France et à l'étranger. Aujourd'hui : ${stats.n} témoignages, ${stats.companies} entreprises, ${stats.countries} pays.`],
@@ -107,6 +108,39 @@ export function home(D) {
     <div class="hero__visual">
       <div class="hero__photo">${photo("etudiants-discussion", { eager: true, sizes: "(min-width: 1100px) 520px, (min-width: 800px) 45vw, 100vw" })}</div>
       <div class="hero__tickets" data-enter-tickets>${heroT.map((x) => ticket(x)).join("")}</div>
+    </div>
+  </div>
+</section>
+
+<section class="doors" aria-labelledby="doors-h">
+  <div class="wrap">
+    <h2 class="sr" id="doors-h">Les trois rubriques d'Internport</h2>
+    <div class="doors__grid">
+      <div class="door door--main">
+        <h3 class="door__k"><span class="mono">01</span> Avis de stage</h3>
+        <p class="door__n"><span class="door__big">${stats.n}</span> témoignages d'étudiants</p>
+        <p class="door__p">Ce qu'ils faisaient vraiment, combien ils étaient payés, comment ils ont été recrutés, et leur verdict.</p>
+        <ul class="door__links">
+          <li><a href="/entreprises">Les entreprises <span class="mono">${stats.companies}</span></a></li>
+          <li><a href="/destinations">Les destinations <span class="mono">${stats.countries}</span></a></li>
+          <li><a href="/ecoles">Les écoles <span class="mono">${stats.schools}</span></a></li>
+        </ul>
+        <a class="btn btn--ink btn--block" href="/experiences">Lire les témoignages</a>
+      </div>
+      <div class="door">
+        <h3 class="door__k"><span class="mono">02</span> Offres de stage</h3>
+        <p class="door__n"><span class="door__big">${offers.length}</span> offres du moment</p>
+        <p class="door__p">Repérées sur Indeed, LinkedIn et les sites carrières, avec sous chacune les conseils des anciens.</p>
+        <ul class="door__links">${ZONES.map((z) => `<li><a href="/offres?zone=${encodeURIComponent(z)}">${esc(z)} <span class="mono">${zoneCount(z)}</span></a></li>`).join("")}</ul>
+        <a class="btn btn--ghost btn--block" href="/offres">Voir les offres</a>
+      </div>
+      <div class="door">
+        <h3 class="door__k"><span class="mono">03</span> Guides</h3>
+        <p class="door__n"><span class="door__big">${G.length}</span> guides pratiques</p>
+        <p class="door__p">Partir à l'étranger, candidater sans offre, comprendre la gratification : des méthodes tirées des témoignages.</p>
+        <ul class="door__links">${G.map((g) => `<li><a href="/guides/${g.slug}">${esc(g.short)}</a></li>`).join("")}<li><a href="/destinations">Guides par pays <span class="mono">${stats.countries}</span></a></li></ul>
+        <a class="btn btn--ghost btn--block" href="/guides">Lire les guides</a>
+      </div>
     </div>
   </div>
 </section>
@@ -164,7 +198,16 @@ export function home(D) {
   </div>
 </section>
 
-<section class="section" aria-labelledby="share-h">
+<section class="section" aria-labelledby="guides-h">
+  <div class="wrap">
+    <div class="shead"><h2 class="h2" id="guides-h">Les guides, écrits à partir des témoignages</h2>
+      <p>Des méthodes concrètes pour décrocher ta place et préparer ton départ. Chaque conseil s'appuie sur ce que racontent les étudiants.</p>
+      <a class="tlink" href="/guides">Tous les guides</a></div>
+    <div class="guidecards">${G.map((g) => guideCard(g)).join("")}</div>
+  </div>
+</section>
+
+<section class="section section--white" aria-labelledby="share-h">
   <div class="wrap split">
     <div class="split__img">${photo("cafe-recit", { sizes: "(min-width: 900px) 46vw, 100vw" })}</div>
     <div class="split__txt">
@@ -179,7 +222,7 @@ export function home(D) {
   </div>
 </section>
 
-<section class="section section--white" aria-labelledby="ecoles-h">
+<section class="section" aria-labelledby="ecoles-h">
   <div class="wrap schools">
     <div class="shead shead--col"><h2 class="h2" id="ecoles-h">Pour toutes les écoles, pas seulement la nôtre</h2>
       <p>Internport est né à KEDGE, mais il sert à tous les étudiants. Plus il y a d'écoles, plus l'annuaire est utile : fais tourner le lien dans le groupe de ta promo.</p>
@@ -188,7 +231,7 @@ export function home(D) {
   </div>
 </section>
 
-${faq(FAQ)}
+${faq(FAQ, { cls: "section--white" })}
 `;
   return {
     path: "/",
@@ -800,6 +843,10 @@ export function sharePage(D) {
 /* ============================================================
    GUIDES
    ============================================================ */
+const catOf = (g) => GUIDE_CATS.find((c) => c.id === g.cat) || { id: "", label: "Guide" };
+function guideCard(g) {
+  return `<a class="guidecard" href="/guides/${g.slug}"><span class="guidecard__img">${photo(g.photo, { sizes: "(min-width: 900px) 30vw, 100vw", alt: "" })}</span><span class="guidecard__cat mono">${esc(catOf(g).label)}</span><span class="guidecard__t">${esc(g.h1)}</span><span class="guidecard__p">${esc(g.description)}</span></a>`;
+}
 export function guidesPages(D) {
   const G = guides(D, { tickets, bars, photo, inCountry });
   const cr0 = [["/", "Accueil"], ["/guides", "Guides"]];
@@ -814,8 +861,11 @@ export function guidesPages(D) {
   <h1 class="h1">Les guides</h1>
   <p class="lead">Des méthodes concrètes, appuyées sur ce que racontent les étudiants qui ont décroché leur place.</p>
 </div></section>
-<section class="section section--tight"><div class="wrap guidecards">
-  ${G.map((g) => `<a class="guidecard" href="/guides/${g.slug}"><span class="guidecard__img">${photo(g.photo, { sizes: "(min-width: 900px) 30vw, 100vw", alt: "" })}</span><span class="guidecard__t">${esc(g.h1)}</span><span class="guidecard__p">${esc(g.description)}</span></a>`).join("")}
+<section class="section section--tight"><div class="wrap">
+  <nav class="gcats" aria-label="Catégories de guides">${GUIDE_CATS.filter((c) => G.some((g) => g.cat === c.id)).map((c) => `<a class="chip chip--btn" href="#${c.id}">${esc(c.label)}</a>`).join("")}<a class="chip chip--btn" href="#par-pays">Guides par pays</a></nav>
+  ${GUIDE_CATS.filter((c) => G.some((g) => g.cat === c.id)).map((c) => `<section class="gcat" id="${c.id}" aria-labelledby="${c.id}-h"><div class="gcat__h"><h2 class="h2 h2--s" id="${c.id}-h">${esc(c.label)}</h2><p>${esc(c.desc)}</p></div><div class="guidecards guidecards--rows">${G.filter((g) => g.cat === c.id).map(guideCard).join("")}</div></section>`).join("")}
+  <section class="gcat" id="par-pays" aria-labelledby="par-pays-h"><div class="gcat__h"><h2 class="h2 h2--s" id="par-pays-h">Guides par pays</h2><p>Témoignages, entreprises et l'essentiel pour partir : visa, convention, logement.</p></div>
+  <div class="dests">${D.countries.map((c) => destCard(c)).join("")}</div></section>
 </div></section>`,
   });
   const pages = G.map((g) => {
@@ -833,7 +883,7 @@ export function guidesPages(D) {
 <article class="guide">
   <header class="ghead"><div class="wrap ghead__grid">
     <div>${crumbs(cr)}
-      <p class="kicker">Guide · mis à jour le ${frDate(D.stats.lastUpdate)}</p>
+      <p class="kicker"><a href="/guides#${catOf(g).id}">${esc(catOf(g).label)}</a> · mis à jour le ${frDate(D.stats.lastUpdate)}</p>
       <h1 class="h1">${esc(g.h1)}</h1>
       <p class="lead">${g.lead}</p></div>
     <div class="ghead__img">${photo(g.photo, { eager: true, sizes: "(min-width: 900px) 420px, 100vw" })}</div>

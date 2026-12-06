@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { loadData, shape } from "../src/lib/data.mjs";
 import * as P from "../src/pages.mjs";
 import { SITE } from "../src/config.mjs";
+import { setNavData } from "../src/lib/html.mjs";
 import { LOGOS, SITES, slug, norm, host, clean, verdict, frDate, author, schoolOf } from "../public/assets/js/shared.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -53,6 +54,7 @@ async function main() {
   const raw = await loadData(ROOT);
   const D = shape(raw);
   const newLogos = await fetchMissingLogos(D.companies, D.X);
+  setNavData(D);
 
   const pages = [
     P.home(D),

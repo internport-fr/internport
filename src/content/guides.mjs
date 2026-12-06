@@ -21,6 +21,7 @@ export function guides(D, { tickets, bars, inCountry }) {
 
   const g1 = {
     slug: "stage-a-l-etranger",
+    cat: "partir-a-l-etranger",
     short: "Stage à l'étranger",
     photo: "sac-a-dos",
     title: "Stage à l'étranger : la méthode de ceux qui l'ont fait | Internport",
@@ -58,6 +59,7 @@ ${payBars(A)}
 
   const g2 = {
     slug: "gratification-de-stage",
+    cat: "gratification-et-budget",
     short: "Gratification de stage",
     photo: "equipe-table",
     title: "Gratification de stage 2026 : minimum légal et réalité | Internport",
@@ -89,6 +91,7 @@ ${payBars(A)}
   const spCos = [...new Map(spont.map((x) => [x.cslug, x])).values()];
   const g3 = {
     slug: "candidature-spontanee",
+    cat: "candidater",
     short: "Candidature spontanée",
     photo: "etudiants-discussion",
     title: "Candidature spontanée de stage : la méthode | Internport",

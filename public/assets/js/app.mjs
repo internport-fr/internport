@@ -17,6 +17,28 @@ btn && btn.addEventListener("click", () => setMenu(btn.getAttribute("aria-expand
 addEventListener("keydown", (e) => { if (e.key === "Escape" && btn && btn.getAttribute("aria-expanded") === "true") { setMenu(false); btn.focus(); } });
 matchMedia("(min-width: 1101px)").addEventListener("change", (m) => m.matches && setMenu(false));
 
+// Sous-menus des rubriques : bouton flèche (clavier, tactile) ; survol à la souris géré en CSS.
+const items = [...document.querySelectorAll("[data-dd]")];
+function closeAll(except) {
+  items.forEach((li) => { if (li !== except) { li.classList.remove("is-open"); li.querySelector(".nav__chev").setAttribute("aria-expanded", "false"); } });
+}
+items.forEach((li) => {
+  const b = li.querySelector(".nav__chev");
+  b.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const open = !li.classList.contains("is-open");
+    closeAll(li);
+    li.classList.toggle("is-open", open);
+    b.setAttribute("aria-expanded", String(open));
+    if (open) li.querySelector(".dd a").focus();
+  });
+  li.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && li.classList.contains("is-open")) { closeAll(); b.focus(); }
+  });
+  li.addEventListener("focusout", (e) => { if (!li.contains(e.relatedTarget)) { li.classList.remove("is-open"); b.setAttribute("aria-expanded", "false"); } });
+});
+document.addEventListener("click", (e) => { if (!e.target.closest("[data-dd]")) closeAll(); });
+
 export function toast(msg, ms = 2800) {
   const t = document.querySelector("[data-toast]");
   if (!t) return;
