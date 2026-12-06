@@ -32,8 +32,19 @@ export const VERDICTS = {
   moyen: { label: "Moyen", score: 2 },
   eviter: { label: "À éviter", score: 1 },
 };
-export const verdictKey = (x) => (VERDICTS[x && x.rating] ? x.rating : "moyen");
-export const verdict = (x) => ({ key: verdictKey(x), ...VERDICTS[verdictKey(x)] });
+// Note sur 5 + mention (comme « 8,7 Superbe » sur Booking) : le chiffre se compare et se moyenne,
+// le mot dit tout de suite ce qu'il veut dire. Les anciens avis (4 mentions) gardent leur mot exact.
+export const SCORE_LABELS = { 5: "Incroyable", 4: "Bien", 3: "Correct", 2: "Moyen", 1: "À éviter" };
+const LEGACY = { top: 5, bien: 4, moyen: 2, eviter: 1 };
+export const scoreOf = (x) => { const s = Math.round(+(x && x.details && x.details.score)); return s >= 1 && s <= 5 ? s : LEGACY[x && x.rating] || 3; };
+export const legacyRating = (s) => (s >= 5 ? "top" : s === 4 ? "bien" : s >= 2 ? "moyen" : "eviter");
+export const fmtScore = (n) => String(Math.round(n * 10) / 10).replace(".", ",");
+export const labelFor = (avg) => SCORE_LABELS[Math.min(5, Math.max(1, Math.round(avg)))];
+export const verdict = (x) => { const score = scoreOf(x); return { key: "s" + score, score, label: SCORE_LABELS[score] }; };
+export const verdictKey = (x) => verdict(x).key;
+export function meter(score, max = 5) {
+  return `<span class="meter" role="img" aria-label="${fmtScore(score)} sur ${max}">${Array.from({ length: max }, (_, i) => `<i class="${score >= i + 1 ? "on" : score > i ? "half" : ""}"></i>`).join("")}</span>`;
+}
 
 export const PAY = ["Non rémunéré", "Moins de 600 €", "600 à 1 000 €", "1 000 à 1 500 €", "Plus de 1 500 €"];
 export const DURATIONS = ["Moins d'un mois", "1 à 2 mois", "3 à 4 mois", "5 à 6 mois", "1 an ou plus"];
@@ -159,6 +170,7 @@ export const ABROAD_TIP = "Pour un stage à l'étranger, vérifie tôt la conven
 /* ---------- composants ---------- */
 const MONO = ["#16181C", "#2449B3", "#0E7A53", "#9C6410", "#C23D0B", "#3F4A56"];
 export const companySlug = (name) => slug(name);
+export const reviewPath = (x) => `/avis/${slug(x.company)}-${slug(x.role || x.type || "stage").slice(0, 48).replace(/-$/, "")}-${String(x.id).toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 6)}`;
 export function logo(name, size = "m", logos = LOGOS) {
   const s = slug(name);
   const px = size === "l" ? 72 : size === "s" ? 32 : 44;
@@ -167,10 +179,10 @@ export function logo(name, size = "m", logos = LOGOS) {
   return `<span class="logo logo--${size} logo--mono" style="--mc:${MONO[hash(name) % MONO.length]}" aria-hidden="true">${letter}</span>`;
 }
 
-export function stamp(rating, seed = "", size = "") {
-  const k = VERDICTS[rating] ? rating : "moyen";
+export function stamp(score, seed = "", size = "", text = null) {
+  const sc = typeof score === "number" ? Math.min(5, Math.max(1, Math.round(score))) : LEGACY[score] || 3;
   const rot = (hash(seed) % 15) - 8;
-  return `<span class="stamp stamp--${k}${size ? " stamp--" + size : ""}" style="--rot:${rot}deg"><span class="sr">Verdict : </span><span class="stamp__in">${VERDICTS[k].label}</span></span>`;
+  return `<span class="stamp stamp--s${sc}${size ? " stamp--" + size : ""}" style="--rot:${rot}deg"><span class="sr">Note : </span><span class="stamp__in">${text || SCORE_LABELS[sc]}</span></span>`;
 }
 
 const field = (label, value) => (value ? `<div class="tf"><dt>${label}</dt><dd>${esc(value)}</dd></div>` : "");
@@ -196,10 +208,11 @@ export const ICON = {
 };
 export function keyFacts(x, { place: withPlace = false } = {}) {
   const v = verdict(x);
+  const note = `<li class="kf__v kf__v--${v.key}"><span class="sr">Note : </span><b>${v.score}</b><small>/5</small> · ${v.label}</li>`;
   const pay = x.pay ? `<li class="kf__i">${ICON.pay}<span><span class="sr">Gratification : </span>${esc(shortPay(x.pay))}${x.pay !== "Non rémunéré" ? "<small>/mois</small>" : ""}</span></li>` : "";
   const dur = x.duration ? `<li class="kf__i">${ICON.time}<span><span class="sr">Durée : </span>${esc(shortDur(x.duration))}</span></li>` : "";
   const loc = withPlace ? `<li class="kf__i">${ICON.pin}<span>${esc(place(x))}</span></li>` : "";
-  return `<ul class="kf"><li class="kf__v kf__v--${v.key}"><span class="sr">Verdict : </span>${v.label}</li>${pay}${dur}${loc}</ul>`;
+  return `<ul class="kf">${note}${pay}${dur}${loc}</ul>`;
 }
 
 /**
@@ -210,7 +223,7 @@ export function keyFacts(x, { place: withPlace = false } = {}) {
 export function ticket(x, opts = {}) {
   const { full = false, h = 3, link = true, logos = LOGOS } = opts;
   const meta = countryMeta(x.country);
-  const href = `/entreprises/${slug(x.company)}#t-${esc(x.id)}`;
+  const href = reviewPath(x);
   const sch = schoolOf(x);
   const d = x.details || {};
   const quote = clean(x.advice);
@@ -257,7 +270,7 @@ export function ticket(x, opts = {}) {
 
   const by = `<p class="ticket__by">${esc(author(x))}${sch ? ` · ${esc(sch)}` : ""}${full ? "" : `<span class="sr"> · ${esc(place(x))}${clean(x.city) ? ", " + esc(meta.name) : ""}</span>`}${x.created_at && full ? ` · publié en ${frDate(x.created_at, false)}` : ""}</p>`;
   const contact = full && d.linkedin && d.linkedin_ok ? `<a class="btn btn--quiet btn--s" href="${esc(d.linkedin)}" target="_blank" rel="noopener nofollow ugc">Écrire à ${esc(author(x))} sur LinkedIn ↗</a>` : "";
-  const foot = full ? `<div class="ticket__foot">${by}${contact}<button class="linkbtn" type="button" data-report="${esc(x.id)}">Signaler</button></div>` : by;
+  const foot = full ? `<div class="ticket__foot">${by}${contact}<a class="tlink" href="${reviewPath(x)}">Lire l'avis en détail</a></div>` : by;
 
   return `<article class="ticket${full ? " ticket--full" : ""}" id="${full ? "t-" + esc(x.id) : ""}" data-id="${esc(x.id)}">
   <div class="ticket__main">
@@ -284,7 +297,7 @@ export function offerTips(o, exps) {
     const best = ex.slice().sort((a, b) => verdict(b).score - verdict(a).score)[0];
     const a = ex.find((x) => clean(x.advice));
     const ch = ex.map((x) => x.channel).find(Boolean);
-    P.push(`<div class="tip"><p class="tip__h">${plural(ex.length, "étudiant y est passé", "étudiants y sont passés")}</p><p>Verdict : ${verdict(best).label}${ch ? ` · place trouvée via ${esc(ch.toLowerCase())}` : ""}.${a ? ` Son conseil : « ${esc(a.advice)} »` : ""}</p><a class="tlink" href="/entreprises/${slug(o.company)}">Lire ${ex.length > 1 ? "leurs témoignages" : "son témoignage"}</a></div>`);
+    P.push(`<div class="tip"><p class="tip__h">${plural(ex.length, "étudiant y est passé", "étudiants y sont passés")}</p><p>Note : ${verdict(best).score}/5, ${verdict(best).label.toLowerCase()}${ch ? ` · place trouvée via ${esc(ch.toLowerCase())}` : ""}.${a ? ` Son conseil : « ${esc(a.advice)} »` : ""}</p><a class="tlink" href="/entreprises/${slug(o.company)}">Lire ${ex.length > 1 ? "leurs témoignages" : "son témoignage"}</a></div>`);
   } else {
     const sim = o.domain ? exps.filter((x) => (x.dom || domainOf(x)) === o.domain) : [];
     const pool = (sim.length ? sim : exps).filter((x) => clean(x.advice) && x.advice.length > 20);

@@ -14,6 +14,7 @@ Les stages racontés par ceux qui y sont passés. Site statique généré à par
 |---|---|
 | Accueil | `/` |
 | Tous les témoignages (filtres + carte) | `/experiences` |
+| Une page détaillée par avis | `/avis/carrefour-acheteur-non-alimentaire-299826`… |
 | Annuaire des entreprises + une fiche par entreprise | `/entreprises`, `/entreprises/carrefour`… |
 | Destinations + une page par pays | `/destinations`, `/destinations/thailande`… |
 | Écoles + une page par école | `/ecoles`, `/ecoles/kedge-bayonne`… |
@@ -41,7 +42,9 @@ Puis ouvrir http://localhost:4321. Aucune dépendance à installer (Node 20 ou p
 
 ## Une fois, dans Supabase
 
-Exécuter `supabase/2026-12-06_questionnaire_v2.sql` dans le SQL Editor. Cela ajoute la colonne `details` qui reçoit les nouvelles questions (année, notes, logement, visa, LinkedIn…). Avant ça, le site fonctionne : il envoie seulement les champs de base.
+Exécuter `supabase/2026-12-06_questionnaire_v2.sql` dans le SQL Editor. Cela ajoute la colonne `details` qui reçoit la note sur 5 et les nouvelles questions (répartition de la journée, journée type, notes de la ville, logement, visa…). Avant ça, le site fonctionne : il envoie seulement les champs de base.
+
+Présentations des entreprises et repères des villes : `src/data/context.mjs`.
 
 ## Garder les pages à jour
 

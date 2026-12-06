@@ -1,174 +1,399 @@
-// Questionnaire « Partager mon stage » : 5 étapes, brouillon local, envoi à Supabase.
+// Questionnaire « Partager mon avis » : une question par écran, un clic suffit, récapitulatif avant l'envoi.
 import { insert } from "./api.mjs";
-import { norm } from "./shared.mjs";
+import { esc, norm, slug, PAY, DURATIONS, TYPES, CHANNELS, SCORE_LABELS, legacyRating } from "./shared.mjs";
 
-const form = document.querySelector("[data-share]");
+const root = document.querySelector("[data-quiz]");
+const stage = root.querySelector("[data-stage]");
+const bar = root.querySelector("[data-progress]");
+const count = root.querySelector("[data-count]");
+const backBtn = root.querySelector("[data-back]");
+const saved = root.querySelector("[data-saved]");
 const done = document.querySelector("[data-done]");
-const steps = [...form.querySelectorAll(".step")];
-const label = form.querySelector("[data-steplabel]");
-const bar = form.querySelector("[data-progress]");
-const err = form.querySelector("[data-err]");
-const saved = form.querySelector("[data-saved]");
-const bPrev = form.querySelector("[data-prev]");
-const bNext = form.querySelector("[data-next]");
-const bSkip = form.querySelector("[data-skip]");
-const bSend = form.querySelector("[data-send]");
-const KEY = "internport:brouillon:v2";
-const OPTIONAL = new Set([3, 4]);
-let cur = 1, lastSent = 0, finished = false;
+const DATA = JSON.parse(document.getElementById("quiz-data").textContent);
+const KEY = "internport:avis:v3";
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const isAbroad = () => { const c = norm(form.country.value); return !!c && c !== "france"; };
-const active = () => steps.filter((s) => +s.dataset.step !== 4 || isAbroad()).map((s) => +s.dataset.step);
+let A = {};            // réponses
+let hist = [];         // pile des questions vues (pour Retour)
+let cur = null;        // id de la question affichée
+let editing = false;   // vrai quand on modifie depuis le récapitulatif
+let lastSent = 0;
 
-function show(n, focus = true) {
-  cur = n;
-  const A = active();
-  const i = A.indexOf(n);
-  steps.forEach((s) => (s.hidden = +s.dataset.step !== n));
-  label.textContent = `Étape ${i + 1} sur ${A.length} · ${steps.find((s) => +s.dataset.step === n).dataset.title}`;
-  bar.style.width = `${((i + 1) / A.length) * 100}%`;
-  bPrev.hidden = i === 0;
-  const last = i === A.length - 1;
-  bNext.hidden = last;
-  bSend.hidden = !last;
-  bSkip.hidden = !OPTIONAL.has(n);
-  err.textContent = "";
-  if (focus) {
-    const el = steps.find((s) => +s.dataset.step === n).querySelector("input:not([type=hidden]):not(.hp), select, textarea");
-    form.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-    el && el.focus({ preventScroll: true });
-  }
-}
+const abroad = () => !!A.country && norm(A.country) !== "france";
+const place = () => A.city || A.country || "la ville";
+const YEARS = (() => { const y = new Date().getFullYear(); return [String(y + 1), String(y), String(y - 1), String(y - 2), String(y - 3), "Avant"]; })();
+const TASK_IDEAS = ["Réunions", "Prospection", "Création de contenu", "Analyse de données", "Relation client", "Administratif", "Terrain", "Vente", "Gestion de projet", "Recherche"];
 
-const NAMES = { company: "le nom de l'entreprise", country: "le pays", type: "le type de contrat", role: "ton poste", rating: "ton avis global", consent: "la case de confirmation" };
-function fail(el, msg) {
-  err.textContent = msg;
-  if (el) { el.setAttribute("aria-invalid", "true"); el.focus(); el.addEventListener("input", () => el.removeAttribute("aria-invalid"), { once: true }); el.addEventListener("change", () => el.removeAttribute("aria-invalid"), { once: true }); }
-  return false;
-}
-function check(n) {
-  const step = steps.find((s) => +s.dataset.step === n);
-  for (const el of step.querySelectorAll("[required]")) {
-    const empty = el.type === "radio" ? !form.querySelector(`[name="${el.name}"]:checked`) : el.type === "checkbox" ? !el.checked : !el.value.trim();
-    if (empty) return fail(el, `Il manque ${NAMES[el.name] || "un champ obligatoire"}.`);
-  }
-  if (n === 1 && /@|\+?\d[\d .-]{7,}\d/.test(form.contact.value)) return fail(form.contact, "Le lien de l'entreprise ne doit contenir ni email ni numéro de téléphone.");
-  if (n === 5 && form.linkedin.value.trim() && !/linkedin\.com\//i.test(form.linkedin.value)) return fail(form.linkedin, "Le profil LinkedIn doit être une adresse linkedin.com/in/…");
-  if (n === 5 && form.linkedin_ok.checked && !form.linkedin.value.trim()) return fail(form.linkedin, "Ajoute ton profil LinkedIn, ou décoche la case de contact.");
-  err.textContent = "";
-  return true;
-}
-function go(dir) {
-  const A = active();
-  const i = A.indexOf(cur);
-  if (dir > 0 && !check(cur)) return;
-  const n = A[Math.max(0, Math.min(A.length - 1, i + dir))];
-  show(n);
-  save();
-}
-bNext.addEventListener("click", () => go(1));
-bPrev.addEventListener("click", () => go(-1));
-bSkip.addEventListener("click", () => { const A = active(); show(A[A.indexOf(cur) + 1]); });
-form.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.type !== "checkbox" && !bNext.hidden) { e.preventDefault(); go(1); }
-});
+/* ---------- les questions ---------- */
+const Q = [
+  { id: "company", sec: "Le stage", title: "Dans quelle entreprise ?", type: "company", req: true },
+  { id: "contact", sec: "Le stage", title: "Le site de l'entreprise ?", hint: "Pour afficher son logo et le lien pour postuler. Pas d'email personnel.", type: "text", ph: "ex. entreprise.com", when: () => A.companyIsNew },
+  { id: "country", sec: "Le stage", title: "Dans quel pays ?", type: "choice", req: true, opts: () => DATA.countries, other: "Un autre pays" },
+  { id: "city", sec: "Le stage", title: "Dans quelle ville ?", hint: "Facultatif, mais utile pour les avis sur la ville.", type: "text", ph: "ex. Bayonne", sugg: () => DATA.cities[A.country] || [] },
+  { id: "type", sec: "Le stage", title: "C'était…", type: "choice", req: true, opts: () => TYPES },
+  { id: "role", sec: "Le stage", title: "Ton poste ?", type: "text", req: true, ph: "ex. Assistant marketing" },
+  { id: "duration", sec: "Le stage", title: "Combien de temps ?", type: "choice", req: true, opts: () => DURATIONS },
+  { id: "year", sec: "Le stage", title: "Il a commencé en…", type: "choice", opts: () => YEARS },
+
+  { id: "score", sec: "Ton avis", title: "Ta note globale ?", hint: "De 1 (à éviter) à 5 (incroyable).", type: "score", req: true },
+  { id: "pay", sec: "Ton avis", title: "Ta gratification par mois ?", type: "choice", opts: () => [...PAY, "Je préfère ne pas dire"] },
+  { id: "scores", sec: "Ton avis", title: "Note ces trois points", type: "scales", items: [["mentoring", "Encadrement, tuteur"], ["learning", "Ce que tu as appris"], ["ambiance", "Ambiance"]], ends: ["Faible", "Excellent"] },
+  { id: "recommend", sec: "Ton avis", title: "Tu le recommanderais à un ami ?", type: "choice", opts: () => ["Oui, sans hésiter", "Oui, avec des réserves", "Non"] },
+
+  { id: "missions", sec: "Ton récit", title: "Tes missions, en quelques mots", type: "long", ph: "Ce que tu faisais vraiment au quotidien" },
+  { id: "tasks", sec: "Ton récit", title: "Comment se répartissait ta journée ?", hint: "Facultatif. Ajoute 2 à 4 tâches et règle le temps passé : les pourcentages s'ajustent tout seuls.", type: "tasks" },
+  { id: "typical_day", sec: "Ton récit", title: "Raconte une journée type", type: "long", ph: "9 h, point d'équipe. Puis…" },
+  { id: "channel", sec: "Ton récit", title: "Comment tu l'as trouvé ?", type: "choice", opts: () => CHANNELS },
+  { id: "recruitment", sec: "Ton récit", title: "Comment s'est passé le recrutement ?", type: "long", ph: "Étapes, entretiens, délai de réponse" },
+  { id: "advice", sec: "Ton récit", title: "Ton conseil pour décrocher ce poste ?", type: "long", ph: "Une phrase suffit" },
+  { id: "offer", sec: "Ton récit", title: "On t'a proposé de rester ?", hint: "Embauche ou prolongation.", type: "choice", opts: () => ["Oui", "Non", "Je préfère ne pas dire"] },
+
+  { id: "city_scores", sec: "La ville", title: () => `Et ${place()}, c'était comment ?`, type: "scales", items: [["transport", "Transports"], ["cost", "Coût de la vie"], ["housing", "Facilité à se loger"], ["life", "Vie sociale, sorties"]], ends: ["Mauvais", "Excellent"], endsBy: { cost: ["Très cher", "Abordable"] } },
+  { id: "housing", sec: "La ville", title: "Ton logement ?", type: "choice", when: abroad, opts: () => ["Fourni par l'entreprise", "Colocation", "Studio ou appartement seul", "Résidence étudiante", "Famille d'accueil", "Autre"] },
+  { id: "rent", sec: "La ville", title: "Ton loyer par mois ?", type: "choice", when: abroad, opts: () => ["Gratuit", "Moins de 300 €", "300 à 500 €", "500 à 800 €", "800 à 1 200 €", "Plus de 1 200 €"] },
+  { id: "language", sec: "La ville", title: "Ta langue de travail ?", type: "choice", when: abroad, opts: () => ["Français", "Anglais", "Espagnol", "Allemand", "Autre"] },
+  { id: "visa", sec: "La ville", title: "Visa, permis, démarches ?", hint: "Ce que tu as dû faire, et combien de temps ça a pris.", type: "long", when: abroad, ph: "ex. Visa J-1 via un organisme sponsor, 6 semaines" },
+
+  { id: "show_name", sec: "Toi", title: "On affiche ton prénom ?", type: "choice", req: true, opts: () => ["Oui, mon prénom", "Non, reste anonyme"] },
+  { id: "author_display", sec: "Toi", title: "Ton prénom ?", type: "text", req: true, ph: "ex. Léa", when: () => A.show_name === "Oui, mon prénom" },
+  { id: "school", sec: "Toi", title: "Ton école ?", type: "text", ph: "ex. KEDGE Bayonne", sugg: () => DATA.schools },
+  { id: "level", sec: "Toi", title: "Ton niveau d'études pendant le stage ?", type: "choice", opts: () => ["Bac+1", "Bac+2", "Bac+3", "Bac+4", "Bac+5 et plus"] },
+  { id: "contact_ok", sec: "Toi", title: "Les étudiants peuvent te contacter sur LinkedIn ?", type: "choice", opts: () => ["Oui", "Non"] },
+  { id: "linkedin", sec: "Toi", title: "Ton profil LinkedIn ?", type: "text", req: true, ph: "linkedin.com/in/ton-profil", when: () => A.contact_ok === "Oui", check: (v) => (/linkedin\.com\//i.test(v) ? "" : "L'adresse doit ressembler à linkedin.com/in/ton-profil.") },
+
+  { id: "recap", sec: "Vérifie", title: "Tout est bon ?", type: "recap" },
+];
+const byId = Object.fromEntries(Q.map((q) => [q.id, q]));
+const RK = { company: "Entreprise", contact: "Site", country: "Pays", city: "Ville", type: "Type", role: "Poste", duration: "Durée", year: "Début", score: "Note", pay: "Gratification", scores: "Notes détaillées", recommend: "Recommande", missions: "Missions", tasks: "Journée", typical_day: "Journée type", channel: "Trouvé via", recruitment: "Recrutement", advice: "Conseil", offer: "Embauche proposée", city_scores: "Notes de la ville", housing: "Logement", rent: "Loyer", language: "Langue", visa: "Démarches", show_name: "Prénom affiché", author_display: "Prénom", school: "École", level: "Niveau", contact_ok: "Contact LinkedIn", linkedin: "LinkedIn" };
+const active = () => Q.filter((q) => !q.when || q.when());
+const T = (v) => (typeof v === "function" ? v() : v);
 
 /* ---------- brouillon ---------- */
-function values() {
-  const o = {};
-  for (const el of form.elements) {
-    if (!el.name || el.name === "website2") continue;
-    if (el.type === "radio") { if (el.checked) o[el.name] = el.value; }
-    else if (el.type === "checkbox") { if (el.name === "perks") { (o.perks ||= []); if (el.checked) o.perks.push(el.value); } else o[el.name] = el.checked; }
-    else o[el.name] = el.value;
-  }
-  return o;
-}
-let t;
 function save() {
-  clearTimeout(t);
-  if (finished) return;
-  t = setTimeout(() => {
-    try { localStorage.setItem(KEY, JSON.stringify({ v: values(), step: cur, at: Date.now() })); saved.textContent = "Brouillon enregistré sur cet appareil."; } catch {}
-  }, 400);
+  try { localStorage.setItem(KEY, JSON.stringify({ A, cur, hist, at: Date.now() })); saved.textContent = "Brouillon enregistré sur cet appareil."; } catch {}
 }
 function restore() {
-  let d;
-  try { d = JSON.parse(localStorage.getItem(KEY) || "null"); } catch {}
-  if (!d || !d.v || Date.now() - d.at > 30 * 864e5) return false;
-  for (const el of form.elements) {
-    if (!el.name || !(el.name in d.v)) continue;
-    const v = d.v[el.name];
-    if (el.type === "radio") el.checked = el.value === v;
-    else if (el.type === "checkbox") el.checked = el.name === "perks" ? (v || []).includes(el.value) : !!v;
-    else el.value = v;
-  }
-  saved.innerHTML = 'Brouillon retrouvé. <button class="linkbtn" type="button" data-clear>Recommencer à zéro</button>';
-  return d.step || 1;
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (!d || Date.now() - d.at > 30 * 864e5 || !d.A || !Object.keys(d.A).length) return false;
+    A = d.A; hist = d.hist || []; cur = byId[d.cur] ? d.cur : "company";
+    saved.innerHTML = 'Brouillon retrouvé. <button class="linkbtn" type="button" data-clear>Recommencer à zéro</button>';
+    return true;
+  } catch { return false; }
 }
-form.addEventListener("input", save);
-form.addEventListener("change", save);
-form.addEventListener("click", (e) => {
+root.addEventListener("click", (e) => {
   if (!e.target.closest("[data-clear]")) return;
-  localStorage.removeItem(KEY); form.reset(); form.country.value = "France"; saved.textContent = ""; show(1);
+  localStorage.removeItem(KEY); A = {}; hist = []; editing = false; saved.textContent = ""; go("company", false);
 });
 
+/* ---------- navigation ---------- */
+function nextOf(id) {
+  if (editing && id !== "recap") {
+    // après une modification, on revient au récap, sauf si une question devenue nécessaire n'a pas de réponse
+    const need = active().find((q) => q.req && q.type !== "recap" && empty(q.id));
+    return need ? need.id : "recap";
+  }
+  const L = active(); const i = L.findIndex((q) => q.id === id);
+  return (L[i + 1] || L[L.length - 1]).id;
+}
+const empty = (id) => A[id] == null || A[id] === "" || (Array.isArray(A[id]) && !A[id].length);
+function go(id, push = true) {
+  if (push && cur && cur !== id) hist.push(cur);
+  cur = id;
+  render();
+  save();
+}
+function advance() { go(nextOf(cur)); }
+backBtn.addEventListener("click", () => {
+  const prev = hist.pop();
+  if (prev) { cur = prev; render(); save(); }
+});
+function progress() {
+  const L = active().filter((q) => q.type !== "recap");
+  const i = L.findIndex((q) => q.id === cur);
+  const n = cur === "recap" ? L.length : Math.max(1, i + 1);
+  bar.style.width = `${(n / L.length) * 100}%`;
+  const secs = [...new Set(L.map((x) => x.sec))];
+  const q = byId[cur];
+  count.textContent = cur === "recap" ? "Récapitulatif" : `Étape ${secs.indexOf(q.sec) + 1} sur ${secs.length}`;
+  backBtn.hidden = !hist.length;
+}
+
+/* ---------- rendu ---------- */
+function shell(q, inner, foot = "") {
+  return `<div class="qz__q" data-q="${q.id}">
+    <p class="qz__sec">${esc(q.sec)}</p>
+    <h2 class="qz__t" tabindex="-1">${esc(T(q.title))}</h2>
+    ${q.hint ? `<p class="qz__hint">${esc(q.hint)}</p>` : ""}
+    <div class="qz__a">${inner}</div>
+    <p class="qz__err" role="alert" data-err></p>
+    <div class="qz__foot">${foot}${editing && q.type !== "recap" ? `<button class="linkbtn" type="button" data-to-recap>Retour au récapitulatif</button>` : ""}</div>
+  </div>`;
+}
+const skip = (q) => (q.req ? "" : `<button class="linkbtn" type="button" data-skip>Passer</button>`);
+const cont = (label = "Continuer") => `<button class="btn btn--ink" type="button" data-continue>${label}</button>`;
+
+function render() {
+  const q = byId[cur];
+  let html = "";
+  if (q.type === "choice") {
+    const opts = q.opts();
+    const val = A[q.id];
+    const isOther = q.other && val && !opts.includes(val);
+    html = shell(q, `<div class="qz__opts${opts.length > 6 ? " qz__opts--grid" : ""}">${opts.map((o, i) => `<button class="opt" type="button" data-pick="${esc(o)}" aria-pressed="${val === o}"><span class="opt__k">${i < 9 ? i + 1 : ""}</span>${esc(o)}</button>`).join("")}${q.other ? `<button class="opt opt--other" type="button" data-other aria-pressed="${!!isOther}">${esc(q.other)}</button>` : ""}</div>
+      ${q.other ? `<div class="qz__otherbox" data-otherbox ${isOther ? "" : "hidden"}><input class="qz__input" data-input list="qz-dl" value="${isOther ? esc(val) : ""}" placeholder="Nom du pays" autocomplete="off"><datalist id="qz-dl">${DATA.allCountries.map((c) => `<option value="${esc(c)}">`).join("")}</datalist>${cont()}</div>` : ""}`, skip(q));
+  } else if (q.type === "text") {
+    const sugg = q.sugg ? q.sugg() : [];
+    html = shell(q, `<input class="qz__input" data-input value="${esc(A[q.id] || "")}" placeholder="${esc(q.ph || "")}" autocomplete="off"${sugg.length ? ' list="qz-dl"' : ""} maxlength="160">${sugg.length ? `<datalist id="qz-dl">${sugg.map((c) => `<option value="${esc(c)}">`).join("")}</datalist>` : ""}${sugg.length && sugg.length <= 8 ? `<div class="qz__chips">${sugg.map((c) => `<button class="chip chip--btn" type="button" data-fill="${esc(c)}">${esc(c)}</button>`).join("")}</div>` : ""}`, `${skip(q)}${cont()}`);
+  } else if (q.type === "long") {
+    html = shell(q, `<textarea class="qz__input qz__area" data-input rows="4" maxlength="800" placeholder="${esc(q.ph || "")}">${esc(A[q.id] || "")}</textarea>`, `${skip(q)}${cont()}`);
+  } else if (q.type === "score") {
+    html = shell(q, `<div class="scorepick">${[5, 4, 3, 2, 1].map((n) => `<button class="sp sp--s${n}" type="button" data-pick="${n}" aria-pressed="${+A.score === n}"><b>${n}</b><span>${SCORE_LABELS[n]}</span></button>`).join("")}</div>`);
+  } else if (q.type === "scales") {
+    const v = A[q.id] || {};
+    html = shell(q, `<div class="scales2">${q.items.map(([k, l]) => { const ends = (q.endsBy && q.endsBy[k]) || q.ends; return `<div class="sc2" data-scale="${k}"><p class="sc2__l">${esc(l)}</p><div class="sc2__row">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-rate="${n}" aria-pressed="${+v[k] === n}" aria-label="${esc(l)} : ${n} sur 5">${n}</button>`).join("")}</div><p class="sc2__ends"><span>${ends[0]}</span><span>${ends[1]}</span></p></div>`; }).join("")}</div>`, `${skip(q)}${cont()}`);
+  } else if (q.type === "tasks") {
+    html = shell(q, tasksUI(), `${skip(q)}${cont()}`);
+  } else if (q.type === "company") {
+    html = shell(q, `<div class="combo"><input class="qz__input" data-company value="${esc(A.company || "")}" placeholder="Tape le nom de l'entreprise" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="combo-list" aria-autocomplete="list"><ul class="combo__list" id="combo-list" role="listbox" data-list></ul></div>`);
+  } else if (q.type === "recap") {
+    html = shell(q, recapUI(), "");
+  }
+  const old = stage.firstElementChild;
+  stage.innerHTML = html;
+  const node = stage.firstElementChild;
+  if (!reduce && old) node.classList.add("is-in");
+  progress();
+  const focusEl = node.querySelector("[data-company]") || [...node.querySelectorAll("[data-input]")].find((el) => !el.closest("[hidden]")) || node.querySelector(".qz__t");
+  if (focusEl) focusEl.focus({ preventScroll: true });
+  if (q.type === "company") comboUpdate();
+  if (q.type === "tasks") tasksUpdate();
+  if (stage.getBoundingClientRect().top < 0) root.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+}
+function err(msg) { const e = stage.querySelector("[data-err]"); if (e) e.textContent = msg; }
+
+/* ---------- entreprise : recherche avec logos ---------- */
+let hi = 0;
+function comboItems() {
+  const v = norm(stage.querySelector("[data-company]").value);
+  const list = v ? DATA.companies.filter((c) => norm(c.n).includes(v) || norm(c.p).includes(v)).slice(0, 6) : DATA.companies.slice().sort((a, b) => b.k - a.k).slice(0, 5);
+  const raw = stage.querySelector("[data-company]").value.trim();
+  const exact = DATA.companies.some((c) => norm(c.n) === v);
+  return [...list.map((c) => ({ ...c, known: true })), ...(raw && !exact ? [{ n: raw, add: true }] : [])];
+}
+function comboUpdate() {
+  const ul = stage.querySelector("[data-list]");
+  const input = stage.querySelector("[data-company]");
+  const items = comboItems();
+  hi = Math.min(hi, Math.max(0, items.length - 1));
+  ul.innerHTML = items.map((c, i) => c.add
+    ? `<li role="option" id="opt-${i}" aria-selected="${i === hi}" data-i="${i}" class="combo__add"><span class="combo__plus" aria-hidden="true">+</span><span><b>Ajouter « ${esc(c.n)} »</b><small>Elle n'est pas encore dans l'annuaire</small></span></li>`
+    : `<li role="option" id="opt-${i}" aria-selected="${i === hi}" data-i="${i}">${c.l ? `<span class="logo logo--s"><img src="${c.l}" alt="" width="32" height="32"></span>` : `<span class="logo logo--s logo--mono" style="--mc:#16181C">${esc(c.n.replace(/^(la|le|les|l')\s+/i, "")[0].toUpperCase())}</span>`}<span><b>${esc(c.n)}</b><small>${esc(c.p)} · ${c.k} avis</small></span></li>`).join("");
+  input.setAttribute("aria-expanded", String(items.length > 0));
+  input.setAttribute("aria-activedescendant", items.length ? `opt-${hi}` : "");
+  ul.hidden = !items.length;
+}
+function comboPick(i) {
+  const c = comboItems()[i];
+  if (!c) return;
+  A.company = c.n;
+  A.companyIsNew = !!c.add;
+  if (!c.add) A.contact = null;
+  setTimeout(advance, reduce ? 0 : 140);
+}
+
+/* ---------- répartition de la journée ---------- */
+const COLORS = ["#FF5B22", "#16181C", "#2449B3", "#0E7A53"];
+function tasksUI() {
+  const t = A.tasks && A.tasks.length ? A.tasks : [{ label: "", pct: 50 }, { label: "", pct: 50 }];
+  A.tasks = t;
+  return `<div class="tasks">
+    <div class="split split--big" data-split></div>
+    <div class="tasks__rows" data-rows>${t.map((r, i) => `<div class="trow" data-row="${i}"><span class="trow__c" style="background:${COLORS[i]}"></span><input class="qz__input trow__l" data-tl="${i}" value="${esc(r.label)}" placeholder="Tâche ${i + 1}" maxlength="40"><input class="trow__r" type="range" min="0" max="100" step="5" value="${r.pct}" data-tp="${i}" aria-label="Temps passé, tâche ${i + 1}"><b class="trow__v" data-tv="${i}"></b>${t.length > 1 ? `<button class="trow__x" type="button" data-tx="${i}" aria-label="Retirer la tâche ${i + 1}">×</button>` : ""}</div>`).join("")}</div>
+    ${t.length < 4 ? `<button class="linkbtn" type="button" data-tadd>+ Ajouter une tâche</button>` : ""}
+    <div class="qz__chips"><span class="qz__chipsl">Idées :</span>${TASK_IDEAS.map((x) => `<button class="chip chip--btn" type="button" data-tidea="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+  </div>`;
+}
+function tasksUpdate() {
+  const t = A.tasks || [];
+  const tot = t.reduce((a, r) => a + +r.pct, 0) || 1;
+  const sp = stage.querySelector("[data-split]");
+  if (sp) sp.innerHTML = t.map((r, i) => `<i style="flex:${+r.pct || 0.0001};background:${COLORS[i]}"></i>`).join("");
+  t.forEach((r, i) => { const el = stage.querySelector(`[data-tv="${i}"]`); if (el) el.textContent = `${Math.round((+r.pct / tot) * 100)} %`; });
+}
+
+/* ---------- récapitulatif ---------- */
+const SHOW = {
+  company: (v) => v + (A.companyIsNew ? " (nouvelle)" : ""),
+  score: (v) => `${v}/5 · ${SCORE_LABELS[v]}`,
+  scores: (v) => Object.entries(v || {}).filter(([, n]) => n).map(([k, n]) => `${{ mentoring: "Encadrement", learning: "Apprentissage", ambiance: "Ambiance" }[k]} ${n}/5`).join(" · "),
+  city_scores: (v) => Object.entries(v || {}).filter(([, n]) => n).map(([k, n]) => `${{ transport: "Transports", cost: "Coût de la vie", housing: "Logement", life: "Vie sociale" }[k]} ${n}/5`).join(" · "),
+  tasks: (v) => { const t = (v || []).filter((r) => r.label && +r.pct > 0); const tot = t.reduce((a, r) => a + +r.pct, 0) || 1; return t.map((r) => `${r.label} ${Math.round((+r.pct / tot) * 100)} %`).join(" · "); },
+};
+function recapUI() {
+  const groups = {};
+  for (const q of active()) {
+    if (q.type === "recap") continue;
+    const raw = A[q.id];
+    const val = SHOW[q.id] ? SHOW[q.id](raw) : raw;
+    (groups[q.sec] ||= []).push(`<li><span class="rc__k">${esc(RK[q.id] || T(q.title))}</span><span class="rc__v${val ? "" : " rc__v--empty"}">${val ? esc(String(val)) : "Pas de réponse"}</span><button class="linkbtn" type="button" data-edit="${q.id}">Modifier</button></li>`);
+  }
+  return `<div class="recap">${Object.entries(groups).map(([g, li]) => `<section class="rc"><h3 class="lbl">${esc(g)}</h3><ul>${li.join("")}</ul></section>`).join("")}</div>
+  <label class="check check--req"><input type="checkbox" data-consent${A.consent ? " checked" : ""}><span>Cet avis est sincère, il ne contient le nom ni les coordonnées de personne, et j'accepte qu'il soit publié après vérification. <a href="/confidentialite" target="_blank">Comment mes données sont utilisées</a></span></label>
+  <input class="hp" type="text" data-hp tabindex="-1" autocomplete="off" aria-hidden="true">
+  <button class="btn btn--signal btn--block qz__send" type="button" data-send>Envoyer mon avis</button>`;
+}
+
+/* ---------- événements ---------- */
+stage.addEventListener("click", (e) => {
+  const q = byId[cur];
+  const pick = e.target.closest("[data-pick]");
+  if (pick) {
+    stage.querySelectorAll("[data-pick]").forEach((b) => b.setAttribute("aria-pressed", String(b === pick)));
+    A[q.id] = q.type === "score" ? +pick.dataset.pick : pick.dataset.pick;
+    if (q.id === "country" && A.city && !(DATA.cities[A.country] || []).includes(A.city)) A.city = "";
+    setTimeout(advance, reduce ? 0 : 160);
+    return;
+  }
+  if (e.target.closest("[data-other]")) { const box = stage.querySelector("[data-otherbox]"); box.hidden = false; box.querySelector("input").focus(); return; }
+  const rate = e.target.closest("[data-rate]");
+  if (rate) {
+    const k = rate.closest("[data-scale]").dataset.scale;
+    A[q.id] = { ...(A[q.id] || {}), [k]: +rate.dataset.rate };
+    rate.parentElement.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === rate)));
+    save();
+    if (q.items.every(([kk]) => A[q.id][kk])) setTimeout(advance, reduce ? 0 : 260);
+    return;
+  }
+  const fill = e.target.closest("[data-fill]");
+  if (fill) { const i = stage.querySelector("[data-input]"); i.value = fill.dataset.fill; A[q.id] = fill.dataset.fill; setTimeout(advance, reduce ? 0 : 120); return; }
+  const opt = e.target.closest(".combo__list li");
+  if (opt) { comboPick(+opt.dataset.i); return; }
+  if (e.target.closest("[data-skip]")) { if (q.type !== "choice") A[q.id] = q.type === "tasks" ? [] : q.type === "scales" ? {} : ""; advance(); return; }
+  if (e.target.closest("[data-continue]")) { submitStep(); return; }
+  if (e.target.closest("[data-to-recap]")) { submitStep(true); return; }
+  const ed = e.target.closest("[data-edit]");
+  if (ed) { editing = true; go(ed.dataset.edit); return; }
+  if (e.target.closest("[data-tadd]")) { A.tasks.push({ label: "", pct: 25 }); render(); return; }
+  const tx = e.target.closest("[data-tx]");
+  if (tx) { A.tasks.splice(+tx.dataset.tx, 1); render(); return; }
+  const idea = e.target.closest("[data-tidea]");
+  if (idea) {
+    let i = A.tasks.findIndex((r) => !r.label);
+    if (i < 0 && A.tasks.length < 4) { A.tasks.push({ label: "", pct: 25 }); i = A.tasks.length - 1; }
+    if (i >= 0) { A.tasks[i].label = idea.dataset.tidea; render(); }
+    return;
+  }
+  if (e.target.closest("[data-send]")) { send(); return; }
+});
+stage.addEventListener("input", (e) => {
+  const q = byId[cur];
+  if (e.target.matches("[data-company]")) { hi = 0; comboUpdate(); return; }
+  if (e.target.matches("[data-tl]")) { A.tasks[+e.target.dataset.tl].label = e.target.value; save(); return; }
+  if (e.target.matches("[data-tp]")) { A.tasks[+e.target.dataset.tp].pct = +e.target.value; tasksUpdate(); save(); return; }
+  if (e.target.matches("[data-input]")) { err(""); }
+  if (e.target.matches("[data-consent]")) A.consent = e.target.checked;
+});
+stage.addEventListener("change", (e) => { if (e.target.matches("[data-consent]")) { A.consent = e.target.checked; save(); } });
+stage.addEventListener("keydown", (e) => {
+  const q = byId[cur];
+  if (e.target.matches("[data-company]")) {
+    const n = comboItems().length;
+    if (e.key === "ArrowDown") { e.preventDefault(); hi = (hi + 1) % Math.max(1, n); comboUpdate(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); hi = (hi - 1 + n) % Math.max(1, n); comboUpdate(); }
+    else if (e.key === "Enter") { e.preventDefault(); if (e.target.value.trim()) comboPick(hi); else err("Tape le nom de l'entreprise."); }
+    return;
+  }
+  if (e.key === "Enter" && e.target.matches("input[data-input]")) { e.preventDefault(); submitStep(); return; }
+  if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && e.target.matches("textarea")) { e.preventDefault(); submitStep(); }
+});
+// Chiffres du clavier : choisir directement une réponse
+document.addEventListener("keydown", (e) => {
+  if (!done.hidden || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  const q = byId[cur];
+  if (!/^[1-9]$/.test(e.key) || !(q.type === "choice" || q.type === "score")) return;
+  const btns = [...stage.querySelectorAll("[data-pick]")];
+  const b = q.type === "score" ? btns.find((x) => x.dataset.pick === e.key) : btns[+e.key - 1];
+  if (b) b.click();
+});
+
+function submitStep(toRecap = false) {
+  const q = byId[cur];
+  const input = stage.querySelector("[data-input]");
+  if (input && (q.type === "text" || q.type === "long" || q.type === "choice")) {
+    const v = input.value.trim();
+    if (q.req && !v) return err("Cette réponse est nécessaire pour continuer.");
+    if (v && q.check) { const m = q.check(v); if (m) return err(m); }
+    if (q.id === "contact" && /@|\+?\d[\d .-]{7,}\d/.test(v)) return err("Pas d'email ni de numéro de téléphone ici.");
+    A[q.id] = v;
+  }
+  if (q.type === "tasks") A.tasks = (A.tasks || []).filter((r) => r.label.trim());
+  if (toRecap) { editing = false; go("recap"); return; }
+  advance();
+}
+
 /* ---------- envoi ---------- */
-const v = (n) => { const s = (form[n] && form[n].value || "").trim(); return s || null; };
-form.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  if (!active().includes(cur) || cur !== active().at(-1)) return go(1);
-  for (const n of active()) if (!check(n)) { show(n, false); check(n); return; }
-  if (form.website2.value) { finish(); return; } // robot
-  if (Date.now() - lastSent < 30000) return fail(null, "Patiente quelques secondes avant un nouvel envoi.");
-  const val = values();
-  const num = (k) => (val[k] ? +val[k] : null);
+async function send() {
+  const btn = stage.querySelector("[data-send]");
+  const missing = active().find((q) => q.req && q.type !== "recap" && empty(q.id));
+  if (missing) { editing = true; go(missing.id); err("Il manque cette réponse."); return; }
+  if (!A.consent) { err("Coche la case de confirmation pour envoyer."); stage.querySelector("[data-consent]").focus(); return; }
+  if (stage.querySelector("[data-hp]").value) { finish(); return; }
+  if (Date.now() - lastSent < 30000) { err("Patiente quelques secondes avant un nouvel envoi."); return; }
+  const v = (k) => (A[k] && String(A[k]).trim()) || null;
+  const pay = PAY.includes(A.pay) ? A.pay : null;
+  const year = /^\d{4}$/.test(A.year || "") ? +A.year : null;
+  const ab = abroad();
   const details = Object.fromEntries(Object.entries({
-    form: "v2",
-    year: num("year"),
-    scores: (val.mentoring || val.learning || val.ambiance) ? { mentoring: num("mentoring"), learning: num("learning"), ambiance: num("ambiance") } : null,
-    recommend: val.recommend || null,
-    perks: val.perks && val.perks.length ? val.perks : null,
-    hours: v("hours"), language: v("language"), response_time: v("response_time"),
-    pros: v("pros"), cons: v("cons"),
-    housing: isAbroad() ? v("housing") : null, rent: isAbroad() ? v("rent") : null, budget: isAbroad() ? v("budget") : null,
-    visa: isAbroad() ? v("visa") : null, settle_tip: isAbroad() ? v("settle_tip") : null,
+    form: "v3",
+    score: +A.score,
+    year,
+    scores: A.scores && Object.keys(A.scores).length ? A.scores : null,
+    recommend: v("recommend"),
+    tasks: (A.tasks || []).filter((r) => r.label && +r.pct > 0).map((r) => ({ label: r.label.trim().slice(0, 40), pct: +r.pct })),
+    typical_day: v("typical_day"),
+    city_scores: A.city_scores && Object.keys(A.city_scores).length ? A.city_scores : null,
+    housing: ab ? v("housing") : null, rent: ab ? v("rent") : null, language: ab ? v("language") : null, visa: ab ? v("visa") : null,
+    show_name: A.show_name === "Oui, mon prénom",
     level: v("level"),
-    linkedin: v("linkedin") ? (/^https?:\/\//.test(v("linkedin")) ? v("linkedin") : "https://" + v("linkedin")) : null,
-    linkedin_ok: !!val.linkedin_ok,
-  }).filter(([, x]) => x !== null && x !== ""));
+    linkedin: A.contact_ok === "Oui" && v("linkedin") ? (/^https?:\/\//.test(A.linkedin) ? A.linkedin : "https://" + A.linkedin) : null,
+    linkedin_ok: A.contact_ok === "Oui",
+  }).filter(([, x]) => x !== null && x !== "" && !(Array.isArray(x) && !x.length)));
   const row = {
-    company: v("company"), city: v("city"), country: v("country"), type: val.type || null, role: v("role"), duration: v("duration"),
-    rating: val.rating, pay: v("pay"), channel: v("channel"), missions: v("missions"), recruitment: v("recruitment"), advice: v("advice"),
-    offer: v("offer"), contact: v("contact"), author_display: v("author_display"), school: v("school"),
+    company: v("company"), city: v("city"), country: v("country"), type: v("type"), role: v("role"), duration: v("duration"),
+    rating: legacyRating(+A.score), pay, channel: v("channel"), missions: v("missions"), recruitment: v("recruitment"), advice: v("advice"),
+    offer: A.offer === "Oui" || A.offer === "Non" ? A.offer : null, contact: A.companyIsNew ? v("contact") : null,
+    author_display: A.show_name === "Oui, mon prénom" ? v("author_display") : null, school: v("school"),
     status: "pending", source: "site",
   };
-  bSend.disabled = true; bSend.textContent = "Envoi…";
+  btn.disabled = true; btn.textContent = "Envoi…";
   try {
     try { await insert("experiences", { ...row, details }); }
-    catch (er) {
-      // La colonne `details` n'existe pas encore : on envoie l'essentiel (voir supabase/README).
-      if (/details/.test(er.body || "") || er.status === 400) await insert("experiences", row);
-      else throw er;
-    }
+    catch (er) { if (/details/.test(er.body || "") || er.status === 400) await insert("experiences", row); else throw er; }
     lastSent = Date.now();
     finish();
   } catch (er) {
     console.warn(er);
-    fail(null, "L'envoi a échoué. Vérifie ta connexion et réessaie : ton brouillon est conservé.");
-  } finally { bSend.disabled = false; bSend.textContent = "Envoyer mon témoignage"; }
-});
+    err("L'envoi a échoué. Vérifie ta connexion et réessaie : ton brouillon est conservé.");
+    btn.disabled = false; btn.textContent = "Envoyer mon avis";
+  }
+}
 function finish() {
-  finished = true;
-  clearTimeout(t);
   try { localStorage.removeItem(KEY); } catch {}
-  form.hidden = true; done.hidden = false; done.focus();
+  root.hidden = true; done.hidden = false; done.focus();
   done.scrollIntoView({ block: "start" });
 }
 
 /* ---------- démarrage ---------- */
 const pre = new URLSearchParams(location.search).get("entreprise");
-const step = restore();
-if (pre && !form.company.value) form.company.value = pre.slice(0, 120);
-show(step && active().includes(step) ? step : 1, false);
-form.country.addEventListener("change", () => show(cur, false));
+if (!restore()) {
+  cur = "company";
+  if (pre) {
+    const known = DATA.companies.find((c) => norm(c.n) === norm(pre));
+    A.company = known ? known.n : pre.slice(0, 120);
+    A.companyIsNew = !known;
+    cur = nextOf("company");
+    hist = ["company"];
+  }
+}
+render();

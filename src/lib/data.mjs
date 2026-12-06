@@ -1,7 +1,7 @@
 // Chargement et regroupement des données (Supabase, sinon copie locale).
 import fs from "node:fs/promises";
 import path from "node:path";
-import { SUPA, FIELDS, OFIELDS, norm, slug, clean, countryMeta, domainOf, verdict, PAY, isPaid, schoolOf, abroad } from "../../public/assets/js/shared.mjs";
+import { SUPA, FIELDS, OFIELDS, norm, slug, clean, countryMeta, domainOf, verdict, scoreOf, PAY, isPaid, schoolOf, abroad } from "../../public/assets/js/shared.mjs";
 
 const timeout = (ms) => new Promise((_, r) => setTimeout(() => r(new Error("délai dépassé")), ms));
 
@@ -110,7 +110,8 @@ export function shape({ experiences, offers }) {
     paid: count(isPaid),
     payKnown: count((x) => !!x.pay),
     offerYes: count((x) => x.offer === "Oui"),
-    top: count((x) => x.rating === "top"),
+    top: count((x) => scoreOf(x) === 5),
+    avg: X.reduce((a, x) => a + scoreOf(x), 0) / (N || 1),
     pct: (n, d = N) => (d ? Math.round((n / d) * 100) : 0),
     byPay: Object.fromEntries(PAY.map((p) => [p, count((x) => x.pay === p)])),
     byChannel: Object.entries(X.reduce((m, x) => (x.channel ? ((m[x.channel] = (m[x.channel] || 0) + 1), m) : m), {})).sort((a, b) => b[1] - a[1]),

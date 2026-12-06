@@ -1,11 +1,13 @@
 // Toutes les pages du site. Chaque fonction renvoie { path, html } ou une liste.
 import {
-  esc, norm, slug, plural, clean, frDate, verdict, VERDICTS, PAY, DURATIONS, TYPES, CHANNELS, COUNTRY_NAMES,
-  ticket, logo, stamp, offerRow, SITES, host, isPaid, abroad, schoolOf, author, ZONES,
+  esc, norm, slug, plural, clean, frDate, verdict, VERDICTS, PAY, DURATIONS, TYPES, CHANNELS, COUNTRY_NAMES, scoreOf, fmtScore, labelFor, meter, reviewPath, keyFacts, shortPay, shortDur, SCORE_LABELS, ICON, countryMeta, place, host as hostOf,
+  ticket, logo, stamp, offerRow, SITES, host, isPaid, abroad, schoolOf, author, ZONES, LOGOS,
 } from "../public/assets/js/shared.mjs";
 import { page, photo, crumbs, crumbsLd, faq, faqLd, abs, GUIDE_CATS } from "./lib/html.mjs";
 import { SITE, PHOTOS } from "./config.mjs";
 import { guides } from "./content/guides.mjs";
+import { COMPANIES, PLACES, CITY_SCORES } from "./data/context.mjs";
+
 
 /* ---------- petits outils ---------- */
 const ORG = {
@@ -51,7 +53,7 @@ const tickets = (items, opts = {}) => `<div class="tickets">${items.map((x) => t
 
 function companyRow(c, { h = 3 } = {}) {
   const v = c.items.slice().sort((a, b) => verdict(b).score - verdict(a).score)[0];
-  return `<li class="corow"><a class="corow__a" href="/entreprises/${c.slug}">${logo(c.name, "s")}<span class="corow__t"><span class="corow__n">${esc(c.name)}</span><span class="corow__p">${esc(c.places.slice(0, 2).join(" · "))}${c.places.length > 2 ? " …" : ""}</span></span><span class="corow__c mono">${c.items.length}</span><span class="dot dot--${v.rating}" title="${VERDICTS[v.rating]?.label || ""}"></span></a></li>`;
+  return `<li class="corow"><a class="corow__a" href="/entreprises/${c.slug}">${logo(c.name, "s")}<span class="corow__t"><span class="corow__n">${esc(c.name)}</span><span class="corow__p">${esc(c.places.slice(0, 2).join(" · "))}${c.places.length > 2 ? " …" : ""}</span></span><span class="corow__s mono">${fmtScore(c.score)}<small>/5</small></span><span class="corow__c mono">${c.items.length} avis</span></a></li>`;
 }
 
 function destCard(ct, { big = false } = {}) {
@@ -342,11 +344,11 @@ function companySummary(c) {
   const n = c.items.length;
   const noun = storyNoun(c.types);
   const vc = countBy(c.items, (x) => verdict(x).label);
-  const verdicts = [...vc].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${v} « ${k} »`);
+  const verdicts = n > 1 ? [`note moyenne ${fmtScore(c.score)}/5`, ...[...vc].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${v} « ${k} »`)] : [`${fmtScore(c.score)}/5, « ${labelFor(c.score)} »`];
   const pays = [...countBy(c.items, (x) => x.pay)].map(([k, v]) => (n > 1 ? `${lower1(k)} (${v})` : lower1(k)));
   const ch = [...countBy(c.items, (x) => x.channel)].map(([k]) => lower1(k));
   const off = c.items.filter((x) => x.offer === "Oui").length;
-  return `${n > 1 ? `${n} étudiants ont raconté leur ${noun}` : `Un étudiant a raconté ${fem(noun) ? "son" : "son"} ${noun}`} chez ${esc(c.name)} (${esc(c.places.join(" ; "))}). Verdict : ${verdicts.join(", ")}.${pays.length ? ` Gratification déclarée : ${esc(list(pays))}.` : ""}${ch.length ? ` Place trouvée via : ${esc(list(ch))}.` : ""}${off ? ` ${off > 1 ? `${off} se sont vu` : "Un s'est vu"} proposer une embauche ou une prolongation.` : ""}`;
+  return `${n > 1 ? `${n} étudiants ont raconté leur ${noun}` : `Un étudiant a raconté ${fem(noun) ? "son" : "son"} ${noun}`} chez ${esc(c.name)} (${esc(c.places.join(" ; "))}). Note : ${verdicts.join(", ")}.${pays.length ? ` Gratification déclarée : ${esc(list(pays))}.` : ""}${ch.length ? ` Place trouvée via : ${esc(list(ch))}.` : ""}${off ? ` ${off > 1 ? `${off} se sont vu` : "Un s'est vu"} proposer une embauche ou une prolongation.` : ""}`;
 }
 
 function companyFaq(c) {
@@ -380,13 +382,11 @@ export function companyPage(D, c) {
     ? "Les étudiants y sont entrés par candidature spontanée : écris directement à l'entreprise, puis relance quelques jours après."
     : ch.length ? `Les étudiants ont trouvé leur place via : ${esc(list(ch.map(lower1)))}.` : "Les étudiants conseillent souvent la candidature spontanée, avec une relance quelques jours après.";
   const best = c.items.slice().sort((a, b) => verdict(b).score - verdict(a).score);
-  const vc = countBy(c.items, (x) => x.rating);
-  const top = [...vc].sort((a, b) => b[1] - a[1])[0][0];
   const related = companies.filter((o) => o.slug !== c.slug && (o.countries.some((k) => c.countries.includes(k)) || o.domains.some((d) => c.domains.includes(d)))).slice(0, 6);
   const FAQ = companyFaq(c);
   const cr = [["/", "Accueil"], ["/entreprises", "Entreprises"], [`/entreprises/${c.slug}`, c.name]];
   const facts = [
-    ["Verdict le plus fréquent", `${VERDICTS[top].label}${n > 1 ? ` (${vc.get(top)} sur ${n})` : ""}`],
+    [n > 1 ? "Note moyenne" : "Note", `${fmtScore(c.score)}/5 · ${labelFor(c.score)}`],
     ["Gratification", [...new Set(c.items.map((x) => x.pay).filter(Boolean))].join(" · ") || "Non précisée"],
     ["Durée", [...new Set(c.items.map((x) => x.duration).filter(Boolean))].join(" · ") || "Non précisée"],
     ["Type", c.types.join(" · ")],
@@ -398,10 +398,13 @@ export function companyPage(D, c) {
     <div class="cohead__id">${logo(c.name, "l")}
       <div><h1 class="h1">${esc(c.name)}</h1>
       <p class="cohead__sub">Avis ${deNoun(noun)} · ${plural(n, "témoignage", "témoignages")} · ${esc(c.places.join(" ; "))}</p></div></div>
-    <div class="cohead__stamp">${stamp(top, c.slug, "l")}</div>
+    <div class="cohead__stamp">${stamp(c.score, c.slug, "l", `${fmtScore(c.score)} / 5`)}</div>
   </div>
   <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-  <div class="brief"><p class="lbl">En bref</p><p>${companySummary(c)}</p></div>
+  <div class="cobrief">
+    <div class="brief brief--plain"><p class="lbl">Ce que fait l'entreprise${companyInfo(c.name, c.items).sector ? ` · ${esc(companyInfo(c.name, c.items).sector)}` : ""}</p><p>${esc(companyInfo(c.name, c.items).about)}</p></div>
+    <div class="brief"><p class="lbl">En bref</p><p>${companySummary(c)}</p></div>
+  </div>
 </div></section>
 
 <section class="section section--tight"><div class="wrap cobody">
@@ -415,7 +418,7 @@ export function companyPage(D, c) {
       ${links.length ? `<ul class="golinks">${links.map(([u, t]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener nofollow"><span><b>${t}</b><small>${esc(host(u))}</small></span><span aria-hidden="true">↗</span></a></li>`).join("")}</ul>` : ""}
       <p>${how}</p>
     </div>
-    ${c.offers.length ? `<div class="card"><h2 class="h3">Offres en cours</h2><ul class="golinks">${c.offers.map((o) => `<li><a href="${esc(o.url)}" target="_blank" rel="noopener nofollow"><span><b>${esc(o.title)}</b><small>${esc([o.city, o.country].filter(Boolean).join(", "))} · ${frDate(o.posted_at)}</small></span><span aria-hidden="true">↗</span></a></li>`).join("")}</ul></div>` : ""}
+    ${c.offers.length ? `<div class="card" id="offres"><h2 class="h3">Offres en cours</h2><ul class="golinks">${c.offers.map((o) => `<li><a href="${esc(o.url)}" target="_blank" rel="noopener nofollow"><span><b>${esc(o.title)}</b><small>${esc([o.city, o.country].filter(Boolean).join(", "))} · ${frDate(o.posted_at)}</small></span><span aria-hidden="true">↗</span></a></li>`).join("")}</ul></div>` : ""}
     <div class="card card--signal">
       <h2 class="h3">Tu es passé par ${esc(c.name)} ?</h2>
       <p>Ajoute ton témoignage : chaque avis rend la fiche plus juste.</p>
@@ -445,7 +448,7 @@ ${related.length ? `<section class="section section--white" aria-labelledby="rel
     "@type": "EmployerAggregateRating",
     itemReviewed: { "@type": "Organization", name: c.name, ...(s.site && !/linkedin/.test(s.site) ? { sameAs: s.site } : {}) },
     ratingValue: Math.round(c.score * 10) / 10,
-    bestRating: 4,
+    bestRating: 5,
     worstRating: 1,
     ratingCount: n,
   };
@@ -695,136 +698,51 @@ export function offersPage(D) {
    PARTAGER (questionnaire)
    ============================================================ */
 export function sharePage(D) {
-  const { companies, schools } = D;
-  const cr = [["/", "Accueil"], ["/partager", "Partager mon stage"]];
-  const opt = (arr, sel = "") => arr.map((v) => `<option${v === sel ? " selected" : ""}>${esc(v)}</option>`).join("");
-  const radios = (name, arr, req = false) => arr.map((v, i) => `<label class="pill"><input type="radio" name="${name}" value="${esc(v)}"${req && i === 0 ? " required" : ""}><span>${esc(v)}</span></label>`).join("");
-  const scale = (name, label) => `<fieldset class="scale"><legend>${label}</legend><div class="scale__row">${[1, 2, 3, 4, 5].map((i) => `<label><input type="radio" name="${name}" value="${i}"><span>${i}</span></label>`).join("")}</div><div class="scale__ends"><span>Faible</span><span>Excellent</span></div></fieldset>`;
-  const years = Array.from({ length: 12 }, (_, i) => String(2027 - i));
-  const schoolNames = [...new Set(["KEDGE Bayonne", "KEDGE Bordeaux", "KEDGE Marseille", "KEDGE Paris", "KEDGE Toulon", ...schools.map((s) => s.name)])];
-
+  const { companies, schools, X } = D;
+  const cr = [["/", "Accueil"], ["/partager", "Partager mon avis"]];
+  // Données du questionnaire : entreprises connues (avec logo), villes par pays, écoles.
+  const cities = {};
+  for (const x of X) { const k = countryMeta(x.country).name; if (clean(x.city)) (cities[k] ||= new Set()).add(x.city.trim()); }
+  const data = {
+    companies: companies.map((c) => ({ n: c.name, s: c.slug, l: LOGOS.has(c.slug) ? `/assets/img/logos/${c.slug}.png` : null, p: c.places.slice(0, 2).join(" · "), k: c.items.length })),
+    countries: [...new Set(["France", ...D.countries.map((c) => c.name).filter((n) => n !== "France"), "Espagne", "Royaume-Uni", "Allemagne"])].slice(0, 11),
+    allCountries: COUNTRY_NAMES,
+    cities: Object.fromEntries(Object.entries(cities).map(([k, v]) => [k, [...v].sort((a, b) => a.localeCompare(b, "fr"))])),
+    schools: [...new Set(["KEDGE Bayonne", "KEDGE Bordeaux", "KEDGE Marseille", "KEDGE Paris", "KEDGE Toulon", ...schools.map((s) => s.name)])],
+  };
   const body = `
-<section class="pagehead pagehead--tight"><div class="wrap">
+<section class="pagehead pagehead--tight share-head"><div class="wrap">
   ${crumbs(cr)}
+  <h1 class="h1">Partage ton avis de stage</h1>
+  <p class="lead">Une question à la fois, presque tout se fait en un clic. Compte 3 minutes. Tu relis tout avant d'envoyer, et chaque avis est vérifié avant publication.</p>
 </div></section>
-<section class="section section--flush"><div class="wrap sharegrid">
-  <aside class="sharegrid__side">
-    <h1 class="h1">Raconte ton stage</h1>
-    <p class="lead">Trois minutes pour éviter une galère à quelqu'un. L'essentiel tient en une minute, le reste est facultatif mais précieux.</p>
-    <div class="sharegrid__img">${photo("cafe-recit", { sizes: "(min-width: 1000px) 360px, 100vw" })}</div>
-    <ul class="reassure">
-      <li><b>Anonyme si tu veux.</b> Seul le prénom que tu choisis s'affiche.</li>
-      <li><b>Relu avant publication.</b> On retire tout nom ou coordonnée de personne.</li>
-      <li><b>Brouillon automatique.</b> Tu peux fermer la page et reprendre plus tard sur ce navigateur.</li>
-    </ul>
-  </aside>
-  <div class="sharegrid__form">
-    <noscript><p class="card">Le questionnaire a besoin de JavaScript pour envoyer ton témoignage. Active-le, puis recharge la page.</p></noscript>
-    <form class="sform card" data-share novalidate>
-      <div class="sform__top">
-        <p class="sform__step mono" data-steplabel>Étape 1 sur 5 · Le stage</p>
-        <div class="progress" aria-hidden="true"><i data-progress></i></div>
-        <p class="sform__save" data-saved aria-live="polite"></p>
-      </div>
-      <input class="hp" type="text" name="website2" tabindex="-1" autocomplete="off" aria-hidden="true">
-
-      <fieldset class="step" data-step="1" data-title="Le stage">
-        <legend class="sr">Le stage</legend>
-        <label class="field"><span>Entreprise <i>obligatoire</i></span><input name="company" required maxlength="120" placeholder="Ex. Crédit Agricole" list="dl-co" autocomplete="organization"></label>
-        <datalist id="dl-co">${companies.map((c) => `<option value="${esc(c.name)}">`).join("")}</datalist>
-        <div class="two">
-          <label class="field"><span>Ville</span><input name="city" maxlength="120" placeholder="Ex. Bangkok" autocomplete="off"></label>
-          <label class="field"><span>Pays <i>obligatoire</i></span><input name="country" required maxlength="80" value="France" list="dl-pays" autocomplete="off"></label>
-        </div>
-        <datalist id="dl-pays">${COUNTRY_NAMES.map((p) => `<option value="${esc(p)}">`).join("")}</datalist>
-        <fieldset class="field"><legend>Type <i>obligatoire</i></legend><div class="pills">${radios("type", TYPES, true)}</div></fieldset>
-        <label class="field"><span>Ton poste <i>obligatoire</i></span><input name="role" required maxlength="160" placeholder="Ex. Assistant marketing"></label>
-        <div class="two">
-          <label class="field"><span>Durée</span><select name="duration"><option value="">Choisir</option>${opt(DURATIONS)}</select></label>
-          <label class="field"><span>Année du début</span><select name="year"><option value="">Choisir</option>${opt(years)}</select></label>
-        </div>
-        <label class="field"><span>Site de l'entreprise ou page carrières</span><input name="contact" maxlength="200" placeholder="Ex. jobs.entreprise.com" inputmode="url"><small>Sert à afficher le logo et le lien pour postuler. Pas d'email personnel.</small></label>
-      </fieldset>
-
-      <fieldset class="step" data-step="2" data-title="Ton verdict" hidden>
-        <legend class="sr">Ton verdict</legend>
-        <fieldset class="field"><legend>Ton avis global <i>obligatoire</i></legend>
-          <div class="verdicts">${Object.entries(VERDICTS).map(([k, v], i) => `<label class="verdict verdict--${k}"><input type="radio" name="rating" value="${k}"${i === 0 ? " required" : ""}><span class="verdict__s">${v.label}</span></label>`).join("")}</div></fieldset>
-        <div class="scales">${scale("mentoring", "Encadrement, tuteur")}${scale("learning", "Ce que tu as appris")}${scale("ambiance", "Ambiance")}</div>
-        <fieldset class="field"><legend>Le recommanderais-tu à un ami ?</legend><div class="pills">${radios("recommend", ["Oui, sans hésiter", "Oui, avec des réserves", "Non"])}</div></fieldset>
-        <div class="two">
-          <label class="field"><span>Gratification par mois</span><select name="pay"><option value="">Je préfère ne pas dire</option>${opt(PAY)}</select></label>
-          <label class="field"><span>Heures par semaine</span><select name="hours"><option value="">Choisir</option>${opt(["Moins de 35 h", "35 h", "36 à 40 h", "Plus de 40 h"])}</select></label>
-        </div>
-        <fieldset class="field"><legend>Avantages</legend><div class="pills">${["Logement fourni ou aidé", "Repas ou tickets resto", "Transport pris en charge", "Prime ou bonus", "Télétravail possible"].map((v) => `<label class="pill"><input type="checkbox" name="perks" value="${esc(v)}"><span>${esc(v)}</span></label>`).join("")}</div></fieldset>
-        <label class="field"><span>Langue de travail</span><input name="language" maxlength="60" list="dl-lang" placeholder="Ex. Anglais"></label>
-        <datalist id="dl-lang">${["Français", "Anglais", "Espagnol", "Allemand", "Italien", "Néerlandais", "Portugais", "Luxembourgeois", "Thaï"].map((l) => `<option value="${l}">`).join("")}</datalist>
-      </fieldset>
-
-      <fieldset class="step" data-step="3" data-title="Ton récit" hidden>
-        <legend class="sr">Ton récit</legend>
-        <label class="field"><span>Tes missions</span><textarea name="missions" maxlength="800" rows="3" placeholder="Ce que tu faisais vraiment au quotidien"></textarea></label>
-        <div class="two">
-          <label class="field"><span>Comment tu l'as trouvé</span><select name="channel"><option value="">Choisir</option>${opt(CHANNELS)}</select></label>
-          <label class="field"><span>Délai de réponse</span><select name="response_time"><option value="">Choisir</option>${opt(["Moins d'une semaine", "1 à 2 semaines", "3 à 4 semaines", "Plus d'un mois"])}</select></label>
-        </div>
-        <label class="field"><span>Le recrutement</span><textarea name="recruitment" maxlength="800" rows="3" placeholder="Étapes, entretiens, questions posées"></textarea></label>
-        <div class="two">
-          <label class="field"><span>Ce qui était bien</span><textarea name="pros" maxlength="500" rows="3"></textarea></label>
-          <label class="field"><span>Ce qui l'était moins</span><textarea name="cons" maxlength="500" rows="3"></textarea></label>
-        </div>
-        <label class="field"><span>Ton conseil pour décrocher ce poste</span><textarea name="advice" maxlength="600" rows="2" placeholder="Une phrase suffit"></textarea></label>
-        <label class="field"><span>Embauche ou prolongation proposée ?</span><select name="offer"><option value="">Je préfère ne pas dire</option><option>Oui</option><option>Non</option></select></label>
-      </fieldset>
-
-      <fieldset class="step" data-step="4" data-title="Vivre sur place" hidden>
-        <legend class="sr">Vivre sur place</legend>
-        <p class="step__intro">Pour ceux qui partiront après toi, la vie sur place compte autant que le stage.</p>
-        <div class="two">
-          <label class="field"><span>Ton logement</span><select name="housing"><option value="">Choisir</option>${opt(["Fourni par l'entreprise", "Colocation", "Studio ou appartement seul", "Résidence étudiante", "Famille d'accueil", "Autre"])}</select></label>
-          <label class="field"><span>Loyer par mois</span><select name="rent"><option value="">Choisir</option>${opt(["Gratuit", "Moins de 300 €", "300 à 500 €", "500 à 800 €", "800 à 1 200 €", "Plus de 1 200 €"])}</select></label>
-        </div>
-        <label class="field"><span>Budget total par mois, loyer compris</span><select name="budget"><option value="">Choisir</option>${opt(["Moins de 600 €", "600 à 1 000 €", "1 000 à 1 500 €", "1 500 à 2 000 €", "Plus de 2 000 €"])}</select></label>
-        <label class="field"><span>Visa, permis, démarches</span><textarea name="visa" maxlength="500" rows="2" placeholder="Ex. Visa J-1 via un organisme sponsor, 6 semaines de démarches"></textarea></label>
-        <label class="field"><span>Ton conseil pour s'installer</span><textarea name="settle_tip" maxlength="500" rows="2" placeholder="Quartier, logement, banque, transport…"></textarea></label>
-      </fieldset>
-
-      <fieldset class="step" data-step="5" data-title="Toi" hidden>
-        <legend class="sr">Toi</legend>
-        <div class="two">
-          <label class="field"><span>Prénom affiché</span><input name="author_display" maxlength="40" placeholder="Vide = anonyme" autocomplete="given-name"></label>
-          <label class="field"><span>École</span><input name="school" maxlength="80" placeholder="Ex. KEDGE Bayonne" list="dl-ecole"></label>
-        </div>
-        <datalist id="dl-ecole">${schoolNames.map((s) => `<option value="${esc(s)}">`).join("")}</datalist>
-        <label class="field"><span>Niveau d'études pendant le stage</span><select name="level"><option value="">Choisir</option>${opt(["Bac+1", "Bac+2", "Bac+3", "Bac+4", "Bac+5 et plus"])}</select></label>
-        <label class="field"><span>Ton profil LinkedIn (facultatif)</span><input name="linkedin" maxlength="200" placeholder="linkedin.com/in/ton-profil" inputmode="url"></label>
-        <label class="check"><input type="checkbox" name="linkedin_ok"><span>J'accepte que les étudiants intéressés me contactent sur LinkedIn. Le lien apparaîtra sur mon témoignage.</span></label>
-        <label class="check check--req"><input type="checkbox" name="consent" required><span>Ce témoignage est sincère, il ne contient le nom ni les coordonnées de personne, et j'accepte qu'il soit publié après relecture. <a href="/confidentialite" target="_blank">Comment mes données sont utilisées</a></span></label>
-      </fieldset>
-
-      <p class="err" data-err role="alert"></p>
-      <div class="sform__acts">
-        <button class="btn btn--ghost" type="button" data-prev hidden>Retour</button>
-        <button class="linkbtn" type="button" data-skip hidden>Passer cette étape</button>
-        <button class="btn btn--ink" type="button" data-next>Continuer</button>
-        <button class="btn btn--signal" type="submit" data-send hidden>Envoyer mon témoignage</button>
-      </div>
-    </form>
-    <div class="done card" data-done hidden tabindex="-1">
-      <div class="done__stamp">${stamp("top", "merci", "l").replace("Incroyable", "Merci")}</div>
-      <h2 class="h2 h2--s">C'est envoyé, merci !</h2>
-      <p>Ton témoignage va être relu puis publié. Il aidera les prochains à choisir leur stage. Dernier coup de pouce : fais tourner le questionnaire à ta promo.</p>
-      ${share("/partager", "J'ai raconté mon stage sur Internport, raconte le tien, ça aide la promo suivante :")}
-      <a class="tlink" href="/experiences">Lire les autres témoignages</a>
+<section class="section section--flush"><div class="wrap">
+  <div class="qz" data-quiz>
+    <div class="qz__bar">
+      <button class="qz__back" type="button" data-back aria-label="Question précédente" hidden><span aria-hidden="true">←</span></button>
+      <div class="qz__prog" aria-hidden="true"><i data-progress></i></div>
+      <p class="qz__count mono" data-count aria-live="polite"></p>
     </div>
+    <div class="qz__stage" data-stage>
+      <noscript><p class="card">Le questionnaire a besoin de JavaScript pour fonctionner. Active-le, puis recharge la page.</p></noscript>
+    </div>
+    <p class="qz__save" data-saved aria-live="polite"></p>
   </div>
-</div></section>`;
+  <div class="done card" data-done hidden tabindex="-1">
+    <div class="done__stamp">${stamp(5, "merci", "l", "Merci")}</div>
+    <h2 class="h2 h2--s">C'est envoyé, merci !</h2>
+    <p>Ton avis va être vérifié puis publié. Il aidera les prochains à choisir leur stage. Dernier coup de pouce : fais tourner le questionnaire à ta promo.</p>
+    ${share("/partager", "J'ai partagé mon avis de stage sur Internport, partage le tien, ça aide la promo suivante :")}
+    <a class="tlink" href="/experiences">Lire les autres avis</a>
+  </div>
+</div></section>
+<script type="application/json" id="quiz-data">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
   return {
     path: "/partager",
     html: page({
       path: "/partager",
-      title: "Partage ton expérience de stage en 3 minutes | Internport",
-      description: "Raconte ton stage, ton alternance ou ton job étudiant : missions, gratification, recrutement, logement à l'étranger. Anonyme si tu veux, relu avant publication.",
+      title: "Partage ton avis de stage en 3 minutes | Internport",
+      description: "Raconte ton stage, ton alternance ou ton job étudiant en quelques clics : note, missions, salaire, recrutement, ville. Anonyme si tu veux, vérifié avant publication.",
       body,
       jsonld: [crumbsLd(cr)],
       scripts: ["/assets/js/share.mjs"],
@@ -988,10 +906,188 @@ export function legalPage() {
 export function notFound(D) {
   const body = `
 <section class="pagehead nf"><div class="wrap nf__in">
-  <div class="nf__ticket">${stamp("eviter", "404", "l").replace("À éviter", "Vol annulé")}</div>
+  <div class="nf__ticket">${stamp(1, "404", "l", "Vol annulé")}</div>
   <h1 class="h1">Cette page n'existe pas (ou plus).</h1>
   <p class="lead">Le lien est peut-être ancien. Tu trouveras sûrement ce que tu cherches par ici :</p>
   <p class="nf__links"><a class="btn btn--signal" href="/experiences">Lire les témoignages</a><a class="btn btn--ghost" href="/entreprises">Ouvrir l'annuaire</a></p>
 </div></section>`;
   return { path: "/404", html: page({ path: "/404", title: "Page introuvable | Internport", description: "Cette page n'existe pas.", body, noindex: true, close: false }) };
+}
+
+/* ============================================================
+   PAGE D'UN AVIS : tout comprendre en un coup d'œil
+   ============================================================ */
+
+const DUR_PHRASE = { "Moins d'un mois": "de moins d'un mois", "1 à 2 mois": "de 1 à 2 mois", "3 à 4 mois": "de 3 à 4 mois", "5 à 6 mois": "de 5 à 6 mois", "1 an ou plus": "d'un an ou plus" };
+const TYPE_ART = { "Stage": "un stage", "Alternance": "une alternance", "VIE": "un VIE", "Job étudiant": "un job étudiant", "Autre": "une expérience" };
+const TASK_COLORS = ["var(--signal)", "var(--ink)", "var(--c-bien)", "var(--c-top)", "#9C6410"];
+
+export function companyInfo(name, items = []) {
+  const k = COMPANIES[norm(name)];
+  if (k) return { ...k, source: true };
+  const places = [...new Set(items.map((x) => (clean(x.city) ? x.city : countryMeta(x.country).name)))];
+  const dom = [...new Set(items.map((x) => x.dom).filter(Boolean))][0] || "";
+  return { sector: dom, about: `${name} accueille des stagiaires${places.length ? ` à ${list(places)}` : ""}. Sa présentation détaillée arrive bientôt.`, source: false };
+}
+export function placeInfo(x) {
+  const k = PLACES[norm(x.city)] || PLACES[norm(x.country)];
+  if (k) return k;
+  const meta = countryMeta(x.country);
+  return { name: clean(x.city) || meta.name, area: clean(x.city) ? meta.name : "", photo: meta.photo && !clean(x.city) ? meta.photo : null, intro: null, tips: [] };
+}
+function cityScores(X, x) {
+  const key = norm(x.city) || norm(x.country);
+  const same = X.filter((y) => (norm(y.city) || norm(y.country)) === key && y.details && y.details.city_scores);
+  return CITY_SCORES.map(([k, l]) => {
+    const v = same.map((y) => +y.details.city_scores[k]).filter((n) => n >= 1 && n <= 5);
+    return [l, v.length ? v.reduce((a, b) => a + b, 0) / v.length : null, v.length];
+  });
+}
+function summaryOf(x) {
+  const name = clean(x.author_display);
+  const meta = countryMeta(x.country);
+  const what = `${TYPE_ART[x.type] || "un stage"}${x.duration ? " " + (DUR_PHRASE[x.duration] || x.duration) : ""}`;
+  const where = clean(x.city) ? `${x.city}${norm(x.city) !== norm(meta.name) ? ` (${meta.name})` : ""}` : meta.name;
+  const first = name
+    ? `${esc(name)} a fait ${what} comme ${esc(lower1(x.role || "stagiaire"))} chez ${esc(x.company)}, à ${esc(where)}.`
+    : `${esc(what[0].toUpperCase() + what.slice(1))} comme ${esc(lower1(x.role || "stagiaire"))} chez ${esc(x.company)}, à ${esc(where)}.`;
+  const v = verdict(x);
+  return `${first}${x.pay ? ` Gratification : ${esc(lower1(x.pay))}${x.pay !== "Non rémunéré" ? " par mois" : ""}.` : ""}${x.channel ? ` Place trouvée via ${esc(lower1(x.channel))}.` : ""} Note : ${v.score}/5, « ${v.label} ».`;
+}
+
+export function reviewPage(D, x) {
+  const { X, companies } = D;
+  const d = x.details || {};
+  const v = verdict(x);
+  const meta = countryMeta(x.country);
+  const c = companies.find((k) => k.slug === slug(x.company));
+  const info = companyInfo(x.company, c ? c.items : [x]);
+  const pl = placeInfo(x);
+  const name = clean(x.author_display);
+  const sch = schoolOf(x);
+  const path = reviewPath(x);
+  const s = SITES[norm(x.company)] || {};
+  const site = s.site || (clean(x.contact) ? (/^https?:\/\//.test(x.contact) ? x.contact : "https://" + x.contact) : null);
+  const cs = cityScores(X, x);
+  const hasCityScores = cs.some((e) => e[1] != null);
+  const others = X.filter((y) => y.id !== x.id && slug(y.company) === slug(x.company));
+  const near = X.filter((y) => y.id !== x.id && slug(y.company) !== slug(x.company) && (norm(y.city) && norm(y.city) === norm(x.city) || norm(y.country) === norm(x.country))).slice(0, 4);
+  const tiles = [
+    ["Durée", x.duration ? shortDur(x.duration) : null, ICON.time],
+    ["Gratification", x.pay ? `${shortPay(x.pay)}${x.pay !== "Non rémunéré" ? "/mois" : ""}` : null, ICON.pay],
+    ["Type", x.type, null],
+    ["Lieu", clean(x.city) ? `${x.city}` : meta.name, ICON.pin],
+    ["Trouvé via", x.channel, null],
+    d.year ? ["Année", String(d.year), null] : null,
+    d.recommend ? ["Recommande", d.recommend, null] : null,
+    x.offer === "Oui" ? ["Après", "Embauche proposée", null] : x.offer === "Non" ? ["Après", "Pas d'embauche", null] : null,
+  ].filter((t) => t && t[1]);
+  const tasks = Array.isArray(d.tasks) ? d.tasks.filter((t) => t && clean(t.label) && +t.pct > 0) : [];
+  const tot = tasks.reduce((a, t) => a + +t.pct, 0) || 1;
+  const scores = d.scores ? [["Encadrement", d.scores.mentoring], ["Ce qu'il y avait à apprendre", d.scores.learning], ["Ambiance", d.scores.ambiance]].filter((e) => +e[1] >= 1) : [];
+  const life = [["Logement", d.housing], ["Loyer", d.rent], ["Budget total par mois", d.budget], ["Langue de travail", d.language], ["Visa et démarches", d.visa], ["Pour s'installer", d.settle_tip]].filter((e) => clean(e[1]));
+  const nav = [["stage", "Le stage"], ["entreprise", "L'entreprise"], ["ville", pl.name === meta.name ? "Le pays" : "La ville"], life.length ? ["sur-place", "Vivre sur place"] : null, clean(x.advice) ? ["conseil", "Son conseil"] : null].filter(Boolean);
+  const cr = [["/", "Accueil"], ["/experiences", "Avis de stage"], [`/entreprises/${slug(x.company)}`, x.company], [path, name ? `Avis de ${name}` : "Avis anonyme"]];
+  const empty = (t) => `<p class="rv-empty">${t}</p>`;
+
+  const body = `
+<section class="pagehead rv-top"><div class="wrap">
+  ${crumbs(cr)}
+  <div class="rv-head">
+    <div class="rv-id">${logo(x.company, "l")}
+      <div><p class="rv-kicker">${esc(x.type || "Stage")} chez <a href="/entreprises/${slug(x.company)}">${esc(x.company)}</a></p>
+      <h1 class="h1 rv-title">${esc(x.role || "Stage")}</h1>
+      <p class="rv-meta">${ICON.pin}<span>${esc(clean(x.city) ? `${x.city}, ${meta.name}` : meta.name)}</span>${d.year ? `<span>· ${d.year}</span>` : ""}</p></div>
+    </div>
+    <div class="rv-score rv-score--${v.key}"><p class="rv-score__n"><b>${v.score}</b>/5</p><p class="rv-score__l">${v.label}</p>${meter(v.score)}</div>
+  </div>
+  <dl class="tiles">${tiles.map(([k, val, ic]) => `<div class="tile"><dt>${ic || ""}${k}</dt><dd>${esc(val)}</dd></div>`).join("")}</dl>
+  <div class="brief"><p class="lbl">En bref</p><p>${summaryOf(x)}</p></div>
+</div></section>
+
+<nav class="rv-nav" aria-label="Sections de l'avis"><div class="wrap"><ul>${nav.map(([id, l]) => `<li><a href="#${id}">${l}</a></li>`).join("")}</ul></div></nav>
+
+<div class="wrap rv-body">
+  <section class="rv-sec" id="stage" aria-labelledby="stage-h">
+    <h2 class="h2 h2--s" id="stage-h">Le stage</h2>
+    <div class="rv-grid">
+      <div class="rv-block"><h3 class="lbl">Les missions</h3>${clean(x.missions) ? `<p class="rv-text">${esc(x.missions)}</p>` : empty("Pas encore décrites.")}</div>
+      <div class="rv-block"><h3 class="lbl">Une journée, en temps passé</h3>${tasks.length ? `<div class="split" role="img" aria-label="${esc(tasks.map((t) => `${t.label} ${Math.round((t.pct / tot) * 100)} %`).join(", "))}">${tasks.map((t, i) => `<i style="flex:${t.pct};background:${TASK_COLORS[i % TASK_COLORS.length]}"></i>`).join("")}</div><ul class="legend">${tasks.map((t, i) => `<li><span style="background:${TASK_COLORS[i % TASK_COLORS.length]}"></span>${esc(t.label)}<b>${Math.round((t.pct / tot) * 100)} %</b></li>`).join("")}</ul>` : empty("Pas encore renseigné pour cet avis.")}</div>
+      ${clean(d.typical_day) ? `<div class="rv-block rv-block--wide"><h3 class="lbl">Ma journée type</h3><p class="rv-text">${esc(d.typical_day)}</p></div>` : ""}
+      ${scores.length ? `<div class="rv-block"><h3 class="lbl">Les notes détaillées</h3><ul class="scorelist">${scores.map(([l, n]) => `<li><span>${l}</span><span class="scorelist__v rv-score--s${Math.round(n)}">${meter(+n)}<b>${n}/5</b></span></li>`).join("")}</ul></div>` : ""}
+      <div class="rv-block"><h3 class="lbl">Le recrutement</h3>${x.channel || clean(x.recruitment) ? `${x.channel ? `<p class="rv-chip">Trouvé via ${esc(lower1(x.channel))}${d.response_time ? ` · réponse en ${esc(lower1(d.response_time))}` : ""}</p>` : ""}${clean(x.recruitment) ? `<p class="rv-text">${esc(x.recruitment)}</p>` : ""}` : empty("Pas encore décrit.")}</div>
+      ${clean(d.pros) || clean(d.cons) ? `<div class="rv-block rv-block--wide rv-pc">${clean(d.pros) ? `<div><h3 class="lbl">Ce qui était bien</h3><p class="rv-text">${esc(d.pros)}</p></div>` : ""}${clean(d.cons) ? `<div><h3 class="lbl">Ce qui l'était moins</h3><p class="rv-text">${esc(d.cons)}</p></div>` : ""}</div>` : ""}
+    </div>
+  </section>
+
+  <section class="rv-sec" id="entreprise" aria-labelledby="entreprise-h">
+    <h2 class="h2 h2--s" id="entreprise-h">L'entreprise</h2>
+    <div class="rv-card rv-co">
+      <div class="rv-co__id">${logo(x.company, "l")}<div><p class="rv-co__n">${esc(x.company)}</p>${info.sector ? `<p class="rv-co__s">${esc(info.sector)}</p>` : ""}</div></div>
+      <p class="rv-text">${esc(info.about)}</p>
+      ${info.source && site ? `<p class="rv-src">Présentation rédigée d'après le site de l'entreprise.</p>` : ""}
+      <div class="rv-co__acts">${c ? `<a class="btn btn--ink btn--s" href="/entreprises/${c.slug}">${c.items.length > 1 ? `Les ${c.items.length} avis · ${fmtScore(c.score)}/5` : "La fiche de l'entreprise"}</a>` : ""}${site ? `<a class="btn btn--ghost btn--s" href="${esc(site)}" target="_blank" rel="noopener nofollow">${esc(hostOf(site))} ↗</a>` : ""}${c && c.offers.length ? `<a class="tlink" href="/entreprises/${c.slug}#offres">${plural(c.offers.length, "offre en cours", "offres en cours")}</a>` : ""}</div>
+    </div>
+  </section>
+
+  <section class="rv-sec" id="ville" aria-labelledby="ville-h">
+    <h2 class="h2 h2--s" id="ville-h">${pl.name === meta.name ? "Le pays" : "La ville"} : ${esc(pl.name)}</h2>
+    <div class="rv-card rv-place">
+      <div class="rv-place__img${pl.photo ? " grain" : " poster dust"}">${pl.photo ? photo(pl.photo, { sizes: "(min-width: 900px) 420px, 100vw", alt: "" }) : `<span class="poster__iso">${esc(meta.iso)}</span><span class="poster__n">${esc(pl.name)}</span>`}</div>
+      <div class="rv-place__txt">
+        ${pl.area ? `<p class="lbl">${esc(pl.area)}</p>` : ""}
+        ${pl.intro ? `<p class="rv-text">${esc(pl.intro)}</p>` : `<p class="rv-text">${esc(pl.name)}${pl.area ? `, ${esc(pl.area)}` : ""}.</p>`}
+        ${pl.tips && pl.tips.length ? `<dl class="tips">${pl.tips.map(([k, t]) => `<div><dt>${k}</dt><dd>${esc(t)}</dd></div>`).join("")}</dl>` : ""}
+        <div class="citynotes"><p class="lbl">La ville notée par les étudiants</p>${hasCityScores ? `<ul class="scorelist">${cs.filter((e) => e[1] != null).map(([l, n, k]) => `<li><span>${l}</span><span class="scorelist__v">${meter(n)}<b>${fmtScore(n)}/5</b></span></li>`).join("")}</ul>` : `<p class="rv-empty">Pas encore de note. Les prochains avis noteront les transports, le coût de la vie, le logement et la vie sociale.</p>`}</div>
+        ${meta.slug ? `<a class="tlink" href="/destinations/${meta.slug}">Tout sur le stage ${esc(inCountry(meta.name))}</a>` : ""}
+      </div>
+    </div>
+  </section>
+
+  ${life.length ? `<section class="rv-sec" id="sur-place" aria-labelledby="sur-place-h"><h2 class="h2 h2--s" id="sur-place-h">Vivre sur place</h2><dl class="tiles tiles--life">${life.map(([k, t]) => `<div class="tile"><dt>${k}</dt><dd>${esc(t)}</dd></div>`).join("")}</dl></section>` : ""}
+
+  ${clean(x.advice) ? `<section class="rv-sec" id="conseil" aria-labelledby="conseil-h"><h2 class="h2 h2--s" id="conseil-h">Son conseil</h2><blockquote class="rv-quote"><p>${esc(x.advice)}</p></blockquote></section>` : ""}
+
+  <div class="rv-author">
+    <span class="avatar" aria-hidden="true">${esc((name || "?")[0].toUpperCase())}</span>
+    <div><p class="rv-author__n">${esc(name || "Avis anonyme")}</p><p class="rv-author__m">${[sch, d.level, x.created_at ? `publié en ${frDate(x.created_at, false)}` : null].filter(Boolean).map(esc).join(" · ")}</p></div>
+    ${d.linkedin && d.linkedin_ok ? `<a class="btn btn--ghost btn--s" href="${esc(d.linkedin)}" target="_blank" rel="noopener nofollow ugc">Écrire sur LinkedIn ↗</a>` : ""}
+    <button class="linkbtn" type="button" data-report="${esc(x.id)}">Signaler cet avis</button>
+  </div>
+</div>
+
+${others.length ? `<section class="section section--white" aria-labelledby="others-h"><div class="wrap"><div class="shead"><h2 class="h2 h2--s" id="others-h">Les autres avis sur ${esc(x.company)}</h2><a class="tlink" href="/entreprises/${slug(x.company)}">La fiche entreprise</a></div>${tickets(others)}</div></section>` : ""}
+${near.length ? `<section class="section${others.length ? "" : " section--white"}" aria-labelledby="near-h"><div class="wrap"><div class="shead"><h2 class="h2 h2--s" id="near-h">D'autres stages ${esc(inCountry(meta.name))}</h2><a class="tlink" href="/destinations/${meta.slug}">Tous les avis</a></div>${tickets(near)}</div></section>` : ""}
+
+<div class="sheet" data-report-sheet hidden>
+  <form class="sheet__in card" data-report-form>
+    <h2 class="h3">Signaler cet avis</h2>
+    <label class="field"><span>Pourquoi ?</span><select name="reason"><option>Information fausse</option><option>Donnée personnelle visible</option><option>Contenu offensant</option><option>Doublon</option><option>Autre</option></select></label>
+    <label class="field"><span>Précision (facultatif)</span><input name="more" maxlength="300"></label>
+    <div class="sheet__acts"><button class="btn btn--ghost" type="button" data-report-close>Annuler</button><button class="btn btn--ink" type="submit">Envoyer le signalement</button></div>
+  </form>
+</div>`;
+
+  const desc = summaryOf(x).replace(/<[^>]+>/g, "").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+  return {
+    path,
+    html: page({
+      path,
+      title: `Avis : ${(x.role || "stage").slice(0, 38)} chez ${x.company} | Internport`,
+      description: desc.length > 158 ? desc.slice(0, 155).replace(/\s+\S*$/, "") + "…" : desc,
+      type: "article",
+      body,
+      ogImage: `/assets/og/entreprise-${slug(x.company)}.png`,
+      scripts: ["/assets/js/company.mjs"],
+      jsonld: [crumbsLd(cr), {
+        "@context": "https://schema.org", "@type": "Review",
+        itemReviewed: { "@type": "Organization", name: x.company, ...(s.site && !/linkedin/.test(s.site) ? { sameAs: s.site } : {}) },
+        reviewRating: { "@type": "Rating", ratingValue: v.score, bestRating: 5, worstRating: 1 },
+        author: { "@type": "Person", name: name || "Anonyme" },
+        ...(x.created_at ? { datePublished: x.created_at.slice(0, 10) } : {}),
+        reviewBody: [x.missions, x.recruitment, x.advice].filter(clean).join(" ") || desc,
+        publisher: { "@id": abs("/") + "#org" },
+      }],
+    }),
+  };
 }

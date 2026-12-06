@@ -61,6 +61,7 @@ async function main() {
     P.experiences(D),
     P.companiesIndex(D),
     ...D.companies.map((c) => P.companyPage(D, c)),
+    ...D.X.map((x) => P.reviewPage(D, x)),
     P.destinationsIndex(D),
     ...D.countries.map((c) => P.destinationPage(D, c)),
     P.schoolsIndex(D),
@@ -162,7 +163,7 @@ ${D.companies.map((c) => `## ${c.name}
 Fiche : ${SITE.url}/entreprises/${c.slug}
 ${c.items.map((x) => `
 ### ${x.role || "Poste non précisé"} (${x.type || "type non précisé"}), ${x.city ? x.city + ", " : ""}${x.meta.name}
-- Verdict : ${verdict(x).label}
+- Note : ${verdict(x).score}/5 (${verdict(x).label})
 - Durée : ${x.duration || "non précisée"} · Gratification par mois : ${x.pay || "non précisée"} · Trouvé via : ${x.channel || "non précisé"}
 - Auteur : ${author(x)}${schoolOf(x) ? ", " + schoolOf(x) : ""}${x.created_at ? " · publié en " + frDate(x.created_at, false) : ""}
 ${clean(x.missions) ? `- Missions : ${x.missions}\n` : ""}${clean(x.recruitment) ? `- Recrutement : ${x.recruitment}\n` : ""}${clean(x.advice) ? `- Conseil : « ${x.advice} »\n` : ""}${x.offer === "Oui" ? "- Embauche ou prolongation proposée\n" : ""}`).join("")}`).join("\n")}

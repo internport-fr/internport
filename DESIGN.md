@@ -13,6 +13,20 @@ Inspiration : la collection Envato « Authentic Dusty Textures » (photo d'avent
 5. **Mouvement discret** : la photo du haut s'installe une fois (léger zoom arrière), survols de 2 px ; rien ne bouge au défilement ; tout s'arrête si l'utilisateur demande moins d'animations.
 6. **Détails à la demande** : la carte résume, la fiche entreprise détaille (missions, recrutement, vie sur place).
 
+## Notation
+Note sur 5 avec une mention, comme « 8,7 Superbe » sur Booking : le chiffre se compare et se moyenne, le mot se comprend tout de suite.
+5 Incroyable · 4 Bien · 3 Correct · 2 Moyen · 1 À éviter. Les anciens avis (4 mentions) gardent leur mot exact : Incroyable = 5, Bien = 4, Moyen = 2, À éviter = 1.
+Fiches entreprise : moyenne à une décimale (« 3,5/5 ») et nombre d'avis.
+
+## Page d'un avis (/avis/…)
+1. En haut, en un coup d'œil : poste, entreprise, lieu, la note en grand, puis des tuiles (durée, gratification, type, lieu, canal, année, embauche).
+2. « En bref » : une phrase générée à partir des réponses.
+3. Sections ancrées : le stage (missions, répartition de la journée, journée type, notes détaillées, recrutement), l'entreprise (ce qu'elle fait, d'après son site), la ville (repères et notes des étudiants), la vie sur place, le conseil.
+4. Les autres avis sur l'entreprise et dans le même pays.
+
+## Questionnaire (/partager)
+Une question par écran. Un clic sur une réponse passe à la suivante ; les champs texte se valident avec Entrée. Recherche d'entreprise avec logos. Récapitulatif modifiable avant l'envoi. Brouillon gardé sur l'appareil.
+
 ## Typographie
 - **Schibsted Grotesk** (400 à 900) : tout, des titres d'affiche (800, interlettrage serré) au texte courant.
 - **Yellowtail** : accent manuscrit orange, un à trois mots maximum par page (« y sont passés »).

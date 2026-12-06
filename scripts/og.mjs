@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadData, shape } from "../src/lib/data.mjs";
-import { esc, verdict, VERDICTS, LOGOS, slug } from "../public/assets/js/shared.mjs";
+import { esc, verdict, LOGOS, slug, fmtScore, labelFor } from "../public/assets/js/shared.mjs";
 import { guides } from "../src/content/guides.mjs";
 import { inCountry } from "../src/pages.mjs";
 
@@ -69,13 +69,13 @@ await shoot("default", `<div class="ph" style="background-image:url(${photo("her
 
 for (const c of D.companies) {
   const v = c.items.slice().sort((a, b) => verdict(b).score - verdict(a).score)[0];
-  const top = [...c.items.reduce((m, x) => m.set(x.rating, (m.get(x.rating) || 0) + 1), new Map())].sort((a, b) => b[1] - a[1])[0][0];
+  const sc = Math.round(c.score); const top = sc >= 5 ? "top" : sc === 4 ? "bien" : sc >= 2 ? "moyen" : "eviter";
   const lg = LOGOS.has(c.slug) ? `<div class="logo"><img src="${F(`assets/img/logos/${c.slug}.png`)}"></div>` : `<div class="mono" style="background:#16181C">${esc(c.name.replace(/^(la|le|les|l')\s+/i, "")[0].toUpperCase())}</div>`;
   await shoot(`entreprise-${c.slug}`, `<div style="position:absolute;left:64px;top:64px;right:64px">${lg}
 <p class="lbl" style="margin-top:36px">Avis de stage · ${c.items.length} témoignage${c.items.length > 1 ? "s" : ""}</p>
 <h1 style="font-size:${c.name.length > 18 ? 84 : 104}px;margin-top:10px">${esc(c.name)}</h1>
 <p style="font-size:28px;color:#565B63;margin-top:14px">${esc(c.places.slice(0, 2).join(" · "))}</p></div>
-<div style="position:absolute;right:72px;top:84px;color:${COLORS[top]}" class="stamp"><span>${VERDICTS[top].label}</span></div>${brand()}`);
+<div style="position:absolute;right:72px;top:84px;color:${COLORS[top]}" class="stamp"><span>${fmtScore(c.score)} / 5</span></div>${brand()}`);
 }
 
 for (const ct of D.countries) {
