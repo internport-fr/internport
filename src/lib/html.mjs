@@ -99,12 +99,12 @@ function header(path) {
 
 function footer({ close = true } = {}) {
   const credits = [...new Set(Object.values(PHOTOS).map((p) => p.by))];
-  return `${close ? `<section class="close" aria-labelledby="close-h"><div class="wrap close__in">
+  return `${close ? `<section class="close grain" aria-labelledby="close-h"><div class="wrap close__in">
   <h2 class="close__t" id="close-h">Ton stage peut éviter une galère à quelqu'un.</h2>
   <div class="close__side"><p>Trois minutes, ton prénom si tu veux, et ton récit aide la promo suivante à choisir. Chaque témoignage est relu avant d'être publié.</p>
   <a class="btn btn--signal" href="/partager">Partager mon stage</a></div>
 </div></section>` : ""}
-<footer class="foot">
+<footer class="foot dust">
   <div class="wrap">
     <div class="foot__grid">
       <div class="foot__brand"><a class="brand brand--light" href="/" aria-label="Internport, accueil">${MARK}<span>internport</span></a>
@@ -151,7 +151,6 @@ export function page(o) {
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="text/plain" title="Résumé pour les IA" href="/llms.txt">
-<link rel="preload" href="/assets/fonts/newsreader-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/schibsted-wght.woff2" as="font" type="font/woff2" crossorigin>
 ${o.preload || ""}
 <link rel="stylesheet" href="/assets/css/site.css?v=${VERSION}">

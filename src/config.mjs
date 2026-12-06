@@ -18,6 +18,7 @@ export const SITE = {
 
 // Photos (Unsplash, licence Unsplash), dimensions de l'original, auteur, description.
 export const PHOTOS = {
+  "hero-ville": { w: 2400, h: 1800, by: "Feri & Tasos", alt: "Un voyageur contemple une grande ville depuis une colline" },
   "etudiants-discussion": { w: 2000, h: 1333, by: "Timur Shakerzianov", alt: "Trois étudiantes discutent autour d'une table en terrasse" },
   "cafe-recit": { w: 2000, h: 1333, by: "Julio Lopez", alt: "Deux jeunes femmes discutent à la table d'un café" },
   "equipe-table": { w: 2000, h: 1333, by: "CoWomen", alt: "Un groupe d'étudiantes travaille autour d'une grande table" },

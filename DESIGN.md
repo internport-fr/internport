@@ -1,11 +1,27 @@
-# Internport — système de design
+# Internport — système de design (v3, « carnet d'expédition »)
 
-## Le monde visuel : « la carte d'embarquement »
-Chaque témoignage est un voyage. Il prend la forme d'une carte d'embarquement : la souche porte le code pays et le tampon du verdict, le corps porte l'entreprise, le poste, la route (de l'école à la ville) et les champs utiles (type, durée, gratification, canal). Autour, une mise en page éditoriale sobre, des photos réelles de destinations et d'étudiants, et un seul orange signal.
+## L'idée en une phrase
+Une affiche de voyage au grain de pellicule pour donner envie de partir, et une interface sobre qui montre l'essentiel de chaque stage en un coup d'œil.
 
-L'ancien site (bordeaux + or, avion en papier, DM Sans) sert de contre-référence : on ne le reprend pas.
+Inspiration : la collection Envato « Authentic Dusty Textures » (photo d'aventurier plein cadre, grain et poussière, accent manuscrit, petites étiquettes en capitales aux coins). Adaptée aux couleurs du site : l'orange remplace le jaune, et les textures sont recréées en SVG (aucune ressource Envato n'est utilisée dans le site).
 
-Ce qu'on évite : bleu « plateforme emploi », jaune-noir (Welcome to the Jungle), vert (Glassdoor), dégradés violets, emoji comme icônes, cartes génériques sans contenu.
+## Règles d'expérience (l'essentiel d'abord)
+1. **Comprendre en 5 secondes** : en haut de l'accueil, ce qu'est Internport, la preuve (chiffres réels) et une seule action, la recherche.
+2. **Les infos clés toujours au même endroit**, comme le temps de livraison sur Uber Eats : sur chaque carte de témoignage, une ligne fixe « verdict · gratification/mois · durée », en format court (« 600–1 000 € », « 5–6 mois »), avec icônes.
+3. **Chiffres avant le texte** : sur une fiche entreprise, la ligne de chiffres clés passe avant le résumé.
+4. **Un seul orange** pour l'action et les repères ; le reste en noir, blanc cassé et gris.
+5. **Mouvement discret** : la photo du haut s'installe une fois (léger zoom arrière), survols de 2 px ; rien ne bouge au défilement ; tout s'arrête si l'utilisateur demande moins d'animations.
+6. **Détails à la demande** : la carte résume, la fiche entreprise détaille (missions, recrutement, vie sur place).
+
+## Typographie
+- **Schibsted Grotesk** (400 à 900) : tout, des titres d'affiche (800, interlettrage serré) au texte courant.
+- **Yellowtail** : accent manuscrit orange, un à trois mots maximum par page (« y sont passés »).
+- **IBM Plex Mono** : codes pays, étiquettes de données.
+
+## Textures
+- `.grain` : grain de pellicule (bruit SVG en superposition) sur les photos, le bandeau sombre et la bande orange.
+- `.dust` : poussière claire clairsemée sur les fonds sombres.
+- Photos légèrement passées (saturation −10 %, sépia 8 %) pour un rendu argentique cohérent.
 
 ## Couleurs
 | Jeton | Valeur | Usage |
@@ -22,12 +38,6 @@ Ce qu'on évite : bleu « plateforme emploi », jaune-noir (Welcome to the Jungl
 
 Jamais de texte blanc sur l'orange (3,1:1) : le bouton principal est orange avec texte encre.
 
-## Typographie (auto-hébergée, OFL)
-- **Newsreader** (variable, romain + italique) : titres, citations d'étudiants.
-- **Schibsted Grotesk** (variable) : interface et texte courant, 17 px.
-- **IBM Plex Mono 500** : champs des billets, étiquettes, chiffres. Toujours en capitales espacées pour les étiquettes.
-
-Échelle : display `clamp(2.6rem, 4.6vw + 1rem, 5.4rem)` · h2 `clamp(2rem, 2.4vw + 1.1rem, 3.25rem)` · h3 `1.375rem` · corps `1.0625rem/1.6` · petit `0.875rem` · étiquette mono `0.72rem`, interlettrage `0.08em`.
 
 ## Formes
 - Rayons : 8 px (champs, puces), 14 px (billets, cartes), 22 px (photos).
@@ -35,14 +45,14 @@ Jamais de texte blanc sur l'orange (3,1:1) : le bouton principal est orange avec
 - Conteneur : 1240 px, marges `clamp(20px, 4vw, 48px)`.
 
 ## Composants
-- **Billet** (`.ticket`) : corps + souche de 92 px séparés par une perforation pointillée et deux encoches. Variante `--full` sur les fiches entreprise (missions, recrutement, conseil, vie sur place).
-- **Tampon** (`.stamp`) : double filet, mono capitales, rotation déterministe (−8° à +6°) selon l'identifiant, texture d'encre par masque SVG.
+- **Carte témoignage** (`.ticket`) : en-tête (logo, entreprise, poste), puis la ligne d'essentiel `.kf` (pastille de verdict colorée, gratification, durée), le conseil en deux lignes, l'auteur. Souche de 96 px (code pays, ville, type) séparée par une perforation. Variante `--full` sur les fiches entreprise.
+- **Tampon** (`.stamp`) : réservé au verdict d'ensemble en tête de fiche entreprise et aux écrans de confirmation.
 - **Logo entreprise** : favicon haute résolution dans un carré blanc filé ; sinon monogramme.
-- **Carte destination** : photo 4:5, dégradé bas, nom en Newsreader, nombre de témoignages en mono.
+- **Carte destination** : photo 4:5 avec grain, dégradé bas, code pays orange, nom en Schibsted 750.
 - **Boutons** : principal orange/encre, secondaire filet encre, tertiaire lien souligné qui se dessine.
 
 ## Mouvement
-- Entrée du héros une fois au chargement : les billets glissent, le tampon « tombe » (échelle 1,35 → 1, 380 ms, `cubic-bezier(.2,.9,.25,1.2)`).
+- Entrée de la page d'accueil une fois au chargement : la photo s'installe (zoom 1,06 → 1 en 2,4 s), le texte monte légèrement.
 - Survol : billet et cartes +2 px, photo 1,03 dans son cadre, soulignés qui se dessinent.
 - Pas d'apparition au défilement. `prefers-reduced-motion` : tout est immobile et visible.
 

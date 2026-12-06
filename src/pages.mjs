@@ -70,8 +70,6 @@ const share = (path, text) => `<div class="sharebar"><button class="btn btn--gho
 export function home(D) {
   const { X, companies, countries, schools, offers, stats } = D;
   const latest = X.slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
-  const heroT = latest.filter((x) => clean(x.advice) && schoolOf(x) && abroad(x)).slice(0, 2);
-  while (heroT.length < 2 && latest[heroT.length]) heroT.push(latest.find((x) => !heroT.includes(x)));
   const abroadC = countries.filter((c) => c.slug !== "france");
   const fr = countries.find((c) => c.slug === "france");
   const destList = [...abroadC, ...(fr ? [fr] : [])];
@@ -91,11 +89,12 @@ export function home(D) {
 
   const body = `
 <section class="hero" aria-labelledby="h1">
-  <div class="wrap hero__grid">
+  <div class="hero__media grain dust">${photo("hero-ville", { eager: true, sizes: "100vw" })}</div>
+  <div class="wrap hero__corners" aria-hidden="true"><span>Avis de stage</span><span>Toutes écoles</span><span>Gratuit, sans compte</span></div>
+  <div class="wrap hero__in">
     <div class="hero__text" data-enter>
-      <p class="kicker">Retours de stage · toutes écoles</p>
-      <h1 class="display" id="h1">Trouve ton stage grâce à ceux qui <em>y&nbsp;sont&nbsp;passés.</em></h1>
-      <p class="lead">Missions réelles, gratification, recrutement, logement à l'étranger : des étudiants racontent leur stage, sans filtre. Gratuit, sans compte.</p>
+      <h1 class="display" id="h1">Trouve ton stage grâce à ceux qui <em>y sont passés</em></h1>
+      <p class="lead">Des étudiants racontent leur stage : missions, salaire, recrutement et vie sur place à l'étranger. Lis leurs avis avant de postuler.</p>
       <form class="search" action="/experiences" method="get" role="search" aria-label="Chercher un témoignage">
         <label class="search__f"><span class="lbl">Quoi</span><input name="q" placeholder="Métier, entreprise, secteur" list="dl-q" autocomplete="off"></label>
         <label class="search__f"><span class="lbl">Où</span><input name="ou" placeholder="Ville ou pays" list="dl-ou" autocomplete="off"></label>
@@ -103,12 +102,10 @@ export function home(D) {
         <datalist id="dl-q">${companies.map((c) => `<option value="${esc(c.name)}">`).join("")}</datalist>
         <datalist id="dl-ou">${[...new Set([...X.map((x) => clean(x.city)), ...countries.map((c) => c.name)].filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr")).map((v) => `<option value="${esc(v)}">`).join("")}</datalist>
       </form>
-      <p class="facts" data-stats><b>${stats.n}</b> témoignages <span>·</span> <b>${stats.companies}</b> entreprises <span>·</span> <b>${stats.countries}</b> pays <span>·</span> mis à jour le ${frDate(stats.lastUpdate)}</p>
     </div>
-    <div class="hero__visual">
-      <div class="hero__photo">${photo("etudiants-discussion", { eager: true, sizes: "(min-width: 1100px) 520px, (min-width: 800px) 45vw, 100vw" })}</div>
-      <div class="hero__tickets" data-enter-tickets>${heroT.map((x) => ticket(x)).join("")}</div>
-    </div>
+    <ul class="hero__stats" data-stats aria-label="Internport en chiffres">
+      <li><b>${stats.n}</b> témoignages</li><li><b>${stats.companies}</b> entreprises</li><li><b>${stats.countries}</b> pays</li><li><b>${offers.length}</b> offres</li>
+    </ul>
   </div>
 </section>
 
@@ -145,7 +142,16 @@ export function home(D) {
   </div>
 </section>
 
-<section class="band" aria-labelledby="why-h">
+<section class="section section--white" aria-labelledby="last-h">
+  <div class="wrap">
+    <div class="shead"><h2 class="h2" id="last-h">Les derniers témoignages</h2>
+      <p>Pour chaque stage, l'essentiel d'abord : le verdict, la gratification et la durée. Puis le conseil de l'étudiant.</p>
+      <a class="tlink" href="/experiences">Voir les ${stats.n} témoignages</a></div>
+    <div data-latest>${tickets(latest.slice(0, 4))}</div>
+  </div>
+</section>
+
+<section class="band grain dust" aria-labelledby="why-h">
   <div class="wrap band__grid">
     <h2 class="h2" id="why-h">Une offre LinkedIn ne te dit jamais ce qui se passe derrière.</h2>
     <div class="band__txt">
@@ -159,23 +165,11 @@ export function home(D) {
     <div class="figure"><p class="figure__n">${stats.paid}<small> sur ${stats.n}</small></p><p>étudiants payés pendant leur stage, leur alternance ou leur job.</p></div>
     <div class="figure"><p class="figure__n">${stats.abroad}<small> à l'étranger</small></p><p>témoignages hors de France, de Bangkok à San Francisco.</p></div>
   </div>
-</section>
-
-<section class="section" aria-labelledby="dest-h">
-  <div class="wrap">
+  <div class="wrap band__dest">
     <div class="shead"><h2 class="h2" id="dest-h">Où ils sont partis</h2>
       <p>${stats.countries} pays pour l'instant. Chaque destination réunit les témoignages, les entreprises et l'essentiel pour partir : visa, convention, logement.</p>
-      <a class="tlink" href="/destinations">Toutes les destinations</a></div>
+      <a class="tlink tlink--light" href="/destinations">Toutes les destinations</a></div>
     <div class="dests">${destList.map((c) => destCard(c)).join("")}</div>
-  </div>
-</section>
-
-<section class="section section--white" aria-labelledby="last-h">
-  <div class="wrap">
-    <div class="shead"><h2 class="h2" id="last-h">Les derniers témoignages</h2>
-      <p>Chaque billet, c'est un stage : l'entreprise, le poste, la route depuis l'école, la gratification et le verdict de l'étudiant.</p>
-      <a class="tlink" href="/experiences">Voir les ${stats.n} témoignages</a></div>
-    <div data-latest>${tickets(latest.slice(0, 6))}</div>
   </div>
 </section>
 
@@ -240,7 +234,7 @@ ${faq(FAQ, { cls: "section--white" })}
       title: "Internport · Trouve ton stage grâce à ceux qui y sont passés",
       description: `${stats.n} témoignages de stage écrits par des étudiants : missions, gratification, recrutement, conseils, dans ${stats.companies} entreprises. Gratuit, sans compte, toutes écoles.`,
       body,
-      preload: `<link rel="preload" as="image" href="/assets/img/photos/etudiants-discussion-1200.webp" imagesrcset="/assets/img/photos/etudiants-discussion-640.webp 640w, /assets/img/photos/etudiants-discussion-1200.webp 1200w, /assets/img/photos/etudiants-discussion-1800.webp 1800w" imagesizes="(min-width: 1100px) 520px, (min-width: 800px) 45vw, 100vw">`,
+      preload: `<link rel="preload" as="image" href="/assets/img/photos/hero-ville-1800.webp" imagesrcset="/assets/img/photos/hero-ville-640.webp 640w, /assets/img/photos/hero-ville-1200.webp 1200w, /assets/img/photos/hero-ville-1800.webp 1800w" imagesizes="100vw">`,
       jsonld: [
         ORG,
         { "@context": "https://schema.org", "@type": "WebSite", "@id": abs("/") + "#site", name: "Internport", url: abs("/"), inLanguage: "fr-FR", publisher: { "@id": abs("/") + "#org" }, potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: abs("/experiences") + "?q={search_term_string}" }, "query-input": "required name=search_term_string" } },
@@ -248,7 +242,7 @@ ${faq(FAQ, { cls: "section--white" })}
       ],
       ogImage: "/assets/og/default.png",
       scripts: ["/assets/js/home.mjs"],
-      bodyClass: "is-home",
+      bodyClass: "is-home has-dhero",
     }),
   };
 }
@@ -406,8 +400,8 @@ export function companyPage(D, c) {
       <p class="cohead__sub">Avis ${deNoun(noun)} · ${plural(n, "témoignage", "témoignages")} · ${esc(c.places.join(" ; "))}</p></div></div>
     <div class="cohead__stamp">${stamp(top, c.slug, "l")}</div>
   </div>
-  <div class="brief"><p class="lbl">En bref</p><p>${companySummary(c)}</p></div>
   <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+  <div class="brief"><p class="lbl">En bref</p><p>${companySummary(c)}</p></div>
 </div></section>
 
 <section class="section section--tight"><div class="wrap cobody">
@@ -555,7 +549,7 @@ export function destinationPage(D, ct) {
   const heroKey = ct.meta.photo;
   const body = `
 <section class="dhero${heroKey ? "" : " dhero--plain"}">
-  ${heroKey ? `<div class="dhero__img">${photo(heroKey, { eager: true, sizes: "100vw" })}</div>` : ""}
+  ${heroKey ? `<div class="dhero__img grain dust">${photo(heroKey, { eager: true, sizes: "100vw" })}</div>` : ""}
   <div class="wrap dhero__in">
     ${crumbs(cr)}
     <p class="dhero__iso mono">${esc(ct.meta.iso)}</p>
@@ -986,7 +980,7 @@ export function legalPage() {
 <ul>${Object.entries(PHOTOS).map(([k, p]) => `<li>${esc(p.alt)} : ${esc(p.by)}, Unsplash (licence Unsplash).</li>`).join("")}</ul>
 <p>Ces photos illustrent les destinations et la vie étudiante ; les personnes photographiées ne sont pas des contributeurs d'Internport.</p>
 <h2>Polices et carte</h2>
-<p>Newsreader, Schibsted Grotesk et IBM Plex Mono, sous licence SIL Open Font License. Carte : Leaflet, © les contributeurs OpenStreetMap.</p>
+<p>Schibsted Grotesk et IBM Plex Mono (SIL Open Font License), Yellowtail (licence Apache 2.0). Carte : Leaflet, © les contributeurs OpenStreetMap.</p>
 </div></div></section>`;
   return { path: "/mentions-legales", html: page({ path: "/mentions-legales", title: "Mentions légales | Internport", description: "Éditeur, hébergement, crédits photos et licences d'Internport, la plateforme de témoignages de stage écrits par des étudiants.", body, jsonld: [crumbsLd(cr)], close: false }) };
 }

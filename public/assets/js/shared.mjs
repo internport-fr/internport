@@ -184,8 +184,27 @@ function dots(n) {
   return `<span class="dots" role="img" aria-label="${v} sur 5">${[1, 2, 3, 4, 5].map((i) => `<i${i <= v ? ' class="on"' : ""}></i>`).join("")}</span>`;
 }
 
+/* ---------- l'essentiel en un coup d'œil (format court, icônes) ---------- */
+const PAY_SHORT = { "Non rémunéré": "Non payé", "Moins de 600 €": "< 600 €", "600 à 1 000 €": "600–1 000 €", "1 000 à 1 500 €": "1 000–1 500 €", "Plus de 1 500 €": "> 1 500 €" };
+const DUR_SHORT = { "Moins d'un mois": "< 1 mois", "1 à 2 mois": "1–2 mois", "3 à 4 mois": "3–4 mois", "5 à 6 mois": "5–6 mois", "1 an ou plus": "1 an +" };
+export const shortPay = (p) => PAY_SHORT[p] || p || "";
+export const shortDur = (d) => DUR_SHORT[d] || d || "";
+export const ICON = {
+  pay: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg>',
+  time: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  pin: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.5-5.8 6.5-11A6.5 6.5 0 0 0 5.5 10c0 5.2 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>',
+};
+export function keyFacts(x, { place: withPlace = false } = {}) {
+  const v = verdict(x);
+  const pay = x.pay ? `<li class="kf__i">${ICON.pay}<span><span class="sr">Gratification : </span>${esc(shortPay(x.pay))}${x.pay !== "Non rémunéré" ? "<small>/mois</small>" : ""}</span></li>` : "";
+  const dur = x.duration ? `<li class="kf__i">${ICON.time}<span><span class="sr">Durée : </span>${esc(shortDur(x.duration))}</span></li>` : "";
+  const loc = withPlace ? `<li class="kf__i">${ICON.pin}<span>${esc(place(x))}</span></li>` : "";
+  return `<ul class="kf"><li class="kf__v kf__v--${v.key}"><span class="sr">Verdict : </span>${v.label}</li>${pay}${dur}${loc}</ul>`;
+}
+
 /**
- * Billet d'embarquement d'un témoignage.
+ * Carte d'un témoignage, façon carte d'embarquement.
+ * En haut : qui et quoi. Puis l'essentiel (verdict, gratification, durée), toujours au même endroit.
  * opts.full : version complète (fiche entreprise) ; opts.h : niveau de titre ; opts.link : lien vers la fiche.
  */
 export function ticket(x, opts = {}) {
@@ -195,11 +214,7 @@ export function ticket(x, opts = {}) {
   const sch = schoolOf(x);
   const d = x.details || {};
   const quote = clean(x.advice);
-  const title = link
-    ? `<a class="ticket__link" href="${href}">${esc(x.company)}</a>`
-    : esc(x.company);
-  const route = `<p class="ticket__route">${sch ? `<span class="lbl">De</span> ${esc(sch)} <span class="arr" aria-hidden="true">→</span> ` : ""}<span class="lbl">À</span> ${esc(place(x))}${clean(x.city) ? `, ${esc(meta.name)}` : ""}</p>`;
-  const fields = `<dl class="ticket__fields">${field("Type", x.type)}${field("Durée", x.duration)}${field("Gratif. / mois", x.pay)}${field("Trouvé via", x.channel)}${d.year ? field("Année", String(d.year)) : ""}</dl>`;
+  const title = link ? `<a class="ticket__link" href="${href}">${esc(x.company)}</a>` : esc(x.company);
 
   let body = "";
   if (full) {
@@ -211,14 +226,17 @@ export function ticket(x, opts = {}) {
     const scores = d.scores && (d.scores.mentoring || d.scores.learning || d.scores.ambiance)
       ? `<div class="ticket__scores">${[["Encadrement", d.scores.mentoring], ["Apprentissage", d.scores.learning], ["Ambiance", d.scores.ambiance]].filter((s) => s[1]).map(([l, v]) => `<div><span class="lbl">${l}</span>${dots(v)}</div>`).join("")}</div>` : "";
     const extra = [
+      ["Type", x.type],
+      ["Lieu", clean(x.city) ? `${x.city}, ${meta.name}` : meta.name],
+      ["Trouvé via", x.channel],
+      d.year ? ["Année", String(d.year)] : null,
       d.recommend ? ["Recommande", d.recommend] : null,
       d.hours ? ["Heures / semaine", d.hours] : null,
       d.language ? ["Langue de travail", d.language] : null,
-      d.remote ? ["Télétravail", d.remote] : null,
       d.response_time ? ["Délai de réponse", d.response_time] : null,
       Array.isArray(d.perks) && d.perks.length ? ["Avantages", d.perks.join(", ")] : null,
       x.offer === "Oui" ? ["Après le stage", "Embauche ou prolongation proposée"] : null,
-    ].filter(Boolean);
+    ].filter((e) => e && e[1]);
     const life = [
       d.housing ? ["Logement", d.housing] : null,
       d.rent ? ["Loyer", d.rent] : null,
@@ -226,29 +244,27 @@ export function ticket(x, opts = {}) {
       d.visa ? ["Visa et démarches", d.visa] : null,
       d.settle_tip ? ["Pour s'installer", d.settle_tip] : null,
     ].filter(Boolean);
-    body = `${scores}${extra.length ? `<dl class="ticket__fields ticket__fields--extra">${extra.map(([l, v]) => field(l, v)).join("")}</dl>` : ""}
+    body = `${quote ? `<blockquote class="ticket__quote"><p>${esc(quote)}</p></blockquote>` : ""}
+      <dl class="ticket__fields">${extra.map(([l, v]) => field(l, v)).join("")}</dl>${scores}
       ${blocks.map(([l, v]) => `<div class="ticket__block"><h${h + 1} class="lbl">${l}</h${h + 1}><p>${esc(v)}</p></div>`).join("")}
       ${life.length ? `<div class="ticket__life"><h${h + 1} class="lbl">Vivre sur place</h${h + 1}><dl>${life.map(([l, v]) => `<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></div>` : ""}
-      ${quote ? `<blockquote class="ticket__quote"><p>${esc(quote)}</p></blockquote>` : ""}
       ${!blocks.length && !quote && !life.length ? `<p class="ticket__empty">Pas encore de récit détaillé pour ce témoignage.</p>` : ""}`;
   } else {
     body = quote
       ? `<blockquote class="ticket__quote"><p>${esc(quote)}</p></blockquote>`
-      : clean(x.missions) ? `<p class="ticket__missions"><span class="lbl">Missions</span> ${esc(x.missions)}</p>` : "";
+      : clean(x.missions) ? `<p class="ticket__missions">${esc(x.missions)}</p>` : "";
   }
 
-  const by = `<p class="ticket__by">${esc(author(x))}${sch ? ` · ${esc(sch)}` : ""}${x.created_at && full ? ` · publié en ${frDate(x.created_at, false)}` : ""}</p>`;
+  const by = `<p class="ticket__by">${esc(author(x))}${sch ? ` · ${esc(sch)}` : ""}${full ? "" : `<span class="sr"> · ${esc(place(x))}${clean(x.city) ? ", " + esc(meta.name) : ""}</span>`}${x.created_at && full ? ` · publié en ${frDate(x.created_at, false)}` : ""}</p>`;
   const contact = full && d.linkedin && d.linkedin_ok ? `<a class="btn btn--quiet btn--s" href="${esc(d.linkedin)}" target="_blank" rel="noopener nofollow ugc">Écrire à ${esc(author(x))} sur LinkedIn ↗</a>` : "";
-  const foot = full
-    ? `<div class="ticket__foot">${by}${contact}<button class="linkbtn" type="button" data-report="${esc(x.id)}">Signaler</button></div>`
-    : by;
+  const foot = full ? `<div class="ticket__foot">${by}${contact}<button class="linkbtn" type="button" data-report="${esc(x.id)}">Signaler</button></div>` : by;
 
   return `<article class="ticket${full ? " ticket--full" : ""}" id="${full ? "t-" + esc(x.id) : ""}" data-id="${esc(x.id)}">
   <div class="ticket__main">
     <div class="ticket__head">${logo(x.company, "m", logos)}<div><h${h} class="ticket__co">${title}</h${h}><p class="ticket__role">${esc(x.role || "")}</p></div></div>
-    ${route}${fields}${body}${foot}
+    ${keyFacts(x)}${body}${foot}
   </div>
-  <div class="ticket__stub"><span class="ticket__iso" aria-hidden="true">${esc(meta.iso)}</span>${stamp(x.rating, x.id)}<span class="ticket__type" aria-hidden="true">${esc(x.type || "")}</span></div>
+  <div class="ticket__stub" aria-hidden="true"><span class="ticket__iso">${esc(meta.iso)}</span><span class="ticket__city">${esc(place(x))}</span><span class="ticket__type">${esc(x.type || "")}</span></div>
 </article>`.replace(/ id=""/, "");
 }
 

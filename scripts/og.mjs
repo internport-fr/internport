@@ -32,21 +32,22 @@ const run = promisify(execFile);
 const COLORS = { top: "#0E7A53", bien: "#2449B3", moyen: "#9C6410", eviter: "#C22F1F" };
 
 const css = `
-@font-face{font-family:N;src:url(${F("assets/fonts/newsreader-wght.woff2")});font-weight:200 800}
-@font-face{font-family:N;src:url(${F("assets/fonts/newsreader-wght-italic.woff2")});font-weight:200 800;font-style:italic}
+@font-face{font-family:Y;src:url(${F("assets/fonts/yellowtail.woff2")})}
 @font-face{font-family:S;src:url(${F("assets/fonts/schibsted-wght.woff2")});font-weight:400 900}
 @font-face{font-family:M;src:url(${F("assets/fonts/plex-mono-500.woff2")})}
-*{box-sizing:border-box;margin:0}html,body{width:1200px;height:630px;overflow:hidden}
+*{box-sizing:border-box;margin:0}:root{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}html,body{width:1200px;height:630px;overflow:hidden}
 body{background:#F6F5F1;color:#16181C;font-family:S;position:relative}
 .brand{position:absolute;left:64px;bottom:52px;display:flex;align-items:center;gap:12px;font-weight:750;font-size:30px;letter-spacing:-.02em}
 .lbl{font-family:M;font-size:20px;letter-spacing:.08em;text-transform:uppercase;color:#565B63}
-h1{font-family:N;font-weight:480;letter-spacing:-.02em;line-height:1.02}
+h1{font-family:S;font-weight:800;letter-spacing:-.04em;line-height:.98}
+h1 i{font-family:Y;font-style:normal;font-weight:400;color:#FF5B22;letter-spacing:0;display:inline-block;transform:rotate(-4deg);font-size:1.12em}
+.grain{position:absolute;inset:0;background:var(--g) 0 0/220px;opacity:.3;mix-blend-mode:overlay}
 .ph{position:absolute;top:0;right:0;bottom:0;width:470px;background-size:cover;background-position:center}
 .stamp{display:inline-block;transform:rotate(-6deg);border:4px solid currentColor;border-radius:12px;padding:5px}
 .stamp span{display:block;border:2px solid currentColor;border-radius:7px;padding:12px 18px;font-family:M;font-size:26px;letter-spacing:.1em;text-transform:uppercase}
 .logo{width:120px;height:120px;border-radius:24px;background:#fff;box-shadow:inset 0 0 0 2px #E3E1DA;display:grid;place-items:center}
 .logo img{width:72%;height:72%;object-fit:contain}
-.mono{width:120px;height:120px;border-radius:24px;display:grid;place-items:center;color:#fff;font-family:N;font-size:64px}
+.mono{width:120px;height:120px;border-radius:24px;display:grid;place-items:center;color:#fff;font-family:S;font-weight:800;font-size:60px}
 `;
 const MARK = `<svg viewBox="0 0 40 28" width="48" height="34"><path d="M4 2h32a2 2 0 0 1 2 2v6.2a3.8 3.8 0 0 0 0 7.6V24a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6.2a3.8 3.8 0 0 0 0-7.6V4a2 2 0 0 1 2-2z" fill="#FF5B22"/><path d="M27 6.5v15" stroke="#16181C" stroke-width="1.6" stroke-dasharray="2 2.4"/><path d="M9 18.5l5-9 5 9" fill="none" stroke="#16181C" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 const brand = (light) => `<div class="brand" style="${light ? "color:#fff" : ""}">${MARK}<span>internport</span></div>`;
@@ -61,10 +62,10 @@ async function shoot(name, html, w = 1200, h = 630) {
 const D = shape(await loadData(ROOT));
 const S = D.stats;
 
-await shoot("default", `<div class="ph" style="background-image:url(${photo("etudiants-discussion")});background-position:60% 30%"></div>
+await shoot("default", `<div class="ph" style="background-image:url(${photo("hero-ville")});background-position:72% 45%"><div class="grain"></div></div>
 <div style="position:absolute;left:64px;top:64px;width:600px"><p class="lbl">Retours de stage · toutes écoles</p>
-<h1 style="font-size:76px;margin-top:22px">Trouve ton stage grâce à ceux qui <i style="font-weight:420">y sont passés.</i></h1>
-<p class="lbl" style="margin-top:26px;color:#16181C">${S.n} témoignages · ${S.companies} entreprises · ${S.countries} pays</p></div>${brand()}`);
+<h1 style="font-size:78px;margin-top:22px">Trouve ton stage grâce à ceux qui <i>y sont passés</i></h1>
+<p class="lbl" style="margin-top:40px;color:#16181C">${S.n} témoignages · ${S.companies} entreprises · ${S.countries} pays</p></div>${brand()}`);
 
 for (const c of D.companies) {
   const v = c.items.slice().sort((a, b) => verdict(b).score - verdict(a).score)[0];
@@ -80,7 +81,7 @@ for (const c of D.companies) {
 for (const ct of D.countries) {
   const k = ct.meta.photo;
   await shoot(`destination-${ct.slug}`, `<div style="position:absolute;inset:0;background:#111417 ${k ? `url(${F(`assets/img/photos/${k}-1800.webp`)})` : ""} center/cover"></div>
-<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,14,.2),rgba(10,12,14,.15) 40%,rgba(10,12,14,.85))"></div>
+<div class="grain"></div><div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,14,.2),rgba(10,12,14,.15) 40%,rgba(10,12,14,.85))"></div>
 <div style="position:absolute;left:64px;bottom:130px;color:#fff"><p class="lbl" style="color:#FF5B22">${esc(ct.meta.iso)}</p>
 <h1 style="font-size:96px;margin-top:8px">Stage ${esc(inCountry(ct.name))}</h1>
 <p style="font-size:28px;margin-top:12px;opacity:.9">${ct.items.length} témoignage${ct.items.length > 1 ? "s" : ""} d'étudiants</p></div>${brand(true)}`);
