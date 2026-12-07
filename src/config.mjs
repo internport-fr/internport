@@ -17,6 +17,14 @@ export const SITE = {
 };
 
 // Photos (Unsplash, licence Unsplash), dimensions de l'original, auteur, description.
+// Adresse d'une photo à une largeur donnée (640, 1200 ou 1800).
+export function photoUrl(key, w) {
+  const p = PHOTOS[key];
+  if (p && p.remote) return `${p.remote}?auto=format&fit=crop&q=72&w=${w}&h=${Math.round((w * p.h) / p.w)}`;
+  return `/assets/img/photos/${key}-${w}.webp`;
+}
+export const photoSrcset = (key) => [640, 1200, 1800].map((w) => `${photoUrl(key, w)} ${w}w`).join(", ");
+
 export const PHOTOS = {
   "hero-ville": { w: 2400, h: 1800, by: "Feri & Tasos", alt: "Un voyageur contemple une grande ville depuis une colline" },
   "etudiants-discussion": { w: 2000, h: 1333, by: "Timur Shakerzianov", alt: "Trois étudiantes discutent autour d'une table en terrasse" },
@@ -33,4 +41,7 @@ export const PHOTOS = {
   "canada": { w: 2000, h: 1571, by: "Sadia Afreen", alt: "Une rue pavée du Vieux-Montréal" },
   "etats-unis": { w: 2000, h: 3000, by: "clement proust", alt: "Un cable car monte une rue de San Francisco" },
   "thailande": { w: 2000, h: 2500, by: "Mentozs Sys", alt: "Les enseignes au néon de Yaowarat, à Bangkok, la nuit" },
+  // Ces deux photos sont servies par images.unsplash.com (recadrées en 3:2), pas copiées dans le dépôt.
+  "royaume-uni": { w: 2000, h: 1333, by: "Onur Kurt", alt: "Un bus rouge passe devant Big Ben, à Londres", remote: "https://images.unsplash.com/photo-1752501189978-449825d298ef" },
+  "indonesie": { w: 2000, h: 1333, by: "Johnny Africa", alt: "Les montagnes de Sembalun sous le volcan Rinjani, à Lombok", remote: "https://images.unsplash.com/photo-1714645219293-106a5bb6d289" },
 };

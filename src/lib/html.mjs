@@ -1,6 +1,6 @@
 // Gabarit commun : <head>, en-tête, pied de page, petits composants.
 import { esc } from "../../public/assets/js/shared.mjs";
-import { SITE, PHOTOS } from "../config.mjs";
+import { SITE, PHOTOS, photoUrl, photoSrcset } from "../config.mjs";
 
 export const abs = (p) => SITE.url + (p === "/" ? "" : p);
 const VERSION = Date.now().toString(36);
@@ -41,7 +41,7 @@ export function photo(key, { sizes = "100vw", eager = false, cls = "", alt } = {
   const p = PHOTOS[key];
   if (!p) return "";
   const h = Math.round((1200 * p.h) / p.w);
-  return `<img class="${cls}" src="/assets/img/photos/${key}-1200.webp" srcset="/assets/img/photos/${key}-640.webp 640w, /assets/img/photos/${key}-1200.webp 1200w, /assets/img/photos/${key}-1800.webp 1800w" sizes="${sizes}" width="1200" height="${h}" alt="${esc(alt ?? p.alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
+  return `<img class="${cls}" src="${photoUrl(key, 1200)}" srcset="${photoSrcset(key)}" sizes="${sizes}" width="1200" height="${h}" alt="${esc(alt ?? p.alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
 }
 
 export function crumbs(items) {

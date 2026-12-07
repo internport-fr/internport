@@ -4,7 +4,7 @@ import {
   ticket, logo, stamp, offerRow, SITES, host, isPaid, abroad, schoolOf, author, ZONES, LOGOS, SUPA,
 } from "../public/assets/js/shared.mjs";
 import { page, photo, crumbs, crumbsLd, faq, faqLd, abs, GUIDE_CATS } from "./lib/html.mjs";
-import { SITE, PHOTOS } from "./config.mjs";
+import { SITE, PHOTOS, photoUrl, photoSrcset } from "./config.mjs";
 import { guides } from "./content/guides.mjs";
 import { COMPANIES, PLACES, CITY_SCORES } from "./data/context.mjs";
 
@@ -221,10 +221,10 @@ export function home(D) {
 </section>
 
 <section class="section section--white" aria-labelledby="share-h">
-  <div class="wrap split">
-    <div class="split__img">${photo("cafe-recit", { sizes: "(min-width: 900px) 46vw, 100vw" })}</div>
-    <div class="split__txt">
-      <h2 class="h2" id="share-h">Tu as fait un stage ? Raconte-le en trois minutes.</h2>
+  <div class="wrap sharesplit">
+    <div class="sharesplit__img">${photo("cafe-recit", { sizes: "(min-width: 900px) 46vw, 100vw" })}</div>
+    <div class="sharesplit__txt">
+      <h2 class="h2" id="share-h">Tu as fait un stage&nbsp;? Raconte-le en trois minutes.</h2>
       <ol class="steps">
         <li><span class="steps__n mono">01</span><div><h3 class="h3">L'essentiel</h3><p>L'entreprise, ton poste, ton verdict et la gratification. Une minute.</p></div></li>
         <li><span class="steps__n mono">02</span><div><h3 class="h3">Ton récit</h3><p>Missions, recrutement, conseils et, si tu étais à l'étranger, logement et visa. Tout est facultatif.</p></div></li>
@@ -615,7 +615,7 @@ ${faq(FAQ, { title: `Questions sur le stage ${esc(inC)}` })}
       body,
       jsonld: [crumbsLd(cr), faqLd(FAQ), { "@context": "https://schema.org", "@type": "CollectionPage", name: `Stage ${inC}`, url: abs(`/destinations/${ct.slug}`), about: { "@type": "Country", name: ct.name }, mainEntity: { "@type": "ItemList", itemListElement: cos.map((c, i) => ({ "@type": "ListItem", position: i + 1, url: abs(`/entreprises/${c.slug}`), name: c.name })) } }],
       ogImage: `/assets/og/destination-${ct.slug}.png`,
-      preload: heroKey ? `<link rel="preload" as="image" href="/assets/img/photos/${heroKey}-1800.webp" imagesrcset="/assets/img/photos/${heroKey}-640.webp 640w, /assets/img/photos/${heroKey}-1200.webp 1200w, /assets/img/photos/${heroKey}-1800.webp 1800w" imagesizes="100vw">` : "",
+      preload: heroKey ? `<link rel="preload" as="image" href="${photoUrl(heroKey, 1800)}" imagesrcset="${photoSrcset(heroKey)}" imagesizes="100vw">` : "",
       bodyClass: heroKey ? "has-dhero" : "",
     }),
   };
@@ -898,7 +898,7 @@ export function privacyPage() {
 <h2>Tes droits</h2>
 <p>Tu peux accéder à tes données, les corriger ou les faire supprimer. Pour cela, ${contact}utilise le bouton « Signaler » sur ton témoignage avec le motif « Donnée personnelle visible » ou « Autre », en précisant ta demande : nous le traitons rapidement. Tu peux aussi saisir la CNIL (cnil.fr).</p>
 <h2>Les cartes et les liens</h2>
-<p>La carte des témoignages charge ses fonds de carte depuis les serveurs d'OpenStreetMap, qui reçoivent ton adresse IP comme tout serveur web. Les liens vers les offres et les sites des entreprises t'emmènent sur des sites tiers, avec leurs propres règles.</p>
+<p>La carte des témoignages charge ses fonds de carte depuis les serveurs d'OpenStreetMap, et quelques photos de destination viennent des serveurs d'Unsplash : comme tout serveur web, ils reçoivent ton adresse IP. Les liens vers les offres et les sites des entreprises t'emmènent sur des sites tiers, avec leurs propres règles.</p>
 </div></div></section>`;
   return { path: "/confidentialite", html: page({ path: "/confidentialite", title: "Confidentialité | Internport", description: "Les données collectées par Internport, pourquoi, combien de temps, et comment exercer tes droits.", body, jsonld: [crumbsLd(cr)], close: false }) };
 }
