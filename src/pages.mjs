@@ -560,13 +560,27 @@ export function destinationPage(D, ct) {
   const lifeTips = ct.items.filter((x) => x.details && (x.details.housing || x.details.visa || x.details.settle_tip));
   const payList = [...countBy(ct.items, (x) => x.pay)].sort((a, b) => b[1] - a[1]).map(([k, v]) => (n > 1 ? `${lower1(k)} (${v})` : lower1(k)));
   const summary = `${plural(n, "étudiant raconte", "étudiants racontent")} ${n > 1 ? "leur" : "son"} expérience ${inC} sur Internport, chez ${plural(cos.length, "entreprise", "entreprises")}${ct.cities.length ? ` (${esc(list(ct.cities))})` : ""}.${payList.length ? ` Gratification déclarée : ${esc(list(payList))}.` : ""}${chans.length ? ` Canal le plus cité pour trouver sa place : ${esc(lower1(chans[0][0]))}.` : ""}`;
-  const others = countries.filter((c) => c.slug !== ct.slug).slice(0, 6);
   const FAQ = [
     [`Comment trouver un stage ${inC} ?`, `${chans.length ? `D'après ${plural(n, "témoignage", "témoignages")} : ${esc(list(chans.map(([k, v]) => `${lower1(k)} (${v})`)))}.` : ""} ${ct.items.filter((x) => clean(x.advice)).slice(0, 2).map((x) => `Conseil de ${esc(author(x))} : « ${esc(x.advice)} »`).join(" ")}`.trim()],
     [`Un stage ${inC} est-il payé ?`, `Sur ${plural(n, "témoignage", "témoignages")}, ${paid} ${paid > 1 ? "déclarent" : "déclare"} une gratification. Détail : ${esc(list([...countBy(ct.items, (x) => x.pay)].map(([k, v]) => `${lower1(k)} (${v})`)))}.`],
+    [`Dans quelles entreprises faire un stage ${inC} ?`, `Les étudiants d'Internport ont fait leur stage ${inC} chez ${esc(list(cos.map((c) => `${c.name}${c.places.length ? ` (${c.places.slice(0, 2).join(", ")})` : ""}`)))}. Chaque fiche entreprise détaille leur note, la gratification et la façon dont ils ont été recrutés.`],
     ...(ct.slug !== "france" ? [[`Faut-il un visa pour un stage ${inC} ?`, (ZONE_NOTES[ct.meta.zone] || ZONE_NOTES.monde).find((z) => z[0] === "Visa")?.[1] || ""]] : []),
   ].filter((q) => q[1]);
   const heroKey = ct.meta.photo;
+  const avg = n ? ct.items.reduce((a, x) => a + verdict(x).score, 0) / n : 0;
+  const place = PLACES[norm(ct.name)];
+  const cityCount = countBy(ct.items, (x) => clean(x.city));
+  const cityCards = [...cityCount].sort((a, b) => b[1] - a[1]).map(([c, k]) => ({ k, p: PLACES[norm(c)] })).filter((e) => e.p && e.p.intro && norm(e.p.name) !== norm(ct.name)).slice(0, 6);
+  const kpis = [
+    [n > 1 ? "Note moyenne" : "Note", `${fmtScore(avg)}<small>/5</small>`, labelFor(avg)],
+    ["Payés", `${paid}<small>/${n}</small>`, paid ? (paid === n ? "tous déclarent une gratification" : `${paid > 1 ? "déclarent" : "déclare"} une gratification`) : n > 1 ? "aucun ne déclare de gratification" : "stage non rémunéré"],
+    ["Entreprises", String(cos.length), ct.cities.length ? esc(ct.cities.slice(0, 3).join(", ")) + (ct.cities.length > 3 ? "…" : "") : ""],
+    ...(chans.length ? [["Canal n° 1", esc(chans[0][0]), `cité ${chans[0][1] > 1 ? `${chans[0][1]} fois` : "une fois"}`]] : []),
+  ];
+  const nav = [["temoignages", "Témoignages"], cityCards.length ? ["villes", cityCards.length > 1 ? "Les villes" : "La ville"] : null, ["essentiel", "L'essentiel"], ct.offers.length ? ["offres", "Offres"] : null, ["questions", "Questions"]].filter(Boolean);
+  const sameZone = countries.filter((c) => c.slug !== ct.slug && c.meta.zone === ct.meta.zone);
+  const others = [...sameZone, ...countries.filter((c) => c.slug !== ct.slug && c.meta.zone !== ct.meta.zone)].slice(0, 4);
+  const guide = ct.slug === "france" ? ["/guides/gratification-de-stage", "Gratification de stage : combien touchent vraiment les étudiants"] : ["/guides/stage-a-l-etranger", "Trouver un stage à l'étranger : la méthode de ceux qui l'ont fait"];
   const body = `
 <section class="dhero${heroKey ? "" : " dhero--plain"}">
   ${heroKey ? `<div class="dhero__img grain dust">${photo(heroKey, { eager: true, sizes: "100vw" })}</div>` : ""}
@@ -574,46 +588,67 @@ export function destinationPage(D, ct) {
     ${crumbs(cr)}
     <p class="dhero__iso mono">${esc(ct.meta.iso)}</p>
     <h1 class="display display--s">Stage ${esc(inC)}</h1>
-    <p class="dhero__sub">${plural(n, "témoignage", "témoignages")} · ${plural(cos.length, "entreprise", "entreprises")}${ct.cities.length ? ` · ${esc(ct.cities.slice(0, 4).join(", "))}` : ""}</p>
+    <p class="dhero__sub">${n > 1 ? `${n} témoignages d'étudiants` : "1 témoignage d'étudiant"} · ${plural(cos.length, "entreprise", "entreprises")}${ct.cities.length ? ` · ${esc(ct.cities.slice(0, 4).join(", "))}` : ""}</p>
   </div>
 </section>
-<section class="section section--tight"><div class="wrap">
-  ${PLACES[norm(ct.name)] && PLACES[norm(ct.name)].intro ? `<p class="dintro">${esc(PLACES[norm(ct.name)].intro)}</p>` : ""}
-  <div class="brief"><p class="lbl">En bref</p><p>${summary}</p></div>
+
+<nav class="rv-nav dnav" aria-label="Sections de la page"><div class="wrap"><ul>${nav.map(([id, l]) => `<li><a href="#${id}">${l}</a></li>`).join("")}</ul></div></nav>
+
+<section class="dlead"><div class="wrap dlead__grid">
+  <div class="dlead__txt">
+    <p class="lbl">${esc(ct.name.split(" / ")[0])} en bref</p>
+    ${place && place.intro ? `<p class="dlead__intro">${esc(place.intro)}</p>` : ""}
+    <p class="dlead__sum">${summary}</p>
+  </div>
+  <dl class="dkpis">${kpis.map(([k, v, s]) => `<div class="dkpi${/^\d/.test(v) ? "" : " dkpi--txt"}"><dt>${k}</dt><dd><b>${v}</b>${s ? `<span>${s}</span>` : ""}</dd></div>`).join("")}</dl>
+</div></section>
+
+<section class="section section--tight dsec" id="temoignages" aria-labelledby="tem-h"><div class="wrap">
   <div class="dgrid">
     <div>
-      <h2 class="h2 h2--s">Ce qu'ils en racontent</h2>
-      ${tickets(ct.items)}
+      <h2 class="h2 h2--s" id="tem-h">${n > 1 ? `Les ${n} témoignages de stage ${esc(inC)}` : `Le témoignage de stage ${esc(inC)}`}</h2>
+      ${tickets(ct.items.slice(0, 6))}
+      ${n > 6 ? `<details class="dmore"><summary class="btn btn--ghost">Voir les ${n - 6} autres témoignages</summary>${tickets(ct.items.slice(6))}</details>` : ""}
     </div>
     <aside class="dside">
-      <div class="card"><h2 class="h3">Les entreprises</h2><ul class="corows corows--side">${cos.map((c) => companyRow(c)).join("")}</ul></div>
+      <div class="card"><h2 class="h3">Les entreprises</h2><ul class="corows corows--side">${cos.slice().sort((a, b) => b.items.length - a.items.length || b.score - a.score).slice(0, 6).map((c) => companyRow(c)).join("")}</ul>${cos.length > 6 ? `<a class="tlink dside__more" href="/entreprises">L'annuaire des entreprises</a>` : ""}</div>
       <div class="card"><h2 class="h3">Gratification déclarée</h2>${bars(PAY.map((p) => [p, ct.items.filter((x) => x.pay === p).length]).filter((e) => e[1]), n)}</div>
+      <div class="card card--signal"><h2 class="h3">Tu as fait un stage ${esc(inC)} ?</h2><p>Trois minutes pour raconter ton stage et aider ceux qui partent après toi.</p><a class="btn btn--signal btn--s" href="/partager">Raconter mon stage</a></div>
     </aside>
   </div>
 </div></section>
-<section class="section section--white" aria-labelledby="go-h"><div class="wrap">
-  <div class="shead"><h2 class="h2" id="go-h">${ct.slug === "france" ? "Le cadre d'un stage en France" : `Partir en stage ${esc(inC)} : l'essentiel`}</h2>
-  <p>Les règles générales à connaître avant de signer. Elles évoluent : vérifie toujours sur les sites officiels.</p></div>
-  <div class="notes">${notes.map(([t, d]) => `<div class="note"><h3 class="h3">${t}</h3><p>${d}</p></div>`).join("")}</div>
-  ${ct.meta.diplo ? `<p class="official">Sources officielles : <a href="https://www.diplomatie.gouv.fr/fr/information-par-pays/${ct.meta.diplo}/" target="_blank" rel="noopener">fiche ${esc(ct.name.split(" / ")[0])} de France Diplomatie</a> · <a href="https://pastel.diplomatie.gouv.fr/fildariane/" target="_blank" rel="noopener">inscription Ariane</a></p>` : ct.slug === "france" ? `<p class="official">Source officielle : <a href="https://entreprendre.service-public.gouv.fr/vosdroits/F32131" target="_blank" rel="noopener">gratification minimale d'un stagiaire, Service-Public</a></p>` : ""}
+
+${cityCards.length ? `<section class="section section--tight dsec dcities-sec" id="villes" aria-labelledby="villes-h"><div class="wrap">
+  <h2 class="h2 h2--s" id="villes-h">${cityCards.length > 1 ? `Les villes où ils ont fait leur stage` : `La ville où ${n > 1 ? "ils ont" : "il a"} fait ${n > 1 ? "leur" : "son"} stage`}</h2>
+  <div class="dcities">${cityCards.map(({ k, p }) => `<article class="dcity"><p class="dcity__c mono">${plural(k, "témoignage", "témoignages")}</p><h3 class="dcity__n">${esc(p.name)}</h3><p class="dcity__i">${esc(p.intro)}</p>${p.tips.length ? `<dl class="dcity__tips">${p.tips.map(([t, d]) => `<div><dt>${t}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl>` : ""}</article>`).join("")}</div>
+</div></section>` : ""}
+
+<section class="section section--white dsec" id="essentiel" aria-labelledby="go-h"><div class="wrap dess">
+  <div class="dess__head">
+    <h2 class="h2" id="go-h">${ct.slug === "france" ? "Le cadre d'un stage en France" : `Partir en stage ${esc(inC)} : l'essentiel`}</h2>
+    <p>Les règles générales à connaître avant de signer. Elles évoluent : vérifie toujours sur les sites officiels.</p>
+    ${ct.meta.diplo ? `<p class="official">Sources officielles : <a href="https://www.diplomatie.gouv.fr/fr/information-par-pays/${ct.meta.diplo}/" target="_blank" rel="noopener">fiche ${esc(ct.name.split(" / ")[0])} de France Diplomatie</a> · <a href="https://pastel.diplomatie.gouv.fr/fildariane/" target="_blank" rel="noopener">inscription Ariane</a></p>` : ct.slug === "france" ? `<p class="official">Source officielle : <a href="https://entreprendre.service-public.gouv.fr/vosdroits/F32131" target="_blank" rel="noopener">gratification minimale d'un stagiaire, Service-Public</a></p>` : ""}
+    <a class="dess__guide" href="${guide[0]}"><span class="lbl">Le guide</span><b>${guide[1]}</b><span aria-hidden="true">→</span></a>
+  </div>
+  <dl class="dess__list">${notes.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join("")}</dl>
   ${lifeTips.length ? `<div class="life">${lifeTips.map((x) => `<blockquote class="lifeq"><p>${esc([x.details.housing && `Logement : ${x.details.housing}${x.details.rent ? ` (${x.details.rent})` : ""}.`, x.details.visa && `Démarches : ${x.details.visa}`, x.details.settle_tip].filter(Boolean).join(" "))}</p><footer>${esc(author(x))}, ${esc(x.company)}</footer></blockquote>`).join("")}</div>` : ""}
 </div></section>
-${ct.offers.length ? `<section class="section" aria-labelledby="doff-h"><div class="wrap">
+${ct.offers.length ? `<section class="section section--tight dsec" id="offres" aria-labelledby="doff-h"><div class="wrap">
   <div class="shead"><h2 class="h2 h2--s" id="doff-h">Offres de stage ${esc(inC)}</h2><a class="tlink" href="/offres">Toutes les offres</a></div>
   <div class="offers">${ct.offers.slice(0, 6).map((o) => offerRow(o, D.X)).join("")}</div></div></section>` : ""}
-${faq(FAQ, { title: `Questions sur le stage ${esc(inC)}` })}
-<section class="section section--white" aria-labelledby="other-h"><div class="wrap">
-  <div class="shead"><h2 class="h2 h2--s" id="other-h">Autres destinations</h2><a class="tlink" href="/destinations">Toutes les destinations</a></div>
-  <div class="dests">${others.map((c) => destCard(c)).join("")}</div>
+<div id="questions" class="dsec">${faq(FAQ, { title: `Questions sur le stage ${esc(inC)}` })}</div>
+<section class="section section--tight section--white" aria-labelledby="other-h"><div class="wrap">
+  <div class="shead"><h2 class="h2 h2--s" id="other-h">${sameZone.length ? "Destinations proches" : "Autres destinations"}</h2><a class="tlink" href="/destinations">Toutes les destinations</a></div>
+  <div class="dests dests--4">${others.map((c) => destCard(c)).join("")}</div>
 </div></section>`;
   return {
     path: `/destinations/${ct.slug}`,
     html: page({
       path: `/destinations/${ct.slug}`,
-      title: `Stage ${inC} : témoignages d'étudiants | Internport`,
-      description: `${plural(n, "témoignage", "témoignages")} de stage ${inC} : entreprises, gratification, recrutement et l'essentiel pour partir (visa, convention, logement).`,
+      title: ct.slug === "france" ? `Stage en France : avis d'étudiants et salaire | Internport` : `Stage ${inC} : avis, salaire et visa | Internport`,
+      description: `${n > 1 ? `${n} témoignages d'étudiants sur leur` : "Le témoignage d'un étudiant sur son"} stage ${inC}${ct.cities.length ? ` (${ct.cities.slice(0, 3).join(", ")})` : ""} : entreprises, gratification, recrutement${ct.slug === "france" ? ", convention" : ", visa, logement"}. ${n > 1 ? "Note moyenne" : "Note"} ${fmtScore(avg)}/5.`,
       body,
-      jsonld: [crumbsLd(cr), faqLd(FAQ), { "@context": "https://schema.org", "@type": "CollectionPage", name: `Stage ${inC}`, url: abs(`/destinations/${ct.slug}`), about: { "@type": "Country", name: ct.name }, mainEntity: { "@type": "ItemList", itemListElement: cos.map((c, i) => ({ "@type": "ListItem", position: i + 1, url: abs(`/entreprises/${c.slug}`), name: c.name })) } }],
+      jsonld: [crumbsLd(cr), faqLd(FAQ), { "@context": "https://schema.org", "@type": "CollectionPage", name: `Stage ${inC} : avis d'étudiants`, url: abs(`/destinations/${ct.slug}`), inLanguage: "fr-FR", isPartOf: { "@id": abs("/") + "#site" }, ...(heroKey ? { primaryImageOfPage: { "@type": "ImageObject", url: PHOTOS[heroKey].remote ? photoUrl(heroKey, 1200) : abs(photoUrl(heroKey, 1200)) } } : {}), about: { "@type": "Country", name: ct.name.split(" / ")[0] }, mainEntity: { "@type": "ItemList", numberOfItems: n, itemListElement: ct.items.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: abs(reviewPath(x)), name: `${x.role || "Stage"} chez ${x.company}` })) } }],
       ogImage: `/assets/og/destination-${ct.slug}.png`,
       preload: heroKey ? `<link rel="preload" as="image" href="${photoUrl(heroKey, 1800)}" imagesrcset="${photoSrcset(heroKey)}" imagesizes="100vw">` : "",
       bodyClass: heroKey ? "has-dhero" : "",
@@ -985,6 +1020,7 @@ export function reviewPage(D, x) {
   const c = companies.find((k) => k.slug === slug(x.company));
   const info = companyInfo(x.company, c ? c.items : [x]);
   const pl = placeInfo(x);
+  const plPhoto = pl.photo || meta.photo || null;
   const name = clean(x.author_display);
   const sch = schoolOf(x);
   const path = reviewPath(x);
@@ -1032,6 +1068,7 @@ export function reviewPage(D, x) {
 <nav class="rv-nav" aria-label="Sections de l'avis"><div class="wrap"><ul>${nav.map(([id, l]) => `<li><a href="#${id}">${l}</a></li>`).join("")}</ul></div></nav>
 
 <div class="wrap rv-body">
+ <div class="rv-main">
   <section class="rv-sec" id="stage" aria-labelledby="stage-h">
     <h2 class="h2 h2--s" id="stage-h">Le stage</h2>
     ${!clean(x.missions) && !tasks.length && !clean(d.typical_day) && !scores.length && !x.channel && !clean(x.recruitment) && !clean(d.pros) && !clean(d.cons) ? empty(`${name ? esc(name) : "L'auteur"} n'a pas encore détaillé ce stage. Tu y es passé aussi ? <a href="/partager">Raconte-le</a>.`) : ""}
@@ -1060,7 +1097,7 @@ export function reviewPage(D, x) {
   <section class="rv-sec" id="ville" aria-labelledby="ville-h">
     <h2 class="h2 h2--s" id="ville-h">${pl.name === meta.name ? "Le pays" : "La ville"} : ${esc(pl.name)}</h2>
     <div class="rv-card rv-place">
-      <div class="rv-place__img${pl.photo ? " grain" : " poster dust"}">${pl.photo ? photo(pl.photo, { sizes: "(min-width: 900px) 420px, 100vw", alt: "" }) : `<span class="poster__iso">${esc(meta.iso)}</span><span class="poster__n">${esc(pl.name)}</span>`}</div>
+      <div class="rv-place__img${plPhoto ? " grain" : " poster dust"}">${plPhoto ? photo(plPhoto, { sizes: "(min-width: 900px) 420px, 100vw", alt: "" }) : `<span class="poster__iso">${esc(meta.iso)}</span><span class="poster__n">${esc(pl.name)}</span>`}</div>
       <div class="rv-place__txt">
         ${pl.area ? `<p class="lbl">${esc(pl.area)}</p>` : ""}
         ${pl.intro ? `<p class="rv-text">${esc(pl.intro)}</p>` : `<p class="rv-text">${esc(pl.name)}${pl.area ? `, ${esc(pl.area)}` : ""}.</p>`}
@@ -1081,10 +1118,20 @@ export function reviewPage(D, x) {
     ${d.linkedin && d.linkedin_ok ? `<a class="btn btn--ghost btn--s" href="${esc(d.linkedin)}" target="_blank" rel="noopener nofollow ugc">Écrire sur LinkedIn ↗</a>` : ""}
     <button class="linkbtn" type="button" data-report="${esc(x.id)}">Signaler cet avis</button>
   </div>
+ </div>
+ <aside class="rv-aside" aria-label="Pour aller plus loin">
+  <div class="card">
+    <h2 class="h3">Postuler chez ${esc(x.company)}</h2>
+    <p>${x.channel ? `${name ? esc(name) : "L'auteur"} a trouvé sa place via ${esc(lower1(x.channel))}.` : "Les étudiants conseillent souvent la candidature spontanée, avec une relance quelques jours après."}</p>
+    <div class="rv-aside__acts">${site ? `<a class="btn btn--ink btn--s" href="${esc(site)}" target="_blank" rel="noopener nofollow">${esc(hostOf(site))} ↗</a>` : ""}${c ? `<a class="tlink" href="/entreprises/${c.slug}">${c.items.length > 1 ? `Les ${c.items.length} avis sur ${esc(x.company)}` : "La fiche de l'entreprise"}</a>` : ""}</div>
+  </div>
+  ${meta.slug ? `<a class="rv-aside__dest" href="/destinations/${meta.slug}">${meta.photo ? photo(meta.photo, { sizes: "320px", alt: "" }) : ""}<span><span class="lbl">Destination</span><b>Stage ${esc(inCountry(meta.name))}</b><small>Témoignages, entreprises, visa</small></span></a>` : ""}
+  <div class="card"><h2 class="h3">Partager cet avis</h2>${share(path, `Avis de stage chez ${x.company} sur Internport :`)}</div>
+  <div class="card card--signal"><h2 class="h3">Tu es passé par là ?</h2><p>Raconte ton stage en trois minutes, pour aider la promo suivante.</p><a class="btn btn--signal btn--s" href="/partager">Raconter mon stage</a></div>
+ </aside>
 </div>
 
-${others.length ? `<section class="section section--white" aria-labelledby="others-h"><div class="wrap"><div class="shead"><h2 class="h2 h2--s" id="others-h">Les autres avis sur ${esc(x.company)}</h2><a class="tlink" href="/entreprises/${slug(x.company)}">La fiche entreprise</a></div>${tickets(others)}</div></section>` : ""}
-${near.length ? `<section class="section${others.length ? "" : " section--white"}" aria-labelledby="near-h"><div class="wrap"><div class="shead"><h2 class="h2 h2--s" id="near-h">D'autres stages ${esc(inCountry(meta.name))}</h2><a class="tlink" href="/destinations/${meta.slug}">Tous les avis</a></div>${tickets(near)}</div></section>` : ""}
+${others.length || near.length ? `<section class="section section--tight section--white" aria-labelledby="more-h"><div class="wrap"><div class="shead"><h2 class="h2 h2--s" id="more-h">${others.length ? `Les autres avis sur ${esc(x.company)}${near.length ? ` et ${esc(inCountry(meta.name))}` : ""}` : `D'autres stages ${esc(inCountry(meta.name))}`}</h2>${others.length ? `<a class="tlink" href="/entreprises/${slug(x.company)}">La fiche entreprise</a>` : `<a class="tlink" href="/destinations/${meta.slug}">Tous les avis</a>`}</div>${tickets([...others, ...near].slice(0, 4))}</div></section>` : ""}
 
 <div class="sheet" data-report-sheet hidden>
   <form class="sheet__in card" data-report-form>
