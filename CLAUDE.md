@@ -29,3 +29,10 @@ Site statique de témoignages de stage (français, tutoiement). Dépôt : github
 - Vérifier le rendu en mobile (375 px) : pas de débordement horizontal.
 - Ne jamais mettre de secret dans le dépôt (il est public). La clé Supabase présente dans `shared.mjs` est la clé publique, prévue pour le navigateur.
 - Supabase : les règles d'accès sont dans `supabase/`. Ne pas modifier la base sans le dire à l'équipe.
+
+## Importer les réponses du questionnaire Tally
+- Les réponses du formulaire Tally « Ton stage peut aider quelqu'un » sont recopiées dans la table `experiences` avec `source = 'tally'`, d'abord en `status = 'pending'`, puis passées en `published` après relecture.
+- Publier sous le prénom seulement si la personne l'a choisi, et n'afficher que le prénom (jamais le nom de famille). Sinon, `author_display` reste vide (anonyme).
+- Ne jamais recopier d'email, de numéro de téléphone ni de nom de recruteur, même s'ils figurent dans la réponse (champ « Un contact pour postuler »). Garder seulement un site ou une page carrières.
+- Une personne qui a répondu « Non, c'est juste pour aider le projet » n'est publiée qu'avec son accord écrit, en anonyme.
+- Après un import, relancer un déploiement pour que les pages d'avis, d'entreprise et de pays soient régénérées.
