@@ -89,6 +89,12 @@ export function home(D) {
   const topCities = [...countBy(X, (x) => clean(x.city))].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c]) => c);
   const quick = [["Marketing", "q=marketing"], ["Alternance", "q=alternance"], ...topCities.map((c) => [c, `ou=${encodeURIComponent(c)}`])];
   const G = guides(D, { tickets, bars, photo, inCountry });
+  const logoCos = [...new Set(latest.map((x) => x.company))].slice(0, 6);
+  const newOffers = offers.slice().sort((a, b) => String(b.posted_at || "").localeCompare(String(a.posted_at || ""))).slice(0, 2);
+  const vdist = [5, 4, 3, 2, 1].map((s) => [s, X.filter((x) => verdict(x).score === s).length]).filter((e) => e[1]);
+  const typeCount = [...countBy(X, (x) => x.type)].sort((a, b) => b[1] - a[1]).slice(0, 2);
+  const abroadTop = countries.filter((c) => c.slug !== "france").sort((a, b) => b.items.length - a.items.length).slice(0, 2);
+  const chips = [...typeCount.map(([t]) => [t, `q=${encodeURIComponent(t.toLowerCase())}`, null]), ...(fr ? [["France", "ou=France", fr.items.length]] : []), ...abroadTop.map((c) => [c.name, `ou=${encodeURIComponent(c.name)}`, c.items.length])];
 
   const FAQ = [
     ["Qu'est-ce qu'Internport ?", `Internport rassemble des témoignages de stage écrits par des étudiants : entreprise, missions, gratification, recrutement, conseils et, pour l'étranger, logement et visa. Ensemble, ils forment un annuaire des entreprises qui prennent des stagiaires, en France et à l'étranger. Aujourd'hui : ${stats.n} témoignages, ${stats.companies} entreprises, ${stats.countries} pays.`],
@@ -132,51 +138,61 @@ export function home(D) {
   <div class="wrap">
     <h2 class="sr" id="doors-h">Les trois rubriques d'Internport</h2>
     <div class="doors__grid">
-      <div class="door door--main">
+      <div class="door door--main grain dust">
         <h3 class="door__k"><span class="mono">01</span> Avis de stage</h3>
         <p class="door__n"><span class="door__big">${stats.n}</span> témoignages d'étudiants</p>
+        <div class="door__logos" aria-hidden="true">${logoCos.map((c) => logo(c, "s")).join("")}${companies.length > logoCos.length ? `<span class="door__more">+${companies.length - logoCos.length}</span>` : ""}</div>
         <p class="door__p">Ce qu'ils faisaient vraiment, combien ils étaient payés, comment ils ont été recrutés, et leur verdict.</p>
         <ul class="door__links">
           <li><a href="/entreprises">Les entreprises <span class="mono">${stats.companies}</span></a></li>
           <li><a href="/destinations">Les destinations <span class="mono">${stats.countries}</span></a></li>
           <li><a href="/ecoles">Les écoles <span class="mono">${stats.schools}</span></a></li>
         </ul>
-        <a class="btn btn--ink btn--block" href="/experiences">Lire les témoignages</a>
+        <a class="btn btn--signal btn--block" href="/experiences">Lire les témoignages</a>
       </div>
       <div class="door">
         <h3 class="door__k"><span class="mono">02</span> Offres de stage</h3>
         <p class="door__n"><span class="door__big">${offers.length}</span> offres du moment</p>
-        <p class="door__p">Repérées sur Indeed, LinkedIn et les sites carrières, avec sous chacune les conseils des anciens.</p>
+        ${newOffers.length ? `<ul class="door__feed">${newOffers.map((o) => `<li><a href="${esc(o.url)}" target="_blank" rel="noopener nofollow">${logo(o.company || "Entreprise", "s")}<span><b>${esc(o.title)}</b><small>${esc([o.company, o.city].filter(Boolean).join(" · "))}</small></span></a></li>`).join("")}</ul>` : ""}
         <ul class="door__links">${ZONES.map((z) => `<li><a href="/offres?zone=${encodeURIComponent(z)}">${esc(z)} <span class="mono">${zoneCount(z)}</span></a></li>`).join("")}</ul>
-        <a class="btn btn--ghost btn--block" href="/offres">Voir les offres</a>
+        <a class="btn btn--ink btn--block" href="/offres">Voir les offres</a>
       </div>
       <div class="door">
         <h3 class="door__k"><span class="mono">03</span> Guides</h3>
         <p class="door__n"><span class="door__big">${G.length}</span> guides pratiques</p>
-        <p class="door__p">Partir à l'étranger, candidater sans offre, comprendre la gratification : des méthodes tirées des témoignages.</p>
-        <ul class="door__links">${G.map((g) => `<li><a href="/guides/${g.slug}">${esc(g.short)}</a></li>`).join("")}<li><a href="/destinations">Guides par pays <span class="mono">${stats.countries}</span></a></li></ul>
-        <a class="btn btn--ghost btn--block" href="/guides">Lire les guides</a>
+        <p class="door__p">Des méthodes tirées des témoignages, pour candidater et partir.</p>
+        <ul class="door__guides">${G.map((g) => `<li><a href="/guides/${g.slug}"><span class="door__thumb grain">${g.photo ? `<img src="${photoUrl(g.photo, 640)}" alt="" width="56" height="56" loading="lazy" decoding="async">` : ""}</span><span>${esc(g.short)}</span><span aria-hidden="true">→</span></a></li>`).join("")}</ul>
+        <ul class="door__links"><li><a href="/destinations">Guides par pays <span class="mono">${stats.countries}</span></a></li></ul>
+        <a class="btn btn--ink btn--block" href="/guides">Lire les guides</a>
       </div>
     </div>
   </div>
 </section>
 
-<section class="section section--white" aria-labelledby="last-h">
+<section class="section latest" aria-labelledby="last-h">
   <div class="wrap">
     <div class="shead"><h2 class="h2" id="last-h">Les derniers témoignages</h2>
       <p>Pour chaque stage, l'essentiel d'abord : le verdict, la gratification et la durée. Puis le conseil de l'étudiant.</p>
       <a class="tlink" href="/experiences">Voir les ${stats.n} témoignages</a></div>
+    <div class="latest__top">
+      <div class="vbar" aria-label="Répartition des notes">
+        <p class="lbl">Les ${stats.n} verdicts</p>
+        <div class="vbar__bar">${vdist.map(([s, k]) => `<i class="sp--s${s}" style="flex:${k}" title="${SCORE_LABELS[s]} : ${k}"></i>`).join("")}</div>
+        <ul class="vbar__leg">${vdist.map(([s, k]) => `<li><span class="sp--s${s}"></span>${SCORE_LABELS[s]} <b>${k}</b></li>`).join("")}</ul>
+      </div>
+      <p class="latest__chips"><span class="lbl">Explorer</span>${chips.map(([l, q, k]) => `<a href="/experiences?${q}">${esc(l)}${k ? ` <span class="mono">${k}</span>` : ""}</a>`).join("")}</p>
+    </div>
     <div data-latest>${tickets(latest.slice(0, 4))}</div>
   </div>
 </section>
 
-<section class="band grain dust" aria-labelledby="why-h">
+<section class="band band--inset grain dust" aria-labelledby="why-h">
   <div class="wrap band__grid">
     <h2 class="h2" id="why-h">Une offre LinkedIn ne te dit jamais ce qui se passe derrière.</h2>
     <div class="band__txt">
       <p>On est deux étudiants de KEDGE. Pour nos six mois de stage à l'étranger, trouver a été vraiment dur : les sites d'offres ne disent pas s'il y a quelqu'un derrière l'annonce, si le stage vaut le coup, ni comment les autres ont été pris.</p>
       <p>Internport, c'est le carnet qu'on aurait voulu avoir. Chaque étudiant raconte son stage, et l'ensemble devient l'annuaire des entreprises qui prennent vraiment des stagiaires.</p>
-      <a class="tlink tlink--light" href="/a-propos">Lire notre histoire</a>
+      <p class="band__links"><a class="tlink tlink--light" href="/a-propos">Lire notre histoire</a><a class="band__next" href="#dest-h">Voir où ils sont partis <span aria-hidden="true">↓</span></a></p>
     </div>
   </div>
   <div class="wrap figures">
