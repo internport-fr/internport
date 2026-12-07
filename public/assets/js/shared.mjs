@@ -128,6 +128,13 @@ export const SITES = {
   "posa sdm": { site: "https://www.posasdm.com" },
   "renault trucks": { site: "https://www.renault-trucks.fr" },
   "voltaire group": { site: "https://www.voltairegroup.com" },
+  "annie famose": { site: "https://www.afgroupe.com" },
+  "c carre expertise comptable": { site: "https://ccarre.fr" },
+  "laiterie bastidarra": { site: "https://bastidarra.fr" },
+  "sncf": { site: "https://www.sncf.com", careers: "https://www.sncf.com/fr/groupe/emploi" },
+  "sport 2000": { site: "https://www.sport2000.fr" },
+  "stream defence": { site: "https://streamdefence.co.uk" },
+  "wavebreak media": { site: "https://wavebreakmedia.com" },
 };
 // Rempli par le générateur (logos trouvés) ; côté navigateur, lu depuis la page.
 export const LOGOS = new Set(["alliance-real-estate", "buildyoursales", "carrefour", "cool-classic-club", "credit-agricole", "egarri-trade", "inrae", "la-canopee", "la-fromagerie", "latitude-blanche", "mie-caline", "posa-sdm", "renault-trucks", "voltaire-group"]);

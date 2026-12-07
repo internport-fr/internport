@@ -23,6 +23,13 @@ const ORG = {
 };
 const BRANDS = /^(LinkedIn|JobTeaser|Indeed|Welcome to the Jungle|KEDGE)/;
 const lower1 = (s) => (!s || BRANDS.test(s) ? s : s[0].toLowerCase() + s.slice(1));
+// Intitulé de poste dans une phrase : minuscule au début, sauf titre anglais (« Marketing & Admin Intern ») ou sigle.
+const roleText = (s) => {
+  if (!s) return s;
+  const w = String(s).split(/\s+/).filter((x) => /[A-Za-zÀ-ÿ]{3,}/.test(x) && !/^[A-Z0-9]+$/.test(x));
+  const title = w.length > 1 && w.every((x) => /^[A-ZÀ-Ý]/.test(x));
+  return title || /^[A-Z0-9]{2,}\b/.test(s) ? s : lower1(s);
+};
 const vowel = (s) => /^[aeiouyhéèêàâîôû]/i.test(s || "");
 const theNoun = (n) => (vowel(n) ? `l'${n}` : `le ${n}`);
 const TheNoun = (n) => (vowel(n) ? `L'${n}` : `Le ${n}`);
@@ -78,6 +85,9 @@ export function home(D) {
   const others = X.filter((x) => !schoolOf(x)).length;
   const zoneCount = (z) => offers.filter((o) => o.zone === z).length;
   const sp = stats.pct(stats.spontaneous);
+  const heroPick = latest.find((x) => clean(x.advice) && clean(x.advice).length > 25) || latest[0];
+  const topCities = [...countBy(X, (x) => clean(x.city))].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c]) => c);
+  const quick = [["Marketing", "q=marketing"], ["Alternance", "q=alternance"], ...topCities.map((c) => [c, `ou=${encodeURIComponent(c)}`])];
   const G = guides(D, { tickets, bars, photo, inCountry });
 
   const FAQ = [
@@ -98,13 +108,20 @@ export function home(D) {
       <h1 class="display" id="h1">Trouve ton stage grâce à ceux qui <em>y sont passés</em></h1>
       <p class="lead">Des étudiants racontent leur stage : missions, salaire, recrutement et vie sur place à l'étranger. Lis leurs avis avant de postuler.</p>
       <form class="search" action="/experiences" method="get" role="search" aria-label="Chercher un témoignage">
-        <label class="search__f"><span class="lbl">Quoi</span><input name="q" placeholder="Métier, entreprise, secteur" list="dl-q" autocomplete="off"></label>
+        <label class="search__f"><span class="lbl">Quoi</span><input name="q" placeholder="Métier, entreprise…" list="dl-q" autocomplete="off"></label>
         <label class="search__f"><span class="lbl">Où</span><input name="ou" placeholder="Ville ou pays" list="dl-ou" autocomplete="off"></label>
         <button class="btn btn--signal" type="submit">Rechercher</button>
         <datalist id="dl-q">${companies.map((c) => `<option value="${esc(c.name)}">`).join("")}</datalist>
         <datalist id="dl-ou">${[...new Set([...X.map((x) => clean(x.city)), ...countries.map((c) => c.name)].filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr")).map((v) => `<option value="${esc(v)}">`).join("")}</datalist>
       </form>
+      <p class="hero__quick"><span>Populaires</span>${quick.map(([l, q]) => `<a href="/experiences?${q}">${esc(l)}</a>`).join("")}</p>
     </div>
+    ${heroPick ? (() => { const v = verdict(heroPick); const who = clean(heroPick.author_display) || "Anonyme"; const where = clean(heroPick.city) || countryMeta(heroPick.country).name; return `<a class="hero__card" href="${reviewPath(heroPick)}" aria-label="Lire le dernier avis : ${esc(heroPick.company)}">
+      <p class="hero__card-k">Dernier avis publié</p>
+      <div class="hero__card-id">${logo(heroPick.company, "s")}<p><b>${esc(heroPick.company)}</b><span>${esc(heroPick.role || heroPick.type || "")}</span></p></div>
+      <p class="hero__card-q">« ${esc(heroPick.advice)} »</p>
+      <p class="hero__card-m"><span class="hero__card-n">${v.score}/5</span>${esc(v.label)} · ${esc(who)} · ${esc(where)}</p>
+    </a>`; })() : ""}
     <ul class="hero__stats" data-stats aria-label="Internport en chiffres">
       <li><b>${stats.n}</b> témoignages</li><li><b>${stats.companies}</b> entreprises</li><li><b>${stats.countries}</b> pays</li><li><b>${offers.length}</b> offres</li>
     </ul>
@@ -561,6 +578,7 @@ export function destinationPage(D, ct) {
   </div>
 </section>
 <section class="section section--tight"><div class="wrap">
+  ${PLACES[norm(ct.name)] && PLACES[norm(ct.name)].intro ? `<p class="dintro">${esc(PLACES[norm(ct.name)].intro)}</p>` : ""}
   <div class="brief"><p class="lbl">En bref</p><p>${summary}</p></div>
   <div class="dgrid">
     <div>
@@ -929,7 +947,7 @@ export function companyInfo(name, items = []) {
   if (k) return { ...k, source: true };
   const places = [...new Set(items.map((x) => (clean(x.city) ? x.city : countryMeta(x.country).name)))];
   const dom = [...new Set(items.map((x) => x.dom).filter(Boolean))][0] || "";
-  return { sector: dom, about: `${name} accueille des stagiaires${places.length ? ` à ${list(places)}` : ""}. Sa présentation détaillée arrive bientôt.`, source: false };
+  return { sector: dom, about: `${name} a accueilli des étudiants${places.length ? ` à ${list(places)}` : ""}, d'après les témoignages publiés sur Internport.`, source: false };
 }
 export function placeInfo(x) {
   const k = PLACES[norm(x.city)] || PLACES[norm(x.country)];
@@ -950,9 +968,11 @@ function summaryOf(x) {
   const meta = countryMeta(x.country);
   const what = `${TYPE_ART[x.type] || "un stage"}${x.duration ? " " + (DUR_PHRASE[x.duration] || x.duration) : ""}`;
   const where = clean(x.city) ? `${x.city}${norm(x.city) !== norm(meta.name) ? ` (${meta.name})` : ""}` : meta.name;
+  // « comme assistant marketing », mais « en vente en boutique » quand le poste décrit une activité
+  const as = /^(developpement|vente|gestion|communication|achat|comptabilite|analyse|prospection)\b/.test(norm(x.role)) ? "en" : "comme";
   const first = name
-    ? `${esc(name)} a fait ${what} comme ${esc(lower1(x.role || "stagiaire"))} chez ${esc(x.company)}, à ${esc(where)}.`
-    : `${esc(what[0].toUpperCase() + what.slice(1))} comme ${esc(lower1(x.role || "stagiaire"))} chez ${esc(x.company)}, à ${esc(where)}.`;
+    ? `${esc(name)} a fait ${what} ${as} ${esc(roleText(x.role || "stagiaire"))} chez ${esc(x.company)}, à ${esc(where)}.`
+    : `${esc(what[0].toUpperCase() + what.slice(1))} ${as} ${esc(roleText(x.role || "stagiaire"))} chez ${esc(x.company)}, à ${esc(where)}.`;
   const v = verdict(x);
   return `${first}${x.pay ? ` Gratification : ${esc(lower1(x.pay))}${x.pay !== "Non rémunéré" ? " par mois" : ""}.` : ""}${x.channel ? ` Place trouvée via ${esc(lower1(x.channel))}.` : ""} Note : ${v.score}/5, « ${v.label} ».`;
 }
@@ -1014,12 +1034,13 @@ export function reviewPage(D, x) {
 <div class="wrap rv-body">
   <section class="rv-sec" id="stage" aria-labelledby="stage-h">
     <h2 class="h2 h2--s" id="stage-h">Le stage</h2>
+    ${!clean(x.missions) && !tasks.length && !clean(d.typical_day) && !scores.length && !x.channel && !clean(x.recruitment) && !clean(d.pros) && !clean(d.cons) ? empty(`${name ? esc(name) : "L'auteur"} n'a pas encore détaillé ce stage. Tu y es passé aussi ? <a href="/partager">Raconte-le</a>.`) : ""}
     <div class="rv-grid">
-      <div class="rv-block"><h3 class="lbl">Les missions</h3>${clean(x.missions) ? `<p class="rv-text">${esc(x.missions)}</p>` : empty("Pas encore décrites.")}</div>
-      <div class="rv-block"><h3 class="lbl">Une journée, en temps passé</h3>${tasks.length ? `<div class="split" role="img" aria-label="${esc(tasks.map((t) => `${t.label} ${Math.round((t.pct / tot) * 100)} %`).join(", "))}">${tasks.map((t, i) => `<i style="flex:${t.pct};background:${TASK_COLORS[i % TASK_COLORS.length]}"></i>`).join("")}</div><ul class="legend">${tasks.map((t, i) => `<li><span style="background:${TASK_COLORS[i % TASK_COLORS.length]}"></span>${esc(t.label)}<b>${Math.round((t.pct / tot) * 100)} %</b></li>`).join("")}</ul>` : empty("Pas encore renseigné pour cet avis.")}</div>
+      ${clean(x.missions) ? `<div class="rv-block"><h3 class="lbl">Les missions</h3><p class="rv-text">${esc(x.missions)}</p></div>` : ""}
+      ${tasks.length ? `<div class="rv-block"><h3 class="lbl">Une journée, en temps passé</h3><div class="split" role="img" aria-label="${esc(tasks.map((t) => `${t.label} ${Math.round((t.pct / tot) * 100)} %`).join(", "))}">${tasks.map((t, i) => `<i style="flex:${t.pct};background:${TASK_COLORS[i % TASK_COLORS.length]}"></i>`).join("")}</div><ul class="legend">${tasks.map((t, i) => `<li><span style="background:${TASK_COLORS[i % TASK_COLORS.length]}"></span>${esc(t.label)}<b>${Math.round((t.pct / tot) * 100)} %</b></li>`).join("")}</ul></div>` : ""}
       ${clean(d.typical_day) ? `<div class="rv-block rv-block--wide"><h3 class="lbl">Ma journée type</h3><p class="rv-text">${esc(d.typical_day)}</p></div>` : ""}
       ${scores.length ? `<div class="rv-block"><h3 class="lbl">Les notes détaillées</h3><ul class="scorelist">${scores.map(([l, n]) => `<li><span>${l}</span><span class="scorelist__v rv-score--s${Math.round(n)}">${meter(+n)}<b>${n}/5</b></span></li>`).join("")}</ul></div>` : ""}
-      <div class="rv-block"><h3 class="lbl">Le recrutement</h3>${x.channel || clean(x.recruitment) ? `${x.channel ? `<p class="rv-chip">Trouvé via ${esc(lower1(x.channel))}${d.response_time ? ` · réponse en ${esc(lower1(d.response_time))}` : ""}</p>` : ""}${clean(x.recruitment) ? `<p class="rv-text">${esc(x.recruitment)}</p>` : ""}` : empty("Pas encore décrit.")}</div>
+      ${x.channel || clean(x.recruitment) ? `<div class="rv-block"><h3 class="lbl">Le recrutement</h3>${x.channel ? `<p class="rv-chip">Trouvé via ${esc(lower1(x.channel))}${d.response_time ? ` · réponse en ${esc(lower1(d.response_time))}` : ""}</p>` : ""}${clean(x.recruitment) ? `<p class="rv-text">${esc(x.recruitment)}</p>` : ""}</div>` : ""}
       ${clean(d.pros) || clean(d.cons) ? `<div class="rv-block rv-block--wide rv-pc">${clean(d.pros) ? `<div><h3 class="lbl">Ce qui était bien</h3><p class="rv-text">${esc(d.pros)}</p></div>` : ""}${clean(d.cons) ? `<div><h3 class="lbl">Ce qui l'était moins</h3><p class="rv-text">${esc(d.cons)}</p></div>` : ""}</div>` : ""}
     </div>
   </section>
@@ -1044,7 +1065,7 @@ export function reviewPage(D, x) {
         ${pl.area ? `<p class="lbl">${esc(pl.area)}</p>` : ""}
         ${pl.intro ? `<p class="rv-text">${esc(pl.intro)}</p>` : `<p class="rv-text">${esc(pl.name)}${pl.area ? `, ${esc(pl.area)}` : ""}.</p>`}
         ${pl.tips && pl.tips.length ? `<dl class="tips">${pl.tips.map(([k, t]) => `<div><dt>${k}</dt><dd>${esc(t)}</dd></div>`).join("")}</dl>` : ""}
-        <div class="citynotes"><p class="lbl">La ville notée par les étudiants</p>${hasCityScores ? `<ul class="scorelist">${cs.filter((e) => e[1] != null).map(([l, n, k]) => `<li><span>${l}</span><span class="scorelist__v">${meter(n)}<b>${fmtScore(n)}/5</b></span></li>`).join("")}</ul>` : `<p class="rv-empty">Pas encore de note. Les prochains avis noteront les transports, le coût de la vie, le logement et la vie sociale.</p>`}</div>
+        ${hasCityScores ? `<div class="citynotes"><p class="lbl">La ville notée par les étudiants</p><ul class="scorelist">${cs.filter((e) => e[1] != null).map(([l, n, k]) => `<li><span>${l}</span><span class="scorelist__v">${meter(n)}<b>${fmtScore(n)}/5</b></span></li>`).join("")}</ul></div>` : ""}
         ${meta.slug ? `<a class="tlink" href="/destinations/${meta.slug}">Tout sur le stage ${esc(inCountry(meta.name))}</a>` : ""}
       </div>
     </div>
