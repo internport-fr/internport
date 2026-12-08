@@ -68,6 +68,7 @@ async function main() {
     ...D.schools.map((s) => P.schoolPage(D, s)),
     P.offersPage(D),
     P.sharePage(D),
+    P.alertsPage(D),
     ...P.guidesPages(D),
     P.aboutPage(D),
     P.privacyPage(D),

@@ -98,7 +98,7 @@ export function home(D) {
 
   const FAQ = [
     ["Qu'est-ce que Stagavis ?", `Stagavis rassemble des témoignages de stage écrits par des étudiants : entreprise, missions, gratification, recrutement, conseils et, pour l'étranger, logement et visa. Ensemble, ils forment un annuaire des entreprises qui prennent des stagiaires, en France et à l'étranger. Aujourd'hui : ${stats.n} témoignages, ${stats.companies} entreprises, ${stats.countries} pays.`],
-    ["C'est gratuit ? Faut-il créer un compte ?", "C'est gratuit et il n'y a aucun compte à créer. Tu lis tout librement, et tu partages ton stage avec un questionnaire de quelques minutes."],
+    ["C'est gratuit ? Faut-il créer un compte ?", "C'est gratuit, et aucun compte n'est nécessaire pour lire ou partager. Le compte alertes est facultatif : juste ton email et tes pays, pour recevoir les nouveaux témoignages et offres par mail. Tu lis tout librement, et tu partages ton stage avec un questionnaire de quelques minutes."],
     ["Qui peut partager son stage ?", "Tous les étudiants, quelle que soit leur école : stage, alternance, VIE ou job étudiant, en France ou à l'étranger."],
     ["Les témoignages sont-ils vérifiés ?", "Chaque témoignage est relu avant d'être publié : on retire les noms et coordonnées de personnes et on écarte les contenus faux ou offensants. Un bouton « Signaler » permet d'alerter sur un témoignage déjà en ligne."],
     ["Mon nom apparaît-il sur le site ?", "Seulement le prénom que tu choisis d'afficher. Laisse le champ vide et ton témoignage est publié de façon anonyme."],
@@ -108,7 +108,7 @@ export function home(D) {
   const body = `
 <section class="hero" aria-labelledby="h1">
   <div class="hero__media grain dust">${photo("hero-ville", { eager: true, sizes: "100vw" })}</div>
-  <div class="wrap hero__corners" aria-hidden="true"><span>Avis de stage</span><span>Toutes écoles</span><span>Gratuit, sans compte</span></div>
+  <div class="wrap hero__corners" aria-hidden="true"><span>Avis de stage</span><span>Toutes écoles</span><span>Gratuit, lecture libre</span></div>
   <div class="wrap hero__in">
     <div class="hero__text" data-enter>
       <h1 class="display" id="h1">Trouve ton stage grâce à ceux qui <em>y sont passés</em></h1>
@@ -205,6 +205,7 @@ export function home(D) {
       <p>${stats.countries} pays pour l'instant. Chaque destination réunit les témoignages, les entreprises et l'essentiel pour partir : visa, convention, logement.</p>
       <a class="tlink tlink--light" href="/destinations">Toutes les destinations</a></div>
     <div class="dests">${destList.map((c) => destCard(c)).join("")}</div>
+    <div class="alertcta"><div><b>Un pays te fait envie ?</b><p>Crée ton compte alertes : tu reçois par mail chaque nouveau témoignage publié dans les pays que tu as cochés.</p></div><a class="btn btn--signal" href="/alertes">Créer mon compte</a></div>
   </div>
 </section>
 
@@ -629,6 +630,7 @@ export function destinationPage(D, ct) {
     <aside class="dside">
       <div class="card"><h2 class="h3">Les entreprises</h2><ul class="corows corows--side">${cos.slice().sort((a, b) => b.items.length - a.items.length || b.score - a.score).slice(0, 6).map((c) => companyRow(c)).join("")}</ul>${cos.length > 6 ? `<a class="tlink dside__more" href="/entreprises">L'annuaire des entreprises</a>` : ""}</div>
       <div class="card"><h2 class="h3">Gratification déclarée</h2>${bars(PAY.map((p) => [p, ct.items.filter((x) => x.pay === p).length]).filter((e) => e[1]), n)}</div>
+      <div class="card"><h2 class="h3">Être prévenu ${esc(inC)}</h2><p class="dside__p">Reçois par mail les prochains témoignages publiés ${esc(inC)}.</p><a class="btn btn--ink btn--s" href="/alertes?pays=${encodeURIComponent(ct.name)}">Créer mon alerte</a></div>
       <div class="card card--signal"><h2 class="h3">Tu as fait un stage ${esc(inC)} ?</h2><p>Trois minutes pour raconter ton stage et aider ceux qui partent après toi.</p><a class="btn btn--signal btn--s" href="/partager">Raconter mon stage</a></div>
     </aside>
   </div>
@@ -747,6 +749,7 @@ export function offersPage(D) {
       <h2 class="h3">${stats.pct(stats.spontaneous)} % des places décrochées sans offre</h2>
       <p>Sur ${stats.n} témoignages, ${stats.spontaneous} sont passés par une candidature spontanée. Postule aux offres, mais écris aussi aux entreprises qui te plaisent. <a href="/guides/candidature-spontanee">La méthode</a>.</p></div>
     <div class="card"><h2 class="h3">La relance paie</h2><p>${plural(relance, "étudiant parle", "étudiants parlent")} de relance ou d'appel dans leur témoignage. Sans réponse après une semaine, relance par mail ou par téléphone.</p></div>
+    <div class="card card--signal"><h2 class="h3">Reçois les nouvelles offres</h2><p>Un mail quand de nouvelles offres arrivent dans les pays qui t'intéressent.</p><a class="btn btn--signal btn--s" href="/alertes">Créer mon compte alertes</a></div>
     <div class="card card--quiet"><p class="lbl">Les offres viennent de</p><p>Indeed, LinkedIn, Welcome to the Jungle et les sites carrières des entreprises. Stagavis ne gère pas les candidatures : le bouton « Voir l'offre » t'emmène sur le site d'origine.</p></div>
   </aside>
 </div></section>`;
@@ -903,7 +906,7 @@ export function aboutPage(D) {
       <div class="prose prose--flush">
         <p>LinkedIn, Indeed, JobTeaser : on y trouve des offres, mais jamais la réponse aux vraies questions. Y a-t-il quelqu'un derrière l'annonce ? Le stage est-il formateur ou juste de la photocopie ? Combien c'est payé ? Comment les autres ont-ils été pris ? Et une fois sur place, où se loge-t-on ?</p>
         <p>Les réponses existent : elles sont dans la tête des étudiants qui y sont passés. On a donc commencé par un questionnaire, puis par un site pour rassembler leurs récits. Chaque témoignage enrichit un annuaire des entreprises qui prennent vraiment des stagiaires.</p>
-        <p>On ne veut pas le faire que pour KEDGE : Stagavis est ouvert à toutes les écoles, gratuit et sans compte.</p>
+        <p>On ne veut pas le faire que pour KEDGE : Stagavis est ouvert à toutes les écoles et gratuit ; on lit tout sans compte.</p>
       </div>
     </div>
     <div class="about__img">${photo("equipe-table", { eager: true, sizes: "(min-width: 900px) 44vw, 100vw" })}</div>
@@ -921,7 +924,7 @@ ${F.length ? `<section class="section section--white" aria-labelledby="team-h"><
 <section class="section ${F.length ? "section--white" : ""}" aria-labelledby="prin-h"><div class="wrap">
   <div class="shead"><h2 class="h2" id="prin-h">Nos principes</h2></div>
   <ul class="principles">
-    <li><b>Gratuit et sans compte.</b> Lire et partager ne coûte rien et ne demande aucune inscription.</li>
+    <li><b>Gratuit, lecture libre.</b> Lire et partager ne coûte rien et ne demande aucune inscription. Le compte alertes est facultatif.</li>
     <li><b>Indépendant.</b> Ni les écoles ni les entreprises citées ne financent ou ne valident les témoignages.</li>
     <li><b>Des faits, pas de notes inventées.</b> Chaque chiffre affiché vient des témoignages publiés.</li>
     <li><b>Ta vie privée d'abord.</b> Prénom facultatif, aucun cookie publicitaire, aucune revente de données.</li>
@@ -939,7 +942,10 @@ export function privacyPage() {
 <h2>Ce que nous collectons</h2>
 <p>Quand tu partages un témoignage : les réponses du questionnaire (entreprise, ville, pays, poste, durée, note, gratification, récit, conseils, vie sur place) et, seulement si tu les ajoutes, ton prénom affiché, ta photo de profil, tes photos de stage, ton école, ton niveau d'études et ton profil LinkedIn. Nous ne demandons ni nom de famille, ni email, ni téléphone.</p>
 <p>Les photos sont réduites et débarrassées de leurs métadonnées (dont la localisation GPS) sur ton appareil avant l'envoi. Elles restent privées jusqu'à leur vérification par l'équipe ; seules celles que nous validons sont publiées, les autres sont supprimées.</p>
-<p>Quand tu lis le site : rien. Pas de compte, pas de cookie publicitaire, pas d'outil de mesure d'audience. Ton brouillon de questionnaire est enregistré uniquement dans ton navigateur, jusqu'à l'envoi.</p>
+<p>Quand tu lis le site : rien. Pas de cookie publicitaire, pas d'outil de mesure d'audience. Ton brouillon de questionnaire est enregistré uniquement dans ton navigateur, jusqu'à l'envoi.</p>
+<h2 id="alertes">Si tu crées un compte alertes</h2>
+<p>Le compte alertes est facultatif. Nous enregistrons ton email, ton prénom si tu le donnes, les pays cochés, les types de mails choisis et la date de ton accord. Ils servent uniquement à t'envoyer les nouveaux témoignages publiés dans tes pays et les nouvelles offres de stage. Base légale : ton consentement, donné en cochant la case. Ton adresse n'est jamais publiée, vendue ni partagée.</p>
+<p>Chaque mail contient un lien pour modifier tes pays ou supprimer ton compte : la suppression efface immédiatement toutes ces données. Les mails sont envoyés par un service d'envoi spécialisé, qui ne reçoit que ton adresse et le contenu du mail.</p>
 <h2>Pourquoi</h2>
 <p>Pour publier ton témoignage après relecture, et l'agréger dans les fiches entreprise, destination et école. La base légale est ton consentement, donné en cochant la case au moment de l'envoi.</p>
 <h2>Qui y a accès</h2>
@@ -1218,5 +1224,86 @@ export function adminPage() {
   return {
     path: "/admin",
     html: page({ path: "/admin", title: "Espace de validation | Stagavis", description: "Espace réservé à l'équipe Stagavis.", body, noindex: true, close: false, scripts: ["/assets/js/admin.mjs"], bodyClass: "is-admin" }),
+  };
+}
+
+/* ============================================================
+   COMPTE ALERTES (/alertes)
+   ============================================================ */
+export function alertsPage(D) {
+  const cr = [["/", "Accueil"], ["/alertes", "Mon compte alertes"]];
+  const withX = D.countries.slice().sort((a, b) => b.items.length - a.items.length);
+  const taken = new Set(withX.map((c) => norm(c.name)).concat(["norvege"]));
+  const others = COUNTRY_NAMES.filter((n) => !taken.has(norm(n))).sort((a, b) => a.localeCompare(b, "fr"));
+  const tile = (c) => `<label class="ctile"><input type="checkbox" name="pays" value="${esc(c.name)}"><span class="ctile__img${c.meta.photo ? " grain" : " poster"}">${c.meta.photo ? `<img src="${photoUrl(c.meta.photo, 640)}" alt="" width="320" height="240" loading="lazy" decoding="async">` : ""}</span><span class="ctile__txt"><span class="mono">${esc(c.meta.iso)}</span><b>${esc(c.name)}</b><small>${plural(c.items.length, "témoignage", "témoignages")}</small></span><span class="ctile__check" aria-hidden="true"></span></label>`;
+  const body = `
+<section class="ahead"><div class="wrap ahead__grid">
+  <div>
+    ${crumbs(cr)}
+    <p class="lbl ahead__k" data-mode-label>Mon compte alertes</p>
+    <h1 class="h1" data-mode-title>Sois prévenu dès qu'un étudiant raconte un stage dans ton pays</h1>
+    <p class="lead">Coche les pays qui t'intéressent : tu reçois par mail les nouveaux témoignages publiés dans ces pays, et les nouvelles offres de stage. Gratuit, sans mot de passe.</p>
+  </div>
+  <ul class="ahead__pts">
+    <li><b>Seulement tes pays</b><span>Un témoignage n'est envoyé qu'aux étudiants qui ont coché son pays.</span></li>
+    <li><b>Les nouvelles offres</b><span>Les annonces repérées chaque semaine, avec l'avis de ceux qui y sont passés.</span></li>
+    <li><b>Un clic pour partir</b><span>Chaque mail contient un lien pour modifier tes pays ou supprimer ton compte.</span></li>
+  </ul>
+</div></section>
+
+<section class="section section--tight"><div class="wrap">
+  <div class="anote card" data-note hidden role="status" tabindex="-1"></div>
+  <form class="aform" data-alerts novalidate>
+    <fieldset class="aform__step">
+      <legend><span class="mono">01</span> Ton adresse</legend>
+      <div class="aform__ids">
+        <label class="field"><span>Prénom <small>(facultatif)</small></span><input name="first_name" autocomplete="given-name" maxlength="40" placeholder="Léa"></label>
+        <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" maxlength="254" required placeholder="toi@exemple.fr" data-email></label>
+      </div>
+      <label class="aform__hp" aria-hidden="true">Site web <input name="website" tabindex="-1" autocomplete="off"></label>
+    </fieldset>
+
+    <fieldset class="aform__step">
+      <legend><span class="mono">02</span> Tes pays <small data-pcount>Aucun pays choisi</small></legend>
+      <p class="aform__hint">Les témoignages ne t'arrivent que pour les pays cochés. Les offres aussi, sauf si tu choisis « Tous les pays ».</p>
+      <div class="ctiles">
+        <label class="ctile ctile--all"><input type="checkbox" name="pays" value="*" data-all><span class="ctile__img poster dust"></span><span class="ctile__txt"><span class="mono">ALL</span><b>Tous les pays</b><small>Tout ce qui est publié</small></span><span class="ctile__check" aria-hidden="true"></span></label>
+        ${withX.map(tile).join("")}
+      </div>
+      <details class="aform__more"><summary>D'autres pays (${others.length})</summary>
+        <div class="cchips">${others.map((n) => `<label class="cchip"><input type="checkbox" name="pays" value="${esc(n)}"><span>${esc(n)}</span></label>`).join("")}</div>
+      </details>
+    </fieldset>
+
+    <fieldset class="aform__step">
+      <legend><span class="mono">03</span> Ce que tu veux recevoir</legend>
+      <div class="atypes">
+        <label class="atype"><input type="checkbox" name="want_reviews" checked><span><b>Nouveaux témoignages</b><small>Dans les pays cochés, dès leur publication.</small></span></label>
+        <label class="atype"><input type="checkbox" name="want_offers" checked><span><b>Nouvelles offres de stage</b><small>Les annonces repérées chaque semaine.</small></span></label>
+      </div>
+    </fieldset>
+
+    <div class="aform__end">
+      <label class="aform__consent" data-consent-row><input type="checkbox" name="consent" required><span>J'accepte de recevoir ces mails de Stagavis. Mon email sert uniquement à ça, n'est jamais partagé, et je peux supprimer mon compte en un clic (<a href="/confidentialite#alertes">confidentialité</a>).</span></label>
+      <p class="aform__err" data-err role="alert" hidden></p>
+      <div class="aform__btns">
+        <button class="btn btn--signal" type="submit" data-submit>Créer mon compte</button>
+        <button class="btn btn--ghost" type="button" data-delete hidden>Supprimer mon compte</button>
+      </div>
+    </div>
+  </form>
+</div></section>`;
+  return {
+    path: "/alertes",
+    html: page({
+      path: "/alertes",
+      title: "Alertes stage par pays : nouveaux témoignages et offres | Stagavis",
+      description: "Crée ton compte gratuit en 30 secondes : coche tes pays et reçois par mail les nouveaux témoignages de stage publiés dans ces pays et les nouvelles offres.",
+      body,
+      jsonld: [crumbsLd(cr)],
+      scripts: ["/assets/js/alerts.mjs"],
+      close: false,
+      bodyClass: "is-alerts",
+    }),
   };
 }

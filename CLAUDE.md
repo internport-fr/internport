@@ -36,3 +36,14 @@ Site statique de témoignages de stage (français, tutoiement). Dépôt : github
 - Ne jamais recopier d'email, de numéro de téléphone ni de nom de recruteur, même s'ils figurent dans la réponse (champ « Un contact pour postuler »). Garder seulement un site ou une page carrières.
 - Une personne qui a répondu « Non, c'est juste pour aider le projet » n'est publiée qu'avec son accord écrit, en anonyme.
 - Après un import, relancer un déploiement pour que les pages d'avis, d'entreprise et de pays soient régénérées.
+
+## Comptes alertes (/alertes)
+- Page `alertsPage` dans `src/pages.mjs`, script `public/assets/js/alerts.mjs`. Pas de mot de passe : chaque compte a un lien secret (`/alertes?t=…`) envoyé par mail.
+- Base : tables `alert_accounts` et `alert_announced` (`supabase/2026-12-08_comptes_alertes.sql`). Illisibles depuis le navigateur : tout passe par les fonctions `alert_signup`, `alert_get`, `alert_update`, `alert_confirm`, `alert_delete`.
+- Envoi : fonction Supabase `alerts` (`supabase/functions/alerts/index.ts`). Les nouveaux témoignages ne partent qu'aux comptes qui ont coché leur pays ; les offres, aux comptes qui ont coché le pays de l'offre (toutes si « Tous les pays » ou aucun pays). Chaque élément n'est annoncé qu'une fois.
+- Pour activer les envois (pas encore fait) :
+  1. Créer un compte Resend (resend.com), y vérifier le domaine (ex. stagavis.fr).
+  2. Dans Supabase > Edge Functions > Secrets : `RESEND_API_KEY`, `MAIL_FROM` (ex. `Stagavis <alertes@stagavis.fr>`), `CRON_SECRET` (mot de passe long au hasard), `SITE_URL`.
+  3. Planifier un appel quotidien : POST `https://jbduwifupglfzinphinz.supabase.co/functions/v1/alerts` avec `{"action":"digest"}` et l'en-tête `x-cron-secret` (Supabase Cron ou pg_cron + pg_net).
+  4. Envoyer le mail de confirmation aux comptes déjà créés (non confirmés) avant le premier envoi.
+- Ne jamais mettre ces secrets dans le dépôt.

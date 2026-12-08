@@ -21,6 +21,7 @@ export function setNavData(D) {
       ["/entreprises", "Entreprises", `L'annuaire de ${stats.companies} entreprises`],
       ["/destinations", "Destinations", `${stats.countries} pays et l'essentiel pour partir`],
       ["/ecoles", "Écoles", "Où partent les étudiants de chaque école"],
+      ["/alertes", "Alertes par pays", "Les nouveaux témoignages par mail"],
     ] },
     { id: "offres", label: "Offres", href: "/offres", match: ["/offres"], items: [
       ["/offres", "Toutes les offres", `${offers.length} offres du moment`],
@@ -84,6 +85,7 @@ function header(path) {
         <div class="dd" id="dd-${r.id}"><ul>${r.items.map(([u, l, d]) => `<li><a href="${u}"${cur(u)}><b>${esc(l)}</b><small>${esc(d)}</small></a></li>`).join("")}</ul></div>
       </li>`).join("")}</ul>
     </nav>
+    <a class="top__acc top__cta" href="/alertes"${cur("/alertes")}>Mes alertes</a>
     <a class="btn btn--signal btn--s top__cta" href="/partager">Partager mon stage</a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-menu><span class="sr">Menu</span><span class="menu-btn__bars" aria-hidden="true"></span></button>
   </div>
@@ -91,7 +93,7 @@ function header(path) {
 <div class="menu" id="menu" hidden>
     <div class="wrap">
       ${rubriques().map((r) => `<p class="menu__h">${r.label}</p><ul>${r.items.map(([u, l]) => `<li><a href="${u}"${cur(u)}>${esc(l)}</a></li>`).join("")}</ul>`).join("")}
-      <p class="menu__h">Stagavis</p><ul><li><a href="/a-propos"${cur("/a-propos")}>Notre histoire</a></li></ul>
+      <p class="menu__h">Stagavis</p><ul><li><a href="/alertes"${cur("/alertes")}>Mon compte alertes</a></li><li><a href="/a-propos"${cur("/a-propos")}>Notre histoire</a></li></ul>
       <a class="btn btn--signal btn--block" href="/partager">Partager mon stage</a>
     </div>
 </div>`;
@@ -108,7 +110,7 @@ function footer({ close = true } = {}) {
   <div class="wrap">
     <div class="foot__grid">
       <div class="foot__brand"><a class="brand brand--light" href="/" aria-label="Stagavis, accueil">${MARK}<span>stagavis</span></a>
-        <p>Les stages racontés par ceux qui y sont passés. Gratuit, sans compte, pour toutes les écoles.</p></div>
+        <p>Les stages racontés par ceux qui y sont passés. Gratuit, lecture libre, pour toutes les écoles.</p></div>
       ${rubriques().map((r) => `<nav aria-label="${r.label}"><p class="foot__h">${r.label}</p><ul>${r.items.map(([u, l]) => `<li><a href="${u}">${esc(l)}</a></li>`).join("")}</ul></nav>`).join("")}
       <nav aria-label="Stagavis"><p class="foot__h">Stagavis</p><ul>
         <li><a href="/partager">Partager mon stage</a></li><li><a href="/a-propos">Notre histoire</a></li><li><a href="/confidentialite">Confidentialité</a></li><li><a href="/mentions-legales">Mentions légales</a></li>${SITE.contactEmail ? `<li><a href="mailto:${esc(SITE.contactEmail)}">Nous écrire</a></li>` : ""}</ul></nav>

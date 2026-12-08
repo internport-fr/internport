@@ -1,0 +1,159 @@
+// Compte alertes : création, confirmation, modification et suppression.
+// Pas de mot de passe : le compte s'ouvre avec le lien secret envoyé par mail (?t=…).
+// Toutes les opérations passent par les fonctions Supabase alert_* (la table n'est pas lisible).
+import { SUPA } from "./shared.mjs";
+
+const H = { apikey: SUPA.key, Authorization: `Bearer ${SUPA.key}`, "Content-Type": "application/json" };
+const KEY = "stagavis:alertes";
+const rpc = async (fn, args) => {
+  const r = await fetch(`${SUPA.url}/rest/v1/rpc/${fn}`, { method: "POST", headers: H, body: JSON.stringify(args) });
+  const t = await r.text();
+  const d = t ? JSON.parse(t) : null;
+  if (!r.ok) throw new Error((d && (d.message || d.hint)) || `Erreur ${r.status}`);
+  return d;
+};
+const mail = (action, token) => fetch(`${SUPA.url}/functions/v1/alerts`, { method: "POST", headers: H, body: JSON.stringify({ action, token }) }).then((r) => r.json()).catch(() => ({ ok: false }));
+const store = { get: () => { try { return localStorage.getItem(KEY); } catch { return null; } }, set: (v) => { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch {} } };
+
+const form = document.querySelector("[data-alerts]");
+const note = document.querySelector("[data-note]");
+const err = form.querySelector("[data-err]");
+const submit = form.querySelector("[data-submit]");
+const del = form.querySelector("[data-delete]");
+const all = form.querySelector("[data-all]");
+const boxes = [...form.querySelectorAll('input[name="pays"]')];
+const pcount = form.querySelector("[data-pcount]");
+const q = new URLSearchParams(location.search);
+let token = q.get("t") || null;
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function say(html, kind = "", scroll = true) {
+  note.className = `anote card${kind ? ` anote--${kind}` : ""}`;
+  note.innerHTML = html;
+  note.hidden = false;
+  if (!scroll) return;
+  note.focus({ preventScroll: true });
+  note.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+const fail = (m) => { err.textContent = m; err.hidden = false; };
+const chosen = () => boxes.filter((b) => b.checked).map((b) => b.value);
+
+function refresh() {
+  const c = chosen();
+  boxes.forEach((b) => { if (b !== all) b.closest("label").classList.toggle("is-off", all.checked); });
+  pcount.textContent = all.checked ? "Tous les pays" : c.length ? `${c.length} pays choisi${c.length > 1 ? "s" : ""}` : "Aucun pays choisi";
+}
+form.addEventListener("change", (e) => {
+  if (e.target === all && all.checked) boxes.forEach((b) => { if (b !== all) b.checked = false; });
+  else if (e.target.name === "pays" && e.target.checked) all.checked = false;
+  err.hidden = true;
+  refresh();
+});
+
+const pick = (list) => { boxes.forEach((b) => { b.checked = list.includes(b.value); }); const more = form.querySelector(".aform__more"); if (list.some((v) => more.querySelector(`input[value="${CSS.escape(v)}"]`))) more.open = true; refresh(); };
+
+function values() {
+  const f = new FormData(form);
+  return {
+    first_name: String(f.get("first_name") || "").trim(),
+    email: String(f.get("email") || "").trim(),
+    countries: all.checked ? ["*"] : chosen(),
+    reviews: form.want_reviews.checked,
+    offers: form.want_offers.checked,
+  };
+}
+function check(v, { needEmail }) {
+  if (needEmail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) return "Vérifie ton adresse email.";
+  if (!v.reviews && !v.offers) return "Choisis au moins un type de mail.";
+  if (v.reviews && !v.countries.length) return "Coche au moins un pays (ou « Tous les pays ») pour recevoir les témoignages.";
+  if (needEmail && !form.consent.checked) return "Coche la case d'accord pour recevoir les mails.";
+  return "";
+}
+
+// ----- Création -----
+async function create() {
+  const v = values();
+  if (form.website.value) return; // robot
+  const m = check(v, { needEmail: true });
+  if (m) return fail(m);
+  submit.disabled = true; submit.textContent = "Création…";
+  try {
+    const r = await rpc("alert_signup", { p_email: v.email, p_first_name: v.first_name, p_countries: v.countries, p_reviews: v.reviews, p_offers: v.offers });
+    if (r.status === "exists") {
+      say(`<h2 class="h3">Cette adresse a déjà un compte</h2><p>Pour changer tes pays, utilise le lien « Modifier mes pays » en bas de nos mails. ${store.get() ? `Ou <a href="/alertes?t=${store.get()}">ouvre ton compte enregistré sur cet appareil</a>.` : ""}</p>`);
+      return;
+    }
+    token = r.token;
+    store.set(token);
+    const sent = await mail("confirm", token);
+    history.replaceState(null, "", `/alertes?t=${token}`);
+    form.hidden = true;
+    say(sent.ok
+      ? `<p class="lbl">Compte créé</p><h2 class="h3">Vérifie ta boîte mail</h2><p>On vient d'envoyer un lien de confirmation à <b>${escapeHtml(v.email)}</b>. Clique dessus pour activer tes alertes (pense à regarder dans les spams).</p>`
+      : `<p class="lbl">Compte créé</p><h2 class="h3">C'est noté, ${v.first_name ? escapeHtml(v.first_name) : "merci"} !</h2><p>Les envois de mails démarrent très bientôt : tu recevras d'abord un mail pour confirmer ton adresse <b>${escapeHtml(v.email)}</b>. Tu peux revenir modifier tes pays depuis cet appareil, sur cette page.</p>`, "ok");
+  } catch (e) {
+    fail(`Impossible de créer le compte : ${e.message}`);
+  } finally { submit.disabled = false; submit.textContent = "Créer mon compte"; }
+}
+
+// ----- Compte existant (lien secret) -----
+async function openAccount() {
+  if (!uuid.test(token)) { token = null; return say(`<h2 class="h3">Lien incomplet</h2><p>Ce lien ne correspond à aucun compte. Recopie le lien complet depuis ton mail, ou crée un nouveau compte ci-dessous.</p>`, "warn"); }
+  let justConfirmed = false;
+  if (q.get("ok")) justConfirmed = await rpc("alert_confirm", { p_token: token }).catch(() => false);
+  const a = await rpc("alert_get", { p_token: token }).catch(() => null);
+  if (!a) { store.set(null); token = null; history.replaceState(null, "", "/alertes"); return say(`<h2 class="h3">Ce compte n'existe plus</h2><p>Il a peut-être été supprimé. Tu peux en créer un nouveau ci-dessous.</p>`, "warn"); }
+  store.set(token);
+  document.querySelector("[data-mode-label]").textContent = a.confirmed ? "Mon compte · adresse confirmée" : "Mon compte · en attente de confirmation";
+  document.querySelector("[data-mode-title]").textContent = a.first_name ? `Tes alertes, ${a.first_name}` : "Tes alertes";
+  form.first_name.value = a.first_name || "";
+  const em = form.querySelector("[data-email]");
+  em.value = a.email; em.readOnly = true;
+  form.want_reviews.checked = a.want_reviews;
+  form.want_offers.checked = a.want_offers;
+  pick(a.countries || []);
+  form.querySelector("[data-consent-row]").hidden = true;
+  submit.textContent = "Enregistrer mes pays";
+  del.hidden = false;
+  if (q.get("stop")) askDelete();
+  else if (justConfirmed) say(`<p class="lbl">C'est confirmé</p><h2 class="h3">Tes alertes sont actives</h2><p>Tu recevras un mail dès qu'un témoignage est publié dans tes pays${a.want_offers ? ", et les nouvelles offres de stage" : ""}.</p>`, "ok");
+}
+
+async function save() {
+  const v = values();
+  const m = check(v, { needEmail: false });
+  if (m) return fail(m);
+  submit.disabled = true; submit.textContent = "Enregistrement…";
+  try {
+    await rpc("alert_update", { p_token: token, p_first_name: v.first_name, p_countries: v.countries, p_reviews: v.reviews, p_offers: v.offers });
+    say(`<p class="lbl">Enregistré</p><h2 class="h3">Tes alertes sont à jour</h2><p>${v.countries.includes("*") ? "Tous les pays" : `${v.countries.length} pays`} · ${[v.reviews && "témoignages", v.offers && "offres"].filter(Boolean).join(" et ")}.</p>`, "ok");
+  } catch (e) { fail(`Impossible d'enregistrer : ${e.message}`); }
+  finally { submit.disabled = false; submit.textContent = "Enregistrer mes pays"; }
+}
+
+function askDelete() {
+  say(`<h2 class="h3">Supprimer ton compte ?</h2><p>Ton adresse et tes pays seront effacés tout de suite, et tu ne recevras plus aucun mail.</p><div class="anote__btns"><button class="btn btn--ink btn--s" type="button" data-yes>Oui, supprimer</button><button class="btn btn--ghost btn--s" type="button" data-no>Garder mes alertes</button></div>`, "warn");
+  note.querySelector("[data-no]").onclick = () => { note.hidden = true; };
+  note.querySelector("[data-yes]").onclick = async () => {
+    const ok = await rpc("alert_delete", { p_token: token }).catch(() => false);
+    if (!ok) return say(`<h2 class="h3">Ce compte n'existe déjà plus</h2>`, "warn");
+    store.set(null); token = null;
+    history.replaceState(null, "", "/alertes");
+    form.hidden = true;
+    say(`<p class="lbl">Compte supprimé</p><h2 class="h3">C'est fait</h2><p>Ton adresse a été effacée. Tu peux revenir quand tu veux : <a href="/alertes">créer un nouveau compte</a>.</p>`, "ok");
+  };
+}
+
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+form.addEventListener("submit", (e) => { e.preventDefault(); err.hidden = true; token ? save() : create(); });
+del.addEventListener("click", askDelete);
+
+if (token) openAccount();
+else {
+  const pre = (q.get("pays") || "").split(",").map((s) => s.trim()).filter(Boolean);
+  if (pre.length) pick(pre);
+  const saved = store.get();
+  if (saved) say(`<p>Tu as déjà un compte alertes sur cet appareil. <a href="/alertes?t=${saved}">Modifier mes alertes</a></p>`, "", false);
+  refresh();
+}
