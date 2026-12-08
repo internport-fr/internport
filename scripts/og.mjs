@@ -51,7 +51,7 @@ h1 i{font-family:Y;font-style:normal;font-weight:400;color:#FF5B22;letter-spacin
 .mono{width:120px;height:120px;border-radius:24px;display:grid;place-items:center;color:#fff;font-family:S;font-weight:800;font-size:60px}
 `;
 const MARK = `<svg viewBox="0 0 40 28" width="48" height="34"><path d="M4 2h32a2 2 0 0 1 2 2v6.2a3.8 3.8 0 0 0 0 7.6V24a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6.2a3.8 3.8 0 0 0 0-7.6V4a2 2 0 0 1 2-2z" fill="#FF5B22"/><path d="M27 6.5v15" stroke="#16181C" stroke-width="1.6" stroke-dasharray="2 2.4"/><path d="M9 18.5l5-9 5 9" fill="none" stroke="#16181C" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
-const brand = (light) => `<div class="brand" style="${light ? "color:#fff" : ""}">${MARK}<span>internport</span></div>`;
+const brand = (light) => `<div class="brand" style="${light ? "color:#fff" : ""}">${MARK}<span>stagavis</span></div>`;
 const photo = (k) => (PHOTOS[k]?.remote ? photoUrl(k, 1200) : F(`assets/img/photos/${k}-1200.webp`));
 
 async function shoot(name, html, w = 1200, h = 630) {
@@ -85,12 +85,12 @@ for (const ct of D.countries) {
 <div class="grain"></div><div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,14,.2),rgba(10,12,14,.15) 40%,rgba(10,12,14,.85))"></div>
 <div style="position:absolute;left:64px;bottom:130px;color:#fff"><p class="lbl" style="color:#FF5B22">${esc(ct.meta.iso)}</p>
 <h1 style="font-size:96px;margin-top:8px">Stage ${esc(inCountry(ct.name))}</h1>
-<p style="font-size:28px;margin-top:12px;opacity:.9">${ct.items.length} témoignage${ct.items.length > 1 ? "s" : ""} d'étudiants</p></div>${brand(true)}`);
+<p style="font-size:28px;margin-top:12px;opacity:.9">${ct.items.length > 1 ? `${ct.items.length} témoignages d'étudiants` : "1 témoignage d'étudiant"}</p></div>${brand(true)}`);
 }
 
 for (const g of guides(D, { tickets: () => "", bars: () => "", photo: () => "", inCountry })) {
   await shoot(`guide-${g.slug}`, `<div class="ph" style="background-image:url(${photo(g.photo)})"></div>
-<div style="position:absolute;left:64px;top:64px;width:620px"><p class="lbl">Guide Internport</p>
+<div style="position:absolute;left:64px;top:64px;width:620px"><p class="lbl">Guide Stagavis</p>
 <h1 style="font-size:62px;margin-top:22px">${esc(g.h1)}</h1></div>${brand()}`);
 }
 

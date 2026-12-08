@@ -17,4 +17,4 @@ http.createServer(async (req, res) => {
   if (!file) { res.writeHead(404, { "Content-Type": TYPES[".html"] }); return res.end(await fs.readFile(path.join(DIST, "404.html"))); }
   res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream", "Cache-Control": "no-cache" });
   res.end(await fs.readFile(file));
-}).listen(PORT, () => console.log(`Internport en local : http://localhost:${PORT}`));
+}).listen(PORT, () => console.log(`Stagavis en local : http://localhost:${PORT}`));

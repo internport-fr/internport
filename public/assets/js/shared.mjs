@@ -1,4 +1,4 @@
-// Internport : fonctions partagées entre le générateur (Node) et le navigateur.
+// Stagavis : fonctions partagées entre le générateur (Node) et le navigateur.
 // Aucune dépendance, aucun accès au DOM ici.
 
 export const SUPA = {

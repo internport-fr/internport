@@ -76,7 +76,7 @@ function header(path) {
   return `<a class="skip" href="#contenu">Aller au contenu</a>
 <header class="top" data-top>
   <div class="wrap top__in">
-    <a class="brand" href="/" aria-label="Internport, accueil">${MARK}<span>internport</span></a>
+    <a class="brand" href="/" aria-label="Stagavis, accueil">${MARK}<span>stagavis</span></a>
     <nav class="nav" aria-label="Navigation principale">
       <ul class="nav__list">${rubriques().map((r) => `<li class="nav__item${inR(r) ? " is-current" : ""}" data-dd>
         <a class="nav__top" href="${r.href}"${inR(r) ? ' aria-current="true"' : ""}>${r.label}</a>
@@ -91,7 +91,7 @@ function header(path) {
 <div class="menu" id="menu" hidden>
     <div class="wrap">
       ${rubriques().map((r) => `<p class="menu__h">${r.label}</p><ul>${r.items.map(([u, l]) => `<li><a href="${u}"${cur(u)}>${esc(l)}</a></li>`).join("")}</ul>`).join("")}
-      <p class="menu__h">Internport</p><ul><li><a href="/a-propos"${cur("/a-propos")}>Notre histoire</a></li></ul>
+      <p class="menu__h">Stagavis</p><ul><li><a href="/a-propos"${cur("/a-propos")}>Notre histoire</a></li></ul>
       <a class="btn btn--signal btn--block" href="/partager">Partager mon stage</a>
     </div>
 </div>`;
@@ -107,13 +107,13 @@ function footer({ close = true } = {}) {
 <footer class="foot dust">
   <div class="wrap">
     <div class="foot__grid">
-      <div class="foot__brand"><a class="brand brand--light" href="/" aria-label="Internport, accueil">${MARK}<span>internport</span></a>
+      <div class="foot__brand"><a class="brand brand--light" href="/" aria-label="Stagavis, accueil">${MARK}<span>stagavis</span></a>
         <p>Les stages racontés par ceux qui y sont passés. Gratuit, sans compte, pour toutes les écoles.</p></div>
       ${rubriques().map((r) => `<nav aria-label="${r.label}"><p class="foot__h">${r.label}</p><ul>${r.items.map(([u, l]) => `<li><a href="${u}">${esc(l)}</a></li>`).join("")}</ul></nav>`).join("")}
-      <nav aria-label="Internport"><p class="foot__h">Internport</p><ul>
+      <nav aria-label="Stagavis"><p class="foot__h">Stagavis</p><ul>
         <li><a href="/partager">Partager mon stage</a></li><li><a href="/a-propos">Notre histoire</a></li><li><a href="/confidentialite">Confidentialité</a></li><li><a href="/mentions-legales">Mentions légales</a></li>${SITE.contactEmail ? `<li><a href="mailto:${esc(SITE.contactEmail)}">Nous écrire</a></li>` : ""}</ul></nav>
     </div>
-    <p class="foot__fine">Internport est indépendant des écoles et des entreprises citées. Chaque témoignage est l'avis personnel de son auteur. Photos : ${credits.map(esc).join(", ")} sur <a href="https://unsplash.com" rel="noopener">Unsplash</a>. Logos : propriété de leurs entreprises.</p>
+    <p class="foot__fine">Stagavis est indépendant des écoles et des entreprises citées. Chaque témoignage est l'avis personnel de son auteur. Photos : ${credits.map(esc).join(", ")} sur <a href="https://unsplash.com" rel="noopener">Unsplash</a>. Logos : propriété de leurs entreprises.</p>
   </div>
 </footer>`;
 }
@@ -136,7 +136,7 @@ export function page(o) {
 <link rel="canonical" href="${url}">
 <meta name="robots" content="${o.noindex ? "noindex,follow" : "index,follow,max-image-preview:large,max-snippet:-1"}">
 <meta property="og:type" content="${o.type || "website"}">
-<meta property="og:site_name" content="Internport">
+<meta property="og:site_name" content="Stagavis">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="${esc(o.ogTitle || o.title)}">
 <meta property="og:description" content="${esc(o.description)}">

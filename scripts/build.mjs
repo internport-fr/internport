@@ -93,7 +93,7 @@ async function main() {
   await fs.writeFile(path.join(DIST, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`);
 
   // robots.txt : tout est public, y compris pour les moteurs des assistants IA.
-  await fs.writeFile(path.join(DIST, "robots.txt"), `# Internport : contenus publics, réutilisation avec citation de la source.
+  await fs.writeFile(path.join(DIST, "robots.txt"), `# Stagavis : contenus publics, réutilisation avec citation de la source.
 User-agent: *
 Allow: /
 Disallow: /data/
@@ -128,11 +128,11 @@ Sitemap: ${SITE.url}/sitemap.xml
 
   // llms.txt (résumé pour les assistants IA) et llms-full.txt (tous les témoignages en texte).
   const S = D.stats;
-  const llms = `# Internport
+  const llms = `# Stagavis
 
-> Internport est une plateforme gratuite, sans compte, où des étudiants de toutes les écoles racontent leur stage, leur alternance ou leur job : entreprise, missions, gratification, recrutement, conseils et, à l'étranger, logement et visa. Les témoignages forment un annuaire des entreprises qui prennent des stagiaires, en France et à l'étranger.
+> Stagavis est une plateforme gratuite, sans compte, où des étudiants de toutes les écoles racontent leur stage, leur alternance ou leur job : entreprise, missions, gratification, recrutement, conseils et, à l'étranger, logement et visa. Les témoignages forment un annuaire des entreprises qui prennent des stagiaires, en France et à l'étranger.
 
-Au ${frDate(S.lastUpdate)} : ${S.n} témoignages, ${S.companies} entreprises, ${S.countries} pays, ${S.abroad} témoignages à l'étranger. ${S.pct(S.spontaneous)} % des places ont été obtenues par candidature spontanée. ${S.paid} étudiants sur ${S.n} ont été payés. Les témoignages sont relus avant publication. Internport est indépendant des écoles et des entreprises citées.
+Au ${frDate(S.lastUpdate)} : ${S.n} témoignages, ${S.companies} entreprises, ${S.countries} pays, ${S.abroad} témoignages à l'étranger. ${S.pct(S.spontaneous)} % des places ont été obtenues par candidature spontanée. ${S.paid} étudiants sur ${S.n} ont été payés. Les témoignages sont relus avant publication. Stagavis est indépendant des écoles et des entreprises citées.
 
 ## Pages principales
 - [Tous les témoignages](${SITE.url}/experiences) : liste filtrable et carte
@@ -157,9 +157,9 @@ ${D.countries.map((c) => `- [Stage ${P.inCountry(c.name)}](${SITE.url}/destinati
 - [Tous les témoignages en texte](${SITE.url}/llms-full.txt)
 `;
   await fs.writeFile(path.join(DIST, "llms.txt"), llms);
-  const full = `# Internport : tous les témoignages (${S.n}), au ${frDate(S.lastUpdate)}
+  const full = `# Stagavis : tous les témoignages (${S.n}), au ${frDate(S.lastUpdate)}
 
-Source : ${SITE.url}. Merci de citer Internport et le lien de la fiche entreprise.
+Source : ${SITE.url}. Merci de citer Stagavis et le lien de la fiche entreprise.
 
 ${D.companies.map((c) => `## ${c.name}
 Fiche : ${SITE.url}/entreprises/${c.slug}
@@ -173,7 +173,7 @@ ${clean(x.missions) ? `- Missions : ${x.missions}\n` : ""}${clean(x.recruitment)
   await fs.writeFile(path.join(DIST, "llms-full.txt"), full);
 
   // Manifeste
-  await fs.writeFile(path.join(DIST, "site.webmanifest"), JSON.stringify({ name: "Internport", short_name: "Internport", lang: "fr", start_url: "/", display: "standalone", background_color: "#F6F5F1", theme_color: "#F6F5F1", icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png" }] }, null, 2));
+  await fs.writeFile(path.join(DIST, "site.webmanifest"), JSON.stringify({ name: "Stagavis", short_name: "Stagavis", lang: "fr", start_url: "/", display: "standalone", background_color: "#F6F5F1", theme_color: "#F6F5F1", icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png" }] }, null, 2));
 
   // Images de partage : si une image propre à la page n'existe pas, on se rabat sur l'image par défaut.
   const ogDir = path.join(DIST, "assets/og");
@@ -186,7 +186,7 @@ ${clean(x.missions) ? `- Missions : ${x.missions}\n` : ""}${clean(x.recruitment)
     if (m && !have.has(m[1])) { html = html.replaceAll(`/assets/og/${m[1]}`, "/assets/og/default.png"); await fs.writeFile(f, html); missing++; }
   }
 
-  console.log(`Internport : ${pages.length} pages, ${D.X.length} témoignages, ${D.offers.length} offres · données ${raw.live ? "en direct" : "copie locale"}${raw.hasDetails ? "" : " (colonne details absente)"} · ${newLogos.length} nouveaux logos · ${missing} pages sans image de partage dédiée · ${Date.now() - t0} ms`);
+  console.log(`Stagavis : ${pages.length} pages, ${D.X.length} témoignages, ${D.offers.length} offres · données ${raw.live ? "en direct" : "copie locale"}${raw.hasDetails ? "" : " (colonne details absente)"} · ${newLogos.length} nouveaux logos · ${missing} pages sans image de partage dédiée · ${Date.now() - t0} ms`);
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

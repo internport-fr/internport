@@ -1,6 +1,6 @@
-<p align="center"><img src="public/icon-192.png" width="96" height="96" alt="Logo Internport"></p>
+<p align="center"><img src="public/icon-192.png" width="96" height="96" alt="Logo Stagavis"></p>
 
-<h1 align="center">Internport</h1>
+<h1 align="center">Stagavis</h1>
 
 <p align="center">Les stages racontés par ceux qui y sont passés.</p>
 

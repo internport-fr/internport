@@ -1,4 +1,4 @@
-# Internport — système de design (v3, « carnet d'expédition »)
+# Stagavis — système de design (v3, « carnet d'expédition »)
 
 ## L'idée en une phrase
 Une affiche de voyage au grain de pellicule pour donner envie de partir, et une interface sobre qui montre l'essentiel de chaque stage en un coup d'œil.
@@ -6,7 +6,7 @@ Une affiche de voyage au grain de pellicule pour donner envie de partir, et une 
 Inspiration : la collection Envato « Authentic Dusty Textures » (photo d'aventurier plein cadre, grain et poussière, accent manuscrit, petites étiquettes en capitales aux coins). Adaptée aux couleurs du site : l'orange remplace le jaune, et les textures sont recréées en SVG (aucune ressource Envato n'est utilisée dans le site).
 
 ## Règles d'expérience (l'essentiel d'abord)
-1. **Comprendre en 5 secondes** : en haut de l'accueil, ce qu'est Internport, la preuve (chiffres réels) et une seule action, la recherche.
+1. **Comprendre en 5 secondes** : en haut de l'accueil, ce qu'est Stagavis, la preuve (chiffres réels) et une seule action, la recherche.
 2. **Les infos clés toujours au même endroit**, comme le temps de livraison sur Uber Eats : sur chaque carte de témoignage, une ligne fixe « verdict · gratification/mois · durée », en format court (« 600–1 000 € », « 5–6 mois »), avec icônes.
 3. **Chiffres avant le texte** : sur une fiche entreprise, la ligne de chiffres clés passe avant le résumé.
 4. **Un seul orange** pour l'action et les repères ; le reste en noir, blanc cassé et gris.

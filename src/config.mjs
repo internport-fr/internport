@@ -1,6 +1,6 @@
 // Réglages du site. Modifie ici, puis relance `npm run build`.
 export const SITE = {
-  name: "Internport",
+  name: "Stagavis",
   // Adresse publique du site, sans barre finale. À changer le jour où vous avez votre nom de domaine.
   url: (process.env.SITE_URL || "https://internport-one.vercel.app").replace(/\/$/, ""),
   locale: "fr_FR",

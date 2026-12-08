@@ -27,14 +27,14 @@ export async function experiences() {
     }
     return { data: await get("experiences", FIELDS, "created_at.desc"), live: true };
   } catch (e) {
-    console.warn("Internport : base injoignable, copie du site utilisée.", e);
+    console.warn("Stagavis : base injoignable, copie du site utilisée.", e);
     return { data: (await snapshot()).experiences, live: false };
   }
 }
 
 export async function offers() {
   try { return { data: await get("offers", OFIELDS, "posted_at.desc"), live: true }; }
-  catch (e) { console.warn("Internport : offres injoignables, copie du site utilisée.", e); return { data: (await snapshot()).offers, live: false }; }
+  catch (e) { console.warn("Stagavis : offres injoignables, copie du site utilisée.", e); return { data: (await snapshot()).offers, live: false }; }
 }
 
 export async function insert(table, row) {

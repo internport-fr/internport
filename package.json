@@ -1,9 +1,9 @@
 {
-  "name": "internport",
+  "name": "stagavis",
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Internport : les stages racontés par ceux qui y sont passés.",
+  "description": "Stagavis : les stages racontés par ceux qui y sont passés.",
   "engines": { "node": ">=20" },
   "scripts": {
     "build": "node scripts/build.mjs",

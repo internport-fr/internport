@@ -1,4 +1,4 @@
-# Internport : consignes pour Claude
+# Stagavis : consignes pour Claude
 
 Site statique de témoignages de stage (français, tutoiement). Dépôt : github.com/internport-fr/internport. En ligne : https://internport-one.vercel.app
 

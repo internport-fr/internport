@@ -14,7 +14,7 @@ const ORG = {
   "@context": "https://schema.org",
   "@type": "Organization",
   "@id": abs("/") + "#org",
-  name: "Internport",
+  name: "Stagavis",
   url: abs("/"),
   logo: abs("/apple-touch-icon.png"),
   description: "Plateforme gratuite de témoignages de stage écrits par des étudiants de toutes les écoles : missions, gratification, recrutement, conseils.",
@@ -97,7 +97,7 @@ export function home(D) {
   const chips = [...typeCount.map(([t]) => [t, `q=${encodeURIComponent(t.toLowerCase())}`, null]), ...(fr ? [["France", "ou=France", fr.items.length]] : []), ...abroadTop.map((c) => [c.name, `ou=${encodeURIComponent(c.name)}`, c.items.length])];
 
   const FAQ = [
-    ["Qu'est-ce qu'Internport ?", `Internport rassemble des témoignages de stage écrits par des étudiants : entreprise, missions, gratification, recrutement, conseils et, pour l'étranger, logement et visa. Ensemble, ils forment un annuaire des entreprises qui prennent des stagiaires, en France et à l'étranger. Aujourd'hui : ${stats.n} témoignages, ${stats.companies} entreprises, ${stats.countries} pays.`],
+    ["Qu'est-ce que Stagavis ?", `Stagavis rassemble des témoignages de stage écrits par des étudiants : entreprise, missions, gratification, recrutement, conseils et, pour l'étranger, logement et visa. Ensemble, ils forment un annuaire des entreprises qui prennent des stagiaires, en France et à l'étranger. Aujourd'hui : ${stats.n} témoignages, ${stats.companies} entreprises, ${stats.countries} pays.`],
     ["C'est gratuit ? Faut-il créer un compte ?", "C'est gratuit et il n'y a aucun compte à créer. Tu lis tout librement, et tu partages ton stage avec un questionnaire de quelques minutes."],
     ["Qui peut partager son stage ?", "Tous les étudiants, quelle que soit leur école : stage, alternance, VIE ou job étudiant, en France ou à l'étranger."],
     ["Les témoignages sont-ils vérifiés ?", "Chaque témoignage est relu avant d'être publié : on retire les noms et coordonnées de personnes et on écarte les contenus faux ou offensants. Un bouton « Signaler » permet d'alerter sur un témoignage déjà en ligne."],
@@ -128,7 +128,7 @@ export function home(D) {
       <p class="hero__card-q">« ${esc(heroPick.advice)} »</p>
       <p class="hero__card-m"><span class="hero__card-n">${v.score}/5</span>${esc(v.label)} · ${esc(who)} · ${esc(where)}</p>
     </a>`; })() : ""}
-    <ul class="hero__stats" data-stats aria-label="Internport en chiffres">
+    <ul class="hero__stats" data-stats aria-label="Stagavis en chiffres">
       <li><b>${stats.n}</b> témoignages</li><li><b>${stats.companies}</b> entreprises</li><li><b>${stats.countries}</b> pays</li><li><b>${offers.length}</b> offres</li>
     </ul>
   </div>
@@ -136,7 +136,7 @@ export function home(D) {
 
 <section class="doors" aria-labelledby="doors-h">
   <div class="wrap">
-    <h2 class="sr" id="doors-h">Les trois rubriques d'Internport</h2>
+    <h2 class="sr" id="doors-h">Les trois rubriques de Stagavis</h2>
     <div class="doors__grid">
       <div class="door door--main grain dust">
         <h3 class="door__k"><span class="mono">01</span> Avis de stage</h3>
@@ -191,7 +191,7 @@ export function home(D) {
     <h2 class="h2" id="why-h">Une offre LinkedIn ne te dit jamais ce qui se passe derrière.</h2>
     <div class="band__txt">
       <p>On est deux étudiants de KEDGE. Pour nos six mois de stage à l'étranger, trouver a été vraiment dur : les sites d'offres ne disent pas s'il y a quelqu'un derrière l'annonce, si le stage vaut le coup, ni comment les autres ont été pris.</p>
-      <p>Internport, c'est le carnet qu'on aurait voulu avoir. Chaque étudiant raconte son stage, et l'ensemble devient l'annuaire des entreprises qui prennent vraiment des stagiaires.</p>
+      <p>Stagavis, c'est le carnet qu'on aurait voulu avoir. Chaque étudiant raconte son stage, et l'ensemble devient l'annuaire des entreprises qui prennent vraiment des stagiaires.</p>
       <p class="band__links"><a class="tlink tlink--light" href="/a-propos">Lire notre histoire</a><a class="band__next" href="#dest-h">Voir où ils sont partis <span aria-hidden="true">↓</span></a></p>
     </div>
   </div>
@@ -254,8 +254,8 @@ export function home(D) {
 <section class="section" aria-labelledby="ecoles-h">
   <div class="wrap schools">
     <div class="shead shead--col"><h2 class="h2" id="ecoles-h">Pour toutes les écoles, pas seulement la nôtre</h2>
-      <p>Internport est né à KEDGE, mais il sert à tous les étudiants. Plus il y a d'écoles, plus l'annuaire est utile : fais tourner le lien dans le groupe de ta promo.</p>
-      ${share("/partager", "Raconte ton stage sur Internport, ça aide la promo suivante :")}</div>
+      <p>Stagavis est né à KEDGE, mais il sert à tous les étudiants. Plus il y a d'écoles, plus l'annuaire est utile : fais tourner le lien dans le groupe de ta promo.</p>
+      ${share("/partager", "Raconte ton stage sur Stagavis, ça aide la promo suivante :")}</div>
     <ul class="schoollist">${schools.map((s) => `<li><a href="/ecoles/${s.slug}"><span>${esc(s.name)}</span><b class="mono">${s.items.length}</b></a></li>`).join("")}${others ? `<li class="schoollist__other"><span>Autres écoles</span><b class="mono">${others}</b></li>` : ""}</ul>
   </div>
 </section>
@@ -266,13 +266,13 @@ ${faq(FAQ, { cls: "section--white" })}
     path: "/",
     html: page({
       path: "/",
-      title: "Internport · Trouve ton stage grâce à ceux qui y sont passés",
+      title: "Stagavis · Trouve ton stage grâce à ceux qui y sont passés",
       description: `${stats.n} témoignages de stage écrits par des étudiants : missions, gratification, recrutement, conseils, dans ${stats.companies} entreprises. Gratuit, sans compte, toutes écoles.`,
       body,
       preload: `<link rel="preload" as="image" href="/assets/img/photos/hero-ville-1800.webp" imagesrcset="/assets/img/photos/hero-ville-640.webp 640w, /assets/img/photos/hero-ville-1200.webp 1200w, /assets/img/photos/hero-ville-1800.webp 1800w" imagesizes="100vw">`,
       jsonld: [
         ORG,
-        { "@context": "https://schema.org", "@type": "WebSite", "@id": abs("/") + "#site", name: "Internport", url: abs("/"), inLanguage: "fr-FR", publisher: { "@id": abs("/") + "#org" }, potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: abs("/experiences") + "?q={search_term_string}" }, "query-input": "required name=search_term_string" } },
+        { "@context": "https://schema.org", "@type": "WebSite", "@id": abs("/") + "#site", name: "Stagavis", url: abs("/"), inLanguage: "fr-FR", publisher: { "@id": abs("/") + "#org" }, potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: abs("/experiences") + "?q={search_term_string}" }, "query-input": "required name=search_term_string" } },
         faqLd(FAQ),
       ],
       ogImage: "/assets/og/default.png",
@@ -321,7 +321,7 @@ export function experiences(D) {
     path: "/experiences",
     html: page({
       path: "/experiences",
-      title: `Témoignages de stage : ${stats.n} retours d'étudiants | Internport`,
+      title: `Témoignages de stage : ${stats.n} retours d'étudiants | Stagavis`,
       description: `Lis ${stats.n} témoignages de stage, d'alternance et de job étudiant : missions, gratification, recrutement, conseils, sur une carte. ${stats.countries} pays, ${stats.companies} entreprises.`,
       body,
       jsonld: [crumbsLd(cr), { "@context": "https://schema.org", "@type": "CollectionPage", name: "Témoignages de stage", url: abs("/experiences"), isPartOf: { "@id": abs("/") + "#site" }, mainEntity: { "@type": "ItemList", numberOfItems: stats.n, itemListElement: D.companies.map((c, i) => ({ "@type": "ListItem", position: i + 1, url: abs(`/entreprises/${c.slug}`), name: c.name })) } }],
@@ -361,7 +361,7 @@ export function companiesIndex(D) {
     path: "/entreprises",
     html: page({
       path: "/entreprises",
-      title: "Entreprises qui prennent des stagiaires : l'annuaire | Internport",
+      title: "Entreprises qui prennent des stagiaires : l'annuaire | Stagavis",
       description: `${stats.companies} entreprises qui accueillent des stagiaires, avec l'avis des étudiants qui y sont passés : gratification, missions, recrutement. France et étranger.`,
       body,
       scripts: ["/assets/js/directory.mjs"],
@@ -489,7 +489,7 @@ ${related.length ? `<section class="section section--white" aria-labelledby="rel
     path: `/entreprises/${c.slug}`,
     html: page({
       path: `/entreprises/${c.slug}`,
-      title: `Stage chez ${c.name} : avis d'étudiants | Internport`,
+      title: `Stage chez ${c.name} : avis d'étudiants | Stagavis`,
       description: `Avis ${deNoun(noun)} chez ${c.name} : ${plural(n, "témoignage", "témoignages")} d'étudiants (${c.places.map((p) => p.split(",")[0]).join(", ")}). Verdict, gratification, missions, recrutement et conseils pour postuler.`,
       body,
       jsonld: [crumbsLd(cr), rating, faqLd(FAQ)],
@@ -556,7 +556,7 @@ export function destinationsIndex(D) {
     path: "/destinations",
     html: page({
       path: "/destinations",
-      title: `Stage à l'étranger : ${stats.countries} destinations | Internport`,
+      title: `Stage à l'étranger : ${stats.countries} destinations | Stagavis`,
       description: `Thaïlande, Pays-Bas, Malte, Irlande, Canada, États-Unis… Les témoignages de stage par pays, avec l'essentiel pour partir : visa, convention, logement.`,
       body,
       jsonld: [crumbsLd(cr)],
@@ -575,11 +575,11 @@ export function destinationPage(D, ct) {
   const notes = ct.slug === "france" ? ZONE_NOTES.fr : [...(ZONE_NOTES[ct.meta.zone] || ZONE_NOTES.monde), ...ALWAYS_ABROAD];
   const lifeTips = ct.items.filter((x) => x.details && (x.details.housing || x.details.visa || x.details.settle_tip));
   const payList = [...countBy(ct.items, (x) => x.pay)].sort((a, b) => b[1] - a[1]).map(([k, v]) => (n > 1 ? `${lower1(k)} (${v})` : lower1(k)));
-  const summary = `${plural(n, "étudiant raconte", "étudiants racontent")} ${n > 1 ? "leur" : "son"} expérience ${inC} sur Internport, chez ${plural(cos.length, "entreprise", "entreprises")}${ct.cities.length ? ` (${esc(list(ct.cities))})` : ""}.${payList.length ? ` Gratification déclarée : ${esc(list(payList))}.` : ""}${chans.length ? ` Canal le plus cité pour trouver sa place : ${esc(lower1(chans[0][0]))}.` : ""}`;
+  const summary = `${plural(n, "étudiant raconte", "étudiants racontent")} ${n > 1 ? "leur" : "son"} expérience ${inC} sur Stagavis, chez ${plural(cos.length, "entreprise", "entreprises")}${ct.cities.length ? ` (${esc(list(ct.cities))})` : ""}.${payList.length ? ` Gratification déclarée : ${esc(list(payList))}.` : ""}${chans.length ? ` Canal le plus cité pour trouver sa place : ${esc(lower1(chans[0][0]))}.` : ""}`;
   const FAQ = [
     [`Comment trouver un stage ${inC} ?`, `${chans.length ? `D'après ${plural(n, "témoignage", "témoignages")} : ${esc(list(chans.map(([k, v]) => `${lower1(k)} (${v})`)))}.` : ""} ${ct.items.filter((x) => clean(x.advice)).slice(0, 2).map((x) => `Conseil de ${esc(author(x))} : « ${esc(x.advice)} »`).join(" ")}`.trim()],
     [`Un stage ${inC} est-il payé ?`, `Sur ${plural(n, "témoignage", "témoignages")}, ${paid} ${paid > 1 ? "déclarent" : "déclare"} une gratification. Détail : ${esc(list([...countBy(ct.items, (x) => x.pay)].map(([k, v]) => `${lower1(k)} (${v})`)))}.`],
-    [`Dans quelles entreprises faire un stage ${inC} ?`, `Les étudiants d'Internport ont fait leur stage ${inC} chez ${esc(list(cos.map((c) => `${c.name}${c.places.length ? ` (${c.places.slice(0, 2).join(", ")})` : ""}`)))}. Chaque fiche entreprise détaille leur note, la gratification et la façon dont ils ont été recrutés.`],
+    [`Dans quelles entreprises faire un stage ${inC} ?`, `Les étudiants de Stagavis ont fait leur stage ${inC} chez ${esc(list(cos.map((c) => `${c.name}${c.places.length ? ` (${c.places.slice(0, 2).join(", ")})` : ""}`)))}. Chaque fiche entreprise détaille leur note, la gratification et la façon dont ils ont été recrutés.`],
     ...(ct.slug !== "france" ? [[`Faut-il un visa pour un stage ${inC} ?`, (ZONE_NOTES[ct.meta.zone] || ZONE_NOTES.monde).find((z) => z[0] === "Visa")?.[1] || ""]] : []),
   ].filter((q) => q[1]);
   const heroKey = ct.meta.photo;
@@ -661,7 +661,7 @@ ${ct.offers.length ? `<section class="section section--tight dsec" id="offres" a
     path: `/destinations/${ct.slug}`,
     html: page({
       path: `/destinations/${ct.slug}`,
-      title: ct.slug === "france" ? `Stage en France : avis d'étudiants et salaire | Internport` : `Stage ${inC} : avis, salaire et visa | Internport`,
+      title: ct.slug === "france" ? `Stage en France : avis d'étudiants et salaire | Stagavis` : `Stage ${inC} : avis, salaire et visa | Stagavis`,
       description: `${n > 1 ? `${n} témoignages d'étudiants sur leur` : "Le témoignage d'un étudiant sur son"} stage ${inC}${ct.cities.length ? ` (${ct.cities.slice(0, 3).join(", ")})` : ""} : entreprises, gratification, recrutement${ct.slug === "france" ? ", convention" : ", visa, logement"}. ${n > 1 ? "Note moyenne" : "Note"} ${fmtScore(avg)}/5.`,
       body,
       jsonld: [crumbsLd(cr), faqLd(FAQ), { "@context": "https://schema.org", "@type": "CollectionPage", name: `Stage ${inC} : avis d'étudiants`, url: abs(`/destinations/${ct.slug}`), inLanguage: "fr-FR", isPartOf: { "@id": abs("/") + "#site" }, ...(heroKey ? { primaryImageOfPage: { "@type": "ImageObject", url: PHOTOS[heroKey].remote ? photoUrl(heroKey, 1200) : abs(photoUrl(heroKey, 1200)) } } : {}), about: { "@type": "Country", name: ct.name.split(" / ")[0] }, mainEntity: { "@type": "ItemList", numberOfItems: n, itemListElement: ct.items.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: abs(reviewPath(x)), name: `${x.role || "Stage"} chez ${x.company}` })) } }],
@@ -683,14 +683,14 @@ export function schoolsIndex(D) {
 <section class="pagehead"><div class="wrap">
   ${crumbs(cr)}
   <h1 class="h1">Les stages des étudiants, école par école</h1>
-  <p class="lead">Où partent les étudiants de ton école, dans quelles entreprises, et ce qu'ils en pensent. Internport est indépendant des écoles citées.</p>
+  <p class="lead">Où partent les étudiants de ton école, dans quelles entreprises, et ce qu'ils en pensent. Stagavis est indépendant des écoles citées.</p>
 </div></section>
 <section class="section section--tight"><div class="wrap">
   <ul class="schoollist schoollist--big">${schools.map((s) => `<li><a href="/ecoles/${s.slug}"><span>${esc(s.name)}<small>${esc(list(s.countries))}</small></span><b class="mono">${s.items.length}</b></a></li>`).join("")}${others ? `<li class="schoollist__other"><span>Autres écoles<small>Écoles non précisées par les étudiants</small></span><b class="mono">${others}</b></li>` : ""}</ul>
   <div class="card card--signal invite"><div><h2 class="h3">Ton école n'est pas dans la liste ?</h2><p>Il suffit d'un premier témoignage pour qu'elle apparaisse. Partage le tien, puis fais tourner le lien à ta promo.</p></div>
   <a class="btn btn--ink" href="/partager">Partager mon stage</a></div>
 </div></section>`;
-  return { path: "/ecoles", html: page({ path: "/ecoles", title: "Stages par école : où partent les étudiants | Internport", description: "Les stages des étudiants classés par école : destinations, entreprises, gratification et avis. Toutes écoles, indépendant des établissements.", body, jsonld: [crumbsLd(cr)] }) };
+  return { path: "/ecoles", html: page({ path: "/ecoles", title: "Stages par école : où partent les étudiants | Stagavis", description: "Les stages des étudiants classés par école : destinations, entreprises, gratification et avis. Toutes écoles, indépendant des établissements.", body, jsonld: [crumbsLd(cr)] }) };
 }
 
 export function schoolPage(D, s) {
@@ -699,7 +699,7 @@ export function schoolPage(D, s) {
   const cr = [["/", "Accueil"], ["/ecoles", "Écoles"], [`/ecoles/${s.slug}`, s.name]];
   const ab = s.items.filter(abroad).length;
   const cos = companies.filter((c) => s.companies.includes(c.slug));
-  const summary = `${plural(n, "étudiant", "étudiants")} de ${esc(s.name)} ${n > 1 ? "ont" : "a"} raconté ${n > 1 ? "leur" : "son"} stage sur Internport, dans ${plural(cos.length, "entreprise", "entreprises")} et ${plural(s.countries.length, "pays", "pays")} (${esc(list(s.countries))}). ${ab} ${ab > 1 ? "se sont passés" : "s'est passé"} à l'étranger.`;
+  const summary = `${plural(n, "étudiant", "étudiants")} de ${esc(s.name)} ${n > 1 ? "ont" : "a"} raconté ${n > 1 ? "leur" : "son"} stage sur Stagavis, dans ${plural(cos.length, "entreprise", "entreprises")} et ${plural(s.countries.length, "pays", "pays")} (${esc(list(s.countries))}). ${ab} ${ab > 1 ? "se sont passés" : "s'est passé"} à l'étranger.`;
   const body = `
 <section class="pagehead"><div class="wrap">
   ${crumbs(cr)}
@@ -709,9 +709,9 @@ export function schoolPage(D, s) {
 <section class="section section--tight"><div class="wrap">
   <h2 class="h2 h2--s">Leurs témoignages</h2>
   ${tickets(s.items)}
-  <p class="disclaimer">Internport est indépendant de ${esc(s.name)}. Les témoignages sont les avis personnels de leurs auteurs.</p>
+  <p class="disclaimer">Stagavis est indépendant de ${esc(s.name)}. Les témoignages sont les avis personnels de leurs auteurs.</p>
 </div></section>`;
-  return { path: `/ecoles/${s.slug}`, html: page({ path: `/ecoles/${s.slug}`, title: `Stages des étudiants de ${s.name} | Internport`, description: summary.replace(/&#39;/g, "'").slice(0, 155), body, jsonld: [crumbsLd(cr)] }) };
+  return { path: `/ecoles/${s.slug}`, html: page({ path: `/ecoles/${s.slug}`, title: `Stages des étudiants de ${s.name} | Stagavis`, description: summary.replace(/&#39;/g, "'").slice(0, 155), body, jsonld: [crumbsLd(cr)] }) };
 }
 
 /* ============================================================
@@ -747,14 +747,14 @@ export function offersPage(D) {
       <h2 class="h3">${stats.pct(stats.spontaneous)} % des places décrochées sans offre</h2>
       <p>Sur ${stats.n} témoignages, ${stats.spontaneous} sont passés par une candidature spontanée. Postule aux offres, mais écris aussi aux entreprises qui te plaisent. <a href="/guides/candidature-spontanee">La méthode</a>.</p></div>
     <div class="card"><h2 class="h3">La relance paie</h2><p>${plural(relance, "étudiant parle", "étudiants parlent")} de relance ou d'appel dans leur témoignage. Sans réponse après une semaine, relance par mail ou par téléphone.</p></div>
-    <div class="card card--quiet"><p class="lbl">Les offres viennent de</p><p>Indeed, LinkedIn, Welcome to the Jungle et les sites carrières des entreprises. Internport ne gère pas les candidatures : le bouton « Voir l'offre » t'emmène sur le site d'origine.</p></div>
+    <div class="card card--quiet"><p class="lbl">Les offres viennent de</p><p>Indeed, LinkedIn, Welcome to the Jungle et les sites carrières des entreprises. Stagavis ne gère pas les candidatures : le bouton « Voir l'offre » t'emmène sur le site d'origine.</p></div>
   </aside>
 </div></section>`;
   return {
     path: "/offres",
     html: page({
       path: "/offres",
-      title: `Offres de stage : ${offers.length} offres avec l'avis des étudiants | Internport`,
+      title: `Offres de stage : ${offers.length} offres avec l'avis des étudiants | Stagavis`,
       description: `${offers.length} offres de stage au Pays basque, en Nouvelle-Aquitaine et à l'étranger, avec les conseils des étudiants passés par la même entreprise ou le même métier.`,
       body,
       jsonld: [crumbsLd(cr)],
@@ -802,7 +802,7 @@ export function sharePage(D) {
     <h2 class="h2 h2--s">C'est envoyé, merci !</h2>
     <p>Ton avis va être vérifié puis publié, avec tes photos. Il aidera les prochains à choisir leur stage. Dernier coup de pouce : fais tourner le questionnaire à ta promo.</p>
     <p class="qz__err" data-photo-note hidden></p>
-    ${share("/partager", "J'ai partagé mon avis de stage sur Internport, partage le tien, ça aide la promo suivante :")}
+    ${share("/partager", "J'ai partagé mon avis de stage sur Stagavis, partage le tien, ça aide la promo suivante :")}
     <a class="tlink" href="/experiences">Lire les autres avis</a>
   </div>
 </div></section>
@@ -811,7 +811,7 @@ export function sharePage(D) {
     path: "/partager",
     html: page({
       path: "/partager",
-      title: "Partage ton avis de stage en 3 minutes | Internport",
+      title: "Partage ton avis de stage en 3 minutes | Stagavis",
       description: "Raconte ton stage, ton alternance ou ton job étudiant en quelques clics : note, missions, salaire, recrutement, ville. Anonyme si tu veux, vérifié avant publication.",
       body,
       jsonld: [crumbsLd(cr)],
@@ -834,7 +834,7 @@ export function guidesPages(D) {
   const cr0 = [["/", "Accueil"], ["/guides", "Guides"]];
   const index = page({
     path: "/guides",
-    title: "Guides pour trouver un stage | Internport",
+    title: "Guides pour trouver un stage | Stagavis",
     description: "Stage à l'étranger, gratification, candidature spontanée : des guides pratiques nourris par les témoignages des étudiants.",
     jsonld: [crumbsLd(cr0)],
     body: `
@@ -899,11 +899,11 @@ export function aboutPage(D) {
   <div class="about__grid">
     <div>
       <h1 class="h1">Le carnet qu'on aurait voulu avoir</h1>
-      <p class="lead">Internport est né de deux étudiants de KEDGE qui ont fait six mois de stage à l'étranger, et qui ont trouvé ça vraiment dur.</p>
+      <p class="lead">Stagavis est né de deux étudiants de KEDGE qui ont fait six mois de stage à l'étranger, et qui ont trouvé ça vraiment dur.</p>
       <div class="prose prose--flush">
         <p>LinkedIn, Indeed, JobTeaser : on y trouve des offres, mais jamais la réponse aux vraies questions. Y a-t-il quelqu'un derrière l'annonce ? Le stage est-il formateur ou juste de la photocopie ? Combien c'est payé ? Comment les autres ont-ils été pris ? Et une fois sur place, où se loge-t-on ?</p>
         <p>Les réponses existent : elles sont dans la tête des étudiants qui y sont passés. On a donc commencé par un questionnaire, puis par un site pour rassembler leurs récits. Chaque témoignage enrichit un annuaire des entreprises qui prennent vraiment des stagiaires.</p>
-        <p>On ne veut pas le faire que pour KEDGE : Internport est ouvert à toutes les écoles, gratuit et sans compte.</p>
+        <p>On ne veut pas le faire que pour KEDGE : Stagavis est ouvert à toutes les écoles, gratuit et sans compte.</p>
       </div>
     </div>
     <div class="about__img">${photo("equipe-table", { eager: true, sizes: "(min-width: 900px) 44vw, 100vw" })}</div>
@@ -927,7 +927,7 @@ ${F.length ? `<section class="section section--white" aria-labelledby="team-h"><
     <li><b>Ta vie privée d'abord.</b> Prénom facultatif, aucun cookie publicitaire, aucune revente de données.</li>
   </ul>
 </div></section>`;
-  return { path: "/a-propos", html: page({ path: "/a-propos", title: "Notre histoire : pourquoi Internport existe | Internport", description: "Deux étudiants de KEDGE, six mois de stage à l'étranger, et l'envie de rassembler les retours de stage de toutes les écoles dans un annuaire gratuit.", body, jsonld: [crumbsLd(cr), { ...ORG, foundingDate: "2026" }] }) };
+  return { path: "/a-propos", html: page({ path: "/a-propos", title: "Notre histoire : pourquoi Stagavis existe | Stagavis", description: "Deux étudiants de KEDGE, six mois de stage à l'étranger, et l'envie de rassembler les retours de stage de toutes les écoles dans un annuaire gratuit.", body, jsonld: [crumbsLd(cr), { ...ORG, foundingDate: "2026" }] }) };
 }
 
 export function privacyPage() {
@@ -951,7 +951,7 @@ export function privacyPage() {
 <h2>Les cartes et les liens</h2>
 <p>La carte des témoignages charge ses fonds de carte depuis les serveurs d'OpenStreetMap, et quelques photos de destination viennent des serveurs d'Unsplash : comme tout serveur web, ils reçoivent ton adresse IP. Les liens vers les offres et les sites des entreprises t'emmènent sur des sites tiers, avec leurs propres règles.</p>
 </div></div></section>`;
-  return { path: "/confidentialite", html: page({ path: "/confidentialite", title: "Confidentialité | Internport", description: "Les données collectées par Internport, pourquoi, combien de temps, et comment exercer tes droits.", body, jsonld: [crumbsLd(cr)], close: false }) };
+  return { path: "/confidentialite", html: page({ path: "/confidentialite", title: "Confidentialité | Stagavis", description: "Les données collectées par Stagavis, pourquoi, combien de temps, et comment exercer tes droits.", body, jsonld: [crumbsLd(cr)], close: false }) };
 }
 
 export function legalPage() {
@@ -960,18 +960,18 @@ export function legalPage() {
 <section class="pagehead"><div class="wrap">${crumbs(cr)}<h1 class="h1">Mentions légales</h1></div></section>
 <section class="section section--tight"><div class="wrap"><div class="prose">
 <h2>Éditeur</h2>
-<p>${SITE.publisher ? esc(SITE.publisher) : "Internport, projet étudiant indépendant."}${SITE.contactEmail ? ` Contact : <a href="mailto:${esc(SITE.contactEmail)}">${esc(SITE.contactEmail)}</a>.` : ""}</p>
+<p>${SITE.publisher ? esc(SITE.publisher) : "Stagavis, projet étudiant indépendant."}${SITE.contactEmail ? ` Contact : <a href="mailto:${esc(SITE.contactEmail)}">${esc(SITE.contactEmail)}</a>.` : ""}</p>
 <h2>Hébergement</h2>
 <p>Site : Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis. Base de données : Supabase Inc., San Francisco, États-Unis.</p>
 <h2>Contenus</h2>
-<p>Les témoignages sont rédigés par des étudiants et reflètent leur avis personnel. Ils sont relus avant publication. Internport est indépendant des écoles et des entreprises citées ; les logos restent la propriété de leurs entreprises et ne servent qu'à les identifier.</p>
+<p>Les témoignages sont rédigés par des étudiants et reflètent leur avis personnel. Ils sont relus avant publication. Stagavis est indépendant des écoles et des entreprises citées ; les logos restent la propriété de leurs entreprises et ne servent qu'à les identifier.</p>
 <h2>Photographies</h2>
 <ul>${Object.entries(PHOTOS).map(([k, p]) => `<li>${esc(p.alt)} : ${esc(p.by)}, Unsplash (licence Unsplash).</li>`).join("")}</ul>
-<p>Ces photos illustrent les destinations et la vie étudiante ; les personnes photographiées ne sont pas des contributeurs d'Internport.</p>
+<p>Ces photos illustrent les destinations et la vie étudiante ; les personnes photographiées ne sont pas des contributeurs de Stagavis.</p>
 <h2>Polices et carte</h2>
 <p>Schibsted Grotesk et IBM Plex Mono (SIL Open Font License), Yellowtail (licence Apache 2.0). Carte : Leaflet, © les contributeurs OpenStreetMap.</p>
 </div></div></section>`;
-  return { path: "/mentions-legales", html: page({ path: "/mentions-legales", title: "Mentions légales | Internport", description: "Éditeur, hébergement, crédits photos et licences d'Internport, la plateforme de témoignages de stage écrits par des étudiants.", body, jsonld: [crumbsLd(cr)], close: false }) };
+  return { path: "/mentions-legales", html: page({ path: "/mentions-legales", title: "Mentions légales | Stagavis", description: "Éditeur, hébergement, crédits photos et licences de Stagavis, la plateforme de témoignages de stage écrits par des étudiants.", body, jsonld: [crumbsLd(cr)], close: false }) };
 }
 
 export function notFound(D) {
@@ -982,7 +982,7 @@ export function notFound(D) {
   <p class="lead">Le lien est peut-être ancien. Tu trouveras sûrement ce que tu cherches par ici :</p>
   <p class="nf__links"><a class="btn btn--signal" href="/experiences">Lire les témoignages</a><a class="btn btn--ghost" href="/entreprises">Ouvrir l'annuaire</a></p>
 </div></section>`;
-  return { path: "/404", html: page({ path: "/404", title: "Page introuvable | Internport", description: "Cette page n'existe pas.", body, noindex: true, close: false }) };
+  return { path: "/404", html: page({ path: "/404", title: "Page introuvable | Stagavis", description: "Cette page n'existe pas.", body, noindex: true, close: false }) };
 }
 
 /* ============================================================
@@ -998,7 +998,7 @@ export function companyInfo(name, items = []) {
   if (k) return { ...k, source: true };
   const places = [...new Set(items.map((x) => (clean(x.city) ? x.city : countryMeta(x.country).name)))];
   const dom = [...new Set(items.map((x) => x.dom).filter(Boolean))][0] || "";
-  return { sector: dom, about: `${name} a accueilli des étudiants${places.length ? ` à ${list(places)}` : ""}, d'après les témoignages publiés sur Internport.`, source: false };
+  return { sector: dom, about: `${name} a accueilli des étudiants${places.length ? ` à ${list(places)}` : ""}, d'après les témoignages publiés sur Stagavis.`, source: false };
 }
 export function placeInfo(x) {
   const k = PLACES[norm(x.city)] || PLACES[norm(x.country)];
@@ -1142,7 +1142,7 @@ export function reviewPage(D, x) {
     <div class="rv-aside__acts">${site ? `<a class="btn btn--ink btn--s" href="${esc(site)}" target="_blank" rel="noopener nofollow">${esc(hostOf(site))} ↗</a>` : ""}${c ? `<a class="tlink" href="/entreprises/${c.slug}">${c.items.length > 1 ? `Les ${c.items.length} avis sur ${esc(x.company)}` : "La fiche de l'entreprise"}</a>` : ""}</div>
   </div>
   ${meta.slug ? `<a class="rv-aside__dest" href="/destinations/${meta.slug}">${meta.photo ? photo(meta.photo, { sizes: "320px", alt: "" }) : ""}<span><span class="lbl">Destination</span><b>Stage ${esc(inCountry(meta.name))}</b><small>Témoignages, entreprises, visa</small></span></a>` : ""}
-  <div class="card"><h2 class="h3">Partager cet avis</h2>${share(path, `Avis de stage chez ${x.company} sur Internport :`)}</div>
+  <div class="card"><h2 class="h3">Partager cet avis</h2>${share(path, `Avis de stage chez ${x.company} sur Stagavis :`)}</div>
   <div class="card card--signal"><h2 class="h3">Tu es passé par là ?</h2><p>Raconte ton stage en trois minutes, pour aider la promo suivante.</p><a class="btn btn--signal btn--s" href="/partager">Raconter mon stage</a></div>
  </aside>
 </div>
@@ -1163,7 +1163,7 @@ ${others.length || near.length ? `<section class="section section--tight section
     path,
     html: page({
       path,
-      title: `Avis : ${(x.role || "stage").slice(0, 38)} chez ${x.company} | Internport`,
+      title: `Avis : ${(x.role || "stage").slice(0, 38)} chez ${x.company} | Stagavis`,
       description: desc.length > 158 ? desc.slice(0, 155).replace(/\s+\S*$/, "") + "…" : desc,
       type: "article",
       body,
@@ -1189,7 +1189,7 @@ export function adminPage() {
   const body = `
 <section class="pagehead pagehead--tight"><div class="wrap">
   <h1 class="h1">Espace de validation</h1>
-  <p class="lead">Réservé à l'équipe Internport : vérifier les avis et les photos avant publication, traiter les signalements.</p>
+  <p class="lead">Réservé à l'équipe Stagavis : vérifier les avis et les photos avant publication, traiter les signalements.</p>
 </div></section>
 <section class="section section--flush"><div class="wrap adm" data-admin>
   <form class="card adm-login" data-login hidden>
@@ -1217,6 +1217,6 @@ export function adminPage() {
 </div></section>`;
   return {
     path: "/admin",
-    html: page({ path: "/admin", title: "Espace de validation | Internport", description: "Espace réservé à l'équipe Internport.", body, noindex: true, close: false, scripts: ["/assets/js/admin.mjs"], bodyClass: "is-admin" }),
+    html: page({ path: "/admin", title: "Espace de validation | Stagavis", description: "Espace réservé à l'équipe Stagavis.", body, noindex: true, close: false, scripts: ["/assets/js/admin.mjs"], bodyClass: "is-admin" }),
   };
 }
