@@ -18,7 +18,7 @@ const ORG = {
   "@id": abs("/") + "#org",
   name: "Stagavis",
   url: abs("/"),
-  logo: abs("/apple-touch-icon.png"),
+  logo: abs("/icon-512.png"),
   description: "Plateforme gratuite de témoignages de stage écrits par des étudiants de toutes les écoles : missions, gratification, recrutement, conseils.",
   ...(SITE.contactEmail ? { email: SITE.contactEmail } : {}),
   sameAs: [SITE.instagram, SITE.linkedin].filter(Boolean),
