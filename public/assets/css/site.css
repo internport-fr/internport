@@ -173,7 +173,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .search .btn { align-self: stretch; min-height: 56px; border-radius: 13px; }
 .search__f { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 8px 16px; min-width: 0; }
 .search__f + .search__f { border-left: 1px solid var(--line); }
-.search__f input { border: 0; outline: 0; background: transparent; padding: 0; font-size: 1rem; min-width: 0; width: 100%; }
+.search__f input { border: 0; outline: 0; background: transparent; padding: 0; font-size: 1rem; min-width: 0; width: 100%; color: var(--ink); -webkit-text-fill-color: var(--ink); caret-color: var(--signal); }
 .search__f input::placeholder { color: #8A8F96; }
 .search__f--solo { margin-top: var(--s-5); background: var(--card); border: 1.5px solid var(--line-2); border-radius: 14px; max-width: 460px; }
 .search__f--solo:focus-within { border-color: var(--ink); }
