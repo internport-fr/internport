@@ -47,3 +47,8 @@ Site statique de témoignages de stage (français, tutoiement). Dépôt : github
   3. Planifier un appel quotidien : POST `https://jbduwifupglfzinphinz.supabase.co/functions/v1/alerts` avec `{"action":"digest"}` et l'en-tête `x-cron-secret` (Supabase Cron ou pg_cron + pg_net).
   4. Envoyer le mail de confirmation aux comptes déjà créés (non confirmés) avant le premier envoi.
 - Ne jamais mettre ces secrets dans le dépôt.
+
+## Offres proposées par les visiteurs (/partager-une-offre)
+- Page `offerSharePage` dans `src/pages.mjs`, script `public/assets/js/propose.mjs`. Règle d'accès : `supabase/2026-12-09_offres_proposees.sql`.
+- Une offre proposée arrive dans `offers` avec `active = false`, `proposed = true`, `source = 'Proposée par un étudiant'` (invisible sur le site). Le champ `note` est un mot pour l'équipe, jamais affiché.
+- Pour publier : vérifier que le lien marche et que l'offre est ouverte, puis passer `active` à `true` (le domaine, la ville ou la zone peuvent être corrigés). Pour refuser : supprimer la ligne. Relancer ensuite un déploiement.

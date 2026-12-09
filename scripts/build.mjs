@@ -68,6 +68,7 @@ async function main() {
     ...D.schools.map((s) => P.schoolPage(D, s)),
     P.offersPage(D),
     P.sharePage(D),
+    P.offerSharePage(D),
     P.alertsPage(D),
     ...P.guidesPages(D),
     P.aboutPage(D),
@@ -88,7 +89,7 @@ async function main() {
   const urls = pages.filter((p) => p.path !== "/404" && p.path !== "/admin").map((p) => {
     const c = D.companies.find((c) => p.path === `/entreprises/${c.slug}`);
     const lm = c && c.updated ? c.updated.slice(0, 10) : lastmod;
-    const pr = p.path === "/" ? "1.0" : /^\/(experiences|entreprises|destinations|offres|partager)$/.test(p.path) ? "0.9" : /^\/(entreprises|destinations)\//.test(p.path) ? "0.8" : "0.6";
+    const pr = p.path === "/" ? "1.0" : /^\/(experiences|entreprises|destinations|offres|partager|partager-une-offre)$/.test(p.path) ? "0.9" : /^\/(entreprises|destinations)\//.test(p.path) ? "0.8" : "0.6";
     return `<url><loc>${xmlEsc(SITE.url + (p.path === "/" ? "/" : p.path))}</loc><lastmod>${lm}</lastmod><priority>${pr}</priority></url>`;
   });
   await fs.writeFile(path.join(DIST, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`);

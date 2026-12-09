@@ -108,11 +108,12 @@ export function home(D) {
   const body = `
 <section class="hero" aria-labelledby="h1">
   <div class="hero__media grain dust">${photo("hero-ville", { eager: true, sizes: "100vw" })}</div>
-  <div class="wrap hero__corners" aria-hidden="true"><span>Avis de stage</span><span>Toutes écoles</span><span>Gratuit, lecture libre</span></div>
+  <div class="wrap hero__corners" aria-hidden="true"><span>Avis de stage</span><span>Toutes écoles</span></div>
   <div class="wrap hero__in">
     <div class="hero__text" data-enter>
       <h1 class="display" id="h1">Trouve ton stage grâce à ceux qui <em>y sont passés</em></h1>
       <p class="lead">Des étudiants racontent leur stage : missions, salaire, recrutement et vie sur place à l'étranger. Lis leurs avis avant de postuler.</p>
+      <div class="hero__share"><a class="btn btn--signal" href="/partager">Partager mon stage</a><a class="hero__share-alt" href="/partager-une-offre">Partager une offre de stage</a></div>
       <form class="search" action="/experiences" method="get" role="search" aria-label="Chercher un témoignage">
         <label class="search__f"><span class="lbl">Quoi</span><input name="q" placeholder="Métier, entreprise…" list="dl-q" autocomplete="off"></label>
         <label class="search__f"><span class="lbl">Où</span><input name="ou" placeholder="Ville ou pays" list="dl-ou" autocomplete="off"></label>
@@ -156,6 +157,7 @@ export function home(D) {
         ${newOffers.length ? `<ul class="door__feed">${newOffers.map((o) => `<li><a href="${esc(o.url)}" target="_blank" rel="noopener nofollow">${logo(o.company || "Entreprise", "s")}<span><b>${esc(o.title)}</b><small>${esc([o.company, o.city].filter(Boolean).join(" · "))}</small></span></a></li>`).join("")}</ul>` : ""}
         <ul class="door__links">${ZONES.map((z) => `<li><a href="/offres?zone=${encodeURIComponent(z)}">${esc(z)} <span class="mono">${zoneCount(z)}</span></a></li>`).join("")}</ul>
         <a class="btn btn--ink btn--block" href="/offres">Voir les offres</a>
+        <a class="door__alt" href="/partager-une-offre">Tu connais une offre ? Partage-la</a>
       </div>
       <div class="door">
         <h3 class="door__k"><span class="mono">03</span> Guides</h3>
@@ -749,8 +751,9 @@ export function offersPage(D) {
       <h2 class="h3">${stats.pct(stats.spontaneous)} % des places décrochées sans offre</h2>
       <p>Sur ${stats.n} témoignages, ${stats.spontaneous} sont passés par une candidature spontanée. Postule aux offres, mais écris aussi aux entreprises qui te plaisent. <a href="/guides/candidature-spontanee">La méthode</a>.</p></div>
     <div class="card"><h2 class="h3">La relance paie</h2><p>${plural(relance, "étudiant parle", "étudiants parlent")} de relance ou d'appel dans leur témoignage. Sans réponse après une semaine, relance par mail ou par téléphone.</p></div>
-    <div class="card card--signal"><h2 class="h3">Reçois les nouvelles offres</h2><p>Un mail quand de nouvelles offres arrivent dans les pays qui t'intéressent.</p><a class="btn btn--signal btn--s" href="/alertes">Créer mon compte alertes</a></div>
-    <div class="card card--quiet"><p class="lbl">Les offres viennent de</p><p>Indeed, LinkedIn, Welcome to the Jungle et les sites carrières des entreprises. Stagavis ne gère pas les candidatures : le bouton « Voir l'offre » t'emmène sur le site d'origine.</p></div>
+    <div class="card card--signal"><h2 class="h3">Tu connais une offre ?</h2><p>Une annonce dans ton entreprise ou passée par ta promo : partage-la en une minute, on la vérifie avant de la publier.</p><a class="btn btn--signal btn--s" href="/partager-une-offre">Partager une offre</a></div>
+    <div class="card"><h2 class="h3">Reçois les nouvelles offres</h2><p>Un mail quand de nouvelles offres arrivent dans les pays qui t'intéressent.</p><a class="btn btn--signal btn--s" href="/alertes">Créer mon compte alertes</a></div>
+    <div class="card card--quiet"><p class="lbl">Les offres viennent de</p><p>Indeed, LinkedIn, Welcome to the Jungle, les sites carrières des entreprises et les étudiants qui en partagent. Stagavis ne gère pas les candidatures : le bouton « Voir l'offre » t'emmène sur le site d'origine.</p></div>
   </aside>
 </div></section>`;
   return {
@@ -821,6 +824,87 @@ export function sharePage(D) {
       scripts: ["/assets/js/share.mjs"],
       close: false,
       bodyClass: "is-share",
+    }),
+  };
+}
+
+/* ============================================================
+   PARTAGER UNE OFFRE (/partager-une-offre)
+   ============================================================ */
+export function offerSharePage(D) {
+  const cr = [["/", "Accueil"], ["/offres", "Offres de stage"], ["/partager-une-offre", "Partager une offre"]];
+  const doms = [...new Set(D.offers.map((o) => o.domain).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
+  const FR_ZONES = ZONES.filter((z) => z !== "Étranger");
+  const countries = ["France", ...COUNTRY_NAMES.filter((n) => n !== "France").sort((a, b) => a.localeCompare(b, "fr"))];
+  const body = `
+<section class="ahead"><div class="wrap ahead__grid">
+  <div>
+    ${crumbs(cr)}
+    <p class="lbl ahead__k">Partager une offre</p>
+    <h1 class="h1">Tu connais une offre de stage ? Fais-la tourner</h1>
+    <p class="lead">Une offre vue dans ton entreprise, sur un site carrières ou passée par ta promo : indique-la ici. On la vérifie, puis elle rejoint les offres de Stagavis avec l'avis des étudiants passés par la même entreprise.</p>
+  </div>
+  <ul class="ahead__pts">
+    <li><b>Une minute</b><span>Le poste, l'entreprise, le lien vers l'annonce. Le reste est facultatif.</span></li>
+    <li><b>Vérifiée avant publication</b><span>L'équipe ouvre le lien et vérifie que l'offre est toujours ouverte.</span></li>
+    <li><b>Aucune donnée personnelle</b><span>On ne te demande ni nom ni email. N'indique pas le contact d'un recruteur.</span></li>
+  </ul>
+</div></section>
+
+<section class="section section--tight"><div class="wrap">
+  <div class="anote anote--ok card" data-odone hidden role="status" tabindex="-1">
+    <p class="lbl">C'est envoyé</p>
+    <h2 class="h3">Merci, ton offre est entre de bonnes mains</h2>
+    <p>On la vérifie, puis elle apparaît dans les offres de Stagavis. Tu en connais une autre ?</p>
+    <div class="anote__btns"><button class="btn btn--signal btn--s" type="button" data-oagain>Partager une autre offre</button><a class="btn btn--ghost btn--s" href="/offres">Voir les offres</a></div>
+  </div>
+  <form class="aform" data-oform novalidate>
+    <fieldset class="aform__step">
+      <legend><span class="mono">01</span> L'offre</legend>
+      <div class="aform__ids">
+        <label class="field"><span>Intitulé du poste</span><input name="title" maxlength="200" required placeholder="Assistant marketing, business developer…"></label>
+        <label class="field"><span>Entreprise</span><input name="company" maxlength="120" required placeholder="Nom de l'entreprise"></label>
+      </div>
+      <label class="field oform__url"><span>Lien vers l'annonce</span><input name="url" type="url" inputmode="url" maxlength="600" required placeholder="https://…"><small>Le lien de l'offre sur le site de l'entreprise, LinkedIn, Indeed, Welcome to the Jungle…</small></label>
+      <label class="aform__hp" aria-hidden="true">Site web <input name="website" tabindex="-1" autocomplete="off"></label>
+    </fieldset>
+
+    <fieldset class="aform__step">
+      <legend><span class="mono">02</span> Où ça se passe</legend>
+      <div class="aform__ids">
+        <label class="field"><span>Pays</span><select name="country" data-ocountry>${countries.map((n) => `<option${n === "France" ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+        <label class="field"><span>Ville <small>(facultatif)</small></span><input name="city" maxlength="120" placeholder="Bayonne, Bordeaux, Dublin…"></label>
+      </div>
+      <label class="field oform__zone" data-ozone-row><span>Région</span><select name="zone" data-ozone>${FR_ZONES.map((z) => `<option>${esc(z)}</option>`).join("")}</select><small>Pour l'instant, Stagavis relaie les offres du Pays basque, des Landes, du Béarn, de Bigorre, de Nouvelle-Aquitaine et de l'étranger.</small></label>
+    </fieldset>
+
+    <fieldset class="aform__step">
+      <legend><span class="mono">03</span> Pour aller plus loin <small>Facultatif</small></legend>
+      <div class="aform__ids">
+        <label class="field"><span>Domaine</span><select name="domain"><option value="">Je ne sais pas</option>${doms.map((d) => `<option>${esc(d)}</option>`).join("")}</select></label>
+        <label class="field"><span>Gratification</span><input name="pay" maxlength="60" placeholder="Ex. 700 € par mois"></label>
+      </div>
+      <label class="field oform__date"><span>Date de publication de l'annonce</span><input name="posted_at" type="date"></label>
+      <label class="field"><span>Un mot pour l'équipe</span><textarea name="note" maxlength="400" rows="3" placeholder="Comment tu as eu l'info, la date limite pour postuler…"></textarea><small>Jamais affiché sur le site.</small></label>
+    </fieldset>
+
+    <div class="aform__end">
+      <p class="aform__err" data-oerr role="alert" hidden></p>
+      <div class="aform__btns"><button class="btn btn--signal" type="submit" data-osubmit>Envoyer l'offre</button></div>
+    </div>
+  </form>
+  <p class="oform__alt">Tu as fait un stage ? <a href="/partager">Raconte-le plutôt</a>, ça aide encore plus.</p>
+</div></section>`;
+  return {
+    path: "/partager-une-offre",
+    html: page({
+      path: "/partager-une-offre",
+      title: "Partager une offre de stage | Stagavis",
+      description: "Tu connais une offre de stage ? Indique-la en une minute : on la vérifie, puis elle rejoint les offres de Stagavis avec l'avis des étudiants passés par la même entreprise.",
+      body,
+      jsonld: [crumbsLd(cr)],
+      scripts: ["/assets/js/propose.mjs"],
+      close: false,
     }),
   };
 }

@@ -324,7 +324,7 @@ export function offerRow(o, exps, opts = {}) {
   const co = o.company || "Entreprise";
   const posted = o.posted_at ? (now ? postedLabel(o.posted_at, now) : `Publiée le ${frDate(o.posted_at)}`) : "";
   const isNew = now && o.posted_at && (now - new Date(o.posted_at + "T12:00:00Z")) / 864e5 <= 3;
-  const src = o.source === "Site carrières" ? "le site de l'entreprise" : esc(o.source || "le site source");
+  const src = o.source === "Site carrières" ? "le site de l'entreprise" : o.source === "Proposée par un étudiant" ? esc(host(o.url) || "le site source") : esc(o.source || "le site source");
   return `<article class="offer">
   ${logo(co, "m", logos)}
   <div class="offer__main">

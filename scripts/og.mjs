@@ -51,7 +51,7 @@ h1 i{font-family:Y;font-style:normal;font-weight:400;color:#FF5B22;letter-spacin
 .mono{width:120px;height:120px;border-radius:24px;display:grid;place-items:center;color:#fff;font-family:S;font-weight:800;font-size:60px}
 `;
 const MARK = `<svg viewBox="0 0 40 28" width="48" height="34"><path d="M4 2h32a2 2 0 0 1 2 2v6.2a3.8 3.8 0 0 0 0 7.6V24a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6.2a3.8 3.8 0 0 0 0-7.6V4a2 2 0 0 1 2-2z" fill="#FF5B22"/><path d="M27 6.5v15" stroke="#16181C" stroke-width="1.6" stroke-dasharray="2 2.4"/><path d="M9 18.5l5-9 5 9" fill="none" stroke="#16181C" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
-const brand = (light) => `<div class="brand" style="${light ? "color:#fff" : ""}">${MARK}<span>stagavis</span></div>`;
+const brand = (light) => `<div class="brand" style="${light ? "color:#fff" : ""}">${MARK}<span>Stagavis</span></div>`;
 const photo = (k) => (PHOTOS[k]?.remote ? photoUrl(k, 1200) : F(`assets/img/photos/${k}-1200.webp`));
 
 async function shoot(name, html, w = 1200, h = 630) {

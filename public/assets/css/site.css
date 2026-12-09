@@ -1390,3 +1390,26 @@ dl.facts dd { font-size: 1.12rem; font-weight: 750; letter-spacing: -0.01em; }
   .aform__step legend small { margin-left: 0; }
 }
 .dside__p { margin: 6px 0 14px; color: var(--ink-2); }
+
+/* ---------- partager : bouton visible partout (accueil, mobile) ---------- */
+.top__share { display: none; }
+@media (max-width: 1100px) {
+  .top__share { display: inline-flex; margin-left: auto; }
+  .top__share + .menu-btn, .top__share ~ .menu-btn { margin-left: 0; }
+}
+@media (max-width: 480px) { .top__share-x { display: none; } .top__in { gap: 14px; } }
+@media (max-width: 340px) { .top__share { padding: 0 12px; } }
+.hero__share { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: clamp(18px, 2.4vw, 26px) 0 clamp(16px, 2vw, 22px); }
+.hero__share-alt { color: #fff; font-weight: 650; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .45); text-underline-offset: 4px; min-height: 44px; display: inline-flex; align-items: center; }
+.hero__share-alt:hover, .hero__share-alt:focus-visible { text-decoration-color: var(--signal); }
+.door__alt { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; font-weight: 650; color: var(--signal-ink); text-underline-offset: 3px; }
+.menu__alt { margin-top: 10px; }
+
+/* ---------- partager une offre ---------- */
+.field[hidden] { display: none; }
+.oform__url, .oform__zone, .oform__date { margin-top: 14px; }
+.aform__step .field + .field { margin-top: 14px; }
+.aform__ids .field + .field { margin-top: 0; }
+.oform__date input { max-width: 260px; }
+.oform__alt { margin-top: var(--s-5); color: var(--ink-2); }
+.oform__alt a { color: var(--signal-ink); font-weight: 650; }
