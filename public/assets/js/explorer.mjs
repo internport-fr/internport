@@ -1,6 +1,6 @@
 // Témoignages : filtres, tri, carte, synchronisation de l'adresse.
-import { experiences } from "./api.mjs";
-import { ticket, norm, slug, verdict, PAY, countryMeta, esc, isPaid, place } from "./shared.mjs";
+import { experiences, offers } from "./api.mjs";
+import { ticket, norm, slug, verdict, PAY, countryMeta, esc, isPaid, place, offerRow, domainOf } from "./shared.mjs";
 
 const root = document.querySelector("[data-explorer]");
 const form = root.querySelector("[data-filters]");
@@ -9,6 +9,7 @@ const countEl = root.querySelector("[data-count]");
 const grid = root.querySelector(".explorer__grid");
 const mapEl = root.querySelector("[data-map]");
 const follow = root.querySelector("[data-follow]");
+const xo = root.querySelector("[data-xoffers]");
 
 // Anciennes adresses du site (experiences.html#fiche-carrefour) : redirection vers la fiche.
 if (location.hash.startsWith("#fiche-")) location.replace(`/entreprises/${location.hash.slice(7)}`);
@@ -20,7 +21,7 @@ st.ou = (p.get("ou") || "").trim();
 form.q.value = st.q;
 form.ou.value = st.ou;
 
-let D = [];
+let D = [], O = null;
 const COORD = { bayonne: [43.49, -1.475], anglet: [43.48, -1.52], biarritz: [43.48, -1.56], bidart: [43.44, -1.59], ciboure: [43.385, -1.67], paris: [48.86, 2.35], bordeaux: [44.84, -0.58], bruxelles: [50.85, 4.35], amsterdam: [52.37, 4.9], luxembourg: [49.61, 6.13], dublin: [53.35, -6.26], londres: [51.51, -0.13], barcelone: [41.39, 2.17], madrid: [40.42, -3.7], lisbonne: [38.72, -9.14], berlin: [52.52, 13.4], montreal: [45.5, -73.57], "new york": [40.71, -74], bangkok: [13.75, 100.5], singapour: [1.35, 103.82], dubai: [25.2, 55.27], tokyo: [35.68, 139.69] };
 const PAYS = { france: [46.6, 2.4], belgique: [50.6, 4.6], luxembourg: [49.7, 6.1], "pays-bas": [52.2, 5.5], irlande: [53.2, -8], malte: [35.9, 14.45], "norvege / groenland": [69.65, 18.96], canada: [46.8, -71.2], "etats-unis": [39.5, -98.5], thailande: [13.75, 100.5], espagne: [40.3, -3.7], portugal: [39.6, -8], allemagne: [51, 10.3], italie: [42.8, 12.6], suisse: [46.8, 8.2], "royaume-uni": [53.5, -1.5] };
 const pos = (x) => (x.lat != null && x.lon != null ? [x.lat, x.lon, true] : COORD[norm(x.city)] ? [...COORD[norm(x.city)], true] : PAYS[norm(x.country)] ? [...PAYS[norm(x.country)], false] : null);
@@ -58,6 +59,7 @@ function render() {
   listEl.innerHTML = R.length
     ? `<div class="tickets">${R.map((x) => ticket(x)).join("")}</div>`
     : `<div class="empty card"><p><b>Aucun témoignage ne correspond.</b></p><p>Essaie un autre mot, retire un filtre ou dézoome la carte.</p><button class="btn btn--ghost btn--s" type="button" data-reset>Tout afficher</button></div>`;
+  renderOffers();
   drawPins(B);
 }
 
@@ -104,6 +106,30 @@ function drawPins(B) {
     map.fitBounds(L.latLngBounds(eu.length > 2 ? eu : pts).pad(0.15), { maxZoom: 7 });
   }
 }
+/* ---------- offres sous les témoignages : même recherche (quoi + où) ---------- */
+const words = (s) => norm(s).split(/[\s,;/]+/).filter(Boolean);
+const GENERIC = new Set(["stage", "stages", "stagiaire", "stagiaires", "alternance", "alternant", "internship", "intern", "h/f", "f/h", "en", "de", "du", "la", "le", "les", "a", "au", "et"]);
+function renderOffers() {
+  if (!xo || !O) return;
+  const head = xo.querySelector("[data-xoff-h]"), note = xo.querySelector("[data-xoff-note]"), list = xo.querySelector("[data-xoff-list]"), all = xo.querySelector("[data-xoff-all]");
+  const W = words(st.ou), Q = words(st.q).filter((w) => !GENERIC.has(w));
+  const where = (o) => norm([o.city, o.country, o.zone, countryMeta(o.country).name].join(" "));
+  const what = (o) => norm([o.title, o.company, o.domain].join(" "));
+  const byNew = (a, b) => String(b.posted_at || "").localeCompare(String(a.posted_at || ""));
+  const P = W.length ? O.filter((o) => W.every((w) => where(o).includes(w))) : O;
+  const PQ = Q.length ? P.filter((o) => Q.every((w) => what(o).includes(w))) : P;
+  const lieu = st.ou ? ` · ${esc(st.ou)}` : "";
+  const quoi = Q.length ? `« ${esc(st.q)} »` : "";
+  let R = PQ, msg;
+  if (!st.ou && !Q.length) { head.innerHTML = "Les offres de stage du moment"; msg = "Les dernières offres en ligne. Cherche un pays ou une ville pour voir les offres sur place."; }
+  else if (PQ.length) { head.innerHTML = `${PQ.length} offre${PQ.length > 1 ? "s" : ""} en ligne${lieu}`; msg = `Les offres de stage ${quoi ? quoi + " " : ""}actuellement ouvertes${st.ou ? " à cet endroit" : ""}, avec les conseils des étudiants.`; }
+  else if (Q.length && P.length && st.ou) { R = P; head.innerHTML = `${P.length} offre${P.length > 1 ? "s" : ""} en ligne${lieu}`; msg = `Pas d'offre ${quoi} ici pour l'instant. Voici les autres offres en ligne à cet endroit.`; }
+  else { R = []; head.innerHTML = `Aucune offre en ligne${lieu}`; msg = "Pas d'offre repérée pour cette recherche en ce moment. Regarde toutes les offres, ou crée une alerte pour être prévenu."; }
+  note.textContent = msg;
+  list.innerHTML = R.slice().sort(byNew).slice(0, 6).map((o) => offerRow(o, D, { now: Date.now() })).join("") || `<div class="empty card"><p>Tu connais une offre ${st.ou ? "à cet endroit" : "qui correspond"} ? <a href="/partager-une-offre">Partage-la</a>, ou <a href="/alertes">crée une alerte</a>.</p></div>`;
+  all.textContent = R.length > 6 ? `Voir les ${R.length} offres` : "Toutes les offres";
+}
+
 function hot(id, on) {
   const m = markers.get(String(id));
   if (!m || !cluster) return;
@@ -159,8 +185,9 @@ root.querySelector(".viewtoggle").addEventListener("click", (e) => {
 });
 
 /* ---------- démarrage ---------- */
-const { data } = await experiences();
-D = data.filter((x) => x.company && x.country).map((x) => ({ ...x, company: x.company.trim(), details: x.details || {}, _pos: pos(x) }));
+const [{ data }, off] = await Promise.all([experiences(), offers()]);
+D = data.filter((x) => x.company && x.country).map((x) => ({ ...x, company: x.company.trim(), details: x.details || {}, dom: domainOf(x), _pos: pos(x) }));
+O = off.data.filter((o) => o && o.title);
 render();
 const desktop = matchMedia("(min-width: 961px)");
 if (desktop.matches) {

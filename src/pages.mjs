@@ -117,7 +117,7 @@ export function home(D) {
       <p class="lead">Des étudiants racontent leur stage : missions, salaire, recrutement et vie sur place à l'étranger. Lis leurs avis avant de postuler.</p>
       <div class="hero__share"><a class="btn btn--signal" href="/partager">Partager mon stage</a><a class="btn btn--signal" href="/partager-une-offre">Partager une offre</a></div>
       <form class="search" action="/experiences" method="get" role="search" aria-label="Chercher un témoignage">
-        <label class="search__f"><span class="lbl">Quoi</span><input name="q" placeholder="Métier, entreprise…" autocomplete="off" enterkeyhint="search"></label>
+        <label class="search__f"><span class="lbl">Quoi</span><input name="q" placeholder="Stage, entreprise…" autocomplete="off" enterkeyhint="search"></label>
         <label class="search__f"><span class="lbl">Où</span><input name="ou" placeholder="Pays ou ville" autocomplete="off" enterkeyhint="search"></label>
         <button class="btn btn--signal" type="submit">Rechercher</button>
       </form>
@@ -289,8 +289,9 @@ ${faq(FAQ, { cls: "section--white" })}
    EXPLORATEUR
    ============================================================ */
 export function experiences(D) {
-  const { X, stats } = D;
+  const { X, stats, offers } = D;
   const items = X.slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  const latestOffers = offers.slice().sort((a, b) => String(b.posted_at || "").localeCompare(String(a.posted_at || ""))).slice(0, 6);
   const C = [["type", "Stage"], ["type", "Alternance"], ["type", "Job étudiant"], ["zone", "France"], ["zone", "Étranger"], ["paid", "Rémunéré"]];
   const cr = [["/", "Accueil"], ["/experiences", "Témoignages"]];
   const body = `
@@ -303,8 +304,8 @@ export function experiences(D) {
   <div class="wrap">
     <form class="filters" role="search" data-filters>
       <div class="filters__search">
-        <label class="search__f"><span class="lbl">Quoi</span><input name="q" placeholder="Métier, entreprise, secteur" autocomplete="off"></label>
-        <label class="search__f"><span class="lbl">Où</span><input name="ou" placeholder="Ville ou pays" autocomplete="off"></label>
+        <label class="search__f"><span class="lbl">Quoi</span><input name="q" placeholder="Stage, entreprise, secteur" autocomplete="off" enterkeyhint="search"></label>
+        <label class="search__f"><span class="lbl">Où</span><input name="ou" placeholder="Pays ou ville" autocomplete="off" enterkeyhint="search"></label>
       </div>
       <div class="filters__row">
         <div class="chips" role="group" aria-label="Filtres">${C.map(([k, v]) => `<button class="chip chip--btn" type="button" data-k="${k}" data-v="${v}" aria-pressed="false">${v}</button>`).join("")}</div>
@@ -314,10 +315,18 @@ export function experiences(D) {
     <div class="explorer__bar"><p class="count" data-count aria-live="polite">${stats.n} témoignages</p>
       <div class="viewtoggle" role="group" aria-label="Affichage"><button type="button" data-view="list" aria-pressed="true">Liste</button><button type="button" data-view="map" aria-pressed="false">Carte</button></div></div>
     <div class="explorer__grid" data-view-root="list">
-      <div class="explorer__list" data-list>${tickets(items)}</div>
+      <div class="explorer__list"><div data-list>${tickets(items)}</div>
+    ${latestOffers.length ? `<section class="xoffers" data-xoffers aria-labelledby="xoff-h">
+        <div class="shead"><h2 class="h2 h2--s" id="xoff-h" data-xoff-h>Les offres de stage du moment</h2>
+          <p data-xoff-note>Les dernières offres en ligne. Cherche un pays ou une ville pour voir les offres sur place.</p>
+          <a class="tlink" href="/offres" data-xoff-all>Toutes les offres</a></div>
+        <div class="offers" data-xoff-list>${latestOffers.map((o) => offerRow(o, X)).join("")}</div>
+      </section>` : ""}
+      </div>
       <div class="explorer__map"><div class="map" data-map role="region" aria-label="Carte des témoignages"><p class="map__fb">La carte se charge…</p></div>
         <label class="follow"><input type="checkbox" data-follow> Limiter la liste à la zone visible</label></div>
     </div>
+
   </div>
 </section>`;
   return {
