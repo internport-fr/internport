@@ -117,11 +117,9 @@ export function home(D) {
       <p class="lead">Des étudiants racontent leur stage : missions, salaire, recrutement et vie sur place à l'étranger. Lis leurs avis avant de postuler.</p>
       <div class="hero__share"><a class="btn btn--signal" href="/partager">Partager mon stage</a><a class="btn btn--signal" href="/partager-une-offre">Partager une offre</a></div>
       <form class="search" action="/experiences" method="get" role="search" aria-label="Chercher un témoignage">
-        <label class="search__f"><span class="lbl">Quoi</span><input name="q" placeholder="Métier, entreprise…" list="dl-q" autocomplete="off"></label>
-        <label class="search__f"><span class="lbl">Où</span><input name="ou" placeholder="Ville ou pays" list="dl-ou" autocomplete="off"></label>
+        <label class="search__f"><span class="lbl">Quoi</span><input name="q" placeholder="Métier, entreprise…" autocomplete="off" enterkeyhint="search"></label>
+        <label class="search__f"><span class="lbl">Où</span><input name="ou" placeholder="Pays ou ville" autocomplete="off" enterkeyhint="search"></label>
         <button class="btn btn--signal" type="submit">Rechercher</button>
-        <datalist id="dl-q">${companies.map((c) => `<option value="${esc(c.name)}">`).join("")}</datalist>
-        <datalist id="dl-ou">${[...new Set([...X.map((x) => clean(x.city)), ...countries.map((c) => c.name)].filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr")).map((v) => `<option value="${esc(v)}">`).join("")}</datalist>
       </form>
       <p class="hero__quick"><span>Populaires</span>${quick.map(([l, q]) => `<a href="/experiences?${q}">${esc(l)}</a>`).join("")}</p>
     </div>

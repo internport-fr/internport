@@ -29,7 +29,7 @@ function match(x) {
   const hay = norm([x.company, x.role, x.type, x.missions, x.school, x.channel].join(" "));
   const where = norm([x.city, x.country, countryMeta(x.country).name].join(" "));
   if (st.q && !norm(st.q).split(/\s+/).every((w) => hay.includes(w))) return false;
-  if (st.ou && !where.includes(norm(st.ou))) return false;
+  if (st.ou && !norm(st.ou).split(/[\s,;/]+/).filter(Boolean).every((w) => where.includes(w))) return false;
   if (st.type.size && !st.type.has(x.type)) return false;
   if (st.zone === "France" && norm(x.country) !== "france") return false;
   if (st.zone === "Étranger" && norm(x.country) === "france") return false;
