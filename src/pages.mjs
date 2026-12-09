@@ -10,6 +10,8 @@ import { COMPANIES, PLACES, CITY_SCORES } from "./data/context.mjs";
 
 
 /* ---------- petits outils ---------- */
+// Les pages qui relisent les données en direct ouvrent tôt la connexion à Supabase.
+const PRECONNECT = `<link rel="preconnect" href="${SUPA.url}" crossorigin>`;
 const ORG = {
   "@context": "https://schema.org",
   "@type": "Organization",
@@ -272,7 +274,7 @@ ${faq(FAQ, { cls: "section--white" })}
       title: "Stagavis · Trouve ton stage grâce à ceux qui y sont passés",
       description: `${stats.n} témoignages de stage écrits par des étudiants : missions, gratification, recrutement, conseils, dans ${stats.companies} entreprises. Gratuit, sans compte, toutes écoles.`,
       body,
-      preload: `<link rel="preload" as="image" href="/assets/img/photos/hero-ville-1800.webp" imagesrcset="/assets/img/photos/hero-ville-640.webp 640w, /assets/img/photos/hero-ville-1200.webp 1200w, /assets/img/photos/hero-ville-1800.webp 1800w" imagesizes="100vw">`,
+      preload: PRECONNECT + `<link rel="preload" as="image" href="/assets/img/photos/hero-ville-1800.webp" imagesrcset="/assets/img/photos/hero-ville-640.webp 640w, /assets/img/photos/hero-ville-1200.webp 1200w, /assets/img/photos/hero-ville-1800.webp 1800w" imagesizes="100vw">`,
       jsonld: [
         ORG,
         { "@context": "https://schema.org", "@type": "WebSite", "@id": abs("/") + "#site", name: "Stagavis", url: abs("/"), inLanguage: "fr-FR", publisher: { "@id": abs("/") + "#org" }, potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: abs("/experiences") + "?q={search_term_string}" }, "query-input": "required name=search_term_string" } },
@@ -328,7 +330,7 @@ export function experiences(D) {
       description: `Lis ${stats.n} témoignages de stage, d'alternance et de job étudiant : missions, gratification, recrutement, conseils, sur une carte. ${stats.countries} pays, ${stats.companies} entreprises.`,
       body,
       jsonld: [crumbsLd(cr), { "@context": "https://schema.org", "@type": "CollectionPage", name: "Témoignages de stage", url: abs("/experiences"), isPartOf: { "@id": abs("/") + "#site" }, mainEntity: { "@type": "ItemList", numberOfItems: stats.n, itemListElement: D.companies.map((c, i) => ({ "@type": "ListItem", position: i + 1, url: abs(`/entreprises/${c.slug}`), name: c.name })) } }],
-      preload: `<link rel="stylesheet" href="/assets/vendor/leaflet.css">`,
+      preload: PRECONNECT + `<link rel="stylesheet" href="/assets/vendor/leaflet.css" media="print" onload="this.media='all'">`,
       scripts: ["/assets/js/explorer.mjs"],
       close: false,
       bodyClass: "is-explorer",
@@ -765,6 +767,7 @@ export function offersPage(D) {
       description: `${offers.length} offres de stage au Pays basque, en Nouvelle-Aquitaine et à l'étranger, avec les conseils des étudiants passés par la même entreprise ou le même métier.`,
       body,
       jsonld: [crumbsLd(cr)],
+      preload: PRECONNECT,
       scripts: ["/assets/js/offers.mjs"],
     }),
   };

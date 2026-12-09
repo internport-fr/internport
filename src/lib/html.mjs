@@ -3,7 +3,7 @@ import { esc } from "../../public/assets/js/shared.mjs";
 import { SITE, PHOTOS, photoUrl, photoSrcset } from "../config.mjs";
 
 export const abs = (p) => SITE.url + (p === "/" ? "" : p);
-const VERSION = Date.now().toString(36);
+export const VERSION = Date.now().toString(36);
 
 // Les trois rubriques du site, avec leurs sous-menus. Rempli par le générateur (chiffres réels).
 export const GUIDE_CATS = [

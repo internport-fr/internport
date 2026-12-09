@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { loadData, shape } from "../src/lib/data.mjs";
 import * as P from "../src/pages.mjs";
 import { SITE } from "../src/config.mjs";
-import { setNavData } from "../src/lib/html.mjs";
+import { setNavData, VERSION } from "../src/lib/html.mjs";
 import { LOGOS, SITES, slug, norm, host, clean, verdict, frDate, author, schoolOf } from "../public/assets/js/shared.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -79,8 +79,20 @@ async function main() {
   ];
   for (const p of pages) await write(p.path, p.html);
 
+  // Modules du navigateur : chaque import relatif porte la version du build, comme les balises <script>.
+  // Sans ça, un même module (app.mjs) est chargé deux fois (avec et sans ?v=) et ses écouteurs se doublent,
+  // et un module resté en cache après une mise en ligne peut ne plus correspondre aux autres.
+  const JS = path.join(DIST, "assets/js");
+  for (const f of await fs.readdir(JS)) {
+    if (!f.endsWith(".mjs")) continue;
+    const p = path.join(JS, f);
+    const src = await fs.readFile(p, "utf8");
+    await fs.writeFile(p, src.replace(/(from\s+|import\s*\(\s*)(["'])(\.\/[\w-]+\.mjs)\2/g, `$1$2$3?v=${VERSION}$2`));
+  }
+
   // Données pour le navigateur (repli si Supabase ne répond pas) + liste des logos.
   await fs.mkdir(path.join(DIST, "data"), { recursive: true });
+  await fs.writeFile(path.join(DIST, "data/meta.json"), JSON.stringify({ built_at: new Date().toISOString(), has_details: raw.hasDetails, n: D.X.length, logos: [...LOGOS] }));
   const pub = (x) => { const { meta, dom, cslug, ...rest } = x; return rest; };
   await fs.writeFile(path.join(DIST, "data/snapshot.json"), JSON.stringify({ built_at: new Date().toISOString(), has_details: raw.hasDetails, experiences: D.X.map(pub), offers: D.offers, logos: [...LOGOS] }));
 

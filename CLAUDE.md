@@ -5,6 +5,8 @@ Site statique de témoignages de stage (français, tutoiement). Dépôt : github
 ## Publier une modification
 - Toute modification poussée sur `main` est mise en ligne automatiquement par Vercel (1 à 2 minutes). Pas de commande de déploiement à lancer.
 - Avant de pousser : `npm run build` doit passer sans erreur, puis vérifier la page modifiée avec `npm run dev` (http://localhost:4321).
+- Les fichiers CSS et JS sont mis en cache un an : chaque lien porte `?v=` (version du build), y compris les `import` entre modules, réécrits par `scripts/build.mjs`. Dans le code source, importer les modules avec un chemin relatif simple (`./api.mjs`).
+- Le navigateur lit `/data/meta.json` (logos, petit) ; `/data/snapshot.json` (lourd) ne sert qu'en cas de panne de Supabase.
 
 ## Commandes
 - `npm run dev` : génère le site dans `dist/` et le sert en local.

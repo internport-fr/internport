@@ -10,7 +10,13 @@ async function get(table, select, order) {
   return r.json();
 }
 
-let snap;
+// Petit fichier écrit au build : logos disponibles et présence de la colonne details.
+// La copie complète des données (snapshot.json, bien plus lourde) n'est téléchargée qu'en cas de panne de Supabase.
+let metaP, snap;
+function meta() {
+  if (!metaP) metaP = fetch("/data/meta.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((m) => { (m.logos || []).forEach((l) => LOGOS.add(l)); return m; });
+  return metaP;
+}
 async function snapshot() {
   if (!snap) snap = fetch("/data/snapshot.json").then((r) => r.json()).catch(() => ({ experiences: [], offers: [], logos: [] }));
   const s = await snap;
@@ -18,11 +24,19 @@ async function snapshot() {
   return s;
 }
 
-export async function experiences() {
-  await snapshot();
+// Nombre de témoignages publiés, sans télécharger les témoignages eux-mêmes.
+export async function count() {
   try {
-    const s = await snapshot();
-    if (s.has_details !== false) {
+    const r = await withTimeout(fetch(`${SUPA.url}/rest/v1/experiences?select=id`, { method: "HEAD", headers: { ...H, Prefer: "count=exact" } }), 5000);
+    const n = Number(((r.headers.get("content-range") || "").split("/")[1]));
+    return r.ok && Number.isFinite(n) ? n : null;
+  } catch { return null; }
+}
+
+export async function experiences() {
+  const m = await meta();
+  try {
+    if (m.has_details !== false) {
       try { return { data: await get("experiences", FIELDS + ",details", "created_at.desc"), live: true }; } catch {}
     }
     return { data: await get("experiences", FIELDS, "created_at.desc"), live: true };
@@ -33,6 +47,7 @@ export async function experiences() {
 }
 
 export async function offers() {
+  meta();
   try { return { data: await get("offers", OFIELDS, "posted_at.desc"), live: true }; }
   catch (e) { console.warn("Stagavis : offres injoignables, copie du site utilisée.", e); return { data: (await snapshot()).offers, live: false }; }
 }
