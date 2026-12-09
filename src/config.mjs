@@ -41,7 +41,8 @@ export const PHOTOS = {
   "canada": { w: 2000, h: 1571, by: "Sadia Afreen", alt: "Une rue pavée du Vieux-Montréal" },
   "etats-unis": { w: 2000, h: 3000, by: "clement proust", alt: "Un cable car monte une rue de San Francisco" },
   "thailande": { w: 2000, h: 2500, by: "Mentozs Sys", alt: "Les enseignes au néon de Yaowarat, à Bangkok, la nuit" },
-  // Ces deux photos sont servies par images.unsplash.com (recadrées en 3:2), pas copiées dans le dépôt.
+  // Ces photos sont servies par images.unsplash.com (recadrées en 3:2), pas copiées dans le dépôt.
   "royaume-uni": { w: 2000, h: 1333, by: "Onur Kurt", alt: "Un bus rouge passe devant Big Ben, à Londres", remote: "https://images.unsplash.com/photo-1752501189978-449825d298ef" },
+  "espagne": { w: 2000, h: 1333, by: "Ionel Lagaillarde", alt: "Une rue étroite du vieux Pampelune, ses balcons et un clocher au loin", remote: "https://images.unsplash.com/photo-1792950069783-cde927a5d575" },
   "indonesie": { w: 2000, h: 1333, by: "Johnny Africa", alt: "Les montagnes de Sembalun sous le volcan Rinjani, à Lombok", remote: "https://images.unsplash.com/photo-1714645219293-106a5bb6d289" },
 };

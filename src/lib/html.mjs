@@ -88,6 +88,7 @@ function header(path) {
     </nav>
     <a class="top__acc top__cta" href="/alertes"${cur("/alertes")}>Mes alertes</a>
     <a class="btn btn--signal btn--s top__cta" href="/partager">Partager mon stage</a>
+    <a class="btn btn--signal btn--s top__cta" href="/partager-une-offre">Partager une offre</a>
     <a class="btn btn--signal btn--s top__share" href="/partager">Partager<span class="top__share-x"> mon stage</span></a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-menu><span class="sr">Menu</span><span class="menu-btn__bars" aria-hidden="true"></span></button>
   </div>
@@ -97,7 +98,7 @@ function header(path) {
       ${rubriques().map((r) => `<p class="menu__h">${r.label}</p><ul>${r.items.map(([u, l]) => `<li><a href="${u}"${cur(u)}>${esc(l)}</a></li>`).join("")}</ul>`).join("")}
       <p class="menu__h">Stagavis</p><ul><li><a href="/alertes"${cur("/alertes")}>Mon compte alertes</a></li><li><a href="/a-propos"${cur("/a-propos")}>Notre histoire</a></li></ul>
       <a class="btn btn--signal btn--block" href="/partager">Partager mon stage</a>
-      <a class="btn btn--ghost btn--block menu__alt" href="/partager-une-offre">Partager une offre de stage</a>
+      <a class="btn btn--signal btn--block menu__alt" href="/partager-une-offre">Partager une offre de stage</a>
     </div>
 </div>`;
 }
@@ -107,7 +108,7 @@ function footer({ close = true } = {}) {
   return `${close ? `<section class="close grain" aria-labelledby="close-h"><div class="wrap close__in">
   <h2 class="close__t" id="close-h">Ton stage peut éviter une galère à quelqu'un.</h2>
   <div class="close__side"><p>Trois minutes, ton prénom si tu veux, et ton récit aide la promo suivante à choisir. Chaque témoignage est relu avant d'être publié.</p>
-  <a class="btn btn--signal" href="/partager">Partager mon stage</a></div>
+  <div class="close__btns"><a class="btn btn--signal" href="/partager">Partager mon stage</a><a class="btn btn--signal" href="/partager-une-offre">Partager une offre</a></div></div>
 </div></section>` : ""}
 <footer class="foot dust">
   <div class="wrap">

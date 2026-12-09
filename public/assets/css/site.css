@@ -1413,3 +1413,8 @@ dl.facts dd { font-size: 1.12rem; font-weight: 750; letter-spacing: -0.01em; }
 .oform__date input { max-width: 260px; }
 .oform__alt { margin-top: var(--s-5); color: var(--ink-2); }
 .oform__alt a { color: var(--signal-ink); font-weight: 650; }
+.hero__share .btn { flex: 1 1 auto; }
+@media (min-width: 681px) { .hero__share .btn { flex: 0 0 auto; } }
+.close__btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.pagehead__act { margin-top: var(--s-4); }
+@media (max-width: 1240px) and (min-width: 1101px) { .top__cta.btn--s { padding: 0 12px; font-size: .88rem; } .top__in { gap: var(--s-4); } }

@@ -66,7 +66,7 @@ export const COUNTRIES = Object.fromEntries([
   C("Canada", "CAN", "ca", "canada", "canada"),
   C("États-Unis", "USA", "us", "etats-unis", "etats-unis"),
   C("Thaïlande", "THA", "th", "thailande", "thailande"),
-  C("Espagne", "ESP", "ue", null, "espagne"),
+  C("Espagne", "ESP", "ue", "espagne", "espagne"),
   C("Portugal", "PRT", "ue", null, "portugal"),
   C("Allemagne", "DEU", "ue", null, "allemagne"),
   C("Italie", "ITA", "ue", null, "italie"),

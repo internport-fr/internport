@@ -113,7 +113,7 @@ export function home(D) {
     <div class="hero__text" data-enter>
       <h1 class="display" id="h1">Trouve ton stage grâce à ceux qui <em>y sont passés</em></h1>
       <p class="lead">Des étudiants racontent leur stage : missions, salaire, recrutement et vie sur place à l'étranger. Lis leurs avis avant de postuler.</p>
-      <div class="hero__share"><a class="btn btn--signal" href="/partager">Partager mon stage</a><a class="hero__share-alt" href="/partager-une-offre">Partager une offre de stage</a></div>
+      <div class="hero__share"><a class="btn btn--signal" href="/partager">Partager mon stage</a><a class="btn btn--signal" href="/partager-une-offre">Partager une offre</a></div>
       <form class="search" action="/experiences" method="get" role="search" aria-label="Chercher un témoignage">
         <label class="search__f"><span class="lbl">Quoi</span><input name="q" placeholder="Métier, entreprise…" list="dl-q" autocomplete="off"></label>
         <label class="search__f"><span class="lbl">Où</span><input name="ou" placeholder="Ville ou pays" list="dl-ou" autocomplete="off"></label>
@@ -157,7 +157,7 @@ export function home(D) {
         ${newOffers.length ? `<ul class="door__feed">${newOffers.map((o) => `<li><a href="${esc(o.url)}" target="_blank" rel="noopener nofollow">${logo(o.company || "Entreprise", "s")}<span><b>${esc(o.title)}</b><small>${esc([o.company, o.city].filter(Boolean).join(" · "))}</small></span></a></li>`).join("")}</ul>` : ""}
         <ul class="door__links">${ZONES.map((z) => `<li><a href="/offres?zone=${encodeURIComponent(z)}">${esc(z)} <span class="mono">${zoneCount(z)}</span></a></li>`).join("")}</ul>
         <a class="btn btn--ink btn--block" href="/offres">Voir les offres</a>
-        <a class="door__alt" href="/partager-une-offre">Tu connais une offre ? Partage-la</a>
+        <a class="btn btn--signal btn--block" href="/partager-une-offre">Partager une offre</a>
       </div>
       <div class="door">
         <h3 class="door__k"><span class="mono">03</span> Guides</h3>
@@ -732,6 +732,7 @@ export function offersPage(D) {
   ${crumbs(cr)}
   <h1 class="h1">Offres de stage du moment</h1>
   <p class="lead">${offers.length} offres repérées au Pays basque, en Nouvelle-Aquitaine et à l'étranger${last ? `, vérifiées le ${frDate(last)}` : ""}. Sous chaque offre, les conseils des étudiants qui sont passés par la même entreprise ou le même métier.</p>
+  <p class="pagehead__act"><a class="btn btn--signal" href="/partager-une-offre">Partager une offre</a></p>
 </div></section>
 <section class="section section--tight" data-offers><div class="wrap ogrid">
   <div>
