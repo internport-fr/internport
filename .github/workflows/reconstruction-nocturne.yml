@@ -1,0 +1,79 @@
+# Reconstruction nocturne de Stagavis
+# Chaque nuit : relit les témoignages publiés et les offres actives dans Supabase,
+# met à jour src/data/snapshot.json s'il y a du nouveau et le pousse sur main.
+# Ce push relance le déploiement Vercel, qui régénère les chiffres et toutes les fiches
+# (avis, entreprises, pays, écoles). S'il n'y a rien de neuf, rien n'est poussé.
+# Lancement à la main : onglet Actions > Reconstruction nocturne > Run workflow.
+
+name: Reconstruction nocturne
+
+on:
+  schedule:
+    - cron: "17 2 * * *" # 3 h 17 à Paris l'hiver, 4 h 17 l'été (GitHub compte en UTC)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/reconstruction-nocturne.yml"
+      - "scripts/refresh-data.mjs"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reconstruction-nocturne
+  cancel-in-progress: false
+
+jobs:
+  rafraichir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SITE_URL: ${{ vars.SITE_URL || 'https://stagavis.fr' }}
+      # Vercel ne déploie un commit que si son auteur a accès au projet : le commit
+      # est donc signé au nom du propriétaire du compte Vercel (modifiable dans
+      # Settings > Secrets and variables > Actions > Variables).
+      DEPLOY_AUTHOR: ${{ vars.DEPLOY_AUTHOR || '64990iban-netizen <64990iban@gmail.com>' }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Lire les données publiées (Supabase)
+        id: data
+        run: node scripts/refresh-data.mjs
+
+      - name: Vérifier que le site se génère
+        run: npm run build
+
+      - name: Enregistrer la copie et relancer le déploiement
+        id: push
+        if: steps.data.outputs.changed == 'true'
+        env:
+          SUMMARY: ${{ steps.data.outputs.summary }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/snapshot.json
+          git commit --author="$DEPLOY_AUTHOR" -m "Données du $(TZ=Europe/Paris date +%d/%m/%Y) : $SUMMARY"
+          git pull --rebase origin main
+          echo "pushed_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+          git push origin HEAD:main
+
+      - name: Vérifier la mise en ligne
+        if: steps.push.outcome == 'success'
+        run: node scripts/refresh-data.mjs --check-live "${{ steps.push.outputs.pushed_at }}"
+
+      - name: Résumé
+        if: always()
+        env:
+          SUMMARY: ${{ steps.data.outputs.summary }}
+          CHANGED: ${{ steps.data.outputs.changed }}
+        run: |
+          if [ "$CHANGED" = "true" ]; then echo "### Site mis à jour : $SUMMARY" >> "$GITHUB_STEP_SUMMARY";
+          elif [ "$CHANGED" = "false" ]; then echo "### Rien de neuf : $SUMMARY" >> "$GITHUB_STEP_SUMMARY";
+          else echo "### Échec : voir les étapes ci-dessus" >> "$GITHUB_STEP_SUMMARY"; fi

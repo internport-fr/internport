@@ -65,11 +65,14 @@ Chaque avis envoyé arrive « à valider ». Sur sa carte : les photos (décoche
 
 ## Garder les pages à jour
 
-Les fiches entreprise, pays et école sont générées au déploiement. Les listes (témoignages, offres, chiffres de l'accueil) se mettent à jour en direct. Pour que les nouvelles fiches apparaissent :
+Les fiches entreprise, pays et école sont générées au déploiement. Les listes (témoignages, offres, chiffres de l'accueil) se mettent à jour en direct.
 
-- créer un *Deploy Hook* dans Vercel (Settings > Git > Deploy Hooks) ;
-- l'appeler chaque nuit (GitHub Actions planifiée, cron externe) ou après validation d'un témoignage (Supabase > Database Webhooks) ;
-- ou le coller dans /admin > Réglages : un bouton « Mettre le site à jour » apparaît.
+**Chaque nuit (3 h 17, heure de Paris)**, la GitHub Action `Reconstruction nocturne` (`.github/workflows/reconstruction-nocturne.yml`) relit Supabase avec `scripts/refresh-data.mjs`. S'il y a un nouveau témoignage, une offre en plus ou en moins, elle met à jour `src/data/snapshot.json` (la copie de secours) et la pousse sur `main` : Vercel redéploie et les nouvelles fiches apparaissent. Elle vérifie ensuite que le site en ligne a bien été reconstruit ; en cas d'échec, GitHub envoie un mail. S'il n'y a rien de neuf, rien n'est poussé.
+
+- Pour mettre à jour tout de suite : onglet Actions > Reconstruction nocturne > Run workflow.
+- Le commit est signé au nom du propriétaire du compte Vercel (sinon Vercel refuse de déployer). Pour changer : variable `DEPLOY_AUTHOR` dans Settings > Secrets and variables > Actions > Variables.
+- GitHub met en pause les tâches planifiées d'un dépôt sans activité depuis 60 jours : il suffit alors de la réactiver dans l'onglet Actions.
+- Autre possibilité : coller un *Deploy Hook* Vercel (Settings > Git > Deploy Hooks) dans /admin > Réglages pour avoir un bouton « Mettre le site à jour ».
 
 ## Réglages
 

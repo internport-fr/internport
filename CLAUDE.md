@@ -37,7 +37,7 @@ Site statique de témoignages de stage (français, tutoiement). Dépôt : github
 - Publier sous le prénom seulement si la personne l'a choisi, et n'afficher que le prénom (jamais le nom de famille). Sinon, `author_display` reste vide (anonyme).
 - Ne jamais recopier d'email, de numéro de téléphone ni de nom de recruteur, même s'ils figurent dans la réponse (champ « Un contact pour postuler »). Garder seulement un site ou une page carrières.
 - Une personne qui a répondu « Non, c'est juste pour aider le projet » n'est publiée qu'avec son accord écrit, en anonyme.
-- Après un import, relancer un déploiement pour que les pages d'avis, d'entreprise et de pays soient régénérées.
+- Après un import, le site se reconstruit tout seul la nuit suivante (GitHub Action `Reconstruction nocturne`). Pour l'avoir tout de suite : Actions > Reconstruction nocturne > Run workflow, ou pousser un commit sur `main`.
 
 ## Comptes alertes (/alertes)
 - Page `alertsPage` dans `src/pages.mjs`, script `public/assets/js/alerts.mjs`. Pas de mot de passe : chaque compte a un lien secret (`/alertes?t=…`) envoyé par mail.
