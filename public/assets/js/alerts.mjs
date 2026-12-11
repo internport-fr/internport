@@ -1,7 +1,7 @@
 // Compte alertes : création, confirmation, modification et suppression.
 // Pas de mot de passe : le compte s'ouvre avec le lien secret envoyé par mail (?t=…).
 // Toutes les opérations passent par les fonctions Supabase alert_* (la table n'est pas lisible).
-import { SUPA } from "./shared.mjs";
+import { SUPA, track } from "./shared.mjs";
 
 const H = { apikey: SUPA.key, Authorization: `Bearer ${SUPA.key}`, "Content-Type": "application/json" };
 const KEY = "stagavis:alertes";
@@ -83,6 +83,7 @@ async function create() {
       say(`<h2 class="h3">Cette adresse a déjà un compte</h2><p>Pour changer tes pays, utilise le lien « Modifier mes pays » en bas de nos mails. ${store.get() ? `Ou <a href="/alertes?t=${store.get()}">ouvre ton compte enregistré sur cet appareil</a>.` : ""}</p>`);
       return;
     }
+    track("alerte-inscription", { pays: v.countries.includes("*") ? "tous" : v.countries.length });
     token = r.token;
     store.set(token);
     const sent = await mail("confirm", token);

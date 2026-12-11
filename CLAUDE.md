@@ -26,7 +26,7 @@ Site statique de témoignages de stage (français, tutoiement). Dépôt : github
 
 ## Règles
 - Aucun chiffre ni fait inventé : tout ce qui est affiché vient des témoignages publiés ou d'une source vérifiable.
-- Note sur 5 avec mention : 5 Incroyable, 4 Bien, 3 Correct, 2 Moyen, 1 À éviter.
+- Note sur 5 avec mention : 5 Incroyable, 4 Bien, 3 Correct, 2 Décevant, 1 À éviter (« Moyen » se lisait comme 3/5).
 - Garder la direction artistique de `DESIGN.md` : un seul orange, Schibsted Grotesk, accent manuscrit Yellowtail (1 à 3 mots maximum), grain de pellicule sur les photos.
 - Vérifier le rendu en mobile (375 px) : pas de débordement horizontal.
 - Ne jamais mettre de secret dans le dépôt (il est public). La clé Supabase présente dans `shared.mjs` est la clé publique, prévue pour le navigateur.

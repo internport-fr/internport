@@ -336,6 +336,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .azgroup { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--s-5); padding-block: var(--s-5); border-top: 1px solid var(--line-2); }
 .azgroup__l { font-size: 1.6rem; color: var(--signal-ink); line-height: 1.6; }
 .empty { padding: var(--s-6) 0; color: var(--ink-2); }
+.empty__acts { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-4); }
+.explorer__near { margin: 0 0 var(--s-4); color: var(--ink-2); font-size: .95rem; }
 
 /* ---------- offres ---------- */
 .offers-teaser { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(40px, 6vw, 96px); align-items: start; }
@@ -431,6 +433,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .close__side p { font-size: 1.08rem; margin-bottom: var(--s-5); }
 .close .btn--signal { --bg: var(--ink); --fg: #fff; --bd: var(--ink); }
 .close .btn--signal:hover { --bg: #2A2E34; --bd: #2A2E34; }
+.close .btn--ghost { --bg: transparent; --fg: var(--ink); --bd: var(--ink); }
+.close .btn--ghost:hover { --bg: rgba(17, 20, 23, .08); --bd: var(--ink); }
 .foot { background: var(--night); color: var(--night-ink); padding-block: clamp(56px, 6vw, 88px) var(--s-6); font-size: .95rem; }
 .foot__grid { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(4, minmax(0, 1fr)); gap: var(--s-6); }
 .foot__brand p { margin-top: var(--s-4); max-width: 34ch; }
@@ -1407,7 +1411,6 @@ dl.facts dd { font-size: 1.12rem; font-weight: 750; letter-spacing: -0.01em; }
 .hero__share-alt { color: #fff; font-weight: 650; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .45); text-underline-offset: 4px; min-height: 44px; display: inline-flex; align-items: center; }
 .hero__share-alt:hover, .hero__share-alt:focus-visible { text-decoration-color: var(--signal); }
 .door__alt { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; font-weight: 650; color: var(--signal-ink); text-underline-offset: 3px; }
-.menu__alt { margin-top: 10px; }
 
 /* ---------- partager une offre ---------- */
 .field[hidden] { display: none; }

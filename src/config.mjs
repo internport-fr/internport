@@ -5,15 +5,20 @@ export const SITE = {
   url: (process.env.SITE_URL || "https://stagavis.fr").replace(/\/$/, ""),
   locale: "fr_FR",
   // Adresse de contact affichée (confidentialité, mentions légales). Laisse vide pour ne rien afficher.
-  contactEmail: process.env.CONTACT_EMAIL || "",
-  // Éditeurs du site pour les mentions légales (prénoms et noms). Laisse vide : « projet étudiant indépendant ».
-  publisher: process.env.PUBLISHER || "",
+  contactEmail: process.env.CONTACT_EMAIL || "contact@stagavis.fr",
+  // Éditeurs et directeurs de la publication (mentions légales, confidentialité). La loi demande prénoms et noms.
+  // Laisse vide pour afficher seulement « projet étudiant indépendant ».
+  publisher: process.env.PUBLISHER || "Iban et Yohanin",
   // Fondateurs affichés sur la page À propos. Exemple :
   // { name: "Prénom Nom", role: "Cofondateur", line: "6 mois de stage à Bangkok", photo: "/assets/img/team/prenom.webp" }
   founders: [],
   // Réseaux (facultatif)
   instagram: "",
   linkedin: "",
+  // Mesure d'audience sans cookie (Umami Cloud, offre gratuite). Colle ici l'identifiant du site
+  // (Umami > Settings > Websites > Edit > Website ID) ou mets-le dans la variable UMAMI_ID de Vercel.
+  // Tant qu'il est vide, aucun script n'est chargé.
+  umamiId: process.env.UMAMI_ID || "",
 };
 
 // Photos (Unsplash, licence Unsplash), dimensions de l'original, auteur, description.

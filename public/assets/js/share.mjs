@@ -1,6 +1,6 @@
 // Questionnaire « Partager mon avis » : une question par écran, un clic suffit, récapitulatif avant l'envoi.
 import { insert, upload, toJpeg } from "./api.mjs";
-import { esc, norm, slug, PAY, DURATIONS, TYPES, CHANNELS, SCORE_LABELS, legacyRating } from "./shared.mjs";
+import { esc, norm, slug, PAY, DURATIONS, TYPES, CHANNELS, SCORE_LABELS, legacyRating, track } from "./shared.mjs";
 
 const root = document.querySelector("[data-quiz]");
 const stage = root.querySelector("[data-stage]");
@@ -103,9 +103,16 @@ function nextOf(id) {
   return (L[i + 1] || L[L.length - 1]).id;
 }
 const empty = (id) => A[id] == null || A[id] === "" || (Array.isArray(A[id]) && !A[id].length);
+// Mesure d'audience : chaque question atteinte est comptée une fois, pour voir où l'on abandonne.
+const seenQ = new Set();
 function go(id, push = true) {
   if (push && cur && cur !== id) hist.push(cur);
   cur = id;
+  if (push && !seenQ.has(id)) {
+    seenQ.add(id);
+    if (seenQ.size === 1) track("questionnaire-debut");
+    track("questionnaire-question", { question: id, rang: active().findIndex((q) => q.id === id) + 1 });
+  }
   render();
   save();
 }
@@ -420,6 +427,7 @@ async function send() {
     try { await insert("experiences", { ...row, details }); }
     catch (er) { if (/details/.test(er.body || "") || er.status === 400) await insert("experiences", row); else throw er; }
     lastSent = Date.now();
+    track("questionnaire-envoye", { type: A.type || "", pays: A.country || "" });
     finish(photoNote);
   } catch (er) {
     console.warn(er);

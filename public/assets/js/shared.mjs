@@ -11,6 +11,8 @@ export const OFIELDS = "id,title,company,city,country,zone,domain,posted_at,pay,
 /* ---------- texte ---------- */
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const norm = (s) => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+// Mesure d'audience (Umami, sans cookie) : ne fait rien tant que le script n'est pas chargé, ni pendant le build.
+export const track = (name, data) => { try { if (typeof window !== "undefined" && window.umami) window.umami.track(name, data); } catch {} };
 export const slug = (s) => norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 export const hash = (s) => [...String(s ?? "")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 export const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
@@ -45,8 +47,8 @@ export const VERDICTS = {
   eviter: { label: "À éviter", score: 1 },
 };
 // Note sur 5 + mention (comme « 8,7 Superbe » sur Booking) : le chiffre se compare et se moyenne,
-// le mot dit tout de suite ce qu'il veut dire. Les anciens avis (4 mentions) gardent leur mot exact.
-export const SCORE_LABELS = { 5: "Incroyable", 4: "Bien", 3: "Correct", 2: "Moyen", 1: "À éviter" };
+// le mot dit tout de suite ce qu'il veut dire. Les anciens avis (4 mentions) sont convertis : « Moyen » vaut 2/5 et s'affiche « Décevant ».
+export const SCORE_LABELS = { 5: "Incroyable", 4: "Bien", 3: "Correct", 2: "Décevant", 1: "À éviter" };
 const LEGACY = { top: 5, bien: 4, moyen: 2, eviter: 1 };
 export const scoreOf = (x) => { const s = Math.round(+(x && x.details && x.details.score)); return s >= 1 && s <= 5 ? s : LEGACY[x && x.rating] || 3; };
 export const legacyRating = (s) => (s >= 5 ? "top" : s === 4 ? "bien" : s >= 2 ? "moyen" : "eviter");
@@ -349,7 +351,7 @@ export function offerRow(o, exps, opts = {}) {
     <p class="offer__co">${esc(co)}${offerPlace(o) ? ` · ${esc(offerPlace(o))}` : ""}</p>
     <p class="chips">${isNew ? '<span class="chip chip--new">Nouvelle</span>' : ""}${o.domain ? `<span class="chip">${esc(o.domain)}</span>` : ""}${o.pay ? `<span class="chip">${esc(o.pay)}</span>` : ""}${posted ? `<span class="chip chip--quiet">${posted}</span>` : ""}</p>
   </div>
-  <div class="offer__go"><a class="btn btn--ink btn--s" href="${esc(o.url)}" target="_blank" rel="noopener nofollow">Voir l'offre ↗</a><span class="offer__src">sur ${src}</span></div>
+  <div class="offer__go"><a class="btn btn--ink btn--s" href="${esc(o.url)}" target="_blank" rel="noopener nofollow" data-umami-event="offre-clic" data-umami-event-entreprise="${esc(o.company || "")}">Voir l'offre ↗</a><span class="offer__src">sur ${src}</span></div>
   ${offerTips(o, exps)}
 </article>`;
 }

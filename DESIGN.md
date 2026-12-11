@@ -15,7 +15,7 @@ Inspiration : la collection Envato « Authentic Dusty Textures » (photo d'avent
 
 ## Notation
 Note sur 5 avec une mention, comme « 8,7 Superbe » sur Booking : le chiffre se compare et se moyenne, le mot se comprend tout de suite.
-5 Incroyable · 4 Bien · 3 Correct · 2 Moyen · 1 À éviter. Les anciens avis (4 mentions) gardent leur mot exact : Incroyable = 5, Bien = 4, Moyen = 2, À éviter = 1.
+5 Incroyable · 4 Bien · 3 Correct · 2 Décevant · 1 À éviter. Les anciens avis (4 mentions) sont convertis : Incroyable = 5, Bien = 4, Moyen = 2 (affiché « Décevant »), À éviter = 1.
 Fiches entreprise : moyenne à une décimale (« 3,5/5 ») et nombre d'avis.
 
 ## Page d'un avis (/avis/…)
@@ -48,7 +48,7 @@ Une question par écran. Un clic sur une réponse passe à la suivante ; les cha
 | `--signal` | `#FF5B22` | bouton principal (texte encre), repères |
 | `--signal-ink` | `#C23D0B` | liens et accents en texte (4,8:1 sur papier) |
 | `--night` | `#111417` | bandeau sombre, pied de page |
-| Tampons | `#0E7A53` Incroyable · `#2449B3` Bien · `#9C6410` Moyen · `#C22F1F` À éviter | verdicts uniquement |
+| Tampons | `#0E7A53` Incroyable · `#2449B3` Bien · `#9C6410` Décevant · `#C22F1F` À éviter | verdicts uniquement |
 
 Jamais de texte blanc sur l'orange (3,1:1) : le bouton principal est orange avec texte encre.
 

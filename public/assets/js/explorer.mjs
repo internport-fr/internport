@@ -1,6 +1,6 @@
 // Témoignages : filtres, tri, carte, synchronisation de l'adresse.
 import { experiences, offers } from "./api.mjs";
-import { ticket, norm, slug, verdict, PAY, countryMeta, esc, isPaid, place, offerRow, domainOf } from "./shared.mjs";
+import { ticket, norm, slug, verdict, PAY, countryMeta, esc, isPaid, place, offerRow, domainOf, track } from "./shared.mjs";
 
 const root = document.querySelector("[data-explorer]");
 const form = root.querySelector("[data-filters]");
@@ -26,10 +26,22 @@ const COORD = { bayonne: [43.49, -1.475], anglet: [43.48, -1.52], biarritz: [43.
 const PAYS = { france: [46.6, 2.4], belgique: [50.6, 4.6], luxembourg: [49.7, 6.1], "pays-bas": [52.2, 5.5], irlande: [53.2, -8], malte: [35.9, 14.45], "norvege / groenland": [69.65, 18.96], canada: [46.8, -71.2], "etats-unis": [39.5, -98.5], thailande: [13.75, 100.5], espagne: [40.3, -3.7], portugal: [39.6, -8], allemagne: [51, 10.3], italie: [42.8, 12.6], suisse: [46.8, 8.2], "royaume-uni": [53.5, -1.5] };
 const pos = (x) => (x.lat != null && x.lon != null ? [x.lat, x.lon, true] : COORD[norm(x.city)] ? [...COORD[norm(x.city)], true] : PAYS[norm(x.country)] ? [...PAYS[norm(x.country)], false] : null);
 
+/* ---------- recherche tolérante ----------
+   Un mot suffit : les avis qui contiennent tous les mots passent d'abord ; s'il n'y en a aucun,
+   on montre ceux qui en contiennent au moins un, du plus proche au moins proche.
+   Les petits mots sont ignorés et les mots longs réduits à leur début :
+   « comptabilité » trouve « comptable », « marketing digital » trouve les avis marketing. */
+const STOP = new Set(["stage", "stages", "stagiaire", "stagiaires", "en", "de", "des", "du", "la", "le", "les", "au", "aux", "et", "un", "une", "pour", "chez", "dans", "sur", "avec"]);
+const SYN = { rh: ["rh", "ressources humaines"], com: ["communication"], btp: ["btp", "batiment"], banque: ["banque", "bancaire"], hotel: ["hotel", "hotellerie"], resto: ["restau"], event: ["evenement", "event"] };
+const stem = (w) => (w.length > 6 ? w.slice(0, 6) : w);
+// Chaque mot cherché devient une liste de variantes ; une variante est une suite de débuts de mots.
+const terms = (s, stop = STOP) => [...new Set(norm(s).split(/[\s,;/'’()&+-]+/).filter((w) => w.length > 1 && !stop.has(w)))]
+  .map((w) => (SYN[w] || [w]).map((v) => norm(v).split(" ").map(stem)));
+const hits = (hay, T) => T.reduce((n, alts) => n + (alts.some((ws) => ws.every((w) => hay.includes(w))) ? 1 : 0), 0);
+const hayOf = (x) => x._hay || (x._hay = norm([x.company, x.role, x.type, x.missions, x.school, x.channel, x.dom].join(" ")));
+
 function match(x) {
-  const hay = norm([x.company, x.role, x.type, x.missions, x.school, x.channel].join(" "));
   const where = norm([x.city, x.country, countryMeta(x.country).name].join(" "));
-  if (st.q && !norm(st.q).split(/\s+/).every((w) => hay.includes(w))) return false;
   if (st.ou && !norm(st.ou).split(/[\s,;/]+/).filter(Boolean).every((w) => where.includes(w))) return false;
   if (st.type.size && !st.type.has(x.type)) return false;
   if (st.zone === "France" && norm(x.country) !== "france") return false;
@@ -52,15 +64,39 @@ function syncUrl() {
   history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : ""));
 }
 
+let lastN = 0, lastNear = false;
 function render() {
-  const B = D.filter(match);
-  const R = B.filter(inView).sort(SORT[st.sort]);
-  countEl.textContent = `${R.length} témoignage${R.length > 1 ? "s" : ""}${st.bounds ? " dans cette zone de la carte" : ""}`;
+  const T = terms(st.q);
+  let B = D.filter(match), rank = null, near = false;
+  if (T.length) {
+    const scored = B.map((x) => [x, hits(hayOf(x), T)]).filter((e) => e[1] > 0);
+    const full = scored.filter((e) => e[1] === T.length);
+    near = !full.length && scored.length > 0;
+    rank = new Map(full.length ? full : scored);
+    B = [...rank.keys()];
+  }
+  const R = B.filter(inView).sort((a, b) => (near ? rank.get(b) - rank.get(a) : 0) || SORT[st.sort](a, b));
+  const s = R.length > 1 ? "s" : "";
+  lastN = R.length; lastNear = near;
+  countEl.textContent = `${R.length} témoignage${s}${near ? ` proche${s}` : ""}${st.bounds ? " dans cette zone de la carte" : ""}`;
   listEl.innerHTML = R.length
-    ? `<div class="tickets">${R.map((x) => ticket(x)).join("")}</div>`
-    : `<div class="empty card"><p><b>Aucun témoignage ne correspond.</b></p><p>Essaie un autre mot, retire un filtre ou dézoome la carte.</p><button class="btn btn--ghost btn--s" type="button" data-reset>Tout afficher</button></div>`;
+    ? `${near ? `<p class="explorer__near">Aucun avis ne contient tous les mots de « ${esc(st.q)} » : voici les plus proches.</p>` : ""}<div class="tickets">${R.map((x) => ticket(x)).join("")}</div>`
+    : emptyHtml();
   renderOffers();
   drawPins(B);
+}
+// Recherche sans résultat : dire ce qui a été cherché, proposer quoi changer, et une porte de sortie.
+function emptyHtml() {
+  const what = [st.q && `« ${esc(st.q)} »`, st.ou && esc(st.ou)].filter(Boolean).join(" · ");
+  const tips = [st.q && "un mot plus court ou plus général (« compta », « marketing », « hôtel »)", (st.type.size || st.zone || st.paid) && "retirer un filtre", st.bounds && "dézoomer la carte"].filter(Boolean);
+  const advice = tips.length > 1 ? `${tips.slice(0, -1).join(", ")} ou ${tips.at(-1)}` : tips[0];
+  return `<div class="empty card"><p><b>${what ? `Pas encore d'avis pour ${what}.` : "Aucun avis ne correspond à ces filtres."}</b></p>${advice ? `<p>Essaie ${advice}.</p>` : ""}<div class="empty__acts"><button class="btn btn--ghost btn--s" type="button" data-reset>Voir tous les avis</button><a class="btn btn--ghost btn--s" href="/alertes">Être prévenu par mail</a></div></div>`;
+}
+// Mesure d'audience : la recherche est comptée une fois la frappe terminée, pas à chaque lettre.
+let tdeb;
+function trackSearch() {
+  clearTimeout(tdeb);
+  tdeb = setTimeout(() => { if (st.q || st.ou) track(lastN ? "recherche" : "recherche-sans-resultat", { q: st.q.slice(0, 60), ou: st.ou.slice(0, 40), resultats: lastN, proches: lastNear }); }, 1500);
 }
 
 /* ---------- carte (chargée à la demande) ---------- */
@@ -112,21 +148,31 @@ const GENERIC = new Set(["stage", "stages", "stagiaire", "stagiaires", "alternan
 function renderOffers() {
   if (!xo || !O) return;
   const head = xo.querySelector("[data-xoff-h]"), note = xo.querySelector("[data-xoff-note]"), list = xo.querySelector("[data-xoff-list]"), all = xo.querySelector("[data-xoff-all]");
-  const W = words(st.ou), Q = words(st.q).filter((w) => !GENERIC.has(w));
+  const W = words(st.ou), Q = terms(st.q, GENERIC);
   const where = (o) => norm([o.city, o.country, o.zone, countryMeta(o.country).name].join(" "));
   const what = (o) => norm([o.title, o.company, o.domain].join(" "));
   const byNew = (a, b) => String(b.posted_at || "").localeCompare(String(a.posted_at || ""));
   const P = W.length ? O.filter((o) => W.every((w) => where(o).includes(w))) : O;
-  const PQ = Q.length ? P.filter((o) => Q.every((w) => what(o).includes(w))) : P;
+  // Même tolérance que pour les avis : toutes les offres qui contiennent tous les mots, sinon les plus proches.
+  let PQ = P, near = false;
+  if (Q.length) {
+    const scored = P.map((o) => [o, hits(what(o), Q)]).filter((e) => e[1] > 0);
+    const full = scored.filter((e) => e[1] === Q.length);
+    near = !full.length && scored.length > 0;
+    PQ = (full.length ? full : scored).sort((a, b) => b[1] - a[1]).map((e) => e[0]);
+  }
   const lieu = st.ou ? ` · ${esc(st.ou)}` : "";
   const quoi = Q.length ? `« ${esc(st.q)} »` : "";
+  const nb = (n, mot) => `${n} offre${n > 1 ? "s" : ""} ${mot}${n > 1 && mot === "proche" ? "s" : ""}`;
   let R = PQ, msg;
   if (!st.ou && !Q.length) { head.innerHTML = "Les offres de stage du moment"; msg = "Les dernières offres en ligne. Cherche un pays ou une ville pour voir les offres sur place."; }
-  else if (PQ.length) { head.innerHTML = `${PQ.length} offre${PQ.length > 1 ? "s" : ""} en ligne${lieu}`; msg = `Les offres de stage ${quoi ? quoi + " " : ""}actuellement ouvertes${st.ou ? " à cet endroit" : ""}, avec les conseils des étudiants.`; }
-  else if (Q.length && P.length && st.ou) { R = P; head.innerHTML = `${P.length} offre${P.length > 1 ? "s" : ""} en ligne${lieu}`; msg = `Pas d'offre ${quoi} ici pour l'instant. Voici les autres offres en ligne à cet endroit.`; }
-  else { R = []; head.innerHTML = `Aucune offre en ligne${lieu}`; msg = "Pas d'offre repérée pour cette recherche en ce moment. Regarde toutes les offres, ou crée une alerte pour être prévenu."; }
+  else if (PQ.length && near) { head.innerHTML = `${nb(PQ.length, "proche")}${lieu}`; msg = `Aucune offre ne contient tous les mots de ${quoi} : voici les plus proches${st.ou ? " à cet endroit" : ""}, avec les conseils des étudiants.`; }
+  else if (PQ.length) { head.innerHTML = `${nb(PQ.length, "en ligne")}${lieu}`; msg = `Les offres de stage ${quoi ? quoi + " " : ""}actuellement ouvertes${st.ou ? " à cet endroit" : ""}, avec les conseils des étudiants.`; }
+  else if (Q.length && P.length && st.ou) { R = P; head.innerHTML = `${nb(P.length, "en ligne")}${lieu}`; msg = `Pas d'offre ${quoi} ici pour l'instant. Voici les autres offres en ligne à cet endroit.`; }
+  else { R = O; head.innerHTML = "Les offres de stage du moment"; msg = `Pas d'offre ${quoi || "à cet endroit"} en ce moment : voici les plus récentes. Crée une alerte pour recevoir les prochaines par mail.`; }
   note.textContent = msg;
-  list.innerHTML = R.slice().sort(byNew).slice(0, 6).map((o) => offerRow(o, D, { now: Date.now() })).join("") || `<div class="empty card"><p>Tu connais une offre ${st.ou ? "à cet endroit" : "qui correspond"} ? <a href="/partager-une-offre">Partage-la</a>, ou <a href="/alertes">crée une alerte</a>.</p></div>`;
+  const shown = near && R === PQ ? R.slice(0, 6) : R.slice().sort(byNew).slice(0, 6);
+  list.innerHTML = shown.map((o) => offerRow(o, D, { now: Date.now() })).join("") || `<div class="empty card"><p>Tu connais une offre ${st.ou ? "à cet endroit" : "qui correspond"} ? <a href="/partager-une-offre">Partage-la</a>, ou <a href="/alertes">crée une alerte</a>.</p></div>`;
   all.textContent = R.length > 6 ? `Voir les ${R.length} offres` : "Toutes les offres";
 }
 
@@ -143,7 +189,7 @@ let deb;
 form.addEventListener("input", (e) => {
   if (e.target.name === "q" || e.target.name === "ou") {
     clearTimeout(deb);
-    deb = setTimeout(() => { st.q = form.q.value.trim(); st.ou = form.ou.value.trim(); syncUrl(); render(); }, 140);
+    deb = setTimeout(() => { st.q = form.q.value.trim(); st.ou = form.ou.value.trim(); syncUrl(); render(); trackSearch(); }, 140);
   }
 });
 form.addEventListener("submit", (e) => e.preventDefault());
@@ -189,6 +235,7 @@ const [{ data }, off] = await Promise.all([experiences(), offers()]);
 D = data.filter((x) => x.company && x.country).map((x) => ({ ...x, company: x.company.trim(), details: x.details || {}, dom: domainOf(x), _pos: pos(x) }));
 O = off.data.filter((o) => o && o.title);
 render();
+trackSearch(); // recherche arrivée de l'accueil (?q=…&ou=…)
 const desktop = matchMedia("(min-width: 961px)");
 if (desktop.matches) {
   if ("IntersectionObserver" in window) new IntersectionObserver((en, o) => { if (en.some((x) => x.isIntersecting)) { o.disconnect(); initMap(); } }).observe(mapEl);
