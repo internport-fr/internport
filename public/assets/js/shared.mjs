@@ -67,7 +67,7 @@ export const COUNTRIES = Object.fromEntries([
   C("États-Unis", "USA", "us", "etats-unis", "etats-unis"),
   C("Thaïlande", "THA", "th", "thailande", "thailande"),
   C("Espagne", "ESP", "ue", "espagne", "espagne"),
-  C("Portugal", "PRT", "ue", null, "portugal"),
+  C("Portugal", "PRT", "ue", "portugal", "portugal"),
   C("Allemagne", "DEU", "ue", null, "allemagne"),
   C("Italie", "ITA", "ue", null, "italie"),
   C("Grèce", "GRC", "ue", null, "grece"),
@@ -87,7 +87,7 @@ export const COUNTRIES = Object.fromEntries([
   C("Maroc", "MAR", "monde", null, "maroc"),
   C("Tunisie", "TUN", "monde", null, "tunisie"),
   C("Sénégal", "SEN", "monde", null, "senegal"),
-  C("Émirats arabes unis", "ARE", "monde", null, "emirats-arabes-unis"),
+  C("Émirats arabes unis", "ARE", "monde", "emirats-arabes-unis", "emirats-arabes-unis"),
   C("Inde", "IND", "monde", null, "inde"),
   C("Chine", "CHN", "monde", null, "chine"),
   C("Japon", "JPN", "monde", null, "japon"),
@@ -96,8 +96,9 @@ export const COUNTRIES = Object.fromEntries([
   C("Indonésie", "IDN", "monde", "indonesie", "indonesie"),
   C("Singapour", "SGP", "monde", null, "singapour"),
   C("Hong Kong", "HKG", "monde", null, "hong-kong"),
-  C("Australie", "AUS", "monde", null, "australie"),
+  C("Australie", "AUS", "monde", "australie", "australie"),
   C("Nouvelle-Zélande", "NZL", "monde", null, "nouvelle-zelande"),
+  C("Nouvelle-Calédonie", "NCL", "monde", "nouvelle-caledonie"), // collectivité française : pas de fiche France Diplomatie
 ].map((c) => [norm(c.name), c]));
 export const COUNTRY_NAMES = Object.values(COUNTRIES).map((c) => c.name).filter((n) => n !== "Norvège / Groenland");
 export function countryMeta(name) {

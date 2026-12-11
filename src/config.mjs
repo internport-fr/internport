@@ -45,4 +45,8 @@ export const PHOTOS = {
   "royaume-uni": { w: 2000, h: 1333, by: "Onur Kurt", alt: "Un bus rouge passe devant Big Ben, à Londres", remote: "https://images.unsplash.com/photo-1752501189978-449825d298ef" },
   "espagne": { w: 2000, h: 1333, by: "Ionel Lagaillarde", alt: "Une rue étroite du vieux Pampelune, ses balcons et un clocher au loin", remote: "https://images.unsplash.com/photo-1792950069783-cde927a5d575" },
   "indonesie": { w: 2000, h: 1333, by: "Johnny Africa", alt: "Les montagnes de Sembalun sous le volcan Rinjani, à Lombok", remote: "https://images.unsplash.com/photo-1714645219293-106a5bb6d289" },
+  "portugal": { w: 2000, h: 1333, by: "João Rodrigues", alt: "Le château d'Óbidos domine les maisons blanches du village, près de Caldas da Rainha", remote: "https://images.unsplash.com/photo-1742122208689-6f1f093a8e54" },
+  "australie": { w: 2000, h: 1333, by: "Irham Setyaki", alt: "Un tramway passe devant un bâtiment ancien du centre de Melbourne", remote: "https://images.unsplash.com/photo-1756024723836-e3c5c13d2a45" },
+  "emirats-arabes-unis": { w: 2000, h: 1333, by: "Nejc Soklič", alt: "Les tours de Dubai Marina au coucher du soleil", remote: "https://images.unsplash.com/photo-1768069794857-b4690ab163a3" },
+  "nouvelle-caledonie": { w: 2000, h: 1333, by: "Nathan Feyssat", alt: "Le phare Amédée et son lagon turquoise, au large de Nouméa", remote: "https://images.unsplash.com/photo-1727811205978-51e658ba467e" },
 };
