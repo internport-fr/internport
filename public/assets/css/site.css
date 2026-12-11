@@ -205,12 +205,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .ticket:has(.ticket__link):hover { transform: translateY(-2px); box-shadow: 0 0 0 1px var(--line-2), var(--shadow-up); }
 .ticket__main { padding: 18px 20px 16px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .ticket__head { display: flex; align-items: center; gap: 12px; }
-.ticket__co { font: 650 1.06rem/1.25 var(--f-ui); letter-spacing: -0.005em; }
+.ticket__h { margin: 0; }
+.ticket__co { display: block; font: 650 1.06rem/1.25 var(--f-ui); letter-spacing: -0.005em; }
 .ticket__link { text-decoration: none; }
 .ticket__link::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: var(--r-m); }
 .ticket__link:focus-visible { outline: none; }
 .ticket__link:focus-visible::after { outline: 3px solid var(--signal); outline-offset: 2px; }
-.ticket__role { margin: 2px 0 0; font-size: .92rem; color: var(--ink-2); line-height: 1.35; }
+.ticket__role { display: block; margin: 2px 0 0; font: 400 .92rem/1.35 var(--f-ui); color: var(--ink-2); }
 .ticket__route { margin: 0; font-size: .92rem; line-height: 1.4; padding-top: 12px; border-top: 1.5px dashed var(--line); }
 .ticket__route .lbl { margin-right: 4px; font-size: .66rem; }
 .ticket__route .arr { color: var(--signal-ink); margin: 0 6px 0 4px; font-weight: 700; }
@@ -476,6 +477,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .cohead__grid { display: flex; align-items: center; justify-content: space-between; gap: var(--s-5); }
 .cohead__id { display: flex; align-items: center; gap: 20px; }
 .cohead__sub { margin: 6px 0 0; color: var(--ink-2); }
+.h1__pre { display: block; margin-bottom: 6px; font: 600 1rem/1.3 var(--f-ui); letter-spacing: 0; color: var(--ink-2); }
 .cohead__stamp { padding: 10px; }
 .brief { margin-top: var(--s-6); padding: 20px 22px; border-radius: var(--r-m); background: var(--card); box-shadow: inset 4px 0 0 var(--signal), 0 0 0 1px var(--line); max-width: 860px; }
 .brief .lbl { display: block; margin-bottom: 6px; }
@@ -807,6 +809,8 @@ dl.facts dd { font-size: 1.12rem; font-weight: 750; letter-spacing: -0.01em; }
 .rv-kicker { margin: 4px 0 6px; font-weight: 600; color: var(--ink-2); }
 .rv-kicker a { color: var(--ink); }
 .rv-title { font-size: clamp(1.9rem, 2.4vw + 1rem, 3rem); }
+.rv-title a { text-decoration: none; }
+.rv-title a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; }
 .rv-meta { display: flex; align-items: center; gap: 6px; margin: 10px 0 0; color: var(--ink-2); font-weight: 550; }
 .rv-score { --c: var(--c-moyen); flex: none; min-width: 168px; padding: 16px 20px; border-radius: var(--r-m); background: color-mix(in srgb, var(--c) 10%, #fff); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 35%, #fff); color: var(--c); text-align: left; }
 .rv-score--s5 { --c: var(--c-top); } .rv-score--s4 { --c: var(--c-bien); } .rv-score--s3 { --c: #4E5B6A; } .rv-score--s2 { --c: var(--c-moyen); } .rv-score--s1 { --c: var(--c-eviter); }

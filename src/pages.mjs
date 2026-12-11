@@ -35,11 +35,28 @@ const roleText = (s) => {
 const vowel = (s) => /^[aeiouyhéèêàâîôû]/i.test(s || "");
 const theNoun = (n) => (vowel(n) ? `l'${n}` : `le ${n}`);
 const TheNoun = (n) => (vowel(n) ? `L'${n}` : `Le ${n}`);
-const nounFor = (types) => (types.includes("Stage") ? "stage" : types.length === 1 ? lower1(types[0]) : "expérience");
-const storyNoun = (types) => (types.length === 1 ? lower1(types[0]) : "expérience");
+const nounFor = (types) => (types.includes("Stage") ? "stage" : types.length === 1 && types[0] !== "Autre" ? lower1(types[0]) : "expérience");
+const storyNoun = (types) => (types.length === 1 && types[0] !== "Autre" ? lower1(types[0]) : "expérience");
 const aNoun = (n) => (fem(n) ? `une ${n}` : `un ${n}`);
 const deNoun = (n) => (vowel(n) ? `d'${n}` : `de ${n}`);
 const fem = (n) => /alternance|expérience/.test(n);
+const up1 = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+const typeNoun = (t) => (t === "Alternance" ? "alternance" : t === "Job étudiant" ? "job étudiant" : t === "Autre" ? "expérience" : "stage");
+// Coupe un intitulé entre deux mots, sans laisser « et », « de », une virgule… en fin.
+function cutWords(s, max) {
+  if (s.length <= max) return s;
+  if (max < 4 || !/\s/.test(s.slice(0, max + 1))) return "";
+  let t = s.slice(0, max + 1).replace(/\s+\S*$/, "");
+  if ((t.match(/\(/g) || []).length > (t.match(/\)/g) || []).length) t = t.slice(0, t.lastIndexOf("("));
+  for (let i = 0; i < 3; i++) t = t.replace(/[\s,;:&/(–-]+$/, "").replace(/\s+(et|de|du|des|en|à|au|aux|la|le|les|pour|avec|d'|l')$/i, "");
+  return t;
+}
+// Titre d'onglet d'un avis : l'entreprise d'abord (ce que les étudiants cherchent), puis le poste, en 65 caractères au plus.
+function reviewTitle(x, tn) {
+  const head = `Avis ${deNoun(tn)} chez ${x.company}`;
+  const role = clean(x.role) ? cutWords(up1(clean(x.role)), 65 - head.length - 3) : "";
+  return `${head}${role.length >= 6 ? ` : ${role}` : ""} | Stagavis`;
+}
 
 export function inCountry(name) {
   const n = norm(name);
@@ -269,7 +286,7 @@ ${faq(FAQ, { cls: "section--white" })}
     path: "/",
     html: page({
       path: "/",
-      title: "Stagavis · Trouve ton stage grâce à ceux qui y sont passés",
+      title: "Avis de stage et témoignages d'étudiants | Stagavis",
       description: `${stats.n} témoignages de stage écrits par des étudiants : missions, gratification, recrutement, conseils, dans ${stats.companies} entreprises. Gratuit, sans compte, toutes écoles.`,
       body,
       preload: PRECONNECT + `<link rel="preload" as="image" href="/assets/img/photos/hero-ville-1800.webp" imagesrcset="/assets/img/photos/hero-ville-640.webp 640w, /assets/img/photos/hero-ville-1200.webp 1200w, /assets/img/photos/hero-ville-1800.webp 1800w" imagesizes="100vw">`,
@@ -312,7 +329,7 @@ export function experiences(D) {
         <label class="sortsel"><span class="lbl">Trier</span><select name="sort"><option value="new">Plus récents</option><option value="top">Mieux notés</option><option value="pay">Mieux payés</option><option value="az">De A à Z</option></select></label>
       </div>
     </form>
-    <div class="explorer__bar"><p class="count" data-count aria-live="polite">${stats.n} témoignages</p>
+    <div class="explorer__bar"><h2 class="count" data-count aria-live="polite">${stats.n} témoignages</h2>
       <div class="viewtoggle" role="group" aria-label="Affichage"><button type="button" data-view="list" aria-pressed="true">Liste</button><button type="button" data-view="map" aria-pressed="false">Carte</button></div></div>
     <div class="explorer__grid" data-view-root="list">
       <div class="explorer__list"><div data-list>${tickets(items)}</div>
@@ -441,8 +458,8 @@ export function companyPage(D, c) {
   ${crumbs(cr)}
   <div class="cohead__grid">
     <div class="cohead__id">${logo(c.name, "l")}
-      <div><h1 class="h1">${esc(c.name)}</h1>
-      <p class="cohead__sub">Avis ${deNoun(noun)} · ${plural(n, "témoignage", "témoignages")} · ${esc(c.places.join(" ; "))}</p></div></div>
+      <div><h1 class="h1"><span class="h1__pre">${noun === "expérience" ? "Avis d'étudiants sur" : `Avis ${deNoun(noun)} chez`}</span> ${esc(c.name)}</h1>
+      <p class="cohead__sub">${plural(n, "témoignage", "témoignages")} d'étudiants · ${esc(c.places.join(" ; "))}</p></div></div>
     <div class="cohead__stamp">${stamp(c.score, c.slug, "l", `${fmtScore(c.score)} / 5`)}</div>
   </div>
   <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
@@ -556,7 +573,7 @@ export function destinationsIndex(D) {
   const body = `
 <section class="pagehead"><div class="wrap">
   ${crumbs(cr)}
-  <h1 class="h1">Stage à l'étranger et en France : les destinations</h1>
+  <h1 class="h1">Les destinations de stage, pays par pays</h1>
   <p class="lead">${stats.countries} pays racontés par ${stats.n} étudiants. Choisis une destination pour lire les témoignages, voir les entreprises et préparer ton départ : visa, convention, logement.</p>
 </div></section>
 <section class="section section--tight"><div class="wrap">
@@ -568,8 +585,8 @@ export function destinationsIndex(D) {
     path: "/destinations",
     html: page({
       path: "/destinations",
-      title: `Stage à l'étranger : ${stats.countries} destinations | Stagavis`,
-      description: `Thaïlande, Pays-Bas, Malte, Irlande, Canada, États-Unis… Les témoignages de stage par pays, avec l'essentiel pour partir : visa, convention, logement.`,
+      title: `Destinations de stage : avis et conseils par pays | Stagavis`,
+      description: `${stats.countries} pays racontés par des étudiants : Thaïlande, Pays-Bas, Malte, Irlande… Les témoignages par pays et l'essentiel pour partir : visa, convention, logement.`,
       body,
       jsonld: [crumbsLd(cr)],
     }),
@@ -752,7 +769,7 @@ export function offersPage(D) {
         <label class="sortsel"><span class="lbl">Domaine</span><select data-odom><option value="">Tous les domaines</option>${doms.map((d) => `<option>${esc(d)}</option>`).join("")}</select></label>
       </div>
     </div>
-    <p class="count" data-ocount aria-live="polite">${offers.length} offres</p>
+    <h2 class="count" data-ocount aria-live="polite">${offers.length} offres</h2>
     <div class="offers" data-olist>${offers.map((o) => offerRow(o, X)).join("")}</div>
     <button class="btn btn--ghost btn--block" type="button" data-omore hidden>Voir plus d'offres</button>
   </div>
@@ -829,7 +846,7 @@ export function sharePage(D) {
     html: page({
       path: "/partager",
       title: "Partage ton avis de stage en 3 minutes | Stagavis",
-      description: "Raconte ton stage, ton alternance ou ton job étudiant en quelques clics : note, missions, salaire, recrutement, ville. Anonyme si tu veux, vérifié avant publication.",
+      description: "Raconte ton stage, ton alternance ou ton job étudiant en quelques clics : note, missions, salaire, recrutement. Anonyme si tu veux, relu avant publication.",
       body,
       jsonld: [crumbsLd(cr)],
       scripts: ["/assets/js/share.mjs"],
@@ -911,7 +928,7 @@ export function offerSharePage(D) {
     html: page({
       path: "/partager-une-offre",
       title: "Partager une offre de stage | Stagavis",
-      description: "Tu connais une offre de stage ? Indique-la en une minute : on la vérifie, puis elle rejoint les offres de Stagavis avec l'avis des étudiants passés par la même entreprise.",
+      description: "Tu connais une offre de stage ? Indique-la en une minute : on la vérifie, puis elle rejoint les offres de Stagavis avec l'avis des étudiants de l'entreprise.",
       body,
       jsonld: [crumbsLd(cr)],
       scripts: ["/assets/js/propose.mjs"],
@@ -1141,6 +1158,7 @@ export function reviewPage(D, x) {
   const name = clean(x.author_display);
   const sch = schoolOf(x);
   const path = reviewPath(x);
+  const tn = typeNoun(x.type);
   const s = SITES[norm(x.company)] || {};
   const site = s.site || (clean(x.contact) ? (/^https?:\/\//.test(x.contact) ? x.contact : "https://" + x.contact) : null);
   const cs = cityScores(X, x);
@@ -1172,8 +1190,8 @@ export function reviewPage(D, x) {
   ${crumbs(cr)}
   <div class="rv-head">
     <div class="rv-id">${logo(x.company, "l")}
-      <div><p class="rv-kicker">${esc(x.type || "Stage")} chez <a href="/entreprises/${slug(x.company)}">${esc(x.company)}</a></p>
-      <h1 class="h1 rv-title">${esc(x.role || "Stage")}</h1>
+      <div><p class="rv-kicker">Avis ${deNoun(tn)}</p>
+      <h1 class="h1 rv-title">${esc(up1(clean(x.role) || tn))} chez <a href="/entreprises/${slug(x.company)}">${esc(x.company)}</a></h1>
       <p class="rv-meta">${ICON.pin}<span>${esc(clean(x.city) ? `${x.city}, ${meta.name}` : meta.name)}</span>${d.year ? `<span>· ${d.year}</span>` : ""}</p></div>
     </div>
     <div class="rv-score rv-score--${v.key}"><p class="rv-score__n"><b>${v.score}</b>/5</p><p class="rv-score__l">${v.label}</p>${meter(v.score)}</div>
@@ -1231,7 +1249,7 @@ export function reviewPage(D, x) {
 
   <div class="rv-author">
     ${d.avatar && /^avatars\//.test(d.avatar) && name ? `<img class="avatar avatar--img" src="${pub(d.avatar)}" alt="" width="48" height="48" loading="lazy">` : `<span class="avatar" aria-hidden="true">${esc((name || "?")[0].toUpperCase())}</span>`}
-    <div><p class="rv-author__n">${esc(name || "Avis anonyme")}</p><p class="rv-author__m">${[sch, d.level, x.created_at ? `publié en ${frDate(x.created_at, false)}` : null].filter(Boolean).map(esc).join(" · ")}</p></div>
+    <div><p class="rv-author__n">${esc(name || "Avis anonyme")}</p><p class="rv-author__m">${[sch ? (D.schools.some((k) => k.slug === slug(sch)) ? `<a href="/ecoles/${slug(sch)}">${esc(sch)}</a>` : esc(sch)) : null, d.level ? esc(d.level) : null, x.created_at ? `publié en ${frDate(x.created_at, false)}` : null].filter(Boolean).join(" · ")}</p></div>
     ${d.linkedin && d.linkedin_ok ? `<a class="btn btn--ghost btn--s" href="${esc(d.linkedin)}" target="_blank" rel="noopener nofollow ugc">Écrire sur LinkedIn ↗</a>` : ""}
     <button class="linkbtn" type="button" data-report="${esc(x.id)}">Signaler cet avis</button>
   </div>
@@ -1264,7 +1282,7 @@ ${others.length || near.length ? `<section class="section section--tight section
     path,
     html: page({
       path,
-      title: `Avis : ${(x.role || "stage").slice(0, 38)} chez ${x.company} | Stagavis`,
+      title: reviewTitle(x, tn),
       description: desc.length > 158 ? desc.slice(0, 155).replace(/\s+\S*$/, "") + "…" : desc,
       type: "article",
       body,

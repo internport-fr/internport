@@ -128,7 +128,13 @@ function footer({ close = true } = {}) {
  * Page complète.
  * o : { path, title, description, body, jsonld = [], scripts = [], og, ogImage, type, noindex, close, preload, main = true }
  */
+// Google coupe les titres vers 60 caractères et les descriptions vers 160 :
+// au-delà, on retire « | Stagavis » du titre et on coupe la description entre deux mots.
+export const fitTitle = (t) => (t.length > 60 && t.endsWith(" | Stagavis") ? t.slice(0, -11) : t);
+export const fitDesc = (d) => (d && d.length > 160 ? d.slice(0, 158).replace(/[\s,;:.(–-]+\S*$/, "").replace(/[\s,;:(–-]+$/, "") + "…" : d);
+
 export function page(o) {
+  o = { ...o, title: fitTitle(o.title), description: fitDesc(o.description) };
   const url = abs(o.path);
   const ogImage = abs(o.ogImage || "/assets/og/default.png");
   const ld = (o.jsonld || []).filter(Boolean).map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`).join("\n");

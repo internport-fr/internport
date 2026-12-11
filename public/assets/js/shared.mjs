@@ -282,7 +282,7 @@ export function ticket(x, opts = {}) {
 
   return `<article class="ticket${full ? " ticket--full" : ""}" id="${full ? "t-" + esc(x.id) : ""}" data-id="${esc(x.id)}">
   <div class="ticket__main">
-    <div class="ticket__head">${logo(x.company, "m", logos)}<div><h${h} class="ticket__co">${title}</h${h}><p class="ticket__role">${esc(x.role || "")}</p></div></div>
+    <div class="ticket__head">${logo(x.company, "m", logos)}<div><h${h} class="ticket__h"><span class="ticket__co">${title}</span>${clean(x.role) ? `<span class="sr"> : </span><span class="ticket__role">${esc(x.role)}</span>` : ""}</h${h}></div></div>
     ${keyFacts(x)}${body}${foot}
   </div>
   <div class="ticket__stub" aria-hidden="true"><span class="ticket__iso">${esc(meta.iso)}</span><span class="ticket__city">${esc(place(x))}</span><span class="ticket__type">${esc(x.type || "")}</span></div>
