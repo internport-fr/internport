@@ -74,6 +74,7 @@ async function main() {
     P.aboutPage(D),
     P.privacyPage(D),
     P.legalPage(D),
+    P.contactPage(D),
     P.notFound(D),
     P.adminPage(D),
   ];

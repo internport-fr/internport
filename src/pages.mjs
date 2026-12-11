@@ -1080,20 +1080,27 @@ ${F.length ? `<section class="section section--white" aria-labelledby="team-h"><
 export function privacyPage() {
   const cr = [["/", "Accueil"], ["/confidentialite", "Confidentialité"]];
   const contact = SITE.contactEmail ? `écris-nous à <a href="mailto:${esc(SITE.contactEmail)}">${esc(SITE.contactEmail)}</a>, ou ` : "";
+  const mail = SITE.contactEmail ? ` Pour toute question sur tes données : <a href="mailto:${esc(SITE.contactEmail)}">${esc(SITE.contactEmail)}</a>.` : "";
+  // Le texte suit la configuration : il ne parle de mesure d'audience que si elle est branchée.
+  const audience = SITE.umamiId
+    ? "Quand tu lis le site : aucun cookie. Pour savoir quelles pages sont lues et quelles recherches n'aboutissent pas, nous comptons les visites avec Umami, un outil de mesure d'audience sans cookie : il ne dépose rien sur ton appareil et ne conserve pas ton adresse IP ; les statistiques sont anonymes."
+    : "Quand tu lis le site : rien. Pas de cookie publicitaire, pas d'outil de mesure d'audience.";
   const body = `
 <section class="pagehead"><div class="wrap">${crumbs(cr)}<h1 class="h1">Confidentialité</h1><p class="lead">Ce que nous collectons, pourquoi, et comment tu gardes la main.</p></div></section>
 <section class="section section--tight"><div class="wrap"><div class="prose">
+<h2>Qui est responsable</h2>
+<p>Le responsable du traitement est l'équipe qui édite Stagavis${SITE.publisher ? ` (${esc(SITE.publisher)})` : ""}.${mail}</p>
 <h2>Ce que nous collectons</h2>
 <p>Quand tu partages un témoignage : les réponses du questionnaire (entreprise, ville, pays, poste, durée, note, gratification, récit, conseils, vie sur place) et, seulement si tu les ajoutes, ton prénom affiché, ta photo de profil, tes photos de stage, ton école, ton niveau d'études et ton profil LinkedIn. Nous ne demandons ni nom de famille, ni email, ni téléphone.</p>
 <p>Les photos sont réduites et débarrassées de leurs métadonnées (dont la localisation GPS) sur ton appareil avant l'envoi. Elles restent privées jusqu'à leur vérification par l'équipe ; seules celles que nous validons sont publiées, les autres sont supprimées.</p>
-<p>Quand tu lis le site : rien. Pas de cookie publicitaire, pas d'outil de mesure d'audience. Ton brouillon de questionnaire est enregistré uniquement dans ton navigateur, jusqu'à l'envoi.</p>
+<p>${audience} Ton brouillon de questionnaire est enregistré uniquement dans ton navigateur, jusqu'à l'envoi.</p>
 <h2 id="alertes">Si tu crées un compte alertes</h2>
 <p>Le compte alertes est facultatif. Nous enregistrons ton email, ton prénom si tu le donnes, les pays cochés, les types de mails choisis et la date de ton accord. Ils servent uniquement à t'envoyer les nouveaux témoignages publiés dans tes pays et les nouvelles offres de stage. Base légale : ton consentement, donné en cochant la case. Ton adresse n'est jamais publiée, vendue ni partagée.</p>
 <p>Chaque mail contient un lien pour modifier tes pays ou supprimer ton compte : la suppression efface immédiatement toutes ces données. Les mails sont envoyés par un service d'envoi spécialisé, qui ne reçoit que ton adresse et le contenu du mail.</p>
 <h2>Pourquoi</h2>
 <p>Pour publier ton témoignage après relecture, et l'agréger dans les fiches entreprise, destination et école. La base légale est ton consentement, donné en cochant la case au moment de l'envoi.</p>
 <h2>Qui y a accès</h2>
-<p>Les témoignages relus sont publics. Les données sont stockées chez Supabase (base de données) et le site est hébergé par Vercel. Nous ne vendons ni ne cédons aucune donnée.</p>
+<p>Les témoignages relus sont publics. Les données sont stockées chez Supabase (base de données) et le site est hébergé par Vercel. Ces deux sociétés sont américaines : certaines données peuvent donc être traitées hors de l'Union européenne, dans le cadre de leurs accords de traitement des données. Nous ne vendons ni ne cédons aucune donnée.</p>
 <h2>Combien de temps</h2>
 <p>Tant que le témoignage est en ligne. Tu peux en demander le retrait à tout moment.</p>
 <h2>Tes droits</h2>
@@ -1109,12 +1116,14 @@ export function legalPage() {
   const body = `
 <section class="pagehead"><div class="wrap">${crumbs(cr)}<h1 class="h1">Mentions légales</h1></div></section>
 <section class="section section--tight"><div class="wrap"><div class="prose">
-<h2>Éditeur</h2>
-<p>${SITE.publisher ? esc(SITE.publisher) : "Stagavis, projet étudiant indépendant."}${SITE.contactEmail ? ` Contact : <a href="mailto:${esc(SITE.contactEmail)}">${esc(SITE.contactEmail)}</a>.` : ""}</p>
+<h2>Éditeurs et directeurs de la publication</h2>
+<p>${SITE.publisher ? `${esc(SITE.publisher)}, cofondateurs de Stagavis, projet étudiant indépendant.` : "Stagavis, projet étudiant indépendant."}${SITE.contactEmail ? ` Contact : <a href="mailto:${esc(SITE.contactEmail)}">${esc(SITE.contactEmail)}</a>.` : ""}</p>
 <h2>Hébergement</h2>
 <p>Site : Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis. Base de données : Supabase Inc., San Francisco, États-Unis.</p>
 <h2>Contenus</h2>
 <p>Les témoignages sont rédigés par des étudiants et reflètent leur avis personnel. Ils sont relus avant publication. Stagavis est indépendant des écoles et des entreprises citées ; les logos restent la propriété de leurs entreprises et ne servent qu'à les identifier.</p>
+<h2>Signaler un contenu, droit de réponse</h2>
+<p>Chaque avis porte un bouton « Signaler ».${SITE.contactEmail ? ` Tu peux aussi écrire à <a href="mailto:${esc(SITE.contactEmail)}">${esc(SITE.contactEmail)}</a> pour signaler un contenu que tu estimes illicite ou, si ton entreprise ou toi êtes cités, pour exercer ton droit de réponse.` : ""} Voir aussi la page <a href="/contact">Contact</a>.</p>
 <h2>Photographies</h2>
 <ul>${Object.entries(PHOTOS).map(([k, p]) => `<li>${esc(p.alt)} : ${esc(p.by)}, Unsplash (licence Unsplash).</li>`).join("")}</ul>
 <p>Ces photos illustrent les destinations et la vie étudiante ; les personnes photographiées ne sont pas des contributeurs de Stagavis.</p>
@@ -1122,6 +1131,25 @@ export function legalPage() {
 <p>Schibsted Grotesk et IBM Plex Mono (SIL Open Font License), Yellowtail (licence Apache 2.0). Carte : Leaflet, © les contributeurs OpenStreetMap.</p>
 </div></div></section>`;
   return { path: "/mentions-legales", html: page({ path: "/mentions-legales", title: "Mentions légales | Stagavis", description: "Éditeur, hébergement, crédits photos et licences de Stagavis, la plateforme de témoignages de stage écrits par des étudiants.", body, jsonld: [crumbsLd(cr)], close: false }) };
+}
+
+// Contact : une adresse, et à qui elle sert (étudiant, entreprise citée, école).
+export function contactPage() {
+  const cr = [["/", "Accueil"], ["/contact", "Contact"]];
+  const mail = SITE.contactEmail ? `<a href="mailto:${esc(SITE.contactEmail)}">${esc(SITE.contactEmail)}</a>` : "";
+  const body = `
+<section class="pagehead"><div class="wrap">${crumbs(cr)}<h1 class="h1">Contact</h1><p class="lead">${mail ? `Une question, une correction, un partenariat : écris-nous à ${mail}.` : "Une question, une correction, un partenariat : utilise le bouton « Signaler » sous l'avis concerné."}</p></div></section>
+<section class="section section--tight"><div class="wrap"><div class="prose">
+<h2>Tu as écrit un avis</h2>
+<p>Pour le corriger ou le retirer, ${mail ? `écris-nous à ${mail} en donnant le nom de l'entreprise et la date de publication, ou ` : ""}utilise le bouton « Signaler » sous ton avis.</p>
+<h2>Ton entreprise est citée</h2>
+<p>Tu peux exercer ton droit de réponse${mail ? ` en envoyant ta réponse et le lien de l'avis à ${mail}` : ""}. Pour un contenu que tu estimes faux ou illicite, utilise le bouton « Signaler » sous l'avis${mail ? " ou écris-nous en expliquant pourquoi" : ""}.</p>
+<h2>Tu représentes une école ou une association</h2>
+<p>Stagavis est gratuit et indépendant des écoles.${mail ? ` Pour le faire connaître à tes étudiants ou organiser une collecte de témoignages, écris-nous à ${mail}.` : ""}</p>
+<h2>Tu connais une offre de stage</h2>
+<p>Passe par la page <a href="/partager-une-offre">Partager une offre</a> : l'équipe la vérifie puis la publie.</p>
+</div></div></section>`;
+  return { path: "/contact", html: page({ path: "/contact", title: "Contact | Stagavis", description: "Écrire à l'équipe Stagavis : corriger ou retirer un avis, droit de réponse d'une entreprise citée, partenariat avec une école.", body, jsonld: [crumbsLd(cr)], close: false }) };
 }
 
 export function notFound(D) {

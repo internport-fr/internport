@@ -94,7 +94,6 @@ function header(path) {
     </nav>
     <a class="top__acc top__cta" href="/alertes"${cur("/alertes")}>Mes alertes</a>
     <a class="btn btn--signal btn--s top__cta" href="/partager">Partager mon stage</a>
-    <a class="btn btn--signal btn--s top__cta" href="/partager-une-offre">Partager une offre</a>
     <a class="btn btn--signal btn--s top__share" href="/partager">Partager<span class="top__share-x"> mon stage</span></a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-menu><span class="sr">Menu</span><span class="menu-btn__bars" aria-hidden="true"></span></button>
   </div>
@@ -102,9 +101,8 @@ function header(path) {
 <div class="menu" id="menu" hidden>
     <div class="wrap">
       ${rubriques().map((r) => `<p class="menu__h">${r.label}</p><ul>${r.items.map(([u, l]) => `<li><a href="${u}"${cur(u)}>${esc(l)}</a></li>`).join("")}</ul>`).join("")}
-      <p class="menu__h">Stagavis</p><ul><li><a href="/alertes"${cur("/alertes")}>Mon compte alertes</a></li><li><a href="/a-propos"${cur("/a-propos")}>Notre histoire</a></li></ul>
+      <p class="menu__h">Stagavis</p><ul><li><a href="/alertes"${cur("/alertes")}>Mon compte alertes</a></li><li><a href="/a-propos"${cur("/a-propos")}>Notre histoire</a></li><li><a href="/contact"${cur("/contact")}>Contact</a></li></ul>
       <a class="btn btn--signal btn--block" href="/partager">Partager mon stage</a>
-      <a class="btn btn--signal btn--block menu__alt" href="/partager-une-offre">Partager une offre de stage</a>
     </div>
 </div>`;
 }
@@ -114,7 +112,7 @@ function footer({ close = true } = {}) {
   return `${close ? `<section class="close grain" aria-labelledby="close-h"><div class="wrap close__in">
   <h2 class="close__t" id="close-h">Ton stage peut éviter une galère à quelqu'un.</h2>
   <div class="close__side"><p>Trois minutes, ton prénom si tu veux, et ton récit aide la promo suivante à choisir. Chaque témoignage est relu avant d'être publié.</p>
-  <div class="close__btns"><a class="btn btn--signal" href="/partager">Partager mon stage</a><a class="btn btn--signal" href="/partager-une-offre">Partager une offre</a></div></div>
+  <div class="close__btns"><a class="btn btn--signal" href="/partager">Partager mon stage</a><a class="btn btn--ghost" href="/partager-une-offre">Partager une offre</a></div></div>
 </div></section>` : ""}
 <footer class="foot dust">
   <div class="wrap">
@@ -123,7 +121,7 @@ function footer({ close = true } = {}) {
         <p>Les stages racontés par ceux qui y sont passés, pour toutes les écoles.</p></div>
       ${rubriques().map((r) => `<nav aria-label="${r.label}"><p class="foot__h">${r.label}</p><ul>${r.items.map(([u, l]) => `<li><a href="${u}">${esc(l)}</a></li>`).join("")}</ul></nav>`).join("")}
       <nav aria-label="Stagavis"><p class="foot__h">Stagavis</p><ul>
-        <li><a href="/partager">Partager mon stage</a></li><li><a href="/partager-une-offre">Partager une offre</a></li><li><a href="/a-propos">Notre histoire</a></li><li><a href="/confidentialite">Confidentialité</a></li><li><a href="/mentions-legales">Mentions légales</a></li>${SITE.contactEmail ? `<li><a href="mailto:${esc(SITE.contactEmail)}">Nous écrire</a></li>` : ""}</ul></nav>
+        <li><a href="/partager">Partager mon stage</a></li><li><a href="/partager-une-offre">Partager une offre</a></li><li><a href="/a-propos">Notre histoire</a></li><li><a href="/confidentialite">Confidentialité</a></li><li><a href="/mentions-legales">Mentions légales</a></li><li><a href="/contact">Contact</a></li></ul></nav>
     </div>
     <p class="foot__fine">Stagavis est indépendant des écoles et des entreprises citées. Chaque témoignage est l'avis personnel de son auteur. Photos : ${credits.map(esc).join(", ")} sur <a href="https://unsplash.com" rel="noopener">Unsplash</a>. Logos : propriété de leurs entreprises.</p>
   </div>
@@ -175,6 +173,7 @@ export function page(o) {
 <link rel="preload" href="/assets/fonts/schibsted-wght.woff2" as="font" type="font/woff2" crossorigin>
 ${o.preload || ""}
 <link rel="stylesheet" href="/assets/css/site.css?v=${VERSION}">
+${SITE.umamiId ? `<script defer src="https://cloud.umami.is/script.js" data-website-id="${esc(SITE.umamiId)}" data-domains="${new URL(SITE.url).hostname}"></script>` : ""}
 ${ld}
 </head>
 <body${o.bodyClass ? ` class="${o.bodyClass}"` : ""}>

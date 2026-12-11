@@ -31,7 +31,7 @@ const db = async (path: string, init: RequestInit = {}) => {
 const norm = (s: string) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const slug = (s: string) => norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const SCORE: Record<string, [number, string]> = { top: [5, "Incroyable"], bien: [4, "Bien"], moyen: [2, "Moyen"], eviter: [1, "À éviter"] };
+const SCORE: Record<string, [number, string]> = { top: [5, "Incroyable"], bien: [4, "Bien"], moyen: [2, "Décevant"], eviter: [1, "À éviter"] };
 // Même règle que reviewPath() dans public/assets/js/shared.mjs.
 const reviewUrl = (x: any) => `${SITE}/avis/${slug(x.company)}-${slug(x.role || x.type || "stage").slice(0, 48).replace(/-$/, "")}-${String(x.id).toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 6)}`;
 const ALL = "*";
