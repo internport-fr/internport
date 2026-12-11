@@ -7,6 +7,7 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
+    { "source": "/:path*", "has": [{ "type": "host", "value": "www.stagavis.fr" }], "destination": "https://stagavis.fr/:path*", "permanent": true },
     { "source": "/index", "destination": "/", "permanent": true },
     { "source": "/temoignages", "destination": "/experiences", "permanent": true },
     { "source": "/partage", "destination": "/partager", "permanent": true }

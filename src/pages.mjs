@@ -1,7 +1,7 @@
 // Toutes les pages du site. Chaque fonction renvoie { path, html } ou une liste.
 import {
   esc, norm, slug, plural, clean, frDate, verdict, VERDICTS, PAY, DURATIONS, TYPES, CHANNELS, COUNTRY_NAMES, scoreOf, fmtScore, labelFor, meter, reviewPath, keyFacts, shortPay, shortDur, SCORE_LABELS, ICON, countryMeta, place, host as hostOf,
-  ticket, logo, stamp, offerRow, SITES, host, isPaid, abroad, schoolOf, author, ZONES, LOGOS, SUPA,
+  ticket, logo, stamp, offerRow, SITES, host, isPaid, abroad, schoolOf, author, ZONES, LOGOS, SUPA, webUrl, hash,
 } from "../public/assets/js/shared.mjs";
 import { page, photo, crumbs, crumbsLd, faq, faqLd, abs, GUIDE_CATS } from "./lib/html.mjs";
 import { SITE, PHOTOS, photoUrl, photoSrcset } from "./config.mjs";
@@ -57,6 +57,14 @@ function reviewTitle(x, tn) {
   const role = clean(x.role) ? cutWords(up1(clean(x.role)), 65 - head.length - 3) : "";
   return `${head}${role.length >= 6 ? ` : ${role}` : ""} | Stagavis`;
 }
+// Début du titre d'une fiche selon le contrat : « Stage », « Alternance », « Job étudiant », « Alternance et job
+// étudiant » ; « Expérience » si le seul type connu est « Autre ». Google suggère « avis alternance sncf ».
+const typeTitle = (types) => {
+  const t = types.filter((k) => k && k !== "Autre");
+  if (t.includes("Stage")) return "Stage";
+  return t.length ? t.map((k, i) => (i ? lower1(k) : k)).join(" et ") : types.length ? "Expérience" : "Stage";
+};
+const GRATIF = `<a href="/guides/gratification-de-stage">notre guide de la gratification</a>`;
 
 export function inCountry(name) {
   const n = norm(name);
@@ -353,7 +361,7 @@ export function experiences(D) {
       title: `Témoignages de stage : ${stats.n} retours d'étudiants | Stagavis`,
       description: `Lis ${stats.n} témoignages de stage, d'alternance et de job étudiant : missions, gratification, recrutement, conseils, sur une carte. ${stats.countries} pays, ${stats.companies} entreprises.`,
       body,
-      jsonld: [crumbsLd(cr), { "@context": "https://schema.org", "@type": "CollectionPage", name: "Témoignages de stage", url: abs("/experiences"), isPartOf: { "@id": abs("/") + "#site" }, mainEntity: { "@type": "ItemList", numberOfItems: stats.n, itemListElement: D.companies.map((c, i) => ({ "@type": "ListItem", position: i + 1, url: abs(`/entreprises/${c.slug}`), name: c.name })) } }],
+      jsonld: [crumbsLd(cr), { "@context": "https://schema.org", "@type": "CollectionPage", name: "Témoignages de stage", url: abs("/experiences"), isPartOf: { "@id": abs("/") + "#site" }, mainEntity: { "@type": "ItemList", numberOfItems: items.length, itemListElement: items.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: abs(reviewPath(x)), name: `${x.role || x.type || "Stage"} chez ${x.company}` })) } }],
       preload: PRECONNECT + `<link rel="stylesheet" href="/assets/vendor/leaflet.css" media="print" onload="this.media='all'">`,
       scripts: ["/assets/js/explorer.mjs"],
       close: false,
@@ -417,7 +425,7 @@ function companyFaq(c) {
   const noun = nounFor(c.types);
   const Q = [];
   const pays = [...countBy(c.items, (x) => x.pay)];
-  if (pays.length) Q.push([`${TheNoun(noun)} chez ${c.name} est-${fem(noun) ? "elle" : "il"} payé${fem(noun) ? "e" : ""} ?`, `D'après ${plural(c.items.length, "témoignage", "témoignages")} : ${esc(list(pays.map(([k, v]) => (c.items.length > 1 ? `${lower1(k)} par mois (${v})` : `${lower1(k)}${k === "Non rémunéré" ? "" : " par mois"}`))))}.`]);
+  if (pays.length) Q.push([`${TheNoun(noun)} chez ${c.name} est-${fem(noun) ? "elle" : "il"} payé${fem(noun) ? "e" : ""} ?`, `D'après ${plural(c.items.length, "témoignage", "témoignages")} : ${esc(list(pays.map(([k, v]) => (c.items.length > 1 ? `${lower1(k)} par mois (${v})` : `${lower1(k)}${k === "Non rémunéré" ? "" : " par mois"}`))))}.${noun === "stage" && c.countries.includes("France") ? ` Le minimum légal en France est détaillé dans ${GRATIF}.` : ""}`]);
   const rec = c.items.filter((x) => clean(x.recruitment));
   const ch = [...new Set(c.items.map((x) => x.channel).filter(Boolean))];
   const adv = c.items.filter((x) => clean(x.advice));
@@ -433,8 +441,7 @@ export function companyPage(D, c) {
   const n = c.items.length;
   const noun = nounFor(c.types);
   const s = SITES[norm(c.name)] || {};
-  const shared = c.items.map((x) => clean(x.contact)).find(Boolean);
-  const sharedUrl = shared ? (/^https?:\/\//.test(shared) ? shared : "https://" + shared) : null;
+  const sharedUrl = c.items.map((x) => webUrl(x.contact)).find(Boolean) || null;
   const links = [];
   if (s.site) links.push([s.site, /linkedin\.com/.test(s.site) ? "Page LinkedIn de l'entreprise" : "Site de l'entreprise"]);
   if (s.careers) links.push([s.careers, "Offres et candidatures"]);
@@ -444,7 +451,21 @@ export function companyPage(D, c) {
     ? "Les étudiants y sont entrés par candidature spontanée : écris directement à l'entreprise, puis relance quelques jours après."
     : ch.length ? `Les étudiants ont trouvé leur place via : ${esc(list(ch.map(lower1)))}.` : "Les étudiants conseillent souvent la candidature spontanée, avec une relance quelques jours après.";
   const best = c.items.slice().sort((a, b) => verdict(b).score - verdict(a).score);
-  const related = companies.filter((o) => o.slug !== c.slug && (o.countries.some((k) => c.countries.includes(k)) || o.domains.some((d) => c.domains.includes(d)))).slice(0, 6);
+  // Entreprises proches : même ville d'abord, puis même pays, même domaine, même type de contrat.
+  // À score égal, un ordre propre à chaque fiche (et stable d'un build à l'autre) remplace l'ordre
+  // alphabétique, qui renvoyait toujours vers les mêmes entreprises en A.
+  const cities = new Set(c.items.map((x) => norm(x.city)).filter(Boolean));
+  const near = (o) =>
+    (o.items.some((x) => cities.has(norm(x.city))) ? 4 : 0) +
+    (o.countries.some((k) => c.countries.includes(k)) ? 2 : 0) +
+    (o.domains.some((d) => c.domains.includes(d)) ? 1 : 0) +
+    (o.types.some((t) => c.types.includes(t)) ? 0.5 : 0);
+  const related = companies
+    .filter((o) => o.slug !== c.slug && near(o) >= 1)
+    .map((o) => ({ o, s: near(o), r: hash(c.slug + "|" + o.slug) }))
+    .sort((a, b) => b.s - a.s || a.r - b.r)
+    .slice(0, 6)
+    .map((e) => e.o);
   const FAQ = companyFaq(c);
   const cr = [["/", "Accueil"], ["/entreprises", "Entreprises"], [`/entreprises/${c.slug}`, c.name]];
   const facts = [
@@ -459,7 +480,7 @@ export function companyPage(D, c) {
   <div class="cohead__grid">
     <div class="cohead__id">${logo(c.name, "l")}
       <div><h1 class="h1"><span class="h1__pre">${noun === "expérience" ? "Avis d'étudiants sur" : `Avis ${deNoun(noun)} chez`}</span> ${esc(c.name)}</h1>
-      <p class="cohead__sub">${plural(n, "témoignage", "témoignages")} d'étudiants · ${esc(c.places.join(" ; "))}</p></div></div>
+      <p class="cohead__sub">${n > 1 ? `${n} témoignages d'étudiants` : "1 témoignage d'étudiant"} · ${esc(c.places.join(" ; "))}</p></div></div>
     <div class="cohead__stamp">${stamp(c.score, c.slug, "l", `${fmtScore(c.score)} / 5`)}</div>
   </div>
   <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
@@ -518,8 +539,8 @@ ${related.length ? `<section class="section section--white" aria-labelledby="rel
     path: `/entreprises/${c.slug}`,
     html: page({
       path: `/entreprises/${c.slug}`,
-      title: `Stage chez ${c.name} : avis d'étudiants | Stagavis`,
-      description: `Avis ${deNoun(noun)} chez ${c.name} : ${plural(n, "témoignage", "témoignages")} d'étudiants (${c.places.map((p) => p.split(",")[0]).join(", ")}). Verdict, gratification, missions, recrutement et conseils pour postuler.`,
+      title: `${typeTitle(c.types)} chez ${c.name} : avis d'étudiants | Stagavis`,
+      description: `Avis ${deNoun(noun)} chez ${c.name} : ${n > 1 ? `${n} témoignages d'étudiants` : "1 témoignage d'étudiant"} (${c.places.map((p) => p.split(",")[0]).join(", ")}). Verdict, gratification, missions, recrutement et conseils pour postuler.`,
       body,
       jsonld: [crumbsLd(cr), rating, faqLd(FAQ)],
       ogImage: `/assets/og/entreprise-${c.slug}.png`,
@@ -729,19 +750,27 @@ export function schoolPage(D, s) {
   const cr = [["/", "Accueil"], ["/ecoles", "Écoles"], [`/ecoles/${s.slug}`, s.name]];
   const ab = s.items.filter(abroad).length;
   const cos = companies.filter((c) => s.companies.includes(c.slug));
-  const summary = `${plural(n, "étudiant", "étudiants")} de ${esc(s.name)} ${n > 1 ? "ont" : "a"} raconté ${n > 1 ? "leur" : "son"} stage sur Stagavis, dans ${plural(cos.length, "entreprise", "entreprises")} et ${plural(s.countries.length, "pays", "pays")} (${esc(list(s.countries))}). ${ab} ${ab > 1 ? "se sont passés" : "s'est passé"} à l'étranger.`;
+  // « étudiant KEDGE Bayonne », sans article : évite « de ISA BTP » ou « de IUT ».
+  const summary = `${plural(n, "étudiant", "étudiants")} ${esc(s.name)} ${n > 1 ? "ont" : "a"} raconté ${n > 1 ? "leur" : "son"} stage sur Stagavis, dans ${plural(cos.length, "entreprise", "entreprises")} et ${plural(s.countries.length, "pays", "pays")} (${esc(list(s.countries))}). ${ab} ${ab > 1 ? "se sont passés" : "s'est passé"} à l'étranger.`;
+  // Moins de 3 témoignages : page trop mince pour Google (noindex, hors sitemap), mais toujours visible et liée.
+  const thin = n < 3;
+  const t = `Stages des étudiants ${s.name}`;
   const body = `
 <section class="pagehead"><div class="wrap">
   ${crumbs(cr)}
-  <h1 class="h1">Les stages des étudiants de ${esc(s.name)}</h1>
+  <h1 class="h1">Les stages des étudiants ${esc(s.name)}</h1>
   <div class="brief"><p class="lbl">En bref</p><p>${summary}</p></div>
 </div></section>
 <section class="section section--tight"><div class="wrap">
   <h2 class="h2 h2--s">Leurs témoignages</h2>
   ${tickets(s.items)}
-  <p class="disclaimer">Stagavis est indépendant de ${esc(s.name)}. Les témoignages sont les avis personnels de leurs auteurs.</p>
+  <p class="disclaimer">Stagavis est indépendant de l'établissement ${esc(s.name)}. Les témoignages sont les avis personnels de leurs auteurs.</p>
 </div></section>`;
-  return { path: `/ecoles/${s.slug}`, html: page({ path: `/ecoles/${s.slug}`, title: `Stages des étudiants de ${s.name} | Stagavis`, description: summary.replace(/&#39;/g, "'").slice(0, 155), body, jsonld: [crumbsLd(cr)] }) };
+  return {
+    path: `/ecoles/${s.slug}`,
+    noindex: thin,
+    html: page({ path: `/ecoles/${s.slug}`, title: `${t.length <= 34 ? `${t} : entreprises et avis` : t} | Stagavis`, description: summary.replace(/&#39;/g, "'"), body, jsonld: [crumbsLd(cr)], noindex: thin }),
+  };
 }
 
 /* ============================================================
@@ -944,6 +973,9 @@ const catOf = (g) => GUIDE_CATS.find((c) => c.id === g.cat) || { id: "", label: 
 function guideCard(g) {
   return `<a class="guidecard" href="/guides/${g.slug}"><span class="guidecard__img">${photo(g.photo, { sizes: "(min-width: 900px) 30vw, 100vw", alt: "" })}</span><span class="guidecard__cat mono">${esc(catOf(g).label)}</span><span class="guidecard__t">${esc(g.h1)}</span><span class="guidecard__p">${esc(g.description)}</span></a>`;
 }
+// Liste courte des guides ({ slug, cat }) pour le menu, calculée avant la génération des pages.
+export const guideIndex = (D) => guides(D, { tickets, bars, photo, inCountry }).map((g) => ({ slug: g.slug, cat: g.cat }));
+
 export function guidesPages(D) {
   const G = guides(D, { tickets, bars, photo, inCountry });
   const cr0 = [["/", "Accueil"], ["/guides", "Guides"]];
@@ -1143,7 +1175,9 @@ function summaryOf(x) {
     ? `${esc(name)} a fait ${what} ${as} ${esc(roleText(x.role || "stagiaire"))} chez ${esc(x.company)}, à ${esc(where)}.`
     : `${esc(what[0].toUpperCase() + what.slice(1))} ${as} ${esc(roleText(x.role || "stagiaire"))} chez ${esc(x.company)}, à ${esc(where)}.`;
   const v = verdict(x);
-  return `${first}${x.pay ? ` Gratification : ${esc(lower1(x.pay))}${x.pay !== "Non rémunéré" ? " par mois" : ""}.` : ""}${x.channel ? ` Place trouvée via ${esc(lower1(x.channel))}.` : ""} Note : ${v.score}/5, « ${v.label} ».`;
+  // Stage en France : « Gratification » mène au guide (minimum légal). Les balises sont retirées pour la description.
+  const gratif = x.type === "Stage" && norm(meta.name) === "france" ? `<a href="/guides/gratification-de-stage">Gratification</a>` : "Gratification";
+  return `${first}${x.pay ? ` ${gratif} : ${esc(lower1(x.pay))}${x.pay !== "Non rémunéré" ? " par mois" : ""}.` : ""}${x.channel ? ` Place trouvée via ${esc(lower1(x.channel))}.` : ""} Note : ${v.score}/5, « ${v.label} ».`;
 }
 
 export function reviewPage(D, x) {
@@ -1160,7 +1194,7 @@ export function reviewPage(D, x) {
   const path = reviewPath(x);
   const tn = typeNoun(x.type);
   const s = SITES[norm(x.company)] || {};
-  const site = s.site || (clean(x.contact) ? (/^https?:\/\//.test(x.contact) ? x.contact : "https://" + x.contact) : null);
+  const site = s.site || webUrl(x.contact);
   const cs = cityScores(X, x);
   const hasCityScores = cs.some((e) => e[1] != null);
   const others = X.filter((y) => y.id !== x.id && slug(y.company) === slug(x.company));
@@ -1294,7 +1328,7 @@ ${others.length || near.length ? `<section class="section section--tight section
         reviewRating: { "@type": "Rating", ratingValue: v.score, bestRating: 5, worstRating: 1 },
         author: { "@type": "Person", name: name || "Anonyme" },
         ...(x.created_at ? { datePublished: x.created_at.slice(0, 10) } : {}),
-        reviewBody: [x.missions, x.recruitment, x.advice].filter(clean).join(" ") || desc,
+        reviewBody: [x.missions, d.typical_day, x.recruitment, d.pros, d.cons, x.advice].filter(clean).join(" ") || desc,
         publisher: { "@id": abs("/") + "#org" },
       }],
     }),

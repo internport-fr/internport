@@ -16,6 +16,18 @@ export const hash = (s) => [...String(s ?? "")].reduce((a, c) => (a * 31 + c.cha
 export const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
 export const host = (u) => String(u || "").replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
 export const clean = (s) => { const t = String(s ?? "").trim(); return t || null; };
+// Adresse de site saisie par un étudiant : gardée seulement si c'est vraiment une adresse web
+// (« Aviron Bayonnais » ou un email ne donnent pas de lien cassé).
+export const webUrl = (s) => {
+  const t = clean(s);
+  if (!t || /[\s@]/.test(t)) return null;
+  const u = /^https?:\/\//i.test(t) ? t : "https://" + t;
+  try {
+    return /^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/i.test(new URL(u).hostname) ? u : null;
+  } catch {
+    return null;
+  }
+};
 
 const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 export const frDate = (iso, withDay = true) => {
@@ -196,7 +208,11 @@ export function stamp(score, seed = "", size = "", text = null) {
 const field = (label, value) => (value ? `<div class="tf"><dt>${label}</dt><dd>${esc(value)}</dd></div>` : "");
 const place = (x) => clean(x.city) || clean(x.country) || "";
 const author = (x) => clean(x.author_display) || "Anonyme";
-const schoolOf = (x) => (clean(x.school) && norm(x.school) !== "autre ecole" ? x.school : null);
+// Nom d'école avec une majuscule initiale (« vatel Bordeaux » → « Vatel Bordeaux »).
+const schoolOf = (x) => {
+  const s = clean(x.school);
+  return s && norm(s) !== "autre ecole" ? s[0].toUpperCase() + s.slice(1) : null;
+};
 export { schoolOf, author, place };
 
 function dots(n) {

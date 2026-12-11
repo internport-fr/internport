@@ -12,9 +12,15 @@ export const GUIDE_CATS = [
   { id: "gratification-et-budget", label: "Gratification et budget", desc: "Ce que la loi prévoit, ce que touchent les étudiants" },
 ];
 let RUB = null;
-export function setNavData(D) {
+// guideList : [{ slug, cat }]. Une rubrique qui ne compte qu'un guide renvoie directement vers lui
+// (lien utile pour Google), sinon vers sa section de /guides.
+export function setNavData(D, guideList = []) {
   const { stats, offers } = D;
   const zone = (z) => offers.filter((o) => o.zone === z).length;
+  const catHref = (c) => {
+    const gs = guideList.filter((g) => g.cat === c.id);
+    return gs.length === 1 ? `/guides/${gs[0].slug}` : `/guides#${c.id}`;
+  };
   RUB = [
     { id: "avis", label: "Avis de stage", href: "/experiences", match: ["/experiences", "/entreprises", "/destinations", "/ecoles"], items: [
       ["/experiences", "Tous les témoignages", `${stats.n} récits, avec filtres et carte`],
@@ -30,7 +36,7 @@ export function setNavData(D) {
     ] },
     { id: "guides", label: "Guides", href: "/guides", match: ["/guides"], items: [
       ["/guides", "Tous les guides", "Des méthodes tirées des témoignages"],
-      ...GUIDE_CATS.map((c) => [`/guides#${c.id}`, c.label, c.desc]),
+      ...GUIDE_CATS.map((c) => [catHref(c), c.label, c.desc]),
       ["/destinations", "Guides par pays", "Visa, convention, logement"],
     ] },
   ];
@@ -137,7 +143,7 @@ export function page(o) {
   o = { ...o, title: fitTitle(o.title), description: fitDesc(o.description) };
   const url = abs(o.path);
   const ogImage = abs(o.ogImage || "/assets/og/default.png");
-  const ld = (o.jsonld || []).filter(Boolean).map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`).join("\n");
+  const ld =(o.jsonld || []).filter(Boolean).map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`).join("\n");
   return `<!doctype html>
 <html lang="fr">
 <head>

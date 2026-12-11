@@ -7,7 +7,7 @@ import { loadData, shape } from "../src/lib/data.mjs";
 import * as P from "../src/pages.mjs";
 import { SITE } from "../src/config.mjs";
 import { setNavData, VERSION } from "../src/lib/html.mjs";
-import { LOGOS, SITES, slug, norm, host, clean, verdict, frDate, author, schoolOf } from "../public/assets/js/shared.mjs";
+import { LOGOS, SITES, slug, norm, host, clean, verdict, frDate, author, schoolOf, webUrl } from "../public/assets/js/shared.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PUB = path.join(ROOT, "public");
@@ -26,7 +26,7 @@ async function fetchMissingLogos(companies, X) {
   const found = [];
   for (const c of companies) {
     if (LOGOS.has(c.slug)) continue;
-    const site = (SITES[norm(c.name)] || {}).site || c.items.map((x) => clean(x.contact)).find(Boolean);
+    const site = (SITES[norm(c.name)] || {}).site || c.items.map((x) => webUrl(x.contact)).find(Boolean);
     if (!site || /linkedin\.com/.test(site)) continue;
     try {
       const r = await fetch(`https://www.google.com/s2/favicons?domain=${encodeURIComponent(host(site))}&sz=128`, { redirect: "follow", signal: AbortSignal.timeout(6000) });
@@ -54,7 +54,7 @@ async function main() {
   const raw = await loadData(ROOT);
   const D = shape(raw);
   const newLogos = await fetchMissingLogos(D.companies, D.X);
-  setNavData(D);
+  setNavData(D, P.guideIndex(D));
 
   const pages = [
     P.home(D),
@@ -98,7 +98,8 @@ async function main() {
 
   // sitemap.xml
   const lastmod = (D.stats.lastUpdate || new Date().toISOString()).slice(0, 10);
-  const urls = pages.filter((p) => p.path !== "/404" && p.path !== "/admin").map((p) => {
+  // Hors sitemap : 404, espace de validation et pages en noindex (écoles de moins de 3 témoignages).
+  const urls = pages.filter((p) => p.path !== "/404" && p.path !== "/admin" && !p.noindex).map((p) => {
     const c = D.companies.find((c) => p.path === `/entreprises/${c.slug}`);
     const lm = c && c.updated ? c.updated.slice(0, 10) : lastmod;
     const pr = p.path === "/" ? "1.0" : /^\/(experiences|entreprises|destinations|offres|partager|partager-une-offre)$/.test(p.path) ? "0.9" : /^\/(entreprises|destinations)\//.test(p.path) ? "0.8" : "0.6";

@@ -374,7 +374,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .sortsel { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 6px 14px; background: var(--card); border: 1.5px solid var(--line-2); border-radius: 12px; min-height: 56px; }
 .sortsel select { border: 0; background: transparent; padding: 0 22px 0 0; font-weight: 600; cursor: pointer; outline: 0; min-height: 24px; }
 .oside { display: grid; gap: 14px; position: sticky; top: calc(var(--header) + 20px); }
-.count { margin: var(--s-4) 0; font-family: var(--f-mono); font-size: .82rem; color: var(--ink-2); }
+.count { margin: var(--s-4) 0; font-family: var(--f-mono); font-size: .82rem; font-weight: 400; color: var(--ink-2); }
 
 /* ---------- cartes génériques ---------- */
 .card { background: var(--card); border-radius: var(--r-m); padding: 22px; box-shadow: 0 0 0 1px var(--line), var(--shadow); }
