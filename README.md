@@ -1,4 +1,4 @@
-<p align="center"><img src="public/icon-192.png" width="96" height="96" alt="Logo Stagavis"></p>
+<p align="center"><img src="public/icon-192.png" width="96" height="96" alt="Logo Stagavis"></p> 
 
 <h1 align="center">Stagavis</h1>
 
