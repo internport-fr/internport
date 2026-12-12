@@ -38,6 +38,8 @@ const TheNoun = (n) => (vowel(n) ? `L'${n}` : `Le ${n}`);
 const nounFor = (types) => (types.includes("Stage") ? "stage" : types.length === 1 && types[0] !== "Autre" ? lower1(types[0]) : "expérience");
 const storyNoun = (types) => (types.length === 1 && types[0] !== "Autre" ? lower1(types[0]) : "expérience");
 const aNoun = (n) => (fem(n) ? `une ${n}` : `un ${n}`);
+// « Conseil d'Idoia », « Conseil d'un étudiant » (anonyme).
+const adviceBy = (x) => { const a = author(x); return a === "Anonyme" ? "Conseil d'un étudiant" : `Conseil ${vowel(a) ? "d'" : "de "}${esc(a)}`; };
 const deNoun = (n) => (vowel(n) ? `d'${n}` : `de ${n}`);
 const fem = (n) => /alternance|expérience/.test(n);
 const up1 = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
@@ -634,7 +636,7 @@ export function destinationPage(D, ct) {
   const payList = [...countBy(ct.items, (x) => x.pay)].sort((a, b) => b[1] - a[1]).map(([k, v]) => (n > 1 ? `${lower1(k)} (${v})` : lower1(k)));
   const summary = `${plural(n, "étudiant raconte", "étudiants racontent")} ${n > 1 ? "leur" : "son"} expérience ${inC} sur Stagavis, chez ${plural(cos.length, "entreprise", "entreprises")}${ct.cities.length ? ` (${esc(list(ct.cities))})` : ""}.${payList.length ? ` Gratification déclarée : ${esc(list(payList))}.` : ""}${chans.length ? ` Canal le plus cité pour trouver sa place : ${esc(lower1(chans[0][0]))}.` : ""}`;
   const FAQ = [
-    [`Comment trouver un stage ${inC} ?`, `${chans.length ? `D'après ${plural(n, "témoignage", "témoignages")} : ${esc(list(chans.map(([k, v]) => `${lower1(k)} (${v})`)))}.` : ""} ${ct.items.filter((x) => clean(x.advice)).slice(0, 2).map((x) => `Conseil de ${esc(author(x))} : « ${esc(x.advice)} »`).join(" ")}`.trim()],
+    [`Comment trouver un stage ${inC} ?`, `${chans.length ? `D'après ${plural(n, "témoignage", "témoignages")} : ${esc(list(chans.map(([k, v]) => `${lower1(k)} (${v})`)))}.` : ""} ${ct.items.filter((x) => clean(x.advice)).slice(0, 2).map((x) => `${adviceBy(x)} : « ${esc(x.advice)} »`).join(" ")}`.trim()],
     [`Un stage ${inC} est-il payé ?`, `Sur ${plural(n, "témoignage", "témoignages")}, ${paid} ${paid > 1 ? "déclarent" : "déclare"} une gratification. Détail : ${esc(list([...countBy(ct.items, (x) => x.pay)].map(([k, v]) => `${lower1(k)} (${v})`)))}.`],
     [`Dans quelles entreprises faire un stage ${inC} ?`, `Les étudiants de Stagavis ont fait leur stage ${inC} chez ${esc(list(cos.map((c) => `${c.name}${c.places.length ? ` (${c.places.slice(0, 2).join(", ")})` : ""}`)))}. Chaque fiche entreprise détaille leur note, la gratification et la façon dont ils ont été recrutés.`],
     ...(ct.slug !== "france" ? [[`Faut-il un visa pour un stage ${inC} ?`, (ZONE_NOTES[ct.meta.zone] || ZONE_NOTES.monde).find((z) => z[0] === "Visa")?.[1] || ""]] : []),
@@ -785,7 +787,7 @@ export function franceAreaPage(D, a, kind) {
   const subCities = isCity ? [] : a.cities.filter((c) => c.items.length || c.offers.length);
   const siblings = isCity && region ? region.cities.filter((c) => c.path && c.slug !== a.slug) : france.regions.filter((r) => r.slug !== a.slug);
   const FAQ = n ? [
-    [`Comment trouver un stage ${inA} ?`, `${chans.length ? `D'après ${plural(n, "témoignage", "témoignages")} : ${esc(list(chans.map(([k, v]) => `${lower1(k)} (${v})`)))}.` : ""} ${items.filter((x) => clean(x.advice)).slice(0, 2).map((x) => `Conseil de ${esc(author(x))} : « ${esc(x.advice)} »`).join(" ")}`.trim()],
+    [`Comment trouver un stage ${inA} ?`, `${chans.length ? `D'après ${plural(n, "témoignage", "témoignages")} : ${esc(list(chans.map(([k, v]) => `${lower1(k)} (${v})`)))}.` : ""} ${items.filter((x) => clean(x.advice)).slice(0, 2).map((x) => `${adviceBy(x)} : « ${esc(x.advice)} »`).join(" ")}`.trim()],
     [`Un stage ${inA} est-il payé ?`, `Sur ${plural(n, "témoignage", "témoignages")}, ${paid} ${paid > 1 ? "déclarent" : "déclare"} une gratification. Détail : ${esc(list([...countBy(items, (x) => x.pay)].map(([k, v]) => `${lower1(k)} (${v})`)))}. En France, la gratification est obligatoire au-delà de deux mois de stage.`],
     [`Dans quelles entreprises faire un stage ${inA} ?`, `Les étudiants de Stagavis ont fait leur stage ${inA} chez ${esc(list(cos.map((c) => c.name)))}. Chaque fiche entreprise détaille leur note, la gratification et la façon dont ils ont été recrutés.`],
   ].filter((q) => q[1]) : [];
