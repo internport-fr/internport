@@ -150,9 +150,15 @@ export const SITES = {
   "sport 2000": { site: "https://www.sport2000.fr" },
   "stream defence": { site: "https://streamdefence.co.uk" },
   "wavebreak media": { site: "https://wavebreakmedia.com" },
+  "aviron bayonnais": { site: "https://www.abrugby.fr" },
+  "nhow amsterdam rai": { site: "https://www.nh-hotels.com/hotel/nhow-amsterdam-rai" },
+  "exco": { site: "https://exco.fr/cabinets/exco-bayonne/" },
+  "olano": { site: "https://www.groupe-olano.com" },
+  "elementum": { site: "https://elementum.store" },
 };
 // Rempli par le générateur (logos trouvés) ; côté navigateur, lu depuis la page.
-export const LOGOS = new Set(["alliance-real-estate", "buildyoursales", "carrefour", "cool-classic-club", "credit-agricole", "egarri-trade", "inrae", "la-canopee", "la-fromagerie", "latitude-blanche", "mie-caline", "posa-sdm", "renault-trucks", "voltaire-group"]);
+// Logos ajoutés en décembre 2026 : icône ou logo publié sur le site officiel de chaque entreprise.
+export const LOGOS = new Set(["alliance-real-estate", "buildyoursales", "carrefour", "cool-classic-club", "credit-agricole", "egarri-trade", "inrae", "la-canopee", "la-fromagerie", "latitude-blanche", "mie-caline", "posa-sdm", "renault-trucks", "voltaire-group", "annie-famose", "aviron-bayonnais", "bingin-diaries", "c-carre-expertise-comptable", "cfl-multimodal", "contomed", "cultural-infusion", "exco", "irenava", "laiterie-bastidarra", "nhow-amsterdam-rai", "olano", "sncf", "sport-2000", "wavebreak-media"]);
 
 /* ---------- domaines (même nomenclature que les offres) ---------- */
 export const DOMAINS = [

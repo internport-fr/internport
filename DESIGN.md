@@ -6,7 +6,8 @@ Une affiche de voyage au grain de pellicule pour donner envie de partir, et une 
 Inspiration : la collection Envato « Authentic Dusty Textures » (photo d'aventurier plein cadre, grain et poussière, accent manuscrit, petites étiquettes en capitales aux coins). Adaptée aux couleurs du site : l'orange remplace le jaune, et les textures sont recréées en SVG (aucune ressource Envato n'est utilisée dans le site).
 
 ## Règles d'expérience (l'essentiel d'abord)
-1. **Comprendre en 5 secondes** : en haut de l'accueil, ce qu'est Stagavis, la preuve (chiffres réels) et une seule action, la recherche.
+1. **Comprendre en 5 secondes** : en haut de l'accueil, ce qu'est Stagavis, la preuve (chiffres réels, dans la phrase d'accroche) et une seule action, la recherche.
+7. **Téléphone d'abord** : moins d'informations sur petit écran (3 derniers avis, 2 offres, pas de photo décorative), et les rangées de cartes (destinations, guides) se font glisser.
 2. **Les infos clés toujours au même endroit**, comme le temps de livraison sur Uber Eats : sur chaque carte de témoignage, une ligne fixe « verdict · gratification/mois · durée », en format court (« 600–1 000 € », « 5–6 mois »), avec icônes.
 3. **Chiffres avant le texte** : sur une fiche entreprise, la ligne de chiffres clés passe avant le résumé.
 4. **Un seul orange** pour l'action et les repères ; le reste en noir, blanc cassé et gris.
@@ -19,10 +20,12 @@ Note sur 5 avec une mention, comme « 8,7 Superbe » sur Booking : le chiffre se
 Fiches entreprise : moyenne à une décimale (« 3,5/5 ») et nombre d'avis.
 
 ## Page d'un avis (/avis/…)
-1. En haut, en un coup d'œil : poste, entreprise, lieu, la note en grand, puis des tuiles (durée, gratification, type, lieu, canal, année, embauche).
-2. « En bref » : une phrase générée à partir des réponses.
-3. Sections ancrées : le stage (missions, répartition de la journée, journée type, notes détaillées, recrutement), l'entreprise (ce qu'elle fait, d'après son site), la ville (repères et notes des étudiants), la vie sur place, le conseil.
-4. Les autres avis sur l'entreprise et dans le même pays.
+Une seule fiche, sans cartes ni colonne latérale : l'étudiant doit avoir la note, le contact et l'essentiel en quelques secondes.
+1. En haut : logo, poste et entreprise, lieu et date, la note en grand (chiffre + mention + jauge).
+2. Juste dessous, les actions : « Contacter via {site} » (ou « Postuler sur {page carrières} ») et la fiche entreprise avec sa moyenne.
+3. Une bande de faits séparés par des filets (durée, gratification, type, trouvé via, année, après le stage).
+4. Le conseil de l'étudiant en citation, puis des rangées titre à gauche / texte à droite : missions (une ligne saisie = une puce), journée type, recrutement, bilan (+ / –), notes détaillées, photos, vie sur place, l'entreprise (seulement si sa présentation vient de son site), la ville ou le pays.
+5. Pied de fiche : auteur, copier le lien, WhatsApp, signaler. Puis les autres avis sur l'entreprise et dans le même pays.
 
 ## Questionnaire (/partager)
 Une question par écran. Un clic sur une réponse passe à la suivante ; les champs texte se valident avec Entrée. Recherche d'entreprise avec logos. Récapitulatif modifiable avant l'envoi. Brouillon gardé sur l'appareil.
@@ -59,11 +62,17 @@ Jamais de texte blanc sur l'orange (3,1:1) : le bouton principal est orange avec
 - Conteneur : 1240 px, marges `clamp(20px, 4vw, 48px)`.
 
 ## Composants
+- **Billet du dernier avis** (`.hticket`, accueil) : billet de train en papier crème, encoches en V aux bords, perforation pointillée, talon orange « Avis relu » écrit à la verticale et numéro tiré de l'adresse de l'avis. Champs encadrés (note, durée, gratification, destination, date), conseil sur deux lignes. Légère inclinaison qui se redresse au survol.
+- **Tableau des départs** (`.board`, accueil) : remplace les trois rubriques. Lignes « Je veux… / Tu y trouves » avec une icône au trait, le chiffre réel en orange (qui bascule au survol) et une flèche. Sur téléphone : l'intitulé et le chiffre seulement.
+- **Guides par pays** (`.dminis`) : petites photos carrées au grain léger (code pays, nom, nombre de témoignages), 3 par ligne sur téléphone.
+- **Icônes au trait** (`IC` dans `src/lib/html.mjs`) : 24 × 24, trait 1,7, couleur du texte. Une par thème de guide (`GUIDE_CATS.icon`), reprises dans le menu Guides, les filtres et les cartes.
+- **Carte de guide** (`.gcard`) : photo 16:10 au grain, thème avec son icône et temps de lecture, titre, deux lignes de résumé. La page /guides se filtre par thème et par mot, sans rechargement.
 - **Carte témoignage** (`.ticket`) : en-tête (logo, entreprise, poste), puis la ligne d'essentiel `.kf` (pastille de verdict colorée, gratification, durée), le conseil en deux lignes, l'auteur. Souche de 96 px (code pays, ville, type) séparée par une perforation. Variante `--full` sur les fiches entreprise.
 - **Tampon** (`.stamp`) : réservé au verdict d'ensemble en tête de fiche entreprise et aux écrans de confirmation.
 - **Logo entreprise** : favicon haute résolution dans un carré blanc filé ; sinon monogramme.
 - **Carte destination** : photo 4:5 avec grain, dégradé bas, code pays orange, nom en Schibsted 750.
 - **Boutons** : principal orange/encre, secondaire filet encre, tertiaire lien souligné qui se dessine.
+- **« Mes alertes »** (en-tête) : texte orange avec une cloche ; au survol la cloche sonne et le souligné se dessine.
 
 ## Mouvement
 - Entrée de la page d'accueil une fois au chargement : la photo s'installe (zoom 1,06 → 1 en 2,4 s), le texte monte légèrement.

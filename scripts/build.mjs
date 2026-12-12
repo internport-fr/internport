@@ -7,7 +7,7 @@ import { loadData, shape } from "../src/lib/data.mjs";
 import * as P from "../src/pages.mjs";
 import { SITE } from "../src/config.mjs";
 import { setNavData, VERSION } from "../src/lib/html.mjs";
-import { LOGOS, SITES, slug, norm, host, clean, verdict, frDate, author, schoolOf, webUrl } from "../public/assets/js/shared.mjs";
+import { LOGOS, SITES, slug, norm, host, clean, verdict, frDate, author, schoolOf, webUrl, reviewPath } from "../public/assets/js/shared.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PUB = path.join(ROOT, "public");
@@ -102,13 +102,23 @@ async function main() {
   // sitemap.xml
   const lastmod = (D.stats.lastUpdate || new Date().toISOString()).slice(0, 10);
   // Hors sitemap : 404, espace de validation et pages en noindex (écoles de moins de 3 témoignages).
+  // Chaque avis garde sa propre date ; chaque page déclare son image de partage et ses photos (Google Images).
+  const reviewDate = new Map(D.X.map((x) => [reviewPath(x), String(x.created_at || "").slice(0, 10)]));
+  const imagesOf = (p) => {
+    const out = new Set();
+    const og = p.html.match(/<meta property="og:image" content="([^"]+)"/);
+    if (og && (p.path === "/" || !og[1].endsWith("/assets/og/default.png"))) out.add(og[1]);
+    for (const m of p.html.matchAll(/src="(\/assets\/img\/photos\/[\w-]+-1200\.webp)"/g)) out.add(SITE.url + m[1]);
+    return [...out].slice(0, 4);
+  };
   const urls = pages.filter((p) => p.path !== "/404" && p.path !== "/admin" && !p.noindex).map((p) => {
     const c = D.companies.find((c) => p.path === `/entreprises/${c.slug}`);
-    const lm = c && c.updated ? c.updated.slice(0, 10) : lastmod;
-    const pr = p.path === "/" ? "1.0" : /^\/(experiences|entreprises|destinations|france|offres|partager|partager-une-offre)$/.test(p.path) ? "0.9" : /^\/(entreprises|destinations|france)\//.test(p.path) ? "0.8" : "0.6";
-    return `<url><loc>${xmlEsc(SITE.url + (p.path === "/" ? "/" : p.path))}</loc><lastmod>${lm}</lastmod><priority>${pr}</priority></url>`;
+    const lm = c && c.updated ? c.updated.slice(0, 10) : reviewDate.get(p.path) || lastmod;
+    const pr = p.path === "/" ? "1.0" : /^\/(experiences|entreprises|destinations|france|offres|guides)$/.test(p.path) ? "0.9" : /^\/(entreprises|destinations|france)\//.test(p.path) ? "0.8" : /^\/(guides|avis)\//.test(p.path) ? "0.7" : "0.5";
+    const img = imagesOf(p).map((u) => `<image:image><image:loc>${xmlEsc(u)}</image:loc></image:image>`).join("");
+    return `<url><loc>${xmlEsc(SITE.url + (p.path === "/" ? "/" : p.path))}</loc><lastmod>${lm}</lastmod><priority>${pr}</priority>${img}</url>`;
   });
-  await fs.writeFile(path.join(DIST, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`);
+  await fs.writeFile(path.join(DIST, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join("\n")}\n</urlset>\n`);
 
   // robots.txt : tout est public, y compris pour les moteurs des assistants IA.
   await fs.writeFile(path.join(DIST, "robots.txt"), `# Stagavis : contenus publics, réutilisation avec citation de la source.

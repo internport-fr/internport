@@ -5,11 +5,28 @@ import { SITE, PHOTOS, photoUrl, photoSrcset } from "../config.mjs";
 export const abs = (p) => SITE.url + (p === "/" ? "" : p);
 export const VERSION = Date.now().toString(36);
 
+// Petites icônes au trait (24 × 24, couleur du texte) : tableau des départs, thèmes des guides.
+const svg = (d) => `<svg class="ic2" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+export const IC = {
+  building: svg('<path d="M3.5 20.5h17M6 20.5V5a1 1 0 0 1 1-1h7.5a1 1 0 0 1 1 1v15.5M15.5 9.5H18a1 1 0 0 1 1 1v10M9 8h3.5M9 11.5h3.5M9 15h3.5"/>'),
+  plane: svg('<path d="M20.5 14.6v-1.8l-7.3-4.6V4.1a1.2 1.2 0 0 0-2.4 0v4.1l-7.3 4.6v1.8l7.3-2.2v4.9l-2 1.5v1.6l3.2-.9 3.2.9v-1.6l-2-1.5v-4.9z"/>'),
+  map: svg('<path d="M9 4.5 3.5 6.5v13l5.5-2 6 2 5.5-2v-13l-5.5 2-6-2zM9 4.5v13M15 6.5v13"/>'),
+  case: svg('<rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5M3.5 12.5h17"/>'),
+  book: svg('<path d="M12 6.5C10.2 5.2 7.7 4.5 4.5 4.5v13c3.2 0 5.7.7 7.5 2 1.8-1.3 4.3-2 7.5-2v-13c-3.2 0-5.7.7-7.5 2zM12 6.5v13"/>'),
+  pen: svg('<path d="m4 20 1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5zM13.5 7l3 3"/>'),
+  mail: svg('<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/>'),
+  coins: svg('<ellipse cx="9" cy="7" rx="5.5" ry="2.5"/><path d="M3.5 7v4c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5V7M3.5 11v4c0 1.4 2.5 2.5 5.5 2.5 1 0 1.9-.1 2.7-.3"/><ellipse cx="16" cy="15" rx="4.5" ry="2"/><path d="M11.5 15v3c0 1.1 2 2 4.5 2s4.5-.9 4.5-2v-3"/>'),
+  all: svg('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'),
+  globe: svg('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z"/>'),
+  search: svg('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>'),
+};
+
 // Les trois rubriques du site, avec leurs sous-menus. Rempli par le générateur (chiffres réels).
+// Thèmes des guides : chacun a son icône (filtres de /guides, menu).
 export const GUIDE_CATS = [
-  { id: "partir-a-l-etranger", label: "Partir à l'étranger", desc: "Trouver, signer, s'installer" },
-  { id: "candidater", label: "Candidater", desc: "Candidature spontanée, relance, entretien" },
-  { id: "gratification-et-budget", label: "Gratification et budget", desc: "Ce que la loi prévoit, ce que touchent les étudiants" },
+  { id: "partir-a-l-etranger", label: "Partir à l'étranger", desc: "Trouver, signer, s'installer", icon: "plane" },
+  { id: "candidater", label: "Candidater", desc: "Candidature spontanée, relance, entretien", icon: "mail" },
+  { id: "gratification-et-budget", label: "Gratification et budget", desc: "Ce que la loi prévoit, ce que touchent les étudiants", icon: "coins" },
 ];
 let RUB = null;
 // guideList : [{ slug, cat }]. Une rubrique qui ne compte qu'un guide renvoie directement vers lui
@@ -37,9 +54,9 @@ export function setNavData(D, guideList = []) {
       ["/partager-une-offre", "Partager une offre", "Tu connais une offre ? Indique-la"],
     ] },
     { id: "guides", label: "Guides", href: "/guides", match: ["/guides"], items: [
-      ["/guides", "Tous les guides", "Des méthodes tirées des témoignages"],
-      ...GUIDE_CATS.map((c) => [catHref(c), c.label, c.desc]),
-      ["/destinations", "Guides par pays", "Visa, convention, logement"],
+      ["/guides", "Tous les guides", "Des méthodes tirées des témoignages", "book"],
+      ...GUIDE_CATS.map((c) => [catHref(c), c.label, c.desc, c.icon]),
+      ["/guides#par-pays", "Guides par pays", "Visa, convention, logement", "globe"],
     ] },
   ];
 }
@@ -91,10 +108,10 @@ function header(path) {
       <ul class="nav__list">${rubriques().map((r) => `<li class="nav__item${inR(r) ? " is-current" : ""}" data-dd>
         <a class="nav__top" href="${r.href}"${inR(r) ? ' aria-current="true"' : ""}>${r.label}</a>
         <button class="nav__chev" type="button" aria-expanded="false" aria-controls="dd-${r.id}"><span class="sr">Sous-menu ${r.label}</span></button>
-        <div class="dd" id="dd-${r.id}"><ul>${r.items.map(([u, l, d]) => `<li><a href="${u}"${cur(u)}><b>${esc(l)}</b><small>${esc(d)}</small></a></li>`).join("")}</ul></div>
+        <div class="dd" id="dd-${r.id}"><ul>${r.items.map(([u, l, d, ic]) => `<li><a href="${u}"${cur(u)}${ic ? ' class="dd__ic"' : ""}>${ic ? IC[ic] : ""}<b>${esc(l)}</b><small>${esc(d)}</small></a></li>`).join("")}</ul></div>
       </li>`).join("")}</ul>
     </nav>
-    <a class="top__acc top__cta" href="/alertes"${cur("/alertes")}>Mes alertes</a>
+    <a class="top__acc top__cta" href="/alertes"${cur("/alertes")}><svg class="top__bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span>Mes alertes</span></a>
     <a class="btn btn--signal btn--s top__cta" href="/partager">Partager mon stage</a>
     <a class="btn btn--signal btn--s top__share" href="/partager">Partager<span class="top__share-x"> mon stage</span></a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-menu><span class="sr">Menu</span><span class="menu-btn__bars" aria-hidden="true"></span></button>
@@ -103,7 +120,7 @@ function header(path) {
 <div class="menu" id="menu" hidden>
     <div class="wrap">
       ${rubriques().map((r) => `<p class="menu__h">${r.label}</p><ul>${r.items.map(([u, l]) => `<li><a href="${u}"${cur(u)}>${esc(l)}</a></li>`).join("")}</ul>`).join("")}
-      <p class="menu__h">Stagavis</p><ul><li><a href="/alertes"${cur("/alertes")}>Mon compte alertes</a></li><li><a href="/a-propos"${cur("/a-propos")}>Notre histoire</a></li><li><a href="/contact"${cur("/contact")}>Contact</a></li></ul>
+      <p class="menu__h">Stagavis</p><ul><li><a class="menu__acc" href="/alertes"${cur("/alertes")}>Mes alertes</a></li><li><a href="/a-propos"${cur("/a-propos")}>Notre histoire</a></li><li><a href="/contact"${cur("/contact")}>Contact</a></li></ul>
       <a class="btn btn--signal btn--block" href="/partager">Partager mon stage</a>
     </div>
 </div>`;
@@ -162,7 +179,12 @@ export function page(o) {
 <meta property="og:image" content="${ogImage}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image:alt" content="${esc(o.ogImageAlt || o.ogTitle || o.title)}">
+${o.published ? `<meta property="article:published_time" content="${esc(o.published)}">\n` : ""}${o.modified ? `<meta property="article:modified_time" content="${esc(o.modified)}">\n` : ""}<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(o.ogTitle || o.title)}">
+<meta name="twitter:description" content="${esc(o.description)}">
+<meta name="twitter:image" content="${ogImage}">
+<meta name="twitter:image:alt" content="${esc(o.ogImageAlt || o.ogTitle || o.title)}">
 <meta name="theme-color" content="#F6F5F1">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png">
@@ -171,6 +193,7 @@ export function page(o) {
 <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="sitemap" type="application/xml" title="Plan du site" href="/sitemap.xml">
 <link rel="alternate" type="text/plain" title="Résumé pour les IA" href="/llms.txt">
 <link rel="preload" href="/assets/fonts/schibsted-wght.woff2" as="font" type="font/woff2" crossorigin>
 ${o.preload || ""}
