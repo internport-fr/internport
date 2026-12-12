@@ -685,11 +685,12 @@ dl.facts dd { margin: 4px 0 0; font-weight: 650; color: var(--ink); }
 /* carte témoignage : l'essentiel d'abord */
 .ticket { --stub: 96px; }
 .kf { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0; padding-top: 12px; border-top: 1.5px dashed var(--line); }
-.kf__v { --c: var(--c-moyen); display: inline-flex; align-items: center; gap: 7px; min-height: 28px; padding: 3px 11px 3px 9px; border-radius: 999px; background: color-mix(in srgb, var(--c) 12%, #fff); color: var(--c); font-weight: 750; font-size: .84rem; letter-spacing: .01em; }
+.kf__v { --c: var(--c-moyen); display: inline-flex; align-items: center; gap: 7px; min-height: 28px; padding: 3px 11px 3px 9px; border-radius: 999px; background: color-mix(in srgb, var(--c) 8%, #fff); color: var(--c); font-weight: 750; font-size: .84rem; letter-spacing: .01em; }
 .kf__v::before { content: "★"; font-size: .9em; line-height: 1; }
 .kf__v--s5 { --c: var(--c-top); } .kf__v--s4 { --c: var(--c-bien); } .kf__v--s3 { --c: #4E5B6A; } .kf__v--s2 { --c: var(--c-moyen); } .kf__v--s1 { --c: var(--c-eviter); }
 .kf__v b { font-weight: 800; font-size: 1.05em; }
-.kf__v small { font-weight: 600; opacity: .75; margin-right: 1px; }
+.kf__v small { font-weight: 650; margin-right: 1px; }
+.kf__v--s2 { --c: #87560C; }
 .stamp--s5 { --c: var(--c-top); } .stamp--s4 { --c: var(--c-bien); } .stamp--s3 { --c: #4E5B6A; } .stamp--s2 { --c: var(--c-moyen); } .stamp--s1 { --c: var(--c-eviter); }
 .dot--s5 { background: var(--c-top); } .dot--s4 { background: var(--c-bien); } .dot--s3 { background: #4E5B6A; } .dot--s2 { background: var(--c-moyen); } .dot--s1 { background: var(--c-eviter); }
 .meter { display: inline-flex; gap: 3px; vertical-align: middle; }

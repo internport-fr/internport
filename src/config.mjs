@@ -21,7 +21,9 @@ export const SITE = {
   umamiId: process.env.UMAMI_ID || "",
   // Mesure d'audience de l'hébergeur (Vercel Web Analytics, sans cookie). Les chiffres apparaissent
   // dans Vercel > projet > Analytics, une fois l'outil activé avec le bouton « Enable ».
-  vercelAnalytics: true,
+  // Désactivé le 12/12/2026 : l'outil n'est pas encore activé dans Vercel, le script répondait 404
+  // (erreur dans la console, note « Bonnes pratiques » de PageSpeed en baisse). Remettre à true après « Enable ».
+  vercelAnalytics: false,
 };
 
 // Photos (Unsplash, licence Unsplash), dimensions de l'original, auteur, description.
