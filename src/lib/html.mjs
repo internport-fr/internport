@@ -173,6 +173,7 @@ export function page(o) {
 <link rel="preload" href="/assets/fonts/schibsted-wght.woff2" as="font" type="font/woff2" crossorigin>
 ${o.preload || ""}
 <link rel="stylesheet" href="/assets/css/site.css?v=${VERSION}">
+${SITE.vercelAnalytics ? `<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>` : ""}
 ${SITE.umamiId ? `<script defer src="https://cloud.umami.is/script.js" data-website-id="${esc(SITE.umamiId)}" data-domains="${new URL(SITE.url).hostname}"></script>` : ""}
 ${ld}
 </head>

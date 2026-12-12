@@ -1082,7 +1082,9 @@ export function privacyPage() {
   const contact = SITE.contactEmail ? `écris-nous à <a href="mailto:${esc(SITE.contactEmail)}">${esc(SITE.contactEmail)}</a>, ou ` : "";
   const mail = SITE.contactEmail ? ` Pour toute question sur tes données : <a href="mailto:${esc(SITE.contactEmail)}">${esc(SITE.contactEmail)}</a>.` : "";
   // Le texte suit la configuration : il ne parle de mesure d'audience que si elle est branchée.
-  const audience = SITE.umamiId
+  const audience = SITE.vercelAnalytics
+    ? "Quand tu lis le site : aucun cookie. Pour savoir quelles pages sont lues, nous comptons les visites avec Vercel Web Analytics, l'outil de mesure de notre hébergeur : il ne dépose rien sur ton appareil, ne te suit pas d'un site à l'autre et ne garde aucune donnée qui permette de t'identifier ; les statistiques sont anonymes et agrégées."
+    : SITE.umamiId
     ? "Quand tu lis le site : aucun cookie. Pour savoir quelles pages sont lues et quelles recherches n'aboutissent pas, nous comptons les visites avec Umami, un outil de mesure d'audience sans cookie : il ne dépose rien sur ton appareil et ne conserve pas ton adresse IP ; les statistiques sont anonymes."
     : "Quand tu lis le site : rien. Pas de cookie publicitaire, pas d'outil de mesure d'audience.";
   const body = `

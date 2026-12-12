@@ -19,6 +19,9 @@ export const SITE = {
   // (Umami > Settings > Websites > Edit > Website ID) ou mets-le dans la variable UMAMI_ID de Vercel.
   // Tant qu'il est vide, aucun script n'est chargé.
   umamiId: process.env.UMAMI_ID || "",
+  // Mesure d'audience de l'hébergeur (Vercel Web Analytics, sans cookie). Les chiffres apparaissent
+  // dans Vercel > projet > Analytics, une fois l'outil activé avec le bouton « Enable ».
+  vercelAnalytics: true,
 };
 
 // Photos (Unsplash, licence Unsplash), dimensions de l'original, auteur, description.
