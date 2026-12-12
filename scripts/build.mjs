@@ -64,6 +64,8 @@ async function main() {
     ...D.X.map((x) => P.reviewPage(D, x)),
     P.destinationsIndex(D),
     ...D.countries.map((c) => P.destinationPage(D, c)),
+    ...D.france.regions.map((r) => P.franceAreaPage(D, r, "region")),
+    ...D.france.cities.filter((c) => c.path).map((c) => P.franceAreaPage(D, c, "city")),
     P.schoolsIndex(D),
     ...D.schools.map((s) => P.schoolPage(D, s)),
     P.offersPage(D),
@@ -103,7 +105,7 @@ async function main() {
   const urls = pages.filter((p) => p.path !== "/404" && p.path !== "/admin" && !p.noindex).map((p) => {
     const c = D.companies.find((c) => p.path === `/entreprises/${c.slug}`);
     const lm = c && c.updated ? c.updated.slice(0, 10) : lastmod;
-    const pr = p.path === "/" ? "1.0" : /^\/(experiences|entreprises|destinations|offres|partager|partager-une-offre)$/.test(p.path) ? "0.9" : /^\/(entreprises|destinations)\//.test(p.path) ? "0.8" : "0.6";
+    const pr = p.path === "/" ? "1.0" : /^\/(experiences|entreprises|destinations|france|offres|partager|partager-une-offre)$/.test(p.path) ? "0.9" : /^\/(entreprises|destinations|france)\//.test(p.path) ? "0.8" : "0.6";
     return `<url><loc>${xmlEsc(SITE.url + (p.path === "/" ? "/" : p.path))}</loc><lastmod>${lm}</lastmod><priority>${pr}</priority></url>`;
   });
   await fs.writeFile(path.join(DIST, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`);
@@ -153,7 +155,8 @@ Au ${frDate(S.lastUpdate)} : ${S.n} témoignages, ${S.companies} entreprises, ${
 ## Pages principales
 - [Tous les témoignages](${SITE.url}/experiences) : liste filtrable et carte
 - [Annuaire des entreprises](${SITE.url}/entreprises)
-- [Destinations](${SITE.url}/destinations) : témoignages par pays et conseils pour partir (visa, convention, logement)
+- [Stage en France](${SITE.url}/france) : témoignages et offres par région et par ville
+- [Stage à l'étranger](${SITE.url}/destinations) : témoignages par pays et conseils pour partir (visa, convention, logement)
 - [Offres de stage](${SITE.url}/offres) : offres du moment avec les conseils des étudiants
 - [Partager son stage](${SITE.url}/partager)
 - [Notre histoire](${SITE.url}/a-propos)
@@ -166,8 +169,11 @@ Au ${frDate(S.lastUpdate)} : ${S.n} témoignages, ${S.companies} entreprises, ${
 ## Entreprises
 ${D.companies.map((c) => `- [${c.name}](${SITE.url}/entreprises/${c.slug}) : ${c.items.length} témoignage${c.items.length > 1 ? "s" : ""}, ${c.places.join(" ; ")}`).join("\n")}
 
-## Destinations
-${D.countries.map((c) => `- [Stage ${P.inCountry(c.name)}](${SITE.url}/destinations/${c.slug}) : ${c.items.length} témoignage${c.items.length > 1 ? "s" : ""}`).join("\n")}
+## Stage en France
+${[...D.france.regions, ...D.france.cities.filter((c) => c.path)].map((a) => `- [Stage ${a.in || "à " + a.name}](${SITE.url}${a.path}) : ${a.items.length} témoignage${a.items.length > 1 ? "s" : ""}, ${a.offers.length} offre${a.offers.length > 1 ? "s" : ""}`).join("\n")}
+
+## Stage à l'étranger
+${D.countries.filter((c) => c.slug !== "france").map((c) => `- [Stage ${P.inCountry(c.name)}](${SITE.url}/destinations/${c.slug}) : ${c.items.length} témoignage${c.items.length > 1 ? "s" : ""}`).join("\n")}
 
 ## Optionnel
 - [Tous les témoignages en texte](${SITE.url}/llms-full.txt)

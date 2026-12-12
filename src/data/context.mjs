@@ -69,8 +69,30 @@ export const PLACES = {
   "thailande": P("Thaïlande", "Asie du Sud-Est", "thailande", "Royaume d'Asie du Sud-Est, entre la métropole de Bangkok, les plages du sud et les montagnes du nord. Coût de la vie bas par rapport à l'Europe.", null, null, "Vérifie le visa adapté à un stage auprès de l'ambassade de Thaïlande."),
   "royaume-uni": P("Royaume-Uni", "Royaume-Uni", null, "Pays insulaire formé de l'Angleterre, de l'Écosse, du pays de Galles et de l'Irlande du Nord, hors de l'Union européenne depuis 2020.", null, null, "Un stage y demande en général un visa obtenu via un organisme sponsor agréé."),
   "indonesie": P("Indonésie", "Asie du Sud-Est", null, "Immense archipel de plus de 17 000 îles, dont Java, Bali et Lombok, au climat tropical.", null, null, "Vérifie le visa adapté à un stage auprès de l'ambassade avant de partir."),
+  "biarritz": P("Biarritz", "Pays basque, France", null, "Station balnéaire de la côte basque, voisine d'Anglet et de Bayonne, connue pour ses plages et le surf.", "Bus de l'agglomération Bayonne-Anglet-Biarritz, gare de Biarritz et aéroport Biarritz Pays basque.", "Le marché le plus cher de la côte, surtout en saison : beaucoup d'étudiants logent à Bayonne ou à Anglet.", null),
+  "saint-jean-de-luz": P("Saint-Jean-de-Luz", "Pays basque, France", null, "Port de pêche et station balnéaire du sud de la côte basque, à une quinzaine de kilomètres de l'Espagne.", "Gare TER et bus de la côte ; Hendaye et la frontière espagnole sont tout proches.", "Marché tendu et très saisonnier : pour un stage d'été, cherche ton logement tôt.", null),
+  "bordeaux": P("Bordeaux", "Gironde, France", null, "Préfecture de la Gironde et grande ville de Nouvelle-Aquitaine, au bord de la Garonne, au cœur d'un vignoble réputé.", "Tram, bus et vélo ; gare Saint-Jean avec des TGV vers Paris en un peu plus de deux heures.", "Grande ville étudiante : résidences, colocations et petites surfaces, à chercher tôt avant la rentrée.", null),
   "norvege / groenland": P("Norvège et Groenland", "Arctique", "norvege-groenland", "Expéditions dans l'Arctique, entre fjords norvégiens, Spitzberg et côtes du Groenland.", null, null, "Sur un navire, la vie à bord fait partie du stage : rythme, quarts et espace partagé."),
 };
 
 // Libellés des notes de ville demandées dans le questionnaire.
 export const CITY_SCORES = [["transport", "Transports"], ["cost", "Coût de la vie"], ["housing", "Se loger"], ["life", "Vie sociale"]];
+
+// Stage en France : régions et villes (pages /france/...). `cities` : villes rattachées (forme slug).
+// Une ville absente de ces listes est rangée par la zone de ses offres, sinon dans « Ailleurs en France ».
+export const FR_REGIONS = [
+  { slug: "pays-basque", name: "Pays basque", in: "au Pays basque", zone: null,
+    intro: "La partie française du Pays basque, dans les Pyrénées-Atlantiques : l'agglomération Bayonne-Anglet-Biarritz, la côte jusqu'à Hendaye et les villages de l'intérieur.",
+    cities: ["bayonne", "anglet", "biarritz", "bidart", "guethary", "saint-jean-de-luz", "ciboure", "urrugne", "hendaye", "saint-pee-sur-nivelle", "ustaritz", "cambo-les-bains", "espelette", "hasparren", "bardos", "bassussary", "arcangues", "boucau", "mouguerre", "saint-pierre-d-irube", "villefranque", "saint-jean-pied-de-port"] },
+  { slug: "landes", name: "Landes", in: "dans les Landes", zone: null,
+    intro: "Le département entre le Pays basque et la Gironde : la côte landaise (Capbreton, Hossegor, Seignosse…), la forêt, Dax et Mont-de-Marsan.",
+    cities: ["capbreton", "soorts-hossegor", "hossegor", "seignosse", "labenne", "ondres", "tarnos", "benesse-maremne", "saint-geours-de-maremne", "saint-vincent-de-tyrosse", "hastingues", "peyrehorade", "moliets-et-maa", "messanges", "vieux-boucau-les-bains", "leon", "biscarrosse", "mimizan", "dax", "mont-de-marsan"] },
+  { slug: "bearn-bigorre", name: "Béarn-Bigorre", in: "en Béarn-Bigorre", zone: "Béarn & Bigorre",
+    intro: "Le Béarn autour de Pau, et la Bigorre autour de Tarbes et de Lourdes, au pied des Pyrénées.",
+    cities: ["pau", "lescar", "billere", "jurancon", "bizanos", "serres-castet", "lons", "orthez", "oloron-sainte-marie", "arthez-de-bearn", "montfort", "tarbes", "lourdes", "bagneres-de-bigorre"] },
+  { slug: "gironde", name: "Gironde", in: "en Gironde", zone: null,
+    intro: "Bordeaux et sa métropole, le vignoble (Saint-Émilion, Médoc…) et le bassin d'Arcachon.",
+    cities: ["bordeaux", "merignac", "pessac", "talence", "begles", "villenave-d-ornon", "gradignan", "le-bouscat", "cenon", "floirac", "lormont", "eysines", "blanquefort", "ambares-et-lagrave", "beychac-et-caillau", "saint-emilion", "libourne", "arcachon", "la-teste-de-buch"] },
+];
+// Villes qui ont toujours leur page ; les autres en ont une dès 2 témoignages, ou 1 témoignage et 3 offres.
+export const FR_CITY_PAGES = ["bayonne", "anglet", "biarritz", "bidart", "saint-jean-de-luz", "bordeaux"];

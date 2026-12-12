@@ -1,6 +1,7 @@
 // Chargement et regroupement des données (Supabase, sinon copie locale).
 import fs from "node:fs/promises";
 import path from "node:path";
+import { FR_REGIONS, FR_CITY_PAGES, PLACES } from "../data/context.mjs";
 import { SUPA, FIELDS, OFIELDS, norm, slug, clean, countryMeta, domainOf, verdict, scoreOf, PAY, isPaid, schoolOf, abroad } from "../../public/assets/js/shared.mjs";
 
 const timeout = (ms) => new Promise((_, r) => setTimeout(() => r(new Error("délai dépassé")), ms));
@@ -98,6 +99,41 @@ export function shape({ experiences, offers }) {
     companies: [...new Set(items.map((x) => x.cslug))],
   })).sort((a, b) => b.items.length - a.items.length);
 
+  // Stage en France : villes et régions (pages /france/...).
+  const frItems = X.filter((x) => x.meta.slug === "france");
+  const frOffers = offers.filter((o) => norm(o.country) === "france");
+  const cityMap = new Map();
+  const cityOf = (name) => {
+    const k = slug(clean(name) || "");
+    if (!k) return null;
+    if (!cityMap.has(k)) cityMap.set(k, { slug: k, names: [], items: [], offers: [], zones: [] });
+    const c = cityMap.get(k);
+    c.names.push(clean(name));
+    return c;
+  };
+  for (const x of frItems) { const c = cityOf(x.city); if (c) c.items.push(x); }
+  for (const o of frOffers) { const c = cityOf(o.city); if (c) { c.offers.push(o); if (o.zone) c.zones.push(o.zone); } }
+  const frCities = [...cityMap.values()].map((c) => {
+    const pl = PLACES[norm(c.names[0])];
+    const name = pl ? pl.name : c.names.sort((a, b) => c.names.filter((n) => n === b).length - c.names.filter((n) => n === a).length)[0];
+    const region = FR_REGIONS.find((r) => r.cities.includes(c.slug)) || FR_REGIONS.find((r) => r.zone && c.zones.includes(r.zone)) || null;
+    const hasPage = FR_CITY_PAGES.includes(c.slug) || c.items.length >= 2 || (c.items.length === 1 && c.offers.length >= 3);
+    return { slug: c.slug, name, region: region ? region.slug : null, items: c.items, offers: c.offers, hasPage, path: hasPage ? `/france/${c.slug}` : null };
+  }).sort((a, b) => b.items.length - a.items.length || b.offers.length - a.offers.length || a.name.localeCompare(b.name, "fr"));
+  const frRegions = FR_REGIONS.map((r) => {
+    const cs = frCities.filter((c) => c.region === r.slug);
+    return { ...r, path: `/france/${r.slug}`, cities: cs, items: cs.flatMap((c) => c.items), offers: cs.flatMap((c) => c.offers) };
+  });
+  const france = { items: frItems, offers: frOffers, cities: frCities, regions: frRegions, elsewhere: frCities.filter((c) => !c.region) };
+  // Lien le plus précis pour un témoignage en France : sa ville, sinon sa région, sinon /france.
+  france.hrefFor = (x) => {
+    const c = frCities.find((c) => c.slug === slug(clean(x.city) || ""));
+    if (c && c.path) return { href: c.path, label: `Stage à ${c.name}` };
+    const r = c && frRegions.find((r) => r.slug === c.region);
+    if (r) return { href: r.path, label: `Stage ${r.in}` };
+    return { href: "/france", label: "Stage en France" };
+  };
+
   const N = X.length;
   const count = (f) => X.filter(f).length;
   const stats = {
@@ -119,5 +155,5 @@ export function shape({ experiences, offers }) {
     lastUpdate: X.map((x) => x.created_at).filter(Boolean).sort().pop() || null,
   };
 
-  return { X, companies, countries, schools, offers, stats };
+  return { X, companies, countries, schools, offers, stats, france };
 }

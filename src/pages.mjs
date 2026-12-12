@@ -90,9 +90,12 @@ function companyRow(c, { h = 3 } = {}) {
   return `<li class="corow"><a class="corow__a" href="/entreprises/${c.slug}">${logo(c.name, "s")}<span class="corow__t"><span class="corow__n">${esc(c.name)}</span><span class="corow__p">${esc(c.places.slice(0, 2).join(" · "))}${c.places.length > 2 ? " …" : ""}</span></span><span class="corow__s mono">${fmtScore(c.score)}<small>/5</small></span><span class="corow__c mono">${c.items.length} avis</span></a></li>`;
 }
 
+// La France a sa rubrique (/france, par région et par ville) ; les autres pays restent sous /destinations.
+const destHref = (s) => (s === "france" ? "/france" : `/destinations/${s}`);
+
 function destCard(ct, { big = false } = {}) {
   const key = ct.meta.photo;
-  return `<a class="dest${big ? " dest--big" : ""}" href="/destinations/${ct.slug}">
+  return `<a class="dest${big ? " dest--big" : ""}" href="${destHref(ct.slug)}">
     <span class="dest__img">${key ? photo(key, { sizes: big ? "(min-width: 900px) 40vw, 90vw" : "(min-width: 1100px) 240px, (min-width: 700px) 30vw, 46vw", alt: "" }) : `<span class="dest__ph" aria-hidden="true">${esc(ct.meta.iso)}</span>`}</span>
     <span class="dest__txt"><span class="dest__iso mono">${esc(ct.meta.iso)}</span><span class="dest__n">${esc(ct.name)}</span><span class="dest__c">${plural(ct.items.length, "témoignage", "témoignages")}</span></span>
   </a>`;
@@ -171,7 +174,8 @@ export function home(D) {
         <p class="door__p">Ce qu'ils faisaient vraiment, combien ils étaient payés, comment ils ont été recrutés, et leur verdict.</p>
         <ul class="door__links">
           <li><a href="/entreprises">Les entreprises <span class="mono">${stats.companies}</span></a></li>
-          <li><a href="/destinations">Les destinations <span class="mono">${stats.countries}</span></a></li>
+          <li><a href="/france">Stage en France <span class="mono">${D.france ? D.france.items.length : ""}</span></a></li>
+          <li><a href="/destinations">Stage à l'étranger <span class="mono">${countries.filter((c) => c.slug !== "france").length} pays</span></a></li>
           <li><a href="/ecoles">Les écoles <span class="mono">${stats.schools}</span></a></li>
         </ul>
         <a class="btn btn--signal btn--block" href="/experiences">Lire les témoignages</a>
@@ -189,7 +193,7 @@ export function home(D) {
         <p class="door__n"><span class="door__big">${G.length}</span> guides pratiques</p>
         <p class="door__p">Des méthodes tirées des témoignages, pour candidater et partir.</p>
         <ul class="door__guides">${G.map((g) => `<li><a href="/guides/${g.slug}"><span class="door__thumb grain">${g.photo ? `<img src="${photoUrl(g.photo, 640)}" alt="" width="56" height="56" loading="lazy" decoding="async">` : ""}</span><span>${esc(g.short)}</span><span aria-hidden="true">→</span></a></li>`).join("")}</ul>
-        <ul class="door__links"><li><a href="/destinations">Guides par pays <span class="mono">${stats.countries}</span></a></li></ul>
+        <ul class="door__links"><li><a href="/destinations">Guides par pays <span class="mono">${countries.filter((c) => c.slug !== "france").length}</span></a></li></ul>
         <a class="btn btn--ink btn--block" href="/guides">Lire les guides</a>
       </div>
     </div>
@@ -587,27 +591,27 @@ const ALWAYS_ABROAD = [
 ];
 
 export function destinationsIndex(D) {
-  const { countries, stats } = D;
-  const cr = [["/", "Accueil"], ["/destinations", "Destinations"]];
+  const { countries, france } = D;
+  const cr = [["/", "Accueil"], ["/destinations", "Stage à l'étranger"]];
   const ab = countries.filter((c) => c.slug !== "france");
-  const fr = countries.find((c) => c.slug === "france");
+  const nAb = ab.reduce((a, c) => a + c.items.length, 0);
+  const regs = france ? france.regions.filter((r) => r.items.length || r.offers.length) : [];
   const body = `
 <section class="pagehead"><div class="wrap">
   ${crumbs(cr)}
-  <h1 class="h1">Les destinations de stage, pays par pays</h1>
-  <p class="lead">${stats.countries} pays racontés par ${stats.n} étudiants. Choisis une destination pour lire les témoignages, voir les entreprises et préparer ton départ : visa, convention, logement.</p>
+  <h1 class="h1">Stage à l'étranger, pays par pays</h1>
+  <p class="lead">${plural(ab.length, "pays raconté", "pays racontés")} par ${plural(nAb, "étudiant", "étudiants")}. Choisis une destination pour lire les témoignages, voir les entreprises et préparer ton départ : visa, convention, logement.</p>
 </div></section>
 <section class="section section--tight"><div class="wrap">
-  <h2 class="h2 h2--s">À l'étranger</h2>
   <div class="dests dests--index">${ab.map((c) => destCard(c)).join("")}</div>
-  ${fr ? `<h2 class="h2 h2--s" style="margin-top:var(--s-7)">En France</h2><div class="dests dests--index">${destCard(fr)}</div>` : ""}
+  ${france ? `<div class="alertcta" style="margin-top:var(--s-7)"><div><b>Tu cherches plutôt en France ?</b><p>${plural(france.items.length, "témoignage", "témoignages")} et ${plural(france.offers.length, "offre", "offres")}, classés par région et par ville${regs.length ? ` : ${esc(list(regs.map((r) => r.name)))}` : ""}.</p></div><a class="btn btn--ink" href="/france">Stage en France</a></div>` : ""}
 </div></section>`;
   return {
     path: "/destinations",
     html: page({
       path: "/destinations",
-      title: `Destinations de stage : avis et conseils par pays | Stagavis`,
-      description: `${stats.countries} pays racontés par des étudiants : Thaïlande, Pays-Bas, Malte, Irlande… Les témoignages par pays et l'essentiel pour partir : visa, convention, logement.`,
+      title: `Stage à l'étranger : avis et conseils par pays | Stagavis`,
+      description: `${ab.length} pays racontés par des étudiants : Thaïlande, Pays-Bas, Malte, Irlande… Les témoignages de stage à l'étranger par pays et l'essentiel pour partir : visa, convention, logement.`,
       body,
       jsonld: [crumbsLd(cr)],
     }),
@@ -621,7 +625,10 @@ export function destinationPage(D, ct) {
   const paid = ct.items.filter(isPaid).length;
   const chans = [...countBy(ct.items, (x) => x.channel)].sort((a, b) => b[1] - a[1]);
   const cos = companies.filter((c) => ct.companies.includes(c.slug));
-  const cr = [["/", "Accueil"], ["/destinations", "Destinations"], [`/destinations/${ct.slug}`, ct.name]];
+  const isFr = ct.slug === "france";
+  const P0 = destHref(ct.slug);
+  const cr = isFr ? [["/", "Accueil"], ["/france", "Stage en France"]] : [["/", "Accueil"], ["/destinations", "Stage à l'étranger"], [P0, ct.name]];
+  const fr = isFr ? D.france : null;
   const notes = ct.slug === "france" ? ZONE_NOTES.fr : [...(ZONE_NOTES[ct.meta.zone] || ZONE_NOTES.monde), ...ALWAYS_ABROAD];
   const lifeTips = ct.items.filter((x) => x.details && (x.details.housing || x.details.visa || x.details.settle_tip));
   const payList = [...countBy(ct.items, (x) => x.pay)].sort((a, b) => b[1] - a[1]).map(([k, v]) => (n > 1 ? `${lower1(k)} (${v})` : lower1(k)));
@@ -643,7 +650,7 @@ export function destinationPage(D, ct) {
     ["Entreprises", String(cos.length), ct.cities.length ? esc(ct.cities.slice(0, 3).join(", ")) + (ct.cities.length > 3 ? "…" : "") : ""],
     ...(chans.length ? [["Canal n° 1", esc(chans[0][0]), `cité ${chans[0][1] > 1 ? `${chans[0][1]} fois` : "une fois"}`]] : []),
   ];
-  const nav = [["temoignages", "Témoignages"], cityCards.length ? ["villes", cityCards.length > 1 ? "Les villes" : "La ville"] : null, ["essentiel", "L'essentiel"], ct.offers.length ? ["offres", "Offres"] : null, ["questions", "Questions"]].filter(Boolean);
+  const nav = [...(fr ? [["regions", "Régions et villes"]] : []), ["temoignages", "Témoignages"], fr ? null : cityCards.length ? ["villes", cityCards.length > 1 ? "Les villes" : "La ville"] : null, ["essentiel", "L'essentiel"], ct.offers.length ? ["offres", "Offres"] : null, ["questions", "Questions"]].filter(Boolean);
   const sameZone = countries.filter((c) => c.slug !== ct.slug && c.meta.zone === ct.meta.zone);
   const others = [...sameZone, ...countries.filter((c) => c.slug !== ct.slug && c.meta.zone !== ct.meta.zone)].slice(0, 4);
   const guide = ct.slug === "france" ? ["/guides/gratification-de-stage", "Gratification de stage : combien touchent vraiment les étudiants"] : ["/guides/stage-a-l-etranger", "Trouver un stage à l'étranger : la méthode de ceux qui l'ont fait"];
@@ -669,12 +676,13 @@ export function destinationPage(D, ct) {
   <dl class="dkpis">${kpis.map(([k, v, s]) => `<div class="dkpi${/^\d/.test(v) ? "" : " dkpi--txt"}"><dt>${k}</dt><dd><b>${v}</b>${s ? `<span>${s}</span>` : ""}</dd></div>`).join("")}</dl>
 </div></section>
 
+${fr ? frRegionsSection(fr) : ""}
 <section class="section section--tight dsec" id="temoignages" aria-labelledby="tem-h"><div class="wrap">
   <div class="dgrid">
     <div>
       <h2 class="h2 h2--s" id="tem-h">${n > 1 ? `Les ${n} témoignages de stage ${esc(inC)}` : `Le témoignage de stage ${esc(inC)}`}</h2>
       ${tickets(ct.items.slice(0, 6))}
-      ${n > 6 ? `<details class="dmore"><summary class="btn btn--ghost">Voir les ${n - 6} autres témoignages</summary>${tickets(ct.items.slice(6))}</details>` : ""}
+      ${n > 6 ? `<details class="dmore"><summary class="btn btn--ghost">${n - 6 > 1 ? `Voir les ${n - 6} autres témoignages` : "Voir l'autre témoignage"}</summary>${tickets(ct.items.slice(6))}</details>` : ""}
     </div>
     <aside class="dside">
       <div class="card"><h2 class="h3">Les entreprises</h2><ul class="corows corows--side">${cos.slice().sort((a, b) => b.items.length - a.items.length || b.score - a.score).slice(0, 6).map((c) => companyRow(c)).join("")}</ul>${cos.length > 6 ? `<a class="tlink dside__more" href="/entreprises">L'annuaire des entreprises</a>` : ""}</div>
@@ -685,7 +693,7 @@ export function destinationPage(D, ct) {
   </div>
 </div></section>
 
-${cityCards.length ? `<section class="section section--tight dsec dcities-sec" id="villes" aria-labelledby="villes-h"><div class="wrap">
+${!fr && cityCards.length ? `<section class="section section--tight dsec dcities-sec" id="villes" aria-labelledby="villes-h"><div class="wrap">
   <h2 class="h2 h2--s" id="villes-h">${cityCards.length > 1 ? `Les villes où ils ont fait leur stage` : `La ville où ${n > 1 ? "ils ont" : "il a"} fait ${n > 1 ? "leur" : "son"} stage`}</h2>
   <div class="dcities">${cityCards.map(({ k, p }) => `<article class="dcity"><p class="dcity__c mono">${plural(k, "témoignage", "témoignages")}</p><h3 class="dcity__n">${esc(p.name)}</h3><p class="dcity__i">${esc(p.intro)}</p>${p.tips.length ? `<dl class="dcity__tips">${p.tips.map(([t, d]) => `<div><dt>${t}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl>` : ""}</article>`).join("")}</div>
 </div></section>` : ""}
@@ -705,18 +713,149 @@ ${ct.offers.length ? `<section class="section section--tight dsec" id="offres" a
   <div class="offers">${ct.offers.slice(0, 6).map((o) => offerRow(o, D.X)).join("")}</div></div></section>` : ""}
 <div id="questions" class="dsec">${faq(FAQ, { title: `Questions sur le stage ${esc(inC)}` })}</div>
 <section class="section section--tight section--white" aria-labelledby="other-h"><div class="wrap">
-  <div class="shead"><h2 class="h2 h2--s" id="other-h">${sameZone.length ? "Destinations proches" : "Autres destinations"}</h2><a class="tlink" href="/destinations">Toutes les destinations</a></div>
+  <div class="shead"><h2 class="h2 h2--s" id="other-h">${isFr ? "Et à l'étranger" : sameZone.length ? "Destinations proches" : "Autres destinations"}</h2><a class="tlink" href="/destinations">${isFr ? "Tous les pays" : "Toutes les destinations"}</a></div>
   <div class="dests dests--4">${others.map((c) => destCard(c)).join("")}</div>
 </div></section>`;
   return {
-    path: `/destinations/${ct.slug}`,
+    path: P0,
     html: page({
-      path: `/destinations/${ct.slug}`,
-      title: ct.slug === "france" ? `Stage en France : avis d'étudiants et salaire | Stagavis` : `Stage ${inC} : avis, salaire et visa | Stagavis`,
+      path: P0,
+      title: isFr ? `Stage en France : avis d'étudiants par région et par ville | Stagavis` : `Stage ${inC} : avis, salaire et visa | Stagavis`,
       description: `${n > 1 ? `${n} témoignages d'étudiants sur leur` : "Le témoignage d'un étudiant sur son"} stage ${inC}${ct.cities.length ? ` (${ct.cities.slice(0, 3).join(", ")})` : ""} : entreprises, gratification, recrutement${ct.slug === "france" ? ", convention" : ", visa, logement"}. ${n > 1 ? "Note moyenne" : "Note"} ${fmtScore(avg)}/5.`,
       body,
-      jsonld: [crumbsLd(cr), faqLd(FAQ), { "@context": "https://schema.org", "@type": "CollectionPage", name: `Stage ${inC} : avis d'étudiants`, url: abs(`/destinations/${ct.slug}`), inLanguage: "fr-FR", isPartOf: { "@id": abs("/") + "#site" }, ...(heroKey ? { primaryImageOfPage: { "@type": "ImageObject", url: PHOTOS[heroKey].remote ? photoUrl(heroKey, 1200) : abs(photoUrl(heroKey, 1200)) } } : {}), about: { "@type": "Country", name: ct.name.split(" / ")[0] }, mainEntity: { "@type": "ItemList", numberOfItems: n, itemListElement: ct.items.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: abs(reviewPath(x)), name: `${x.role || "Stage"} chez ${x.company}` })) } }],
+      jsonld: [crumbsLd(cr), faqLd(FAQ), { "@context": "https://schema.org", "@type": "CollectionPage", name: `Stage ${inC} : avis d'étudiants`, url: abs(P0), inLanguage: "fr-FR", isPartOf: { "@id": abs("/") + "#site" }, ...(heroKey ? { primaryImageOfPage: { "@type": "ImageObject", url: PHOTOS[heroKey].remote ? photoUrl(heroKey, 1200) : abs(photoUrl(heroKey, 1200)) } } : {}), about: { "@type": "Country", name: ct.name.split(" / ")[0] }, mainEntity: { "@type": "ItemList", numberOfItems: n, itemListElement: ct.items.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: abs(reviewPath(x)), name: `${x.role || "Stage"} chez ${x.company}` })) } }],
       ogImage: `/assets/og/destination-${ct.slug}.png`,
+      preload: heroKey ? `<link rel="preload" as="image" href="${photoUrl(heroKey, 1800)}" imagesrcset="${photoSrcset(heroKey)}" imagesizes="100vw">` : "",
+      bodyClass: heroKey ? "has-dhero" : "",
+    }),
+  };
+}
+
+/* ============================================================
+   STAGE EN FRANCE : RÉGIONS ET VILLES
+   ============================================================ */
+const counts = (a) => [a.items.length ? plural(a.items.length, "témoignage", "témoignages") : "", a.offers.length ? plural(a.offers.length, "offre", "offres") : ""].filter(Boolean).join(" · ") || "Aucun témoignage pour l'instant";
+
+function regionCard(r) {
+  const key = PHOTOS[`fr-${r.slug}`] ? `fr-${r.slug}` : null;
+  return `<a class="dest" href="${r.path}">
+    <span class="dest__img">${key ? photo(key, { sizes: "(min-width: 1100px) 240px, (min-width: 700px) 30vw, 46vw", alt: "" }) : `<span class="dest__ph" aria-hidden="true">FR</span>`}</span>
+    <span class="dest__txt"><span class="dest__iso mono">${esc(r.cities.filter((c) => c.items.length || c.offers.length).length)} villes</span><span class="dest__n">${esc(r.name)}</span><span class="dest__c">${counts(r)}</span></span>
+  </a>`;
+}
+
+const cityChip = (c) => (c.path ? `<a class="chip chip--btn" href="${c.path}">${esc(c.name)}${c.items.length ? ` <b>${c.items.length}</b>` : ""}</a>` : `<span class="chip">${esc(c.name)}${c.items.length ? ` <b class="mono">${c.items.length}</b>` : ""}</span>`);
+
+function frRegionsSection(fr) {
+  const withPage = fr.cities.filter((c) => c.path);
+  return `<section class="section section--tight dsec" id="regions" aria-labelledby="reg-h"><div class="wrap">
+  <h2 class="h2 h2--s" id="reg-h">Stage en France, par région</h2>
+  <div class="dests dests--4">${fr.regions.map(regionCard).join("")}</div>
+  ${withPage.length ? `<h3 class="h3" style="margin-top:var(--s-6)">Par ville</h3><p class="chips">${withPage.map(cityChip).join("")}</p>` : ""}
+  ${fr.elsewhere.length ? `<p class="dside__p" style="margin-top:var(--s-4)">Ailleurs en France : ${esc(list(fr.elsewhere.map((c) => c.name)))}.</p>` : ""}
+</div></section>`;
+}
+
+// Page d'une région (kind = "region") ou d'une ville (kind = "city") de France.
+export function franceAreaPage(D, a, kind) {
+  const { companies, france } = D;
+  const isCity = kind === "city";
+  const region = isCity ? france.regions.find((r) => r.slug === a.region) || null : a;
+  const inA = isCity ? `à ${a.name}` : a.in;
+  const path = a.path;
+  const n = a.items.length;
+  const no = a.offers.length;
+  const items = a.items;
+  const cos = companies.filter((c) => items.some((x) => x.cslug === c.slug));
+  const paid = items.filter(isPaid).length;
+  const chans = [...countBy(items, (x) => x.channel)].sort((p, q) => q[1] - p[1]);
+  const avg = n ? items.reduce((s, x) => s + verdict(x).score, 0) / n : 0;
+  const place = isCity ? PLACES[norm(a.name)] : null;
+  const intro = isCity ? (place && place.intro) || "" : a.intro;
+  const heroKey = region && PHOTOS[`fr-${region.slug}`] ? `fr-${region.slug}` : null;
+  const cr = [["/", "Accueil"], ["/france", "Stage en France"], ...(isCity && region ? [[region.path, region.name]] : []), [path, a.name]];
+  const payList = [...countBy(items, (x) => x.pay)].sort((p, q) => q[1] - p[1]).map(([k, v]) => (n > 1 ? `${lower1(k)} (${v})` : lower1(k)));
+  const summary = n
+    ? `${plural(n, "étudiant raconte", "étudiants racontent")} ${n > 1 ? "leur" : "son"} expérience ${esc(inA)} sur Stagavis, chez ${plural(cos.length, "entreprise", "entreprises")}.${payList.length ? ` Gratification déclarée : ${esc(list(payList))}.` : ""}${chans.length ? ` Canal le plus cité pour trouver sa place : ${esc(lower1(chans[0][0]))}.` : ""}`
+    : `Personne n'a encore raconté son stage ${esc(inA)} sur Stagavis.${no ? ` En attendant, voici ${no > 1 ? `les ${no} offres` : "l'offre"} du moment.` : ""}`;
+  const kpis = [
+    ...(n ? [[n > 1 ? "Note moyenne" : "Note", `${fmtScore(avg)}<small>/5</small>`, labelFor(avg)], ["Payés", `${paid}<small>/${n}</small>`, paid ? `${paid > 1 ? "déclarent" : "déclare"} une gratification` : n > 1 ? "aucun ne déclare de gratification" : "stage non rémunéré"], ["Entreprises", String(cos.length), ""]] : [["Témoignages", "0", "sois le premier"]]),
+    ["Offres", String(no), no ? "en ce moment" : "aucune pour l'instant"],
+  ];
+  const subCities = isCity ? [] : a.cities.filter((c) => c.items.length || c.offers.length);
+  const siblings = isCity && region ? region.cities.filter((c) => c.path && c.slug !== a.slug) : france.regions.filter((r) => r.slug !== a.slug);
+  const FAQ = n ? [
+    [`Comment trouver un stage ${inA} ?`, `${chans.length ? `D'après ${plural(n, "témoignage", "témoignages")} : ${esc(list(chans.map(([k, v]) => `${lower1(k)} (${v})`)))}.` : ""} ${items.filter((x) => clean(x.advice)).slice(0, 2).map((x) => `Conseil de ${esc(author(x))} : « ${esc(x.advice)} »`).join(" ")}`.trim()],
+    [`Un stage ${inA} est-il payé ?`, `Sur ${plural(n, "témoignage", "témoignages")}, ${paid} ${paid > 1 ? "déclarent" : "déclare"} une gratification. Détail : ${esc(list([...countBy(items, (x) => x.pay)].map(([k, v]) => `${lower1(k)} (${v})`)))}. En France, la gratification est obligatoire au-delà de deux mois de stage.`],
+    [`Dans quelles entreprises faire un stage ${inA} ?`, `Les étudiants de Stagavis ont fait leur stage ${inA} chez ${esc(list(cos.map((c) => c.name)))}. Chaque fiche entreprise détaille leur note, la gratification et la façon dont ils ont été recrutés.`],
+  ].filter((q) => q[1]) : [];
+  const nav = [["temoignages", "Témoignages"], subCities.length ? ["villes", "Les villes"] : null, no ? ["offres", "Offres"] : null, FAQ.length ? ["questions", "Questions"] : null].filter(Boolean);
+  const body = `
+<section class="dhero${heroKey ? "" : " dhero--plain"}">
+  ${heroKey ? `<div class="dhero__img grain dust">${photo(heroKey, { eager: true, sizes: "100vw" })}</div>` : ""}
+  <div class="wrap dhero__in">
+    ${crumbs(cr)}
+    <p class="dhero__iso mono">${isCity && region ? esc(region.name) : "France"}</p>
+    <h1 class="display display--s">Stage ${esc(inA)}</h1>
+    <p class="dhero__sub">${counts(a)}${subCities.length ? ` · ${esc(subCities.slice(0, 4).map((c) => c.name).join(", "))}${subCities.length > 4 ? "…" : ""}` : ""}</p>
+  </div>
+</section>
+
+<nav class="rv-nav dnav" aria-label="Sections de la page"><div class="wrap"><ul>${nav.map(([id, l]) => `<li><a href="#${id}">${l}</a></li>`).join("")}</ul></div></nav>
+
+<section class="dlead"><div class="wrap dlead__grid">
+  <div class="dlead__txt">
+    <p class="lbl">${esc(a.name)} en bref</p>
+    ${intro ? `<p class="dlead__intro">${esc(intro)}</p>` : ""}
+    <p class="dlead__sum">${summary}</p>
+  </div>
+  <dl class="dkpis">${kpis.map(([k, v, t]) => `<div class="dkpi"><dt>${k}</dt><dd><b>${v}</b>${t ? `<span>${t}</span>` : ""}</dd></div>`).join("")}</dl>
+</div></section>
+
+<section class="section section--tight dsec" id="temoignages" aria-labelledby="tem-h"><div class="wrap">
+  <div class="dgrid">
+    <div>
+      <h2 class="h2 h2--s" id="tem-h">${n > 1 ? `Les ${n} témoignages de stage ${esc(inA)}` : n ? `Le témoignage de stage ${esc(inA)}` : `Sois le premier à raconter ton stage ${esc(inA)}`}</h2>
+      ${n ? tickets(items.slice(0, 6)) : `<div class="card card--signal"><p>Tu as fait un stage, une alternance ou un job ${esc(inA)} ? Raconte-le en trois minutes : ton témoignage aidera les prochains à choisir.</p><a class="btn btn--signal" href="/partager">Raconter mon stage</a></div>`}
+      ${n > 6 ? `<details class="dmore"><summary class="btn btn--ghost">${n - 6 > 1 ? `Voir les ${n - 6} autres témoignages` : "Voir l'autre témoignage"}</summary>${tickets(items.slice(6))}</details>` : ""}
+    </div>
+    <aside class="dside">
+      ${cos.length ? `<div class="card"><h2 class="h3">Les entreprises</h2><ul class="corows corows--side">${cos.slice().sort((p, q) => q.items.length - p.items.length || q.score - p.score).slice(0, 6).map((c) => companyRow(c)).join("")}</ul></div>` : ""}
+      ${n ? `<div class="card"><h2 class="h3">Gratification déclarée</h2>${bars(PAY.map((p) => [p, items.filter((x) => x.pay === p).length]).filter((e) => e[1]), n)}</div>` : ""}
+      ${place && place.tips.length ? `<div class="card"><h2 class="h3">Vivre ${esc(inA)}</h2><dl class="dcity__tips">${place.tips.map(([t, d]) => `<div><dt>${t}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl></div>` : ""}
+      ${n ? `<div class="card card--signal"><h2 class="h3">Tu as fait un stage ${esc(inA)} ?</h2><p>Trois minutes pour raconter ton stage et aider ceux qui viennent après toi.</p><a class="btn btn--signal btn--s" href="/partager">Raconter mon stage</a></div>` : ""}
+      <div class="card"><h2 class="h3">Être prévenu</h2><p class="dside__p">Reçois par mail les prochains témoignages et offres en France.</p><a class="btn btn--ink btn--s" href="/alertes?pays=France">Créer mon alerte</a></div>
+    </aside>
+  </div>
+</div></section>
+
+${subCities.length ? `<section class="section section--tight dsec" id="villes" aria-labelledby="villes-h"><div class="wrap">
+  <h2 class="h2 h2--s" id="villes-h">Les villes ${esc(a.in)}</h2>
+  <p class="chips">${subCities.map(cityChip).join("")}</p>
+</div></section>` : ""}
+
+${no ? `<section class="section section--tight dsec" id="offres" aria-labelledby="aoff-h"><div class="wrap">
+  <div class="shead"><h2 class="h2 h2--s" id="aoff-h">Offres de stage ${esc(inA)}</h2><a class="tlink" href="/offres">Toutes les offres</a></div>
+  <div class="offers">${a.offers.slice(0, 12).map((o) => offerRow(o, D.X)).join("")}</div>
+  ${no > 12 ? `<p style="margin-top:var(--s-4)"><a class="btn btn--ghost" href="/offres">Voir les ${no - 12} autres offres</a></p>` : ""}
+</div></section>` : ""}
+${FAQ.length ? `<div id="questions" class="dsec">${faq(FAQ, { title: `Questions sur le stage ${esc(inA)}` })}</div>` : ""}
+<section class="section section--tight section--white" aria-labelledby="near-h"><div class="wrap">
+  <div class="shead"><h2 class="h2 h2--s" id="near-h">${isCity ? (siblings.length ? `Ailleurs ${esc(region.in)}` : "Les régions") : "Les autres régions"}</h2><a class="tlink" href="/france">Stage en France</a></div>
+  ${isCity ? (siblings.length ? `<p class="chips">${siblings.map(cityChip).join("")}</p>` : `<div class="dests dests--4">${france.regions.map(regionCard).join("")}</div>`) : `<div class="dests dests--4">${siblings.map(regionCard).join("")}</div>`}
+</div></section>`;
+  const desc = n
+    ? `${n > 1 ? `${n} témoignages d'étudiants sur leur` : "Le témoignage d'un étudiant sur son"} stage ${inA} : entreprises, gratification, recrutement${no ? `, et ${plural(no, "offre", "offres")} du moment` : ""}. ${n > 1 ? "Note moyenne" : "Note"} ${fmtScore(avg)}/5.`
+    : `${no ? `${plural(no, "offre", "offres")} de stage ${inA} en ce moment, ` : ""}et les témoignages d'étudiants sur leur stage ${inA} : entreprises, gratification, recrutement.`;
+  return {
+    path,
+    html: page({
+      path,
+      title: `Stage ${inA} : avis d'étudiants et offres | Stagavis`,
+      description: desc[0].toUpperCase() + desc.slice(1),
+      body,
+      jsonld: [crumbsLd(cr), ...(FAQ.length ? [faqLd(FAQ)] : []), { "@context": "https://schema.org", "@type": "CollectionPage", name: `Stage ${inA} : avis d'étudiants`, url: abs(path), inLanguage: "fr-FR", isPartOf: { "@id": abs("/") + "#site" }, about: { "@type": isCity ? "City" : "AdministrativeArea", name: a.name, containedInPlace: { "@type": "Country", name: "France" } }, mainEntity: { "@type": "ItemList", numberOfItems: n, itemListElement: items.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: abs(reviewPath(x)), name: `${x.role || "Stage"} chez ${x.company}` })) } }],
+      ogImage: "/assets/og/destination-france.png",
       preload: heroKey ? `<link rel="preload" as="image" href="${photoUrl(heroKey, 1800)}" imagesrcset="${photoSrcset(heroKey)}" imagesizes="100vw">` : "",
       bodyClass: heroKey ? "has-dhero" : "",
     }),
@@ -1219,6 +1358,7 @@ export function reviewPage(D, x) {
   const info = companyInfo(x.company, c ? c.items : [x]);
   const pl = placeInfo(x);
   const plPhoto = pl.photo || meta.photo || null;
+  const frLink = meta.slug === "france" && D.france ? D.france.hrefFor(x) : { href: "/france", label: "Stage en France" };
   const name = clean(x.author_display);
   const sch = schoolOf(x);
   const path = reviewPath(x);
@@ -1302,7 +1442,7 @@ export function reviewPage(D, x) {
         ${pl.intro ? `<p class="rv-text">${esc(pl.intro)}</p>` : `<p class="rv-text">${esc(pl.name)}${pl.area ? `, ${esc(pl.area)}` : ""}.</p>`}
         ${pl.tips && pl.tips.length ? `<dl class="tips">${pl.tips.map(([k, t]) => `<div><dt>${k}</dt><dd>${esc(t)}</dd></div>`).join("")}</dl>` : ""}
         ${hasCityScores ? `<div class="citynotes"><p class="lbl">La ville notée par les étudiants</p><ul class="scorelist">${cs.filter((e) => e[1] != null).map(([l, n, k]) => `<li><span>${l}</span><span class="scorelist__v">${meter(n)}<b>${fmtScore(n)}/5</b></span></li>`).join("")}</ul></div>` : ""}
-        ${meta.slug ? `<a class="tlink" href="/destinations/${meta.slug}">Tout sur le stage ${esc(inCountry(meta.name))}</a>` : ""}
+        ${meta.slug ? (meta.slug === "france" ? `<a class="tlink" href="${frLink.href}">Tout sur le ${esc(lower1(frLink.label))}</a>` : `<a class="tlink" href="/destinations/${meta.slug}">Tout sur le stage ${esc(inCountry(meta.name))}</a>`) : ""}
       </div>
     </div>
   </section>
@@ -1324,13 +1464,13 @@ export function reviewPage(D, x) {
     <p>${x.channel ? `${name ? esc(name) : "L'auteur"} a trouvé sa place via ${esc(lower1(x.channel))}.` : "Les étudiants conseillent souvent la candidature spontanée, avec une relance quelques jours après."}</p>
     <div class="rv-aside__acts">${site ? `<a class="btn btn--ink btn--s" href="${esc(site)}" target="_blank" rel="noopener nofollow">${esc(hostOf(site))} ↗</a>` : ""}${c ? `<a class="tlink" href="/entreprises/${c.slug}">${c.items.length > 1 ? `Les ${c.items.length} avis sur ${esc(x.company)}` : "La fiche de l'entreprise"}</a>` : ""}</div>
   </div>
-  ${meta.slug ? `<a class="rv-aside__dest" href="/destinations/${meta.slug}">${meta.photo ? photo(meta.photo, { sizes: "320px", alt: "" }) : ""}<span><span class="lbl">Destination</span><b>Stage ${esc(inCountry(meta.name))}</b><small>Témoignages, entreprises, visa</small></span></a>` : ""}
+  ${meta.slug ? `<a class="rv-aside__dest" href="${meta.slug === "france" ? frLink.href : `/destinations/${meta.slug}`}">${meta.photo ? photo(meta.photo, { sizes: "320px", alt: "" }) : ""}<span><span class="lbl">${meta.slug === "france" ? "Stage en France" : "Destination"}</span><b>${meta.slug === "france" ? esc(frLink.label) : `Stage ${esc(inCountry(meta.name))}`}</b><small>${meta.slug === "france" ? "Témoignages, entreprises, offres" : "Témoignages, entreprises, visa"}</small></span></a>` : ""}
   <div class="card"><h2 class="h3">Partager cet avis</h2>${share(path, `Avis de stage chez ${x.company} sur Stagavis :`)}</div>
   <div class="card card--signal"><h2 class="h3">Tu es passé par là ?</h2><p>Raconte ton stage en trois minutes, pour aider la promo suivante.</p><a class="btn btn--signal btn--s" href="/partager">Raconter mon stage</a></div>
  </aside>
 </div>
 
-${others.length || near.length ? `<section class="section section--tight section--white" aria-labelledby="more-h"><div class="wrap"><div class="shead"><h2 class="h2 h2--s" id="more-h">${others.length ? `Les autres avis sur ${esc(x.company)}${near.length ? ` et ${esc(inCountry(meta.name))}` : ""}` : `D'autres stages ${esc(inCountry(meta.name))}`}</h2>${others.length ? `<a class="tlink" href="/entreprises/${slug(x.company)}">La fiche entreprise</a>` : `<a class="tlink" href="/destinations/${meta.slug}">Tous les avis</a>`}</div>${tickets([...others, ...near].slice(0, 4))}</div></section>` : ""}
+${others.length || near.length ? `<section class="section section--tight section--white" aria-labelledby="more-h"><div class="wrap"><div class="shead"><h2 class="h2 h2--s" id="more-h">${others.length ? `Les autres avis sur ${esc(x.company)}${near.length ? ` et ${esc(inCountry(meta.name))}` : ""}` : `D'autres stages ${esc(inCountry(meta.name))}`}</h2>${others.length ? `<a class="tlink" href="/entreprises/${slug(x.company)}">La fiche entreprise</a>` : `<a class="tlink" href="${destHref(meta.slug)}">Tous les avis</a>`}</div>${tickets([...others, ...near].slice(0, 4))}</div></section>` : ""}
 
 <div class="sheet" data-report-sheet hidden>
   <form class="sheet__in card" data-report-form>

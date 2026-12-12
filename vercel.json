@@ -10,7 +10,8 @@
     { "source": "/:path*", "has": [{ "type": "host", "value": "www.stagavis.fr" }], "destination": "https://stagavis.fr/:path*", "permanent": true },
     { "source": "/index", "destination": "/", "permanent": true },
     { "source": "/temoignages", "destination": "/experiences", "permanent": true },
-    { "source": "/partage", "destination": "/partager", "permanent": true }
+    { "source": "/partage", "destination": "/partager", "permanent": true },
+    { "source": "/destinations/france", "destination": "/france", "permanent": true }
   ],
   "headers": [
     { "source": "/assets/(fonts|img|vendor)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },

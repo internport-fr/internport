@@ -17,15 +17,17 @@ let RUB = null;
 export function setNavData(D, guideList = []) {
   const { stats, offers } = D;
   const zone = (z) => offers.filter((o) => o.zone === z).length;
+  const abroadN = D.countries ? D.countries.filter((c) => c.slug !== "france").length : stats.countries;
   const catHref = (c) => {
     const gs = guideList.filter((g) => g.cat === c.id);
     return gs.length === 1 ? `/guides/${gs[0].slug}` : `/guides#${c.id}`;
   };
   RUB = [
-    { id: "avis", label: "Avis de stage", href: "/experiences", match: ["/experiences", "/entreprises", "/destinations", "/ecoles"], items: [
+    { id: "avis", label: "Avis de stage", href: "/experiences", match: ["/experiences", "/entreprises", "/destinations", "/france", "/ecoles"], items: [
       ["/experiences", "Tous les témoignages", `${stats.n} récits, avec filtres et carte`],
       ["/entreprises", "Entreprises", `L'annuaire de ${stats.companies} entreprises`],
-      ["/destinations", "Destinations", `${stats.countries} pays et l'essentiel pour partir`],
+      ["/france", "Stage en France", "Par région et par ville"],
+      ["/destinations", "Stage à l'étranger", `${abroadN} pays et l'essentiel pour partir`],
       ["/ecoles", "Écoles", "Où partent les étudiants de chaque école"],
       ["/alertes", "Alertes par pays", "Les nouveaux témoignages par mail"],
     ] },
