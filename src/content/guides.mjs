@@ -186,35 +186,132 @@ ${moneyAdv.length ? moneyAdv.slice(0, 2).map(quote).join("") : ""}
     ],
   };
 
+  // Candidature spontanée : chiffres calculés à partir des témoignages publiés.
   const spCos = [...new Map(spont.map((x) => [x.cslug, x])).values()];
+  const nSp = spont.length;
+  const spFr = spont.filter((x) => !abroad(x));
+  const spAb = spont.filter(abroad);
+  const spPaid = spont.filter(isPaid).length;
+  const topChan = stats.byChannel[0];
+  const isTop = topChan && topChan[0] === "Candidature spontanée";
+  const second = stats.byChannel.find(([k]) => k !== "Candidature spontanée");
+  const persist = adv.filter((x) => /postul|candidat|\bcv\b|mail|relanc|insist|renon|acharn|sur place|appel|r[ée]ponse/i.test(x.advice));
+  const spRec = spont.filter((x) => clean(x.recruitment) && x.recruitment.length > 15 && /entretien|visio|appel|rendez|whatsapp|patron|verre|minute|t[ée]l[ée]phone/i.test(x.recruitment));
+  const coA = (x) => `<a href="/entreprises/${x.cslug}">${esc(x.company)}</a>`;
+  const listFr3 = (arr) => (arr.length <= 1 ? arr.join("") : arr.slice(0, -1).join(", ") + " et " + arr[arr.length - 1]);
+  const spStage3 = `<a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F16734" target="_blank" rel="noopener">Service-Public, stage d'un étudiant en milieu professionnel (fiche vérifiée le 1er janvier 2026)</a>`;
+
   const g3 = {
     slug: "candidature-spontanee",
     cat: "candidater",
     short: "Candidature spontanée",
     photo: "etudiants-discussion",
-    title: "Candidature spontanée de stage : la méthode | Stagavis",
-    h1: "Candidature spontanée : comment décrocher un stage sans offre",
-    description: `${pct(stats.spontaneous)} % des stages racontés sur Stagavis ont été obtenus en candidature spontanée. La méthode : cibler, écrire cinq lignes, relancer.`,
-    lead: "La moitié des places ne passent par aucune annonce. Voici comment les étudiants de Stagavis les ont décrochées.",
-    brief: `${pct(stats.spontaneous)} % des stages, alternances et jobs racontés sur Stagavis (${stats.spontaneous} sur ${stats.n}) ont été obtenus en candidature spontanée. Les étudiants insistent sur trois choses : écrire à beaucoup d'entreprises, aller droit au but, et relancer par téléphone.`,
+    author: { name: "Iban Saint Pierre", role: "cofondateur de Stagavis" },
+    title: "Candidature spontanée stage : méthode et modèles | Stagavis",
+    h1: "Candidature spontanée de stage : la méthode pour décrocher une place sans offre",
+    description: `${pct(stats.spontaneous)} % des étudiants de Stagavis ont décroché leur place en candidature spontanée. Cibler, écrire, relancer : la méthode et les modèles de mail.`,
+    lead: "Pas besoin d'attendre une offre pour décrocher un stage. Voici comment les étudiants de Stagavis les ont décrochés, étape par étape, avec les modèles à copier.",
+    brief: `Une candidature spontanée, c'est proposer ta candidature à une entreprise qui n'a publié aucune offre. Sur Stagavis, ${stats.spontaneous} étudiants sur ${stats.n} (${pct(stats.spontaneous)} %) ont décroché leur stage, leur alternance ou leur job ainsi${isTop ? ", ce qui en fait le premier moyen cité" : ""}. La méthode tient en trois étapes : cibler 30 à 50 entreprises, envoyer un mail court à une personne précise, puis relancer au bout d'une semaine.`,
     sections: [
-      ["Les chiffres", `<p>Comment les étudiants de Stagavis ont trouvé leur place :</p>${bars(stats.byChannel, stats.n)}<p>Ils sont entrés ainsi chez ${spCos.map((x) => `<a href="/entreprises/${x.cslug}">${esc(x.company)}</a>`).join(", ")}.</p>`],
-      ["Cible avant d'écrire", `<p>Une bonne candidature spontanée commence par une liste : 30 à 50 entreprises dans ton secteur et ta ville cible. Pour chacune, trouve le nom d'une personne (responsable du service qui t'intéresse, fondateur dans une PME) et une raison précise de leur écrire : un projet, un produit, une actualité.</p>`],
-      ["Le mail en cinq lignes", `<p>Pas de lettre de motivation d'une page. Un mail court, que l'on lit en trente secondes :</p>
-<div class="template"><p><b>Objet :</b> Stage [domaine], [durée] à partir de [mois]</p>
+      ["Pourquoi la candidature spontanée marche pour un stage", `<p>Elle marche parce que tu arrives avant l'offre, souvent sans concurrence. Sur Stagavis, c'est ${isTop ? "le premier" : "l'un des"} moyen${isTop ? "" : "s"} de trouver sa place :</p>${bars(stats.byChannel, stats.n)}
+<p>${nSp ? `${plural(nSp, "étudiant a", "étudiants ont")} décroché sa place en candidature spontanée${second ? `, contre ${second[1]} par ${esc(second[0].toLowerCase())}` : ""}. ${spFr.length ? `${spFr.length} en France` : ""}${spFr.length && spAb.length ? " et " : ""}${spAb.length ? `${spAb.length} à l'étranger` : ""}, et ${spPaid} ${spPaid > 1 ? "étaient payés" : "était payé"}.` : ""}</p>
+${spCos.length ? `<p>Ils sont entrés ainsi chez ${listFr3(spCos.map(coA))}.</p>` : ""}`],
+      ["Quand envoyer ta candidature spontanée", `<p>Le plus tôt possible : une entreprise qui n'a pas prévu de stagiaire a besoin de temps pour trouver une mission, un tuteur et signer la convention.</p>
+<ul>
+<li><b>Commence plusieurs mois avant</b> la date de début demandée par ton école.</li>
+<li><b>Envoie par vagues</b> : 10 à 15 candidatures par semaine, plutôt que 50 le même jour. Tu peux ainsi relancer chaque vague à temps.</li>
+<li><b>Évite d'attendre une seule réponse</b> : continue à envoyer tant que tu n'as pas signé.</li>
+</ul>`],
+      ["Cibler les entreprises avant d'écrire", `<p>Une bonne candidature spontanée commence par une liste de 30 à 50 entreprises dans ton secteur et ta ville cible.</p>
+<ol>
+<li><b>Pars de ce que tu veux faire</b> : un domaine (marketing, achats, finance…), une ville, une durée.</li>
+<li><b>Liste les entreprises</b> : celles que tu connais, leurs concurrents, les PME de ta ville. Les <a href="/entreprises">fiches entreprises de Stagavis</a> montrent où d'autres étudiants ont été pris, et les <a href="/france">pages par région et par ville</a> les regroupent près de chez toi.</li>
+<li><b>Repère celles qui recrutent déjà</b> : une entreprise qui publie des <a href="/offres">offres de stage</a> accueille des stagiaires, même si l'annonce ne te correspond pas.</li>
+<li><b>Note une raison de leur écrire</b> : un produit, un projet, une ouverture de boutique, une actualité. C'est elle qui rendra ton mail personnel.</li>
+</ol>`],
+      ["Trouver la bonne personne à contacter", `<p>Écris à une personne, pas à une adresse générale : ta candidature a plus de chances d'être lue et transmise.</p>
+<ul>
+<li><b>Dans une PME</b> : le fondateur, le gérant ou le responsable du service qui t'intéresse.</li>
+<li><b>Dans une grande entreprise</b> : le responsable du service, ou le chargé de recrutement des stages s'il existe.</li>
+<li><b>Où chercher</b> : la page « équipe » du site, LinkedIn (recherche par entreprise et par poste), ou un appel au standard pour demander le bon nom.</li>
+</ul>`],
+      ["Le CV pour une candidature spontanée", `<p>Ton CV doit montrer en dix secondes ce que tu peux faire pour l'entreprise, puisqu'aucune offre ne le précise.</p>
+<ul>
+<li><b>En haut</b> : le stage recherché, la durée et les dates (« Stage marketing de 6 mois à partir de janvier »).</li>
+<li><b>Tes expériences</b> avec un résultat concret : un chiffre, un projet mené, un job étudiant au contact des clients.</li>
+<li><b>Tes langues et tes outils</b> : niveau précis, logiciels maîtrisés.</li>
+<li><b>Une page</b>, en PDF, avec ton nom dans le nom du fichier.</li>
+</ul>`],
+      ["Mail court ou lettre de motivation ?", `<p>Un mail court suffit dans la plupart des cas : il est lu en trente secondes. Garde la lettre de motivation pour les entreprises qui la demandent ou pour les grands groupes.</p>
+<p><b>L'objet</b> dit tout de suite ce que tu demandes : « Stage [domaine] de [durée] à partir de [mois] ».</p>
+<div class="template"><p><b>Objet :</b> Stage [domaine] de [durée] à partir de [mois]</p>
 <p>Bonjour [Prénom],</p>
 <p>Je suis en [année] à [école] et je cherche un stage de [durée] en [domaine] à partir de [mois].</p>
 <p>J'ai vu [projet, produit ou actualité de l'entreprise] et j'aimerais y contribuer, notamment sur [mission précise].</p>
 <p>J'ai déjà [une réalisation concrète, avec un chiffre].</p>
 <p>Mon CV est en pièce jointe. Seriez-vous disponible pour un court échange cette semaine ?</p>
-<p>[Prénom Nom] · [téléphone] · [lien LinkedIn]</p></div>`],
-      ["Relance, encore", `<p>Sans réponse, la relance fait souvent la différence. Les étudiants le répètent :</p>${(relance.length ? relance : adv).slice(0, 5).map(quote).join("")}`],
+<p>[Prénom Nom] · [téléphone] · [lien LinkedIn]</p></div>
+<p>Le modèle est au vouvoiement parce qu'il s'adresse à l'entreprise. Adapte la troisième ligne à chaque entreprise : c'est elle qui fait la différence.</p>`],
+      ["Proposer un stage qui tient la route", `<p>Ta proposition doit pouvoir devenir une convention de stage : une entreprise dira plus facilement oui si tout est clair et conforme.</p>
+<ul>
+<li><b>La convention est obligatoire</b> : elle est signée par toi, l'entreprise et ton école, et fixe les missions, les dates et la gratification.</li>
+<li><b>6 mois au maximum</b> par entreprise et par année d'enseignement, soit 924 heures de présence.</li>
+<li><b>Une vraie mission de formation</b> : un stage ne peut pas servir à remplacer un salarié absent, à occuper un poste permanent, à faire face à un surcroît d'activité ou à pourvoir un emploi saisonnier.</li>
+<li><b>Les petites entreprises</b> : moins de 20 salariés, 3 stagiaires au maximum en même temps. À partir de 20 salariés, 15 % de l'effectif.</li>
+<li><b>La gratification</b> : obligatoire au-delà de deux mois de stage. Les montants sont dans le guide <a href="/guides/gratification-de-stage">gratification de stage</a>.</li>
+</ul>
+<p>Source : ${spStage3}.</p>`],
+      ["Mail, LinkedIn, téléphone ou sur place ?", `<p>Le mail reste le canal principal, mais les autres font souvent la différence pour être remarqué.</p>
+<ul>
+<li><b>Mail</b> : à la personne ciblée, avec ton CV en PDF.</li>
+<li><b>LinkedIn</b> : une invitation avec une note de deux lignes, puis un message si elle accepte.</li>
+<li><b>Téléphone</b> : utile pour trouver le bon contact et pour relancer.</li>
+<li><b>Sur place</b> : pour une boutique, un hôtel, un restaurant ou une PME locale, passer avec ton CV peut faire la différence.</li>
+</ul>
+${spRec.length ? `<p>Comment ça s'est passé pour les étudiants pris en candidature spontanée :</p><ul>${spRec.slice(0, 5).map((x) => `<li><b>${coA(x)}</b> : ${esc(x.recruitment)}</li>`).join("")}</ul>` : ""}`],
+      ["Relancer ta candidature spontanée", `<p>Sans réponse au bout d'une semaine, relance poliment : un mail court, puis un appel.</p>
+<ol>
+<li><b>Une semaine après</b> : un mail court, en réponse au premier pour garder l'historique.</li>
+<li><b>Quelques jours plus tard</b> : un appel, en demandant la personne à qui tu as écrit.</li>
+<li><b>Ensuite</b> : passe à la suite. Une absence de réponse n'est pas un refus définitif : tu pourras réécrire plus tard avec une nouvelle date.</li>
+</ol>
+<div class="template"><p><b>Objet :</b> Re : Stage [domaine] de [durée] à partir de [mois]</p>
+<p>Bonjour [Prénom],</p>
+<p>Je me permets de revenir vers vous au sujet de ma candidature pour un stage de [durée] à partir de [mois].</p>
+<p>Je reste très intéressé par [projet ou service], et disponible pour un échange de dix minutes quand cela vous arrange.</p>
+<p>Belle journée,</p>
+<p>[Prénom Nom] · [téléphone]</p></div>
+${(persist.length ? persist : adv).length ? `<p>Les étudiants de Stagavis le répètent :</p>${(persist.length ? persist : adv).slice(0, 4).map(quote).join("")}` : ""}`],
+      ["Suivre tes envois", `<p>Au-delà de vingt candidatures, un tableau simple t'évite les oublis et les doubles envois.</p>
+<p>Une ligne par entreprise, avec ces colonnes :</p>
+<ul>
+<li><b>Entreprise</b> et <b>ville</b></li>
+<li><b>Contact</b> : nom et poste de la personne</li>
+<li><b>Date d'envoi</b> et <b>canal</b> (mail, LinkedIn, sur place)</li>
+<li><b>Date de relance</b>, prévue une semaine après</li>
+<li><b>Réponse</b> : en attente, entretien, refus, accepté</li>
+</ul>`],
+      ["Candidature spontanée à l'étranger", `<p>La méthode est la même, avec deux différences : écris dans la langue de l'entreprise, et vérifie tôt avec ton école que la convention est possible pour ce pays.</p>
+${spAb.length ? `<p>Sur Stagavis, ${plural(spAb.length, "stage à l'étranger a été décroché", "stages à l'étranger ont été décrochés")} en candidature spontanée, chez ${listFr3([...new Map(spAb.map((x) => [x.cslug, x])).values()].map((x) => `${coA(x)} (${esc(x.city || x.meta.name)})`))}.</p>` : ""}
+<p>Pour un stage hors de France, la convention doit contenir une fiche sur les droits et devoirs du stagiaire dans le pays d'accueil (${spStage3}). Visa, budget et logement : tout est dans le guide <a href="/guides/stage-a-l-etranger">stage à l'étranger</a>, et pays par pays dans <a href="/destinations">les destinations</a>.</p>`],
+      ["Après le « oui » : entretien et convention", `<p>Un « oui » passe en général par un entretien, parfois très informel. Prépare-le sérieusement.</p>
+<ol>
+<li><b>Prépare deux ou trois idées de missions</b> : l'entreprise n'a pas de fiche de poste, aide-la à imaginer ton stage.</li>
+<li><b>Confirme les dates et la durée</b>, puis demande le nom du tuteur.</li>
+<li><b>Lance la convention</b> avec ton école dès l'accord : c'est elle qui officialise le stage.</li>
+<li><b>Vérifie la gratification</b> si le stage dépasse deux mois.</li>
+</ol>
+<p>Une fois le stage terminé, <a href="/partager">raconte-le sur Stagavis</a> : ton témoignage aidera ceux qui écriront à la même entreprise.</p>`],
     ],
     after: cta,
     faq: [
-      ["La candidature spontanée marche-t-elle pour un stage ?", `Oui : sur Stagavis, ${stats.spontaneous} des ${stats.n} places racontées (${pct(stats.spontaneous)} %) ont été obtenues ainsi, sans offre publiée.`],
-      ["Quand relancer après une candidature spontanée ?", "Les étudiants conseillent d'appeler deux ou trois jours après le premier mail, ou de relancer poliment au bout d'une semaine sans réponse."],
-      ["À combien d'entreprises écrire ?", "Les étudiants conseillent d'envoyer beaucoup de candidatures ; une étudiante parle d'une trentaine de mails par jour. Mieux vaut une liste large et des messages courts et personnalisés."],
+      ["La candidature spontanée marche-t-elle pour un stage ?", `Oui. Sur Stagavis, ${stats.spontaneous} étudiants sur ${stats.n}, soit ${pct(stats.spontaneous)} %, ont décroché leur place en candidature spontanée, sans offre publiée. Elle marche d'autant mieux que la liste d'entreprises est large, le mail court et adressé à une personne précise, et que tu relances au bout d'une semaine.`],
+      ["Que mettre dans un mail de candidature spontanée pour un stage ?", "Cinq lignes suffisent : ta formation, le stage recherché avec sa durée et sa date de début, ce qui t'attire dans l'entreprise, une réalisation concrète, puis une demande d'échange. L'objet reprend le domaine, la durée et le mois de début. Joins ton CV en PDF et signe avec ton téléphone et ton profil LinkedIn."],
+      ["Faut-il une lettre de motivation pour une candidature spontanée ?", "Pas forcément. Pour la plupart des PME, un mail court et personnalisé est plus efficace qu'une lettre d'une page. Garde la lettre de motivation pour les grands groupes ou les entreprises qui la demandent, et dans ce cas évite de répéter ton CV : explique plutôt pourquoi cette entreprise et ce que tu peux y apporter."],
+      ["Quand relancer une candidature spontanée ?", "Au bout d'une semaine sans réponse, par un mail court envoyé en réponse au premier. Quelques jours plus tard, un appel à la personne contactée permet souvent d'obtenir une réponse. Sans nouvelles après deux relances, passe à la suite : tu pourras réécrire plus tard avec de nouvelles dates."],
+      ["À combien d'entreprises envoyer une candidature spontanée ?", "Prévois une liste de 30 à 50 entreprises, envoyée par vagues de 10 à 15 par semaine pour pouvoir relancer chacune à temps. Les étudiants de Stagavis insistent sur le volume : envoyer beaucoup de candidatures, sans attendre la réponse d'une seule entreprise, est ce qui leur a permis de décrocher leur place."],
+      ["Une entreprise peut-elle refuser parce qu'elle a déjà des stagiaires ?", "Oui. Une entreprise de moins de 20 salariés peut accueillir au maximum 3 stagiaires en même temps, et une entreprise plus grande au maximum 15 % de son effectif. Un stage ne peut pas non plus remplacer un salarié ni pourvoir un emploi saisonnier. Si on te répond que c'est complet, propose d'autres dates."],
+      ["Peut-on faire une candidature spontanée pour un stage à l'étranger ?", "Oui, avec la même méthode : liste d'entreprises, mail court, relance. Écris dans la langue de l'entreprise et vérifie tôt avec ton école que la convention est possible pour ce pays. La convention doit alors comporter une fiche sur les droits du stagiaire dans le pays d'accueil."],
     ],
   };
 
