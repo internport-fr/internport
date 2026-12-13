@@ -1,7 +1,9 @@
-// Espace de validation : connexion admin (Supabase Auth), avis à valider, photos, signalements.
+// Espace de validation : connexion admin par code e-mail (Supabase Auth, voir auth.mjs), avis et photos à valider,
+// photos de profil des comptes, signalements.
 // Les droits sont vérifiés côté Supabase (règles « internport_ » et fonction is_admin) : cette page ne fait qu'afficher.
 import { SUPA, esc, SCORE_LABELS, scoreOf, reviewPath, frDate } from "./shared.mjs";
 import { toast } from "./app.mjs";
+import { sendCode, verifyCode, api, rpc, signedIn, me, logout } from "./auth.mjs";
 
 const root = document.querySelector("[data-admin]");
 const loginForm = root.querySelector("[data-login]");
@@ -10,65 +12,56 @@ const app = root.querySelector("[data-app]");
 const listEl = root.querySelector("[data-list]");
 const tabsEl = root.querySelector("[data-tabs]");
 const deployBtn = root.querySelector("[data-deploy]");
-const KEY = "internport:admin";
 const PUBLIC = (p) => `${SUPA.url}/storage/v1/object/public/photos/${p}`;
 
-let sess = null;
-try { sess = JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch {}
-let X = [], R = [], SETTINGS = {}, tab = "pending";
+let X = [], R = [], P = [], SETTINGS = {}, tab = "pending";
 const blobs = new Map(); // aperçus des photos en attente
 
-/* ---------- connexion ---------- */
-async function token(grant, body) {
-  const r = await fetch(`${SUPA.url}/auth/v1/token?grant_type=${grant}`, { method: "POST", headers: { apikey: SUPA.key, "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error_description || j.msg || "Connexion refusée");
-  sess = { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in - 60) * 1000, email: j.user && j.user.email };
-  sessionStorage.setItem(KEY, JSON.stringify(sess));
-}
-async function ensure() {
-  if (sess && Date.now() > sess.exp) await token("refresh_token", { refresh_token: sess.refresh });
-}
-async function api(path, opts = {}) {
-  await ensure();
-  const h = { apikey: SUPA.key, Authorization: `Bearer ${sess.access}`, ...(opts.json !== undefined ? { "Content-Type": "application/json" } : {}), ...(opts.headers || {}) };
-  const r = await fetch(`${SUPA.url}${path}`, { method: opts.method || "GET", headers: h, body: opts.json !== undefined ? JSON.stringify(opts.json) : opts.body });
-  if (!r.ok) { const t = await r.text().catch(() => ""); const e = new Error(`${r.status} ${t}`); e.status = r.status; e.body = t; throw e; }
-  const ct = r.headers.get("content-type") || "";
-  return opts.raw ? r : ct.includes("json") ? r.json() : r.text();
-}
+/* ---------- connexion (code reçu par e-mail) ---------- */
 function show(which) {
   loginForm.hidden = which !== "login";
   setup.hidden = which !== "setup";
   app.hidden = which !== "app";
 }
+let codeSent = false;
 loginForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   const errEl = loginForm.querySelector("[data-login-err]");
   errEl.textContent = "";
-  const b = loginForm.querySelector("[type=submit]");
+  const b = loginForm.querySelector("[data-login-btn]");
   b.disabled = true;
-  try { await token("password", { email: loginForm.email.value.trim(), password: loginForm.password.value }); loginForm.reset(); await start(); }
-  catch (er) { errEl.textContent = /invalid/i.test(er.message) ? "Email ou mot de passe incorrect." : er.message; }
+  try {
+    if (!codeSent) {
+      await sendCode(loginForm.email.value.trim(), "/admin");
+      codeSent = true;
+      loginForm.querySelector("[data-code-row]").hidden = false;
+      loginForm.code.focus();
+      b.textContent = "Se connecter";
+      errEl.textContent = "Code envoyé : regarde la boîte mail de l'équipe.";
+    } else {
+      await verifyCode(loginForm.email.value.trim(), loginForm.code.value);
+      loginForm.reset(); codeSent = false; loginForm.querySelector("[data-code-row]").hidden = true; b.textContent = "Recevoir le code";
+      await start();
+    }
+  } catch (er) { errEl.textContent = er.message; }
   b.disabled = false;
 });
 root.addEventListener("click", async (e) => {
   if (!e.target.closest("[data-logout]")) return;
-  try { await api("/auth/v1/logout", { method: "POST" }); } catch {}
-  sess = null; sessionStorage.removeItem(KEY); show("login");
+  await logout(); show("login");
 });
 
 async function start() {
-  if (!sess) return show("login");
+  if (!signedIn()) return show("login");
   try {
-    const me = await api(`/rest/v1/admins?select=email`);
-    if (!me.length) { toast("Ce compte n'a pas les droits d'administration."); sess = null; sessionStorage.removeItem(KEY); return show("login"); }
+    const mine = await api(`/rest/v1/admins?select=email`);
+    if (!mine.length) { toast("Ce compte n'a pas les droits d'administration."); await logout(); return show("login"); }
   } catch (er) {
     if (er.status === 404 || /admins/.test(er.body || "")) return show("setup");
-    if (er.status === 401) { sess = null; sessionStorage.removeItem(KEY); return show("login"); }
+    if (er.status === 401) { await logout(); return show("login"); }
     toast("Impossible de joindre Supabase."); return show("login");
   }
-  root.querySelector("[data-me]").textContent = `Connecté : ${sess.email || ""}`;
+  root.querySelector("[data-me]").textContent = `Connecté : ${me().email || ""}`;
   show("app");
   await load();
 }
@@ -78,19 +71,23 @@ async function load() {
   listEl.innerHTML = `<p class="rv-empty">Chargement…</p>`;
   try { X = await api(`/rest/v1/experiences?select=*&order=created_at.desc`); } catch (er) { listEl.innerHTML = `<p class="err">Lecture des avis impossible : ${esc(er.message)}</p>`; return; }
   try { R = await api(`/rest/v1/reports?select=*&order=created_at.desc`); } catch { R = []; }
+  try { P = await api(`/rest/v1/profiles?select=id,first_name,avatar,avatar_pending,updated_at&avatar_pending=not.is.null&order=updated_at.desc`); } catch { P = []; }
   try { SETTINGS = Object.fromEntries((await api(`/rest/v1/admin_settings?select=*`)).map((s) => [s.key, s.value])); } catch { SETTINGS = {}; }
   deployBtn.hidden = !SETTINGS.deploy_hook;
   render();
 }
 const by = (st) => X.filter((x) => (x.status || "pending") === st);
+// Avis déjà publiés auxquels leur auteur a ajouté des photos depuis son compte.
+const photosWaiting = () => X.filter((x) => x.status === "published" && ((x.details || {}).pending_photos || []).length);
 const openReports = () => R.filter((r) => !r.resolved);
 
 function render() {
-  const T = [["pending", "À valider", by("pending").length], ["published", "Publiés", by("published").length], ["rejected", "Refusés", by("rejected").length], ["reports", "Signalements", openReports().length], ["settings", "Réglages", null]];
+  const T = [["pending", "À valider", by("pending").length + photosWaiting().length], ["avatars", "Photos de profil", P.length], ["published", "Publiés", by("published").length], ["rejected", "Refusés", by("rejected").length], ["reports", "Signalements", openReports().length], ["settings", "Réglages", null]];
   tabsEl.innerHTML = T.map(([k, l, n]) => `<button class="chip chip--btn" role="tab" type="button" data-tab="${k}" aria-selected="${tab === k}" aria-pressed="${tab === k}">${l}${n != null ? ` <b>${n}</b>` : ""}</button>`).join("");
   if (tab === "reports") return renderReports();
+  if (tab === "avatars") return renderAvatars();
   if (tab === "settings") return renderSettings();
-  const L = by(tab);
+  const L = tab === "pending" ? [...by("pending"), ...photosWaiting()] : by(tab);
   listEl.innerHTML = L.length ? L.map((x) => card(x)).join("") : `<p class="rv-empty">${tab === "pending" ? "Aucun avis en attente. Bravo !" : "Rien ici pour l'instant."}</p>`;
   loadPreviews();
 }
@@ -105,6 +102,7 @@ function card(x) {
   const s = scoreOf(x);
   const pending = d.pending_photos || [];
   const pub = d.photos || [];
+  const alts = d.photo_alts || {};
   const tasks = Array.isArray(d.tasks) ? d.tasks.map((t) => `${t.label} ${t.pct} %`).join(" · ") : "";
   return `<article class="card adm-card" data-id="${esc(x.id)}">
     <header class="adm-card__h">
@@ -112,14 +110,15 @@ function card(x) {
       <p class="adm-card__m">${esc([x.type, x.duration, [x.city, x.country].filter(Boolean).join(", "), x.created_at ? `reçu le ${frDate(x.created_at)}` : "", x.source ? `via ${x.source}` : ""].filter(Boolean).join(" · "))}</p></div>
       <span class="kf__v kf__v--s${s}"><b>${s}</b><small>/5</small> · ${SCORE_LABELS[s]}</span>
     </header>
-    ${pending.length || d.avatar_pending ? `<div class="adm-photos"><p class="lbl">Photos en attente · décoche celles à ne pas publier</p><div class="adm-grid">${pending.map((p) => `<label class="adm-ph"><img data-pending="${esc(p)}" alt=""><span><input type="checkbox" data-keep value="${esc(p)}" checked> Publier</span></label>`).join("")}${d.avatar_pending ? `<label class="adm-ph adm-ph--avatar"><img data-pending="${esc(d.avatar_pending)}" alt=""><span><input type="checkbox" data-keep-avatar checked> Photo de profil</span></label>` : ""}</div></div>` : ""}
-    ${pub.length || d.avatar ? `<div class="adm-photos"><p class="lbl">Photos publiées</p><div class="adm-grid">${pub.map((p) => `<figure class="adm-ph"><img src="${PUBLIC(p)}" alt="" loading="lazy"><button class="linkbtn" type="button" data-unpub="${esc(p)}">Retirer</button></figure>`).join("")}${d.avatar ? `<figure class="adm-ph adm-ph--avatar"><img src="${PUBLIC(d.avatar)}" alt=""><button class="linkbtn" type="button" data-unavatar>Retirer</button></figure>` : ""}</div></div>` : ""}
+    ${pending.length || d.avatar_pending ? `<div class="adm-photos"><p class="lbl">Photos en attente · décoche celles à ne pas publier</p><div class="adm-grid">${pending.map((p) => `<div class="adm-ph"><img data-pending="${esc(p)}" alt=""><label><input type="checkbox" data-keep value="${esc(p)}" checked> Publier</label><input class="adm-alt" data-alt-for="${esc(p)}" value="${esc(alts[p] || "")}" maxlength="200" placeholder="Description (texte alternatif)" aria-label="Description de la photo"></div>`).join("")}${d.avatar_pending ? `<label class="adm-ph adm-ph--avatar"><img data-pending="${esc(d.avatar_pending)}" alt=""><span><input type="checkbox" data-keep-avatar checked> Photo de profil</span></label>` : ""}</div></div>` : ""}
+    ${pub.length || d.avatar ? `<div class="adm-photos"><p class="lbl">Photos publiées</p><div class="adm-grid">${pub.map((p) => `<figure class="adm-ph"><img src="${PUBLIC(p)}" alt="" loading="lazy"><input class="adm-alt" data-alt-for="${esc(p)}" value="${esc(alts[p] || "")}" maxlength="200" placeholder="Description (texte alternatif)" aria-label="Description de la photo"><button class="linkbtn" type="button" data-unpub="${esc(p)}">Retirer</button></figure>`).join("")}${d.avatar ? `<figure class="adm-ph adm-ph--avatar"><img src="${PUBLIC(d.avatar)}" alt=""><button class="linkbtn" type="button" data-unavatar>Retirer</button></figure>` : ""}</div></div>` : ""}
     <form class="adm-form" data-form>
       <div class="adm-cols">${F("Entreprise", "company", x.company)}${F("Poste", "role", x.role)}${F("Ville", "city", x.city)}${F("Pays", "country", x.country)}${F("Prénom affiché", "author_display", x.author_display)}${F("École", "school", x.school)}</div>
       ${F("Missions", "missions", x.missions, true)}${F("Journée type", "d.typical_day", d.typical_day, true)}${F("Recrutement", "recruitment", x.recruitment, true)}${F("Conseil", "advice", x.advice, true)}${d.visa ? F("Visa et démarches", "d.visa", d.visa, true) : ""}
     </form>
     <dl class="adm-ro">${RO("Gratification", x.pay)}${RO("Trouvé via", x.channel)}${RO("Embauche proposée", x.offer)}${RO("Recommande", d.recommend)}${RO("Notes détaillées", d.scores)}${RO("Journée", tasks)}${RO("Notes de la ville", d.city_scores)}${RO("Logement", d.housing)}${RO("Loyer", d.rent)}${RO("Langue", d.language)}${RO("Niveau", d.level)}${RO("Année", d.year)}${RO("LinkedIn", d.linkedin_ok ? d.linkedin : "")}${RO("Site de l'entreprise", x.contact)}</dl>
     <div class="adm-acts">
+      ${x.status === "published" && pending.length ? `<button class="btn btn--ghost btn--s" type="button" data-act="photos-reject">Refuser ces photos</button><button class="btn btn--signal btn--s" type="button" data-act="photos">Publier les photos cochées</button>` : ""}
       ${x.status === "published" ? `<a class="tlink" href="${reviewPath(x)}" target="_blank">Voir la page</a><button class="btn btn--ghost btn--s" type="button" data-act="save">Enregistrer les modifications</button><button class="btn btn--ghost btn--s" type="button" data-act="unpublish">Dépublier</button>`
       : x.status === "rejected" ? `<button class="btn btn--ghost btn--s" type="button" data-act="restore">Remettre en attente</button><button class="linkbtn adm-danger" type="button" data-act="delete">Supprimer définitivement</button>`
       : `<button class="btn btn--ghost btn--s" type="button" data-act="reject">Refuser</button><button class="btn btn--signal btn--s" type="button" data-act="approve">Publier</button>`}
@@ -149,6 +148,26 @@ function edits(cardEl, x) {
   if (!cols.company) throw new Error("Le nom de l'entreprise est obligatoire.");
   return { cols, details: { ...(x.details || {}), ...det } };
 }
+// Descriptions des photos (texte alternatif) saisies dans la carte.
+function altsFrom(cardEl, d) {
+  const a = { ...(d.photo_alts || {}) };
+  for (const i of cardEl.querySelectorAll("[data-alt-for]")) { const v = i.value.trim().slice(0, 200); if (v) a[i.dataset.altFor] = v; else delete a[i.dataset.altFor]; }
+  return a;
+}
+// Copie les photos cochées vers le dossier public et renvoie { photos, alts }.
+async function publishPhotos(cardEl, x, d) {
+  const alts = altsFrom(cardEl, d);
+  const keep = [...cardEl.querySelectorAll("[data-keep]:checked")].map((i) => i.value);
+  const folder = String(d.upload_id || x.id).replace(/[^a-z0-9-]/gi, "");
+  const photos = [...(d.photos || [])];
+  for (let i = 0; i < keep.length; i++) {
+    const dest = await copyToPublic(keep[i], `approved/${folder}/${Date.now()}-${i + 1}.jpg`);
+    photos.push(dest);
+    if (alts[keep[i]]) alts[dest] = alts[keep[i]];
+  }
+  for (const p of d.pending_photos || []) delete alts[p];
+  return { photos, alts };
+}
 async function copyToPublic(src, dest) {
   const r = await api(`/storage/v1/object/authenticated/photos-pending/${src}`, { raw: true });
   const blob = await r.blob();
@@ -176,17 +195,34 @@ listEl.addEventListener("click", async (e) => {
   const act = btn.dataset.act;
   if (act === "approve") return run("Publication…", async () => {
     const ed = edits(cardEl, x);
-    const keep = [...cardEl.querySelectorAll("[data-keep]:checked")].map((i) => i.value);
-    const folder = String(d.upload_id || x.id).replace(/[^a-z0-9-]/gi, "");
-    const photos = [...(d.photos || [])];
-    for (let i = 0; i < keep.length; i++) photos.push(await copyToPublic(keep[i], `approved/${folder}/${Date.now()}-${i + 1}.jpg`));
+    const { photos, alts } = await publishPhotos(cardEl, x, d);
     let avatar = d.avatar || null;
+    const folder = String(d.upload_id || x.id).replace(/[^a-z0-9-]/gi, "");
     if (d.avatar_pending && cardEl.querySelector("[data-keep-avatar]")?.checked) avatar = await copyToPublic(d.avatar_pending, `avatars/${folder}-${Date.now()}.jpg`);
-    const details = { ...ed.details, photos, avatar, pending_photos: [], avatar_pending: null };
+    const { claim, photos_waiting, ...rest } = ed.details;
+    const details = { ...rest, photos, photo_alts: alts, avatar, pending_photos: [], avatar_pending: null };
     await patch(x, { ...ed.cols, status: "published", details });
     await removeFiles("photos-pending", [...(d.pending_photos || []), d.avatar_pending].filter(Boolean)).catch(() => {});
     toast("Avis publié. Mets le site à jour pour créer sa page.", 4000);
   });
+  if (act === "photos") return run("Publication…", async () => {
+    const { photos, alts } = await publishPhotos(cardEl, x, d);
+    const { photos_waiting, ...rest } = d;
+    await patch(x, { details: { ...rest, photos, photo_alts: alts, pending_photos: [] } });
+    await removeFiles("photos-pending", d.pending_photos || []).catch(() => {});
+    toast("Photos publiées. Mets le site à jour pour les afficher.", 4000);
+  });
+  if (act === "photos-reject") {
+    if (!confirm("Refuser ces photos ? Elles seront supprimées.")) return;
+    return run("…", async () => {
+      const alts = { ...(d.photo_alts || {}) };
+      for (const p of d.pending_photos || []) delete alts[p];
+      const { photos_waiting, ...rest } = d;
+      await patch(x, { details: { ...rest, pending_photos: [], photo_alts: alts } });
+      await removeFiles("photos-pending", d.pending_photos || []).catch(() => {});
+      toast("Photos refusées.");
+    });
+  }
   if (act === "reject") {
     if (!confirm("Refuser cet avis ? Ses photos en attente seront supprimées.")) return;
     return run("Refus…", async () => {
@@ -195,7 +231,7 @@ listEl.addEventListener("click", async (e) => {
       toast("Avis refusé.");
     });
   }
-  if (act === "save") return run("Enregistrement…", async () => { const ed = edits(cardEl, x); await patch(x, { ...ed.cols, details: ed.details }); toast("Modifications enregistrées."); });
+  if (act === "save") return run("Enregistrement…", async () => { const ed = edits(cardEl, x); await patch(x, { ...ed.cols, details: { ...ed.details, photo_alts: altsFrom(cardEl, d) } }); toast("Modifications enregistrées."); });
   if (act === "unpublish") return run("…", async () => { await patch(x, { status: "pending" }); toast("Avis retiré du site, remis en attente."); });
   if (act === "restore") return run("…", async () => { await patch(x, { status: "pending" }); toast("Avis remis en attente."); });
   if (act === "delete") {
@@ -215,6 +251,36 @@ listEl.addEventListener("click", async (e) => {
     if (!confirm("Retirer la photo de profil ?")) return;
     return run("…", async () => { await patch(x, { details: { ...d, avatar: null } }); await removeFiles("photos", [d.avatar]).catch(() => {}); toast("Photo de profil retirée."); });
   }
+});
+
+/* ---------- photos de profil des comptes ---------- */
+function renderAvatars() {
+  listEl.innerHTML = P.length ? `<div class="adm-grid adm-grid--av">${P.map((p) => `<article class="card adm-card adm-avc" data-prof="${esc(p.id)}">
+    <div class="adm-ph adm-ph--avatar"><img data-pending="${esc(p.avatar_pending)}" alt=""></div>
+    <p class="adm-card__co">${esc(p.first_name || "Sans prénom")}</p>
+    <p class="adm-card__m">${p.avatar ? "Remplace une photo déjà validée" : "Première photo"}</p>
+    <div class="adm-acts"><button class="btn btn--ghost btn--s" type="button" data-av-no>Refuser</button><button class="btn btn--signal btn--s" type="button" data-av-ok>Valider</button></div>
+  </article>`).join("")}</div>` : `<p class="rv-empty">Aucune photo de profil à valider.</p>`;
+  loadPreviews();
+}
+listEl.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-av-ok], [data-av-no]");
+  if (!b) return;
+  const c = b.closest("[data-prof]");
+  const p = P.find((y) => y.id === c.dataset.prof);
+  b.disabled = true;
+  try {
+    if (b.hasAttribute("data-av-ok")) {
+      const dest = await copyToPublic(p.avatar_pending, `avatars/profile-${p.id.slice(0, 8)}-${Date.now()}.jpg`);
+      await rpc("admin_avatar_decide", { p_user: p.id, p_avatar: dest });
+      toast("Photo validée : elle s'affichera sur ses avis signés après la mise à jour du site.", 4000);
+    } else {
+      await rpc("admin_avatar_decide", { p_user: p.id, p_avatar: null });
+      toast("Photo refusée.");
+    }
+    await removeFiles("photos-pending", [p.avatar_pending]).catch(() => {});
+    await load(); tab = "avatars"; render();
+  } catch (er) { toast(er.message.length < 140 ? er.message : "L'action a échoué."); b.disabled = false; }
 });
 
 /* ---------- signalements ---------- */
@@ -249,7 +315,7 @@ function renderSettings() {
     <p>Les listes se mettent à jour toutes seules ; les pages d'avis et d'entreprise sont créées quand le site est reconstruit. Colle ici le lien « Deploy Hook » de Vercel (Settings &gt; Git &gt; Deploy Hooks) pour avoir un bouton « Mettre le site à jour ».</p>
     <form data-settings class="adm-set"><label class="field"><span>Deploy Hook Vercel</span><input name="deploy_hook" type="url" value="${esc(SETTINGS.deploy_hook || "")}" placeholder="https://api.vercel.com/v1/integrations/deploy/…"></label><button class="btn btn--ink btn--s" type="submit">Enregistrer</button></form>
   </div>
-  <div class="card adm-card"><h2 class="h3">Ajouter un admin</h2><p>Dans Supabase : crée le compte (Authentication &gt; Users &gt; Add user), puis ajoute son email dans la table <code>admins</code> (Table Editor, ou la ligne prévue en bas du fichier SQL).</p></div>`;
+  <div class="card adm-card"><h2 class="h3">Ajouter un admin</h2><p>Dans Supabase (Table Editor), ajoute son adresse dans la table <code>admins</code>. Il se connecte ensuite ici avec le code reçu par e-mail.</p></div>`;
 }
 listEl.addEventListener("submit", async (e) => {
   const f = e.target.closest("[data-settings]");

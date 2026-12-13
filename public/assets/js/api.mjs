@@ -52,15 +52,16 @@ export async function offers() {
   catch (e) { console.warn("Stagavis : offres injoignables, copie du site utilisée.", e); return { data: (await snapshot()).offers, live: false }; }
 }
 
-export async function insert(table, row) {
-  const r = await withTimeout(fetch(`${SUPA.url}/rest/v1/${table}`, { method: "POST", headers: { ...H, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(row) }), 12000);
+// auth : en-têtes de l'étudiant connecté (voir auth.mjs), sinon accès anonyme.
+export async function insert(table, row, auth) {
+  const r = await withTimeout(fetch(`${SUPA.url}/rest/v1/${table}`, { method: "POST", headers: { ...H, ...(auth || {}), "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(row) }), 12000);
   if (!r.ok) { const t = await r.text().catch(() => ""); const e = new Error(`HTTP ${r.status} ${t}`); e.status = r.status; e.body = t; throw e; }
   return true;
 }
 
 // Dépôt d'un fichier dans le stockage Supabase (photos en attente de validation).
-export async function upload(bucket, path, blob) {
-  const r = await withTimeout(fetch(`${SUPA.url}/storage/v1/object/${bucket}/${path}`, { method: "POST", headers: { ...H, "Content-Type": blob.type || "image/jpeg", "x-upsert": "false", "cache-control": "3600" }, body: blob }), 30000);
+export async function upload(bucket, path, blob, auth) {
+  const r = await withTimeout(fetch(`${SUPA.url}/storage/v1/object/${bucket}/${path}`, { method: "POST", headers: { ...H, ...(auth || {}), "Content-Type": blob.type || "image/jpeg", "x-upsert": "false", "cache-control": "3600" }, body: blob }), 30000);
   if (!r.ok) { const e = new Error(`upload ${r.status}`); e.status = r.status; throw e; }
   return path;
 }

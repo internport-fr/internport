@@ -55,3 +55,6 @@ document.addEventListener("click", async (e) => {
   try { await navigator.clipboard.writeText(url); toast("Lien copié."); }
   catch { toast("Copie impossible : copie l'adresse depuis la barre du navigateur."); }
 });
+
+// Compte : pastille de nouveautés sur « Mon compte », seulement si l'étudiant est connecté sur cet appareil.
+try { if (localStorage.getItem("stagavis:session")) import("./notify.mjs").catch(() => {}); } catch {}

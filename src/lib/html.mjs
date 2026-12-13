@@ -50,7 +50,7 @@ export function setNavData(D, guideList = []) {
       ["/france", "Stage en France", "Par région et par ville"],
       ["/destinations", "Stage à l'étranger", `${abroadN} pays et l'essentiel pour partir`],
       ["/ecoles", "Écoles", "Où partent les étudiants de chaque école"],
-      ["/alertes", "Alertes par pays", "Les nouveaux témoignages par mail"],
+      ["/alertes", "Alertes stage", "Offres et témoignages selon tes critères"],
     ] },
     { id: "offres", label: "Offres", href: "/offres", match: ["/offres", "/partager-une-offre"], items: [
       ["/offres", "Toutes les offres", `${offers.length} offres du moment`],
@@ -115,7 +115,7 @@ function header(path) {
         <div class="dd" id="dd-${r.id}"><ul>${r.items.map(([u, l, d, ic]) => `<li><a href="${u}"${cur(u)}${ic ? ' class="dd__ic"' : ""}>${ic ? IC[ic] : ""}<b>${esc(l)}</b><small>${esc(d)}</small></a></li>`).join("")}</ul></div>
       </li>`).join("")}</ul>
     </nav>
-    <a class="top__acc top__cta" href="/alertes"${cur("/alertes")}><svg class="top__bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span>Mes alertes</span></a>
+    <a class="top__acc top__cta" href="/compte"${cur("/compte")}><svg class="top__bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span>Mon compte</span><b class="top__badge" data-acc-badge hidden></b></a>
     <a class="btn btn--signal btn--s top__cta" href="/partager">Partager mon stage</a>
     <a class="btn btn--signal btn--s top__share" href="/partager">Partager<span class="top__share-x"> mon stage</span></a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-menu><span class="sr">Menu</span><span class="menu-btn__bars" aria-hidden="true"></span></button>
@@ -124,7 +124,7 @@ function header(path) {
 <div class="menu" id="menu" hidden>
     <div class="wrap">
       ${rubriques().map((r) => `<p class="menu__h">${r.label}</p><ul>${r.items.map(([u, l]) => `<li><a href="${u}"${cur(u)}>${esc(l)}</a></li>`).join("")}</ul>`).join("")}
-      <p class="menu__h">Stagavis</p><ul><li><a class="menu__acc" href="/alertes"${cur("/alertes")}>Mes alertes</a></li><li><a href="/a-propos"${cur("/a-propos")}>Notre histoire</a></li><li><a href="/contact"${cur("/contact")}>Contact</a></li></ul>
+      <p class="menu__h">Stagavis</p><ul><li><a class="menu__acc" href="/compte"${cur("/compte")}>Mon compte <b class="top__badge" data-acc-badge hidden></b></a></li><li><a href="/a-propos"${cur("/a-propos")}>Notre histoire</a></li><li><a href="/contact"${cur("/contact")}>Contact</a></li></ul>
       <a class="btn btn--signal btn--block" href="/partager">Partager mon stage</a>
     </div>
 </div>`;

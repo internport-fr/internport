@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadData, shape } from "../src/lib/data.mjs";
 import * as P from "../src/pages.mjs";
+import { accountPage } from "../src/account.mjs";
 import { SITE } from "../src/config.mjs";
 import { setNavData, VERSION } from "../src/lib/html.mjs";
 import { LOGOS, SITES, slug, norm, host, clean, verdict, frDate, author, schoolOf, webUrl, reviewPath } from "../public/assets/js/shared.mjs";
@@ -72,6 +73,7 @@ async function main() {
     P.sharePage(D),
     P.offerSharePage(D),
     P.alertsPage(D),
+    accountPage(D),
     ...P.guidesPages(D),
     P.aboutPage(D),
     P.privacyPage(D),
@@ -114,6 +116,8 @@ async function main() {
     const og = p.html.match(/<meta property="og:image" content="([^"]+)"/);
     if (og && (p.path === "/" || !og[1].endsWith("/assets/og/default.png"))) out.add(og[1]);
     for (const m of p.html.matchAll(/src="(\/assets\/img\/photos\/[\w-]+-1200\.webp)"/g)) out.add(SITE.url + m[1]);
+    // Photos des avis, validées par l'équipe (stockage Supabase public).
+    for (const m of p.html.matchAll(/src="(https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/photos\/approved\/[^"]+)"/g)) out.add(m[1]);
     return [...out].slice(0, 4);
   };
   const urls = pages.filter((p) => p.path !== "/404" && p.path !== "/admin" && !p.noindex).map((p) => {

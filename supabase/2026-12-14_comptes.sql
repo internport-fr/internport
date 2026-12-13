@@ -295,6 +295,24 @@ begin
   return true;
 end $$;
 
+-- Rattacher à son compte un avis envoyé juste avant sans être connecté (jeton gardé dans le navigateur).
+-- Le jeton est retiré dès le rattachement, et à la publication par l'espace admin.
+create or replace function public.my_review_claim(p_claim text)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare eid uuid;
+begin
+  if auth.uid() is null then raise exception 'Connecte-toi d''abord.'; end if;
+  if coalesce(p_claim, '') !~ '^[a-z0-9-]{20,60}$' then return false; end if;
+  select e.id into eid from experiences e
+  where e.details ->> 'claim' = p_claim and e.created_at > now() - interval '30 days'
+    and not exists (select 1 from experience_owners o where o.experience_id = e.id)
+  limit 1;
+  if eid is null then return false; end if;
+  insert into experience_owners (experience_id, user_id) values (eid, auth.uid()) on conflict do nothing;
+  update experiences set details = details - 'claim' where id = eid;
+  return true;
+end $$;
+
 -- 6. Admins : valider ou refuser une photo de profil (la copie du fichier est faite par l'espace admin).
 create or replace function public.admin_avatar_decide(p_user uuid, p_avatar text)
 returns boolean language plpgsql security definer set search_path = public as $$
@@ -342,7 +360,7 @@ begin
     'my_account()', 'my_alerts_save(text[], text[], text[], boolean, boolean)', 'my_seen()',
     'my_profile_save(text, text)', 'my_avatar_set(text)', 'my_avatar_remove()', 'my_reviews()',
     'my_review_add_photos(uuid, jsonb)', 'my_photo_alt(uuid, text, text)', 'my_review_set_name(uuid, boolean)',
-    'my_account_delete()', 'admin_avatar_decide(uuid, text)'
+    'my_account_delete()', 'my_review_claim(text)', 'admin_avatar_decide(uuid, text)'
   ] loop
     execute format('revoke all on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);

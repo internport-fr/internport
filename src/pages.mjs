@@ -1503,7 +1503,7 @@ export function reviewPage(D, x) {
   ${row("recrutement", "Le recrutement", clean(x.recruitment) || d.response_time ? `${d.response_time ? `<p class="rv-chip">Réponse en ${esc(lower1(d.response_time))}</p>` : ""}${clean(x.recruitment) ? txt(x.recruitment) : ""}` : "")}
   ${row("bilan", "Le bilan", clean(d.pros) || clean(d.cons) ? `<div class="rv-pc">${clean(d.pros) ? `<div><p class="rv-pc__k rv-pc__k--plus">Ce qui était bien</p>${txt(d.pros)}</div>` : ""}${clean(d.cons) ? `<div><p class="rv-pc__k rv-pc__k--minus">Ce qui l'était moins</p>${txt(d.cons)}</div>` : ""}</div>` : "")}
   ${row("notes", "Les notes détaillées", scores.length ? `<ul class="scorelist">${scores.map(([l, n]) => `<li><span>${l}</span><span class="scorelist__v rv-score--s${Math.round(n)}">${meter(+n)}<b>${n}/5</b></span></li>`).join("")}</ul>` : "")}
-  ${row("photos", name ? `Les photos de ${esc(name)}` : "Les photos", pics.length ? `<div class="gallery gallery--${Math.min(pics.length, 4)}">${pics.map((p, i) => `<a class="gallery__i" href="${pub(p)}" target="_blank" rel="noopener"><img src="${pub(p)}" alt="Photo ${i + 1} du stage chez ${esc(x.company)}" loading="lazy" decoding="async"></a>`).join("")}</div>` : "")}
+  ${row("photos", name ? `Les photos de ${esc(name)}` : "Les photos", pics.length ? `<div class="gallery gallery--${Math.min(pics.length, 4)}">${pics.map((p, i) => { const alt = clean((d.photo_alts || {})[p]) ? `${d.photo_alts[p]} (stage chez ${x.company})` : `Photo ${i + 1} du stage chez ${x.company}`; return `<figure class="gallery__i"><a href="${pub(p)}" target="_blank" rel="noopener"><img src="${pub(p)}" alt="${esc(alt)}" loading="lazy" decoding="async"></a>${clean((d.photo_alts || {})[p]) ? `<figcaption>${esc(d.photo_alts[p])}</figcaption>` : ""}</figure>`; }).join("")}</div>` : "")}
   ${row("sur-place", "Vivre sur place", life.length ? `<dl class="rv-dl">${life.map(([k, t]) => `<div><dt>${k}</dt><dd>${esc(t)}</dd></div>`).join("")}</dl>` : "")}
   ${row("entreprise", "L'entreprise", info.source ? `${info.sector ? `<p class="rv-sub">${esc(info.sector)}</p>` : ""}<p class="rv-text">${esc(info.about)}</p>${site ? `<p class="rv-src">Présentation rédigée d'après <a href="${esc(site)}" target="_blank" rel="noopener nofollow">${esc(hostOf(site))}</a>.</p>` : ""}` : "")}
   ${row("ville", `${pl.name === meta.name ? "Le pays" : "La ville"} : ${esc(pl.name)}`, hasPlace ? `${pl.area ? `<p class="rv-sub">${esc(pl.area)}</p>` : ""}${pl.intro ? `<p class="rv-text">${esc(pl.intro)}</p>` : ""}${pl.tips && pl.tips.length ? `<details class="rv-more"><summary>Repères pour s'installer</summary><dl class="rv-dl">${pl.tips.map(([k, t]) => `<div><dt>${k}</dt><dd>${esc(t)}</dd></div>`).join("")}</dl></details>` : ""}${hasCityScores ? `<p class="rv-sub">La ville notée par les étudiants</p><ul class="scorelist">${cs.filter((e) => e[1] != null).map(([l, n]) => `<li><span>${l}</span><span class="scorelist__v">${meter(n)}<b>${fmtScore(n)}/5</b></span></li>`).join("")}</ul>` : ""}${placeHref ? `<a class="tlink" href="${placeHref}">${esc(placeLabel)}</a>` : ""}` : "")}
@@ -1572,14 +1572,15 @@ export function adminPage() {
 <section class="section section--flush"><div class="wrap adm" data-admin>
   <form class="card adm-login" data-login hidden>
     <h2 class="h3">Connexion</h2>
+    <p>Pas de mot de passe : un code à 6 chiffres est envoyé à l'adresse de l'équipe.</p>
     <label class="field"><span>Email</span><input name="email" type="email" autocomplete="username" required></label>
-    <label class="field"><span>Mot de passe</span><input name="password" type="password" autocomplete="current-password" required></label>
+    <label class="field" data-code-row hidden><span>Code reçu par e-mail</span><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
     <p class="err" data-login-err role="alert"></p>
-    <button class="btn btn--ink btn--block" type="submit">Se connecter</button>
+    <button class="btn btn--ink btn--block" type="submit" data-login-btn>Recevoir le code</button>
   </form>
   <div class="card adm-setup" data-setup hidden>
     <h2 class="h3">L'espace n'est pas encore activé</h2>
-    <p>Lance une fois le fichier <code>supabase/2026-12-07_espace_validation.sql</code> dans Supabase (SQL Editor), ajoute vos emails dans la table <code>admins</code>, puis crée vos comptes dans Authentication &gt; Users.</p>
+    <p>Lance une fois les fichiers de <code>supabase/</code> dans Supabase (SQL Editor), puis ajoute vos adresses dans la table <code>admins</code>.</p>
     <button class="btn btn--ghost" type="button" data-logout>Se déconnecter</button>
   </div>
   <div data-app hidden>
