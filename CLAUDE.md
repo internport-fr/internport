@@ -40,15 +40,21 @@ Site statique de témoignages de stage (français, tutoiement). Dépôt : github
 - Après un import, le site se reconstruit tout seul la nuit suivante (GitHub Action `Reconstruction nocturne`). Pour l'avoir tout de suite : Actions > Reconstruction nocturne > Run workflow, ou pousser un commit sur `main`.
 
 ## Comptes alertes (/alertes)
-- Page `alertsPage` dans `src/pages.mjs`, script `public/assets/js/alerts.mjs`. Pas de mot de passe : chaque compte a un lien secret (`/alertes?t=…`) envoyé par mail.
+- Page `alertsPage` dans `src/pages.mjs`, script `public/assets/js/alerts.mjs`. Les nouvelles alertes passent par le compte Stagavis (code par e-mail) ; les anciens comptes à lien secret (`/alertes?t=…`) restent utilisables et sont reliés au compte de la même adresse.
 - Base : tables `alert_accounts` et `alert_announced` (`supabase/2026-12-08_comptes_alertes.sql`). Illisibles depuis le navigateur : tout passe par les fonctions `alert_signup`, `alert_get`, `alert_update`, `alert_confirm`, `alert_delete`.
 - Envoi : fonction Supabase `alerts` (`supabase/functions/alerts/index.ts`). Les nouveaux témoignages ne partent qu'aux comptes qui ont coché leur pays ; les offres, aux comptes qui ont coché le pays de l'offre (toutes si « Tous les pays » ou aucun pays). Chaque élément n'est annoncé qu'une fois.
-- Pour activer les envois (pas encore fait) :
-  1. Créer un compte Resend (resend.com), y vérifier le domaine (ex. stagavis.fr).
-  2. Dans Supabase > Edge Functions > Secrets : `RESEND_API_KEY`, `MAIL_FROM` (ex. `Stagavis <alertes@stagavis.fr>`), `CRON_SECRET` (mot de passe long au hasard), `SITE_URL`.
-  3. Planifier un appel quotidien : POST `https://jbduwifupglfzinphinz.supabase.co/functions/v1/alerts` avec `{"action":"digest"}` et l'en-tête `x-cron-secret` (Supabase Cron ou pg_cron + pg_net).
-  4. Envoyer le mail de confirmation aux comptes déjà créés (non confirmés) avant le premier envoi.
+- État au 14/12/2026 : compte Resend créé (boîte Gmail de l'équipe), domaine stagavis.fr ajouté (région Irlande), fonction `alerts` déployée (vérification JWT désactivée, contrôle par secret), appel quotidien planifié à 7 h UTC. Reste : enregistrements DNS Resend chez OVH (TXT `resend._domainkey`, CNAME `rsend` et `send`), puis `RESEND_API_KEY` dans les secrets de la fonction et le SMTP Resend dans Supabase Auth (Resend > Settings > Integrations > Supabase).
 - Ne jamais mettre ces secrets dans le dépôt.
+
+## Comptes étudiants (/compte)
+- Connexion sans mot de passe : code à 6 chiffres (ou lien) envoyé par Supabase Auth, expéditeur Resend (SMTP). Session dans le navigateur : `public/assets/js/auth.mjs` (aucune bibliothèque).
+- Page `src/account.mjs` (accountPage), script `public/assets/js/compte.mjs` : nouveautés selon les critères, alertes (pays, régions, domaines), mes avis (statut, photos, prénom affiché ou non), profil (prénom, LinkedIn, photo, e-mail), suppression du compte.
+- Base : `supabase/2026-12-14_comptes.sql` (tables `profiles`, `experience_owners`, colonnes `user_id`, `zones`, `domains` d'`alert_accounts`, fonctions `my_*`). Le navigateur ne touche les tables du compte qu'à travers ces fonctions.
+- Un avis envoyé en étant connecté est rattaché au compte (déclencheur). Envoyé sans compte : un jeton `details.claim` gardé dans le navigateur permet de le rattacher au compte créé juste après ; l'espace admin le retire à la publication.
+- Photos : description facultative (`details.photo_alts`, texte alternatif et légende). Photos et photo de profil validées dans /admin (onglets « À valider » et « Photos de profil »). Photos jamais validées supprimées après 90 jours par la fonction `alerts`.
+- Pastille de nouveautés dans l'en-tête : `public/assets/js/notify.mjs`, chargé seulement si une session existe.
+- Admin : connexion par code e-mail, adresses autorisées dans la table `admins`.
+- Envoi quotidien : `supabase/2026-12-14_alertes_quotidiennes.sql` (pg_cron + pg_net, secret généré dans Vault). Il ne faut qu'un secret dans Supabase > Edge Functions > Secrets : `RESEND_API_KEY`.
 
 ## Offres proposées par les visiteurs (/partager-une-offre)
 - Page `offerSharePage` dans `src/pages.mjs`, script `public/assets/js/propose.mjs`. Règle d'accès : `supabase/2026-12-09_offres_proposees.sql`.
