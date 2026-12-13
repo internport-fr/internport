@@ -30,7 +30,7 @@ const FOUNDERS = SITE.founders || [];
 const founderOf = (name) => FOUNDERS.find((f) => norm(f.name) === norm(name || "") || f.id === name) || null;
 const teamImg = (f, w) => `/assets/img/team/${f.id}-${w}.webp`;
 const personLd = (f) => ({ "@type": "Person", "@id": abs("/a-propos") + "#" + f.id, name: f.name, jobTitle: f.role, url: abs("/a-propos") + "#" + f.id, image: abs(teamImg(f, 640)), sameAs: [f.linkedin].filter(Boolean), worksFor: ORG_REF });
-const LI = '<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="4.5"/><path d="M7 10v7M7 7v.01M11 17v-7m0 3.2c0-1.9 1.2-3.2 2.9-3.2S17 11.2 17 13v4"/></svg>';
+const LI = '<svg class="li" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="4.5"/><path d="M7 10v7M7 7v.01M11 17v-7m0 3.2c0-1.9 1.2-3.2 2.9-3.2S17 11.2 17 13v4"/></svg>';
 // Signature d'un article : photo, nom (lien LinkedIn), rôle, date, temps de lecture.
 function byline(a, meta) {
   const f = founderOf(a && a.name);

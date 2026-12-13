@@ -5,7 +5,7 @@ Site statique de témoignages de stage (français, tutoiement). Dépôt : github
 ## Publier une modification
 - Toute modification poussée sur `main` est mise en ligne automatiquement par Vercel (1 à 2 minutes). Pas de commande de déploiement à lancer.
 - Avant de pousser : `npm run build` doit passer sans erreur, puis vérifier la page modifiée avec `npm run dev` (http://localhost:4321).
-- Les fichiers CSS et JS sont mis en cache un an : chaque lien porte `?v=` (version du build), y compris les `import` entre modules, réécrits par `scripts/build.mjs`. Dans le code source, importer les modules avec un chemin relatif simple (`./api.mjs`).
+- Les fichiers CSS et JS sont mis en cache un an. Les pages les chargent depuis un dossier propre à chaque build, `/assets/v/<version>/css|js/` (fonction `asset()` de `src/lib/html.mjs`, copie faite par `scripts/build.mjs`) : ne pas revenir à un simple `?v=`, que le cache de Vercel ignore (un navigateur pouvait recevoir l'ancien style sous la nouvelle adresse). Pour un nouveau script de page, passer son chemin `/assets/js/…` à `page({ scripts })`. Dans le code source, importer les modules avec un chemin relatif simple (`./api.mjs`).
 - Le navigateur lit `/data/meta.json` (logos, petit) ; `/data/snapshot.json` (lourd) ne sert qu'en cas de panne de Supabase.
 
 ## Commandes

@@ -82,6 +82,11 @@ async function main() {
   ];
   for (const p of pages) await write(p.path, p.html);
 
+  // Styles et scripts de cette version dans leur propre dossier (/assets/v/<version>/), référencés par les pages
+  // (voir asset() dans src/lib/html.mjs). Copiés avant l'ajout des « ?v= » : les modules s'y importent entre eux
+  // avec des chemins relatifs simples, donc chaque module n'est chargé qu'une fois.
+  for (const d of ["css", "js"]) await fs.cp(path.join(DIST, "assets", d), path.join(DIST, "assets/v", VERSION, d), { recursive: true });
+
   // Modules du navigateur : chaque import relatif porte la version du build, comme les balises <script>.
   // Sans ça, un même module (app.mjs) est chargé deux fois (avec et sans ?v=) et ses écouteurs se doublent,
   // et un module resté en cache après une mise en ligne peut ne plus correspondre aux autres.

@@ -4,9 +4,13 @@ import { SITE, PHOTOS, photoUrl, photoSrcset } from "../config.mjs";
 
 export const abs = (p) => SITE.url + (p === "/" ? "" : p);
 export const VERSION = Date.now().toString(36);
+// Styles et scripts servis depuis un dossier propre à chaque mise en ligne (/assets/v/<version>/…).
+// Un « ?v= » ne suffit pas : le cache de Vercel ignore ce paramètre et pouvait renvoyer l'ancien fichier
+// sous la nouvelle adresse (gardé ensuite un an par le navigateur). Un nouveau chemin ne peut pas être périmé.
+export const asset = (p) => p.replace(/^\/assets\/(css|js)\//, `/assets/v/${VERSION}/$1/`);
 
 // Petites icônes au trait (24 × 24, couleur du texte) : tableau des départs, thèmes des guides.
-const svg = (d) => `<svg class="ic2" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const svg = (d) => `<svg class="ic2" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${d}</svg>`;
 export const IC = {
   building: svg('<path d="M3.5 20.5h17M6 20.5V5a1 1 0 0 1 1-1h7.5a1 1 0 0 1 1 1v15.5M15.5 9.5H18a1 1 0 0 1 1 1v10M9 8h3.5M9 11.5h3.5M9 15h3.5"/>'),
   plane: svg('<path d="M20.5 14.6v-1.8l-7.3-4.6V4.1a1.2 1.2 0 0 0-2.4 0v4.1l-7.3 4.6v1.8l7.3-2.2v4.9l-2 1.5v1.6l3.2-.9 3.2.9v-1.6l-2-1.5v-4.9z"/>'),
@@ -197,7 +201,7 @@ ${o.published ? `<meta property="article:published_time" content="${esc(o.publis
 <link rel="alternate" type="text/plain" title="Résumé pour les IA" href="/llms.txt">
 <link rel="preload" href="/assets/fonts/schibsted-wght.woff2" as="font" type="font/woff2" crossorigin>
 ${o.preload || ""}
-<link rel="stylesheet" href="/assets/css/site.css?v=${VERSION}">
+<link rel="stylesheet" href="${asset("/assets/css/site.css")}">
 ${SITE.vercelAnalytics ? `<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>` : ""}
 ${SITE.umamiId ? `<script defer src="https://cloud.umami.is/script.js" data-website-id="${esc(SITE.umamiId)}" data-domains="${new URL(SITE.url).hostname}"></script>` : ""}
 ${ld}
@@ -209,8 +213,8 @@ ${o.body}
 </main>
 ${footer({ close: o.close !== false })}
 <div class="toast" role="status" aria-live="polite" data-toast></div>
-<script type="module" src="/assets/js/app.mjs?v=${VERSION}"></script>
-${(o.scripts || []).map((s) => `<script type="module" src="${s}?v=${VERSION}"></script>`).join("\n")}
+<script type="module" src="${asset("/assets/js/app.mjs")}"></script>
+${(o.scripts || []).map((s) => `<script type="module" src="${asset(s)}"></script>`).join("\n")}
 </body>
 </html>`;
 }
