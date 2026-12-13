@@ -1272,19 +1272,6 @@ dl.facts dd { font-size: 1.12rem; font-weight: 750; letter-spacing: -0.01em; }
 .latest .ticket::before, .latest .ticket::after { background: #EEEAE2; }
 @media (min-width: 1101px) { .band__dest .dests { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 @media (min-width: 701px) and (max-width: 1100px) { .band__dest .dests { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.latest__top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 40px; align-items: end; margin-bottom: 22px; padding: 18px 22px; border-radius: var(--r-m); background: var(--night); color: #fff; }
-.vbar .lbl { color: var(--night-ink); display: block; margin-bottom: 10px; }
-.vbar__bar { display: flex; gap: 3px; height: 12px; border-radius: 6px; overflow: hidden; max-width: 520px; }
-.vbar__bar i { background: var(--c); min-width: 6px; }
-.vbar__leg { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: .86rem; color: var(--night-ink); }
-.vbar__leg li { display: flex; align-items: center; gap: 6px; }
-.vbar__leg span { width: 9px; height: 9px; border-radius: 3px; background: var(--c); }
-.vbar__leg b { color: #fff; font-weight: 650; }
-.latest__chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
-.latest__chips .lbl { color: var(--night-ink); margin-right: 4px; }
-.latest__chips a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); color: #fff; text-decoration: none; font-weight: 600; font-size: .9rem; transition: background .15s; }
-.latest__chips a:hover { background: var(--signal); color: var(--ink); }
-.latest__chips .mono { font-size: .76rem; opacity: .75; }
 .latest .ticket { box-shadow: 0 0 0 1px var(--line), var(--shadow-up); }
 
 /* ---------- Accueil : bandeau sombre en encart, la page continue ---------- */
@@ -1296,8 +1283,6 @@ dl.facts dd { font-size: 1.12rem; font-weight: 750; letter-spacing: -0.01em; }
 .band__next:hover span { transform: translateY(3px); }
 #dest-h { scroll-margin-top: calc(var(--header) + 24px); }
 @media (max-width: 960px) {
-  .latest__top { grid-template-columns: minmax(0, 1fr); }
-  .latest__chips { justify-content: flex-start; }
 }
 @media (max-width: 700px) {
   .band--inset { margin-inline: 8px; }
@@ -1480,8 +1465,6 @@ dl.facts dd { font-size: 1.12rem; font-weight: 750; letter-spacing: -0.01em; }
   .hero__quick { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scrollbar-width: none; }
   .hero__quick::-webkit-scrollbar { display: none; }
   .hero__quick > * { flex: none; }
-  .latest .shead > p, .latest__chips { display: none; }
-  .latest [data-latest] .ticket:nth-child(n + 4) { display: none; }
   .band { padding-block: 56px; }
   .band__dest { margin-top: 56px; }
   .figures { gap: 0; margin-top: 40px; }
@@ -1534,5 +1517,40 @@ dl.facts dd { font-size: 1.12rem; font-weight: 750; letter-spacing: -0.01em; }
 .rv-tell { margin-top: var(--s-4); }
 @media (max-width: 760px) {
   .rv-score__k { flex-basis: 100%; margin: 0; }
+}
+
+/* ---------- Accueil : les témoignages juste après la photo, avec filtres et « Afficher plus » ---------- */
+.feed { padding-block: clamp(48px, 6vw, 88px); }
+.feed__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 32px; margin-bottom: clamp(18px, 2.4vw, 26px); }
+.feed__sub { margin: 10px 0 0; color: var(--ink-2); max-width: 56ch; }
+.feed__head .tlink { margin-bottom: -8px; }
+.feed__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding-block: 14px; border-block: 1px solid var(--line-2); }
+.feed__bar[hidden] { display: none; }
+.feed__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.feed__chips .chip--btn { gap: 7px; min-height: 42px; padding: 6px 14px; font-weight: 650; }
+.feed__chips .chip--btn .ic2 { width: 18px; height: 18px; color: var(--signal-ink); }
+.feed__chips .chip--btn[aria-pressed="true"] .ic2 { color: var(--signal); }
+.feed__chips .chip--btn[aria-pressed="true"] b { color: var(--night-ink); opacity: 1; }
+.feed__sels { display: flex; gap: 10px; }
+.feed__sels .sortsel { min-height: 50px; padding: 5px 12px; }
+.feed__sels select { max-width: 15em; }
+.feed__count { margin: 16px 0 14px; font: 500 .8rem/1.4 var(--f-mono); letter-spacing: .03em; color: var(--ink-2); }
+.feed__empty { margin: 0; padding: 22px; border-radius: var(--r-m); background: var(--card); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-2); }
+.feed__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 28px; margin-top: clamp(22px, 3vw, 32px); }
+.feed__more { min-width: 280px; }
+.board__sub { margin: 10px 0 0; color: var(--ink-2); max-width: 60ch; }
+@media (max-width: 680px) {
+  /* Sur téléphone, le fil commence juste en dessous par ce même dernier avis : le billet ferait doublon. */
+  .hero .hticket { display: none; }
+  .hero__in { padding-top: 64px; padding-bottom: 18px; }
+  .feed__head .tlink { display: none; }
+  .feed__sub { font-size: .95rem; }
+  .feed__bar { display: grid; gap: 10px; padding-block: 12px; }
+  .feed__chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scrollbar-width: none; }
+  .feed__chips::-webkit-scrollbar { display: none; }
+  .feed__chips .chip--btn { flex: none; }
+  .feed__sels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .feed__sels select { max-width: none; width: 100%; }
+  .feed__more { width: 100%; min-width: 0; }
 }
 

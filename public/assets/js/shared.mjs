@@ -313,6 +313,15 @@ export function ticket(x, opts = {}) {
 </article>`.replace(/ id=""/, "");
 }
 
+/* ---------- fil de témoignages de l'accueil (filtres et tri dans le navigateur) ---------- */
+// Chaque carte porte ses critères : date (t), note (s), France ou étranger (z), type (ty),
+// payé ou non (p), rang de gratification (pi), domaine (d). hide : carte masquée au départ.
+export function feedTicket(x, hide = false) {
+  const t = Date.parse(x.created_at) || 0;
+  const attrs = `data-t="${t}" data-s="${verdict(x).score}" data-z="${abroad(x) ? "etr" : "fr"}" data-ty="${slug(x.type || "")}" data-p="${isPaid(x) ? 1 : 0}" data-pi="${PAY.indexOf(x.pay)}" data-d="${slug(x.dom || domainOf(x) || "")}"`;
+  return ticket(x).replace('<article class="ticket"', `<article ${attrs}${hide ? " hidden" : ""} class="ticket"`);
+}
+
 /* ---------- offres ---------- */
 export const ZONES = ["Pays basque & Landes", "Béarn & Bigorre", "Bordeaux & Nouvelle-Aquitaine", "Étranger"];
 export const offerPlace = (o) => [o.city, o.country && o.country !== "France" ? o.country : ""].filter(Boolean).join(", ");

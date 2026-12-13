@@ -1,7 +1,7 @@
 // Toutes les pages du site. Chaque fonction renvoie { path, html } ou une liste.
 import {
   esc, norm, slug, plural, clean, frDate, verdict, VERDICTS, PAY, DURATIONS, TYPES, CHANNELS, COUNTRY_NAMES, scoreOf, fmtScore, labelFor, meter, reviewPath, keyFacts, shortPay, shortDur, SCORE_LABELS, ICON, countryMeta, place, host as hostOf,
-  ticket, logo, stamp, offerRow, SITES, host, isPaid, abroad, schoolOf, author, ZONES, LOGOS, SUPA, webUrl, hash,
+  ticket, logo, stamp, offerRow, SITES, host, isPaid, abroad, schoolOf, author, ZONES, LOGOS, SUPA, webUrl, hash, feedTicket,
 } from "../public/assets/js/shared.mjs";
 import { page, photo, crumbs, crumbsLd, faq, faqLd, abs, GUIDE_CATS, IC } from "./lib/html.mjs";
 import { SITE, PHOTOS, photoUrl, photoSrcset } from "./config.mjs";
@@ -154,10 +154,6 @@ export function home(D) {
   const topCities = [...countBy(X, (x) => clean(x.city))].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c]) => c);
   const quick = [["Marketing", "q=marketing"], ["Alternance", "q=alternance"], ...topCities.map((c) => [c, `ou=${encodeURIComponent(c)}`])];
   const G = guides(D, { tickets, bars, photo, inCountry });
-  const vdist = [5, 4, 3, 2, 1].map((s) => [s, X.filter((x) => verdict(x).score === s).length]).filter((e) => e[1]);
-  const typeCount = [...countBy(X, (x) => x.type)].sort((a, b) => b[1] - a[1]).slice(0, 2);
-  const abroadTop = countries.filter((c) => c.slug !== "france").sort((a, b) => b.items.length - a.items.length).slice(0, 2);
-  const chips = [...typeCount.map(([t]) => [t, `q=${encodeURIComponent(t.toLowerCase())}`, null]), ...(fr ? [["France", "ou=France", fr.items.length]] : []), ...abroadTop.map((c) => [c.name, `ou=${encodeURIComponent(c.name)}`, c.items.length])];
 
   const FAQ = [
     ["Qu'est-ce que Stagavis ?", `Stagavis rassemble des témoignages de stage écrits par des étudiants : entreprise, missions, gratification, recrutement, conseils et, pour l'étranger, logement et visa. Ensemble, ils forment un annuaire des entreprises qui prennent des stagiaires, en France et à l'étranger. Aujourd'hui : ${stats.n} témoignages, ${stats.companies} entreprises, ${stats.countries} pays.`],
@@ -187,9 +183,36 @@ export function home(D) {
   </div>
 </section>
 
+<section class="section latest feed" aria-labelledby="last-h" data-feed>
+  <div class="wrap">
+    <div class="feed__head">
+      <div><h2 class="h2" id="last-h">Les derniers témoignages</h2>
+        <p class="feed__sub">Ce qu'ils faisaient, combien ils étaient payés et leur conseil. Filtre pour trouver ce qui te ressemble.</p></div>
+      <a class="tlink" href="/experiences">Tous, sur une carte</a>
+    </div>
+    <div class="feed__bar" data-fbar hidden>
+      <div class="feed__chips" role="group" aria-label="Filtrer les témoignages">
+        <button class="chip chip--btn" type="button" data-g="all" aria-pressed="true">${IC.all}Tous <b>${X.length}</b></button>
+        <button class="chip chip--btn" type="button" data-g="zone" data-v="fr" aria-pressed="false">${IC.map}En France <b>${X.filter((x) => !abroad(x)).length}</b></button>
+        <button class="chip chip--btn" type="button" data-g="zone" data-v="etr" aria-pressed="false">${IC.plane}À l'étranger <b>${X.filter(abroad).length}</b></button>
+        ${["Stage", "Alternance", "Job étudiant"].map((t) => [t, X.filter((x) => x.type === t).length]).filter((e) => e[1]).map(([t, k]) => `<button class="chip chip--btn" type="button" data-g="type" data-v="${slug(t)}" aria-pressed="false">${t} <b>${k}</b></button>`).join("")}
+        <button class="chip chip--btn" type="button" data-g="paid" data-v="1" aria-pressed="false">${IC.coins}Payés <b>${X.filter(isPaid).length}</b></button>
+      </div>
+      <div class="feed__sels">
+        <label class="sortsel"><span class="lbl">Domaine</span><select data-f="dom"><option value="">Tous</option>${[...countBy(X, (x) => x.dom)].sort((a, b) => b[1] - a[1]).map(([d, k]) => `<option value="${slug(d)}">${esc(d)} (${k})</option>`).join("")}</select></label>
+        <label class="sortsel"><span class="lbl">Trier</span><select data-f="sort"><option value="date">Plus récents</option><option value="score">Mieux notés</option><option value="low">Moins bien notés</option><option value="pay">Mieux payés</option></select></label>
+      </div>
+    </div>
+    <p class="feed__count" data-count aria-live="polite">${Math.min(6, X.length)} sur ${X.length} témoignages</p>
+    <div class="tickets" data-list>${latest.map((x, i) => feedTicket(x, i >= 6)).join("")}</div>
+    <p class="feed__empty" data-empty hidden>Aucun témoignage ne correspond à ces filtres pour l'instant. <button class="linkbtn" type="button" data-reset>Voir tous les témoignages</button></p>
+    <div class="feed__foot"><button class="btn btn--ink feed__more" type="button" data-more hidden>Afficher plus de témoignages</button><a class="tlink" href="/experiences">Voir les ${stats.n} témoignages</a></div>
+  </div>
+</section>
+
 <section class="board" aria-labelledby="board-h">
   <div class="wrap">
-    <div class="board__head"><p class="lbl board__k">Tableau des départs</p><h2 class="h2" id="board-h">Par où tu commences ?</h2></div>
+    <div class="board__head"><p class="lbl board__k">Tableau des départs</p><h2 class="h2" id="board-h">Par où tu continues ?</h2><p class="board__sub">Une entreprise précise, un pays, une offre ou un conseil pour candidater : choisis ta direction.</p></div>
     <div class="board__table">
       <p class="board__cols lbl" aria-hidden="true"><span></span><span>Je veux…</span><span>Tu y trouves</span></p>
       <ul class="board__rows">${[
@@ -201,23 +224,6 @@ export function home(D) {
         ["pen", "Raconter mon stage", "Anonyme si tu veux, relu avant d'être publié", "/partager", "3", "min"],
       ].filter((r) => r[4] !== "").map(([ic, l, d, u, n, unit]) => `<li><a class="board__row" href="${u}"><span class="board__ic">${IC[ic]}</span><span class="board__l">${l}</span><span class="board__d">${d}</span><span class="board__n"><b>${n}</b> ${unit}</span><span class="board__go" aria-hidden="true">→</span></a></li>`).join("")}</ul>
     </div>
-  </div>
-</section>
-
-<section class="section latest" aria-labelledby="last-h">
-  <div class="wrap">
-    <div class="shead"><h2 class="h2" id="last-h">Les derniers témoignages</h2>
-      <p>Pour chaque stage, l'essentiel d'abord : le verdict, la gratification et la durée. Puis le conseil de l'étudiant.</p>
-      <a class="tlink" href="/experiences">Voir les ${stats.n} témoignages</a></div>
-    <div class="latest__top">
-      <div class="vbar" aria-label="Répartition des notes">
-        <p class="lbl">Les ${stats.n} verdicts</p>
-        <div class="vbar__bar">${vdist.map(([s, k]) => `<i class="sp--s${s}" style="flex:${k}" title="${SCORE_LABELS[s]} : ${k}"></i>`).join("")}</div>
-        <ul class="vbar__leg">${vdist.map(([s, k]) => `<li><span class="sp--s${s}"></span>${SCORE_LABELS[s]} <b>${k}</b></li>`).join("")}</ul>
-      </div>
-      <p class="latest__chips"><span class="lbl">Explorer</span>${chips.map(([l, q, k]) => `<a href="/experiences?${q}">${esc(l)}${k ? ` <span class="mono">${k}</span>` : ""}</a>`).join("")}</p>
-    </div>
-    <div data-latest>${tickets(latest.slice(0, 4))}</div>
   </div>
 </section>
 
