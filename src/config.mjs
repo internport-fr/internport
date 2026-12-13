@@ -9,9 +9,13 @@ export const SITE = {
   // Éditeurs et directeurs de la publication (mentions légales, confidentialité). La loi demande prénoms et noms.
   // Laisse vide pour afficher seulement « projet étudiant indépendant ».
   publisher: process.env.PUBLISHER || "Iban et Yohanin",
-  // Fondateurs affichés sur la page À propos. Exemple :
-  // { name: "Prénom Nom", role: "Cofondateur", line: "6 mois de stage à Bangkok", photo: "/assets/img/team/prenom.webp" }
-  founders: [],
+  // Fondateurs : page « Notre histoire » et signature des guides (« Rédigé par … », photo, lien LinkedIn).
+  // Un guide est relié à son auteur par le nom (champ author.name dans src/content/guides.mjs).
+  // photo : /assets/img/team/{id}-192.webp (signature) et {id}-640.webp (portrait).
+  founders: [
+    { id: "iban", name: "Iban Saint Pierre", first: "Iban", role: "Cofondateur de Stagavis", linkedin: "https://www.linkedin.com/in/iban-saint-pierre-771301360/" },
+    { id: "yohanin", name: "Yohanin Thirion", first: "Yohanin", role: "Cofondateur de Stagavis", linkedin: "https://www.linkedin.com/in/yohanin-thirion-3011292aa/" },
+  ],
   // Réseaux (facultatif)
   instagram: "",
   linkedin: "",

@@ -25,6 +25,19 @@ const ORG = {
 };
 // Référence à l'organisation, complète (nom, adresse, logo) : Google ne relie pas un simple « @id » défini sur une autre page.
 const ORG_REF = { "@type": "Organization", "@id": abs("/") + "#org", name: "Stagavis", url: abs("/"), logo: abs("/icon-512.png") };
+// Fondateurs (src/config.mjs) : photo, LinkedIn, et fiche « Person » pour Google.
+const FOUNDERS = SITE.founders || [];
+const founderOf = (name) => FOUNDERS.find((f) => norm(f.name) === norm(name || "") || f.id === name) || null;
+const teamImg = (f, w) => `/assets/img/team/${f.id}-${w}.webp`;
+const personLd = (f) => ({ "@type": "Person", "@id": abs("/a-propos") + "#" + f.id, name: f.name, jobTitle: f.role, url: abs("/a-propos") + "#" + f.id, image: abs(teamImg(f, 640)), sameAs: [f.linkedin].filter(Boolean), worksFor: ORG_REF });
+const LI = '<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="4.5"/><path d="M7 10v7M7 7v.01M11 17v-7m0 3.2c0-1.9 1.2-3.2 2.9-3.2S17 11.2 17 13v4"/></svg>';
+// Signature d'un article : photo, nom (lien LinkedIn), rôle, date, temps de lecture.
+function byline(a, meta) {
+  const f = founderOf(a && a.name);
+  if (!f) return a ? `<p class="gby">Par ${esc(a.name)}${a.role ? `, ${esc(a.role)}` : ""}</p>` : "";
+  const name = f.linkedin ? `<a class="byline__name" href="${esc(f.linkedin)}" target="_blank" rel="noopener author" aria-label="${esc(f.name)} sur LinkedIn (nouvel onglet)">${esc(f.name)}${LI}</a>` : esc(f.name);
+  return `<div class="byline"><img class="byline__img" src="${teamImg(f, 192)}" alt="" width="48" height="48" decoding="async"><div><p class="byline__by">Rédigé par ${name}</p><p class="byline__m">${esc(f.role)}${meta ? ` · ${meta}` : ""}</p></div></div>`;
+}
 const BRANDS = /^(LinkedIn|JobTeaser|Indeed|Welcome to the Jungle|KEDGE)/;
 const lower1 = (s) => (!s || BRANDS.test(s) ? s : s[0].toLowerCase() + s.slice(1));
 // Intitulé de poste dans une phrase : minuscule au début, sauf titre anglais (« Marketing & Admin Intern ») ou sigle.
@@ -231,7 +244,7 @@ export function home(D) {
   <div class="wrap band__grid">
     <h2 class="h2" id="why-h">Une offre LinkedIn ne te dit jamais ce qui se passe derrière.</h2>
     <div class="band__txt">
-      <p>On est deux étudiants de KEDGE. Pour nos six mois de stage à l'étranger, les sites d'offres ne nous disaient ni s'il y avait quelqu'un derrière l'annonce, ni comment les autres avaient été pris : Stagavis, c'est le carnet qu'on aurait voulu avoir.</p>
+      <p>On est deux étudiants. Pour nos stages à l'étranger, les sites d'offres ne nous disaient ni s'il y avait quelqu'un derrière l'annonce, ni comment les autres avaient été pris : Stagavis, c'est le carnet qu'on aurait voulu avoir.</p>
       <p class="band__links"><a class="tlink tlink--light" href="/a-propos">Lire notre histoire</a></p>
     </div>
   </div>
@@ -1160,15 +1173,15 @@ export function guidesPages(D) {
         ogImageAlt: g.h1,
         published: "2026-12-06",
         modified: (D.stats.lastUpdate || "2026-12-06").slice(0, 10),
-        jsonld: [crumbsLd(cr), { "@context": "https://schema.org", "@type": "Article", headline: g.h1, description: g.description, inLanguage: "fr-FR", datePublished: "2026-12-06", dateModified: (D.stats.lastUpdate || "2026-12-06").slice(0, 10), author: g.author ? { "@type": "Person", name: g.author.name, jobTitle: g.author.role, worksFor: ORG_REF, url: abs("/a-propos") } : ORG_REF, publisher: ORG_REF, image: abs(`/assets/img/photos/${g.photo}-1200.webp`), mainEntityOfPage: abs(`/guides/${g.slug}`) }, g.faq.length ? faqLd(g.faq) : null],
+        jsonld: [crumbsLd(cr), { "@context": "https://schema.org", "@type": "Article", headline: g.h1, description: g.description, inLanguage: "fr-FR", datePublished: "2026-12-06", dateModified: (D.stats.lastUpdate || "2026-12-06").slice(0, 10), author: founderOf(g.author && g.author.name) ? personLd(founderOf(g.author.name)) : g.author ? { "@type": "Person", name: g.author.name, jobTitle: g.author.role, worksFor: ORG_REF, url: abs("/a-propos") } : ORG_REF, publisher: ORG_REF, image: abs(`/assets/img/photos/${g.photo}-1200.webp`), mainEntityOfPage: abs(`/guides/${g.slug}`) }, g.faq.length ? faqLd(g.faq) : null],
         body: `
 <article class="guide">
   <header class="ghead"><div class="wrap ghead__grid">
     <div>${crumbs(cr)}
-      <p class="kicker gkicker"><a href="/guides#${catOf(g).id}">${IC[catOf(g).icon] || ""}${esc(catOf(g).label)}</a> · ${readMin(g)} min de lecture · mis à jour le ${frDate(D.stats.lastUpdate)}</p>
+      <p class="kicker gkicker"><a href="/guides#${catOf(g).id}">${IC[catOf(g).icon] || ""}${esc(catOf(g).label)}</a></p>
       <h1 class="h1">${esc(g.h1)}</h1>
-      <p class="lead">${g.lead}</p>${g.author ? `
-      <p class="gby">Par <a href="/a-propos">${esc(g.author.name)}</a>, ${esc(g.author.role)}</p>` : ""}</div>
+      ${g.author ? byline(g.author, `mis à jour le ${frDate(D.stats.lastUpdate)} · ${readMin(g)} min de lecture`) : `<p class="gby">Mis à jour le ${frDate(D.stats.lastUpdate)} · ${readMin(g)} min de lecture</p>`}
+      <p class="lead">${g.lead}</p></div>
     <div class="ghead__img">${photo(g.photo, { eager: true, sizes: "(min-width: 900px) 420px, 100vw" })}</div>
   </div></header>
   <div class="wrap gbody">
@@ -1191,27 +1204,78 @@ ${faq(g.faq)}`,
    À PROPOS, CONFIDENTIALITÉ, MENTIONS, 404
    ============================================================ */
 export function aboutPage(D) {
-  const { stats } = D;
+  const { X, stats } = D;
   const cr = [["/", "Accueil"], ["/a-propos", "Notre histoire"]];
-  const F = SITE.founders || [];
+  const F = Object.fromEntries(FOUNDERS.map((f) => [f.id, f]));
+  // Les avis publiés et signés par les fondateurs servent de preuves (lien vers chaque avis).
+  const own = (first, company) => X.find((x) => clean(x.author_display) === first && norm(x.company) === norm(company));
+  const yAvis = own("Yohanin", "BuildYourSales");
+  const iAvis = own("Iban", "Hotel Minella");
+  const li = (f) => (f && f.linkedin ? `<a class="tlink" href="${esc(f.linkedin)}" target="_blank" rel="noopener me">${esc(f.first)} sur LinkedIn</a>` : "");
+  const portrait = (f, iso, place) => (f ? `<figure class="duo__f"><span class="duo__img grain"><img src="${teamImg(f, 640)}" alt="${esc(f.first)}, cofondateur de Stagavis" width="640" height="800" fetchpriority="high"></span><figcaption><b>${esc(f.first)}</b><span><span class="mono">${iso}</span> ${place}</span></figcaption></figure>` : "");
   const body = `
-<section class="pagehead"><div class="wrap about">
+<section class="pagehead story-top"><div class="wrap">
   ${crumbs(cr)}
-  <div class="about__grid">
+  <div class="story__hero">
     <div>
-      <h1 class="h1">Le carnet qu'on aurait voulu avoir</h1>
-      <p class="lead">Stagavis est né de deux étudiants de KEDGE qui ont fait six mois de stage à l'étranger, et qui ont trouvé ça vraiment dur.</p>
-      <div class="prose prose--flush">
-        <p>LinkedIn, Indeed, JobTeaser : on y trouve des offres, mais jamais la réponse aux vraies questions. Y a-t-il quelqu'un derrière l'annonce ? Le stage est-il formateur ou juste de la photocopie ? Combien c'est payé ? Comment les autres ont-ils été pris ? Et une fois sur place, où se loge-t-on ?</p>
-        <p>Les réponses existent : elles sont dans la tête des étudiants qui y sont passés. On a donc commencé par un questionnaire, puis par un site pour rassembler leurs récits. Chaque témoignage enrichit un annuaire des entreprises qui prennent vraiment des stagiaires.</p>
-        <p>On ne veut pas le faire que pour KEDGE : Stagavis est ouvert à toutes les écoles et gratuit ; on lit tout sans compte.</p>
-      </div>
+      <p class="kicker">Notre histoire</p>
+      <h1 class="h1">Deux étudiants, deux stages à l'étranger, et les mêmes questions <em>que toi</em></h1>
+      <p class="lead">Avant d'être un site, Stagavis, c'est ce qu'on a vécu en cherchant nos stages : des candidatures restées sans réponse, des offres dont on ne savait pas si elles existaient encore, et des copains revenus déçus. Alors on a construit l'endroit qui nous a manqué.</p>
     </div>
-    <div class="about__img">${photo("equipe-table", { eager: true, sizes: "(min-width: 900px) 44vw, 100vw" })}</div>
+    <div class="duo">${portrait(F.yohanin, "THA", "6 mois en Thaïlande")}${portrait(F.iban, "IRL", "Stage en Irlande")}</div>
   </div>
 </div></section>
-${F.length ? `<section class="section section--white" aria-labelledby="team-h"><div class="wrap"><h2 class="h2" id="team-h">Les fondateurs</h2><ul class="team">${F.map((f) => `<li class="team__m">${f.photo ? `<img src="${esc(f.photo)}" alt="" width="320" height="400" loading="lazy">` : ""}<p class="team__n">${esc(f.name)}</p><p class="team__r">${esc(f.role || "")}</p>${f.line ? `<p class="team__l">${esc(f.line)}</p>` : ""}</li>`).join("")}</ul></div></section>` : ""}
-<section class="section ${F.length ? "" : "section--white"}" aria-labelledby="how-h"><div class="wrap">
+
+<section class="section section--white story" aria-labelledby="depart-h"><div class="wrap story__col">
+  <h2 class="h2" id="depart-h">Le point de départ</h2>
+  <div class="prose prose--flush">
+    <p>Dans nos études, partir à l'étranger fait partie du parcours. Sur le papier, c'est une chance. En vrai, c'est d'abord une montagne de questions. Où aller ? Quelle entreprise prend vraiment des stagiaires ? Cette offre est-elle encore ouverte, ou traîne-t-elle en ligne depuis des mois ? Combien c'est payé, et est-ce que ça suffit pour vivre là-bas ? Où se loger en arrivant ?</p>
+    <p>On a fait comme tout le monde : on a envoyé des candidatures. Beaucoup. Et la plupart du temps, rien. Pas un refus, pas un accusé de réception. Impossible de savoir si quelqu'un avait lu notre message, si le poste existait encore, ou si on écrivait dans le vide.</p>
+    <p>Autour de nous, on entendait aussi les histoires des copains déjà partis. Des stages qui se passaient mal, pas toujours par la faute de l'entreprise : ils étaient le premier stagiaire, rien n'était prêt pour les accueillir, et beaucoup de choses n'avaient jamais été dites avant d'arriver. Les vraies missions, les horaires, la gratification.</p>
+    <p>Les réponses existaient pourtant. Elles étaient dans la tête de ceux qui étaient passés avant nous.</p>
+  </div>
+</div></section>
+
+${F.yohanin ? `<section class="section person" id="yohanin" aria-labelledby="yohanin-h"><div class="wrap person__grid">
+  <figure class="person__img grain"><img src="${teamImg(F.yohanin, 640)}" alt="Yohanin" width="640" height="800" loading="lazy"></figure>
+  <div class="person__txt">
+    <p class="kicker"><span class="mono">THA</span> Yohanin · 6 mois en Thaïlande</p>
+    <h2 class="h2" id="yohanin-h">« J'envoyais mes CV un peu à tâtons »</h2>
+    <div class="prose prose--flush">
+      <p>« Mon stage, je voulais le faire en Thaïlande. Le chercher depuis la France a été bien plus dur que prévu. Avec le décalage horaire, j'avais l'impression d'écrire à des entreprises qui dormaient quand moi je cherchais. J'ai envoyé des tonnes de CV, un peu à tâtons, sans savoir lesquelles cherchaient vraiment quelqu'un. La plupart ne m'ont jamais répondu. »</p>
+      <p>« J'ai fini par décrocher ma place dans une start-up française à Bangkok, en candidature spontanée : un premier échange sur WhatsApp, puis un entretien en visio. Là-bas, je faisais de l'analyse SEO, je rédigeais des articles et je cherchais des clients. »</p>
+      <p>« Six mois plus tard, c'est l'une des plus belles expériences de ma vie. Si j'avais pu lire, avant de partir, l'avis de quelqu'un passé par là, j'aurais gagné des semaines de recherche, et pas mal de stress. »</p>
+    </div>
+    ${yAvis && clean(yAvis.advice) ? `<blockquote class="person__q"><p>${esc(yAvis.advice)}</p><footer>Son conseil, dans <a href="${reviewPath(yAvis)}">son avis sur ${esc(yAvis.company)}</a></footer></blockquote>` : ""}
+    <p class="person__links">${li(F.yohanin)}</p>
+  </div>
+</div></section>` : ""}
+
+${F.iban ? `<section class="section section--white person person--rev" id="iban" aria-labelledby="iban-h"><div class="wrap person__grid">
+  <figure class="person__img grain"><img src="${teamImg(F.iban, 640)}" alt="Iban" width="640" height="800" loading="lazy"></figure>
+  <div class="person__txt">
+    <p class="kicker"><span class="mono">IRL</span> Iban · stage en Irlande</p>
+    <h2 class="h2" id="iban-h">« Quelques mails de relance, et ça a marché »</h2>
+    <div class="prose prose--flush">
+      <p>Iban est parti en Irlande, à Clonmel, dans le comté de Tipperary${iAvis ? `, pour ${esc(iAvis.duration.replace(/^(\d)/, "$1").toLowerCase())}` : ""}. Dans un hôtel familial, il était serveur et traducteur pour les groupes de voyageurs français.</p>
+      <p>Sa place, il l'a trouvée par le bouche-à-oreille, puis à force de relancer : c'est la phrase qu'il a écrite dans son avis. C'est devenu une des idées de Stagavis : une candidature sans réponse n'est pas un non, c'est souvent un message qui attend d'être relancé.</p>
+    </div>
+    ${iAvis && clean(iAvis.advice) ? `<blockquote class="person__q"><p>${esc(iAvis.advice)}</p><footer>Son conseil, dans <a href="${reviewPath(iAvis)}">son avis sur ${esc(iAvis.company)}</a></footer></blockquote>` : ""}
+    <p class="person__links">${li(F.iban)}</p>
+  </div>
+</div></section>` : ""}
+
+<section class="section story" aria-labelledby="pourquoi-h"><div class="wrap story__col">
+  <h2 class="h2" id="pourquoi-h">Alors on a créé l'endroit qui nous a manqué</h2>
+  <div class="prose prose--flush">
+    <p>Stagavis, c'est un carnet partagé. Chaque étudiant raconte son stage : ce qu'il faisait vraiment, combien il était payé, comment il a été recruté, comment il s'est installé. Le suivant part mieux préparé, et sait à quelle porte frapper.</p>
+    <p>On voulait aussi que ça donne envie de partir. L'étranger fait peur, c'est normal. Mais lire quelqu'un qui l'a fait avant toi, dans la même ville ou la même entreprise, ça rassure. Chacun aide le suivant, et tout le monde se donne un peu de courage.</p>
+    <p>Stagavis est gratuit, ouvert à toutes les écoles, et indépendant des écoles comme des entreprises. Aujourd'hui : ${stats.n} témoignages, ${stats.companies} entreprises, ${stats.countries} pays. Le prochain, c'est peut-être le tien.</p>
+  </div>
+  <p class="story__cta"><a class="btn btn--signal" href="/partager">Raconter mon stage</a><a class="tlink" href="/experiences">Lire les témoignages</a></p>
+</div></section>
+
+<section class="section section--white" aria-labelledby="how-h"><div class="wrap">
   <div class="shead"><h2 class="h2" id="how-h">Comment ça marche</h2></div>
   <div class="notes">
     <div class="note"><p class="mono note__n">01</p><h3 class="h3">Les étudiants racontent</h3><p>Un questionnaire de quelques minutes : l'entreprise, le poste, le verdict, la gratification, le recrutement, les conseils et, à l'étranger, la vie sur place.</p></div>
@@ -1219,7 +1283,7 @@ ${F.length ? `<section class="section section--white" aria-labelledby="team-h"><
     <div class="note"><p class="mono note__n">03</p><h3 class="h3">L'annuaire grandit</h3><p>Chaque entreprise a sa fiche, chaque pays sa page, chaque école la sienne. Aujourd'hui : ${stats.n} témoignages, ${stats.companies} entreprises, ${stats.countries} pays.</p></div>
   </div>
 </div></section>
-<section class="section ${F.length ? "section--white" : ""}" aria-labelledby="prin-h"><div class="wrap">
+<section class="section" aria-labelledby="prin-h"><div class="wrap">
   <div class="shead"><h2 class="h2" id="prin-h">Nos principes</h2></div>
   <ul class="principles">
     <li><b>Gratuit, lecture libre.</b> Lire et partager ne coûte rien et ne demande aucune inscription. Le compte alertes est facultatif.</li>
@@ -1228,7 +1292,7 @@ ${F.length ? `<section class="section section--white" aria-labelledby="team-h"><
     <li><b>Ta vie privée d'abord.</b> Prénom facultatif, aucun cookie publicitaire, aucune revente de données.</li>
   </ul>
 </div></section>`;
-  return { path: "/a-propos", html: page({ path: "/a-propos", title: "Notre histoire : pourquoi Stagavis existe | Stagavis", description: "Deux étudiants de KEDGE, six mois de stage à l'étranger, et l'envie de rassembler les retours de stage de toutes les écoles dans un annuaire gratuit.", body, jsonld: [crumbsLd(cr), { ...ORG, foundingDate: "2026" }] }) };
+  return { path: "/a-propos", html: page({ path: "/a-propos", title: "Notre histoire : pourquoi on a créé Stagavis | Stagavis", description: "Deux étudiants partis en stage en Thaïlande et en Irlande racontent pourquoi ils ont créé Stagavis : pour que chaque étudiant aide le suivant à trouver son stage et à partir.", body, ogImageAlt: "Iban et Yohanin, les fondateurs de Stagavis", jsonld: [crumbsLd(cr), { "@context": "https://schema.org", "@type": "AboutPage", name: "Notre histoire", url: abs("/a-propos"), inLanguage: "fr-FR", mainEntity: { ...ORG, foundingDate: "2026", founder: FOUNDERS.map(personLd) } }] }) };
 }
 
 export function privacyPage() {
