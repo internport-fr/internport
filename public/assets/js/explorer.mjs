@@ -64,7 +64,12 @@ function syncUrl() {
   history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : ""));
 }
 
+// « Afficher plus » : un premier lot, puis autant à chaque clic. Tout changement de recherche, de filtre,
+// de tri ou de zone de carte repart du premier lot (rerender). La carte montre toujours tous les avis trouvés.
+const STEP = matchMedia("(max-width: 680px)").matches ? 6 : 10;
+let limit = STEP;
 let lastN = 0, lastNear = false;
+function rerender() { limit = STEP; render(); }
 function render() {
   const T = terms(st.q);
   let B = D.filter(match), rank = null, near = false;
@@ -79,8 +84,10 @@ function render() {
   const s = R.length > 1 ? "s" : "";
   lastN = R.length; lastNear = near;
   countEl.textContent = `${R.length} témoignage${s}${near ? ` proche${s}` : ""}${st.bounds ? " dans cette zone de la carte" : ""}`;
+  const V = R.slice(0, limit);
+  const left = Math.min(STEP, R.length - V.length);
   listEl.innerHTML = R.length
-    ? `${near ? `<p class="explorer__near">Aucun avis ne contient tous les mots de « ${esc(st.q)} » : voici les plus proches.</p>` : ""}<div class="tickets">${R.map((x) => ticket(x)).join("")}</div>`
+    ? `${near ? `<p class="explorer__near">Aucun avis ne contient tous les mots de « ${esc(st.q)} » : voici les plus proches.</p>` : ""}<div class="tickets">${V.map((x) => ticket(x)).join("")}</div>${left > 0 ? `<div class="feed__foot xmore"><p class="feed__count">${V.length} sur ${R.length} témoignages</p><button class="btn btn--ink feed__more" type="button" data-more>Afficher ${left} témoignage${left > 1 ? "s" : ""} de plus</button></div>` : ""}`
     : emptyHtml();
   renderOffers();
   drawPins(B);
@@ -117,7 +124,7 @@ async function initMap() {
     map.addLayer(cluster);
     map.on("focus", () => map.scrollWheelZoom.enable());
     map.on("blur", () => map.scrollWheelZoom.disable());
-    map.on("moveend", () => { if (follow.checked) { st.bounds = map.getBounds(); render(); } });
+    map.on("moveend", () => { if (follow.checked) { st.bounds = map.getBounds(); rerender(); } });
     render();
   })();
   return mapLoading;
@@ -189,11 +196,11 @@ let deb;
 form.addEventListener("input", (e) => {
   if (e.target.name === "q" || e.target.name === "ou") {
     clearTimeout(deb);
-    deb = setTimeout(() => { st.q = form.q.value.trim(); st.ou = form.ou.value.trim(); syncUrl(); render(); trackSearch(); }, 140);
+    deb = setTimeout(() => { st.q = form.q.value.trim(); st.ou = form.ou.value.trim(); syncUrl(); rerender(); trackSearch(); }, 140);
   }
 });
 form.addEventListener("submit", (e) => e.preventDefault());
-form.sort.addEventListener("change", () => { st.sort = form.sort.value; render(); });
+form.sort.addEventListener("change", () => { st.sort = form.sort.value; rerender(); });
 form.addEventListener("click", (e) => {
   const b = e.target.closest(".chip--btn");
   if (!b) return;
@@ -202,15 +209,23 @@ form.addEventListener("click", (e) => {
   else if (k === "zone") st.zone = st.zone === v ? "" : v;
   else st.paid = !st.paid;
   form.querySelectorAll(".chip--btn").forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.k === "type" ? st.type.has(c.dataset.v) : c.dataset.k === "zone" ? st.zone === c.dataset.v : st.paid)));
-  render();
+  rerender();
 });
-follow.addEventListener("change", () => { st.bounds = follow.checked && map ? map.getBounds() : null; render(); });
+follow.addEventListener("change", () => { st.bounds = follow.checked && map ? map.getBounds() : null; rerender(); });
 listEl.addEventListener("click", (e) => {
+  if (e.target.closest("[data-more]")) {
+    const first = limit;
+    limit += STEP;
+    render();
+    // Le clavier suit : le focus passe sur la première carte ajoutée.
+    listEl.querySelectorAll(".ticket")[first]?.querySelector("a")?.focus({ preventScroll: true });
+    return;
+  }
   if (!e.target.closest("[data-reset]")) return;
   st.q = st.ou = st.zone = ""; st.type.clear(); st.paid = false; st.bounds = null; follow.checked = false;
   form.q.value = form.ou.value = "";
   form.querySelectorAll(".chip--btn").forEach((c) => c.setAttribute("aria-pressed", "false"));
-  syncUrl(); render();
+  syncUrl(); rerender();
 });
 let hl = null;
 listEl.addEventListener("pointerover", (e) => {

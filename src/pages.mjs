@@ -335,7 +335,8 @@ export function experiences(D) {
     <div class="explorer__bar"><h2 class="count" data-count aria-live="polite">${stats.n} témoignages</h2>
       <div class="viewtoggle" role="group" aria-label="Affichage"><button type="button" data-view="list" aria-pressed="true">Liste</button><button type="button" data-view="map" aria-pressed="false">Carte</button></div></div>
     <div class="explorer__grid" data-view-root="list">
-      <div class="explorer__list"><div data-list>${tickets(items)}</div>
+      <div class="explorer__list"><div data-list><div class="tickets tickets--ssr">${items.map((x, i) => ticket(x).replace('<article class="ticket"', i >= 10 ? '<article hidden class="ticket"' : '<article class="ticket"')).join("")}</div></div>
+      <noscript><style>.tickets--ssr > .ticket { display: grid !important; }</style></noscript>
     ${latestOffers.length ? `<section class="xoffers" data-xoffers aria-labelledby="xoff-h">
         <div class="shead"><h2 class="h2 h2--s" id="xoff-h" data-xoff-h>Les offres de stage du moment</h2>
           <p data-xoff-note>Les dernières offres en ligne. Cherche un pays ou une ville pour voir les offres sur place.</p>
