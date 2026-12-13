@@ -1153,14 +1153,15 @@ export function guidesPages(D) {
         ogImageAlt: g.h1,
         published: "2026-12-06",
         modified: (D.stats.lastUpdate || "2026-12-06").slice(0, 10),
-        jsonld: [crumbsLd(cr), { "@context": "https://schema.org", "@type": "Article", headline: g.h1, description: g.description, inLanguage: "fr-FR", datePublished: "2026-12-06", dateModified: (D.stats.lastUpdate || "2026-12-06").slice(0, 10), author: ORG_REF, publisher: ORG_REF, image: abs(`/assets/img/photos/${g.photo}-1200.webp`), mainEntityOfPage: abs(`/guides/${g.slug}`) }, g.faq.length ? faqLd(g.faq) : null],
+        jsonld: [crumbsLd(cr), { "@context": "https://schema.org", "@type": "Article", headline: g.h1, description: g.description, inLanguage: "fr-FR", datePublished: "2026-12-06", dateModified: (D.stats.lastUpdate || "2026-12-06").slice(0, 10), author: g.author ? { "@type": "Person", name: g.author.name, jobTitle: g.author.role, worksFor: ORG_REF, url: abs("/a-propos") } : ORG_REF, publisher: ORG_REF, image: abs(`/assets/img/photos/${g.photo}-1200.webp`), mainEntityOfPage: abs(`/guides/${g.slug}`) }, g.faq.length ? faqLd(g.faq) : null],
         body: `
 <article class="guide">
   <header class="ghead"><div class="wrap ghead__grid">
     <div>${crumbs(cr)}
       <p class="kicker gkicker"><a href="/guides#${catOf(g).id}">${IC[catOf(g).icon] || ""}${esc(catOf(g).label)}</a> · ${readMin(g)} min de lecture · mis à jour le ${frDate(D.stats.lastUpdate)}</p>
       <h1 class="h1">${esc(g.h1)}</h1>
-      <p class="lead">${g.lead}</p></div>
+      <p class="lead">${g.lead}</p>${g.author ? `
+      <p class="gby">Par <a href="/a-propos">${esc(g.author.name)}</a>, ${esc(g.author.role)}</p>` : ""}</div>
     <div class="ghead__img">${photo(g.photo, { eager: true, sizes: "(min-width: 900px) 420px, 100vw" })}</div>
   </div></header>
   <div class="wrap gbody">

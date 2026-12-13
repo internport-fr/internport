@@ -1461,6 +1461,8 @@ dl.facts dd { font-size: 1.12rem; font-weight: 750; letter-spacing: -0.01em; }
 .gdx__sub { color: var(--ink-2); max-width: 62ch; }
 .gkicker a { display: inline-flex; align-items: center; gap: 6px; }
 .gkicker .ic2 { width: 16px; height: 16px; color: var(--signal-ink); }
+.gby { margin-top: var(--s-3); font-size: .95rem; color: var(--ink-2); }
+.gby a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 680px) {
   .gdx__themes { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scrollbar-width: none; }
   .gdx__themes::-webkit-scrollbar { display: none; }

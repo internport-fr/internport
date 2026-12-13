@@ -86,6 +86,7 @@ ${payBars(A)}
     cat: "gratification-et-budget",
     short: "Gratification de stage",
     photo: "equipe-table",
+    author: { name: "Iban Saint Pierre", role: "cofondateur de Stagavis" },
     title: "Gratification de stage 2027 : montant et calcul | Stagavis",
     h1: "Gratification de stage 2027 : le minimum légal et ce que touchent vraiment les étudiants",
     description: `Gratification de stage 2027 : 4,50 € de l'heure, obligatoire après 2 mois. Calcul mois par mois, impôts, étranger, et ce que déclarent ${stats.n} étudiants.`,
