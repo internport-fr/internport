@@ -19,41 +19,114 @@ export function guides(D, { tickets, bars, inCountry }) {
   const payBars = (arr) => bars(PAY.map((p) => [p, arr.filter((x) => x.pay === p).length]), arr.length);
   const destList = [...new Set(A.map((x) => x.meta.name))];
 
+  // Stage à l'étranger : chiffres calculés à partir des témoignages publiés.
+  const stA1 = A.filter((x) => x.type === "Stage");
+  const abCountries = (D.countries || []).filter((c) => c.slug !== "france" && c.items.length).sort((p, q) => q.items.length - p.items.length || p.name.localeCompare(q.name, "fr"));
+  const destLinks = abCountries.map((c) => `<a href="/destinations/${c.slug}">${esc(inCountry(c.name))}</a> (${c.items.length})`);
+  const chanA = Object.entries(A.reduce((m, x) => (x.channel ? ((m[x.channel] = (m[x.channel] || 0) + 1), m) : m), {})).sort((p, q) => q[1] - p[1]);
+  const lst1 = (arr) => (arr.length <= 1 ? arr.join("") : arr.slice(0, -1).join(", ") + " et " + arr[arr.length - 1]);
+  const ext = (href, label) => `<a href="${href}" target="_blank" rel="noopener">${label}</a>`;
+  const srcStage = ext("https://www.service-public.gouv.fr/particuliers/vosdroits/F16734", "Service-Public, stage d'un étudiant en milieu professionnel (fiche vérifiée le 1er janvier 2026)");
+  const srcErasmus = ext("https://www.service-public.gouv.fr/particuliers/vosdroits/F382", "Service-Public, faire un stage dans une entreprise en Europe (fiche vérifiée le 30 octobre 2025)");
+  const srcUE = ext("https://europa.eu/youreurope/citizens/residence/residence-rights/index_fr.htm", "Your Europe, le portail de l'Union européenne sur les droits de séjour");
+  const srcCeam = ext("https://www.ameli.fr/assure/adresses-et-contacts/votre-carte-vitale-appli-carte-vitale-carte-europeenne-d-assurance-maladie-ceam/commander-une-carte-europeenne-d-assurance-maladie-ceam", "Ameli, commander une CEAM");
+  const srcCleiss = ext("https://www.cleiss.fr/particuliers/ceam.html", "Cleiss, la carte européenne d'assurance maladie");
+  const srcConseils = ext("https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/", "les Conseils aux voyageurs de France Diplomatie");
+  const srcAriane = ext("https://fildariane.diplomatie.gouv.fr/", "Fil d'Ariane");
+
   const g1 = {
     slug: "stage-a-l-etranger",
     cat: "partir-a-l-etranger",
     short: "Stage à l'étranger",
     photo: "sac-a-dos",
-    title: "Stage à l'étranger : la méthode de ceux qui l'ont fait | Stagavis",
-    h1: "Trouver un stage à l'étranger : la méthode de ceux qui l'ont fait",
-    description: `Comment décrocher un stage à l'étranger : cibler, candidater, relancer, gérer visa et convention. Avec ${nA} témoignages d'étudiants partis ${destList.length > 1 ? "dans " + destList.length + " pays" : "à l'étranger"}.`,
-    lead: `On a cherché nos six mois de stage à l'étranger, et c'était dur. Voici ce qui a marché pour nous et pour les ${nA} étudiants qui racontent leur stage hors de France sur Stagavis.`,
-    brief: `Sur ${plural(nA, "témoignage", "témoignages")} de stage à l'étranger publiés sur Stagavis, ${spA} ${spA > 1 ? "ont été décrochés" : "a été décroché"} par candidature spontanée et ${paidA} ${paidA > 1 ? "étaient payés" : "était payé"}. La méthode qui revient : viser des entreprises plutôt que des offres, écrire court dans la langue du pays, relancer par téléphone, et lancer tôt la convention et le visa.`,
+    author: { name: "Iban Saint Pierre", role: "cofondateur de Stagavis" },
+    title: "Stage à l'étranger : trouver, financer, partir | Stagavis",
+    h1: "Stage à l'étranger : la méthode de ceux qui l'ont fait, de la recherche au départ",
+    description: `Trouver un stage à l'étranger : destinations, candidature, convention, visa, Erasmus+, budget et santé, avec ${nA} témoignages d'étudiants partis.`,
+    lead: `On a cherché nos six mois de stage à l'étranger, et c'était dur. Voici ce qui a marché pour nous et pour les ${nA} étudiants qui racontent leur expérience hors de France sur Stagavis.`,
+    brief: `Pour trouver un stage à l'étranger, vise des entreprises plutôt que des offres, écris court dans la langue du pays, relance, puis lance la convention et le visa dès le premier oui. Sur Stagavis, ${plural(nA, "témoignage vient", "témoignages viennent")} de l'étranger, dans ${plural(abCountries.length, "pays", "pays")} ; ${spA} ${spA > 1 ? "places ont été décrochées" : "place a été décrochée"} en candidature spontanée et ${paidA} ${paidA > 1 ? "étaient payées" : "était payée"}. Le minimum de gratification français ne s'applique pas hors de France : en Europe, la bourse Erasmus+ peut aider à financer un stage de 2 à 12 mois.`,
     sections: [
-      ["Choisis une destination réaliste", `<p>La première question n'est pas « où rêves-tu d'aller ? », c'est « qu'est-ce qui est faisable dans ton calendrier ? ». Dans l'Union européenne, un citoyen européen n'a besoin ni de visa ni de permis de travail : c'est le chemin le plus court. Hors Union européenne, le visa ajoute des semaines de démarches et parfois des frais (visa J-1 aux États-Unis, programme Expérience internationale Canada…).</p>
-<p>Les étudiants de Stagavis sont partis ${destList.map((d) => esc(inCountry(d))).join(", ")}. Chaque destination a sa page avec les témoignages et l'essentiel pour partir : <a href="/destinations">voir les destinations</a>.</p>`],
-      ["Vise des entreprises, pas seulement des offres", `<p>Les offres publiées ne sont qu'une partie du marché. Sur Stagavis, ${pct(stats.spontaneous)} % de toutes les places, et ${spA} des ${nA} stages à l'étranger, ont été obtenues en écrivant directement à l'entreprise.</p>
-<p>Fais une liste de 30 à 50 entreprises dans la ville et le secteur qui t'intéressent : celles de l'<a href="/entreprises">annuaire</a>, les entreprises françaises implantées sur place, les PME locales. Trouve un contact nominatif (responsable du service, fondateur) plutôt qu'une adresse générique.</p>`],
-      ["Écris court, dans la langue du pays, et relance", `<p>Un mail de cinq lignes, dans la langue de l'entreprise : qui tu es, pourquoi eux, ce que tu peux leur apporter, tes dates et la durée, ton CV en pièce jointe. Puis relance. C'est le conseil qui revient le plus souvent :</p>
-${(relance.length ? relance : advA).slice(0, 4).map(quote).join("")}
-<p>Le modèle de mail et le rythme de relance sont détaillés dans le guide <a href="/guides/candidature-spontanee">candidature spontanée</a>.</p>`],
-      ["Lance la paperasse dès que tu as un oui", `<ul>
-<li><b>Convention de stage.</b> Obligatoire même à l'étranger, signée par ton école, l'entreprise et toi. Certaines écoles demandent plusieurs semaines pour la valider : envoie les informations dès l'accord oral.</li>
-<li><b>Visa.</b> Aucun dans l'Union européenne pour un citoyen européen. Ailleurs, renseigne-toi auprès de l'ambassade du pays avant de signer : un visa touriste ne permet généralement pas de travailler.</li>
-<li><b>Santé et assurance.</b> En Europe, demande ta carte européenne d'assurance maladie (CEAM). Ailleurs, vérifie ta couverture santé et la responsabilité civile prévue par ta convention.</li>
-<li><b>Sécurité.</b> Inscris-toi sur Ariane, le service du ministère des Affaires étrangères, et lis la fiche pays de France Diplomatie.</li>
+      ["Où partent les étudiants en stage à l'étranger ?", `<p>Les étudiants de Stagavis sont partis ${abCountries.length ? `dans ${plural(abCountries.length, "pays", "pays")} : ${lst1(destLinks)}` : "dans plusieurs pays"}. Chaque destination a sa page, avec les témoignages, les entreprises et l'essentiel pour partir.</p>
+<p>La bonne destination n'est pas forcément celle dont tu rêves : c'est celle qui tient dans ton calendrier. Trois questions pour trancher :</p>
+<ol>
+<li><b>Union européenne ou non ?</b> En Europe, les démarches sont légères. Ailleurs, le visa ajoute des semaines, parfois des frais.</li>
+<li><b>Quelle langue ?</b> Tu travailleras dans la langue de l'entreprise : vise un pays dont tu parles la langue, ou une entreprise qui travaille en anglais.</li>
+<li><b>Quel budget ?</b> Le loyer d'une grande capitale peut dépasser ta gratification, si tu en as une.</li>
+</ol>
+<p>Toutes les destinations sont sur <a href="/destinations">la page stage à l'étranger, pays par pays</a>.</p>`],
+      ["Quand commencer ta recherche de stage à l'étranger", `<p>Plus tôt que pour un stage en France : il faut ajouter au recrutement le temps de la convention, du logement et, hors Europe, du visa.</p>
+<ul>
+<li><b>Recherche</b> : commence dès que ton école fixe les dates de stage.</li>
+<li><b>Convention</b> : ton école doit la valider, et pour l'étranger elle comporte une annexe sur les règles du pays d'accueil. Prévois du temps pour sa validation.</li>
+<li><b>Visa</b> : renseigne-toi sur les délais auprès de l'ambassade du pays avant même de signer.</li>
+<li><b>Erasmus+</b> : la demande de bourse passe par le service des relations internationales de ton école, avec son propre calendrier.</li>
 </ul>`],
-      ["Prévois ton budget : la gratification n'est pas garantie", `<p>Le minimum légal français (4,50 € de l'heure en 2026) ne s'applique pas à un stage à l'étranger : tout dépend du pays et de l'entreprise. Sur les stages à l'étranger racontés ici, voici ce qu'ont déclaré les étudiants :</p>
-${payBars(A)}
-<p>Avant de dire oui, calcule loyer, transport et vie courante. Les étudiants qui remplissent la partie « Vivre sur place » du questionnaire donnent leur loyer et leur budget mensuel : ces informations apparaissent sur les pages destination.</p>`],
-      ["Ce qu'en disent ceux qui sont partis", tickets(A.slice(0, 6))],
+      ["Où trouver un stage à l'étranger", `<p>Les offres publiées ne sont qu'une partie du marché : écrire directement aux entreprises et activer ton réseau comptent autant.</p>
+${chanA.length ? `<p>Comment ils ont décroché leur place :</p>${bars(chanA, nA)}` : ""}
+<ul>
+<li><b>Candidature spontanée</b> : une liste de 30 à 50 entreprises dans la ville visée, et un mail à une personne précise. ${spA ? `C'est ainsi que ${spA} des ${nA} étudiants partis à l'étranger ont trouvé.` : ""}</li>
+<li><b>Ton école</b> : les offres de stage du service des relations entreprises, les anciens partis dans le pays, les partenaires Erasmus+.</li>
+<li><b>Ton réseau</b> : famille, anciens de ton école, contacts LinkedIn sur place.</li>
+<li><b>Les entreprises françaises implantées à l'étranger</b>, et les entreprises de l'<a href="/entreprises">annuaire Stagavis</a> où d'autres étudiants sont déjà passés.</li>
+<li><b>Les plateformes</b> : LinkedIn, JobTeaser et les sites d'offres du pays.</li>
+</ul>`],
+      ["Candidater dans la langue du pays, et relancer", `<p>Écris dans la langue de l'entreprise, court et précis : ta formation, tes dates et la durée, ce que tu peux apporter, ton CV en pièce jointe.</p>
+<ul>
+<li><b>CV</b> : adapte-le aux habitudes du pays (photo ou non, longueur, rubriques). Indique ton niveau de langue précis.</li>
+<li><b>Mail</b> : cinq lignes maximum, à une personne précise.</li>
+<li><b>Entretien</b> : il peut se faire en visio, dans la langue de l'entreprise. Prépare ta présentation et tes questions à l'avance.</li>
+<li><b>Relance</b> : une semaine après, par mail puis par téléphone.</li>
+</ul>
+${(relance.length ? relance : advA).length ? `<p>Ce qu'en disent les étudiants :</p>${(relance.length ? relance : advA).slice(0, 3).map(quote).join("")}` : ""}
+<p>Le modèle de mail, le modèle de relance et le suivi des envois sont dans le guide <a href="/guides/candidature-spontanee">candidature spontanée</a>.</p>`],
+      ["La convention de stage à l'étranger", `<p>La convention de stage est obligatoire, même hors de France : elle est signée par toi, l'entreprise d'accueil et ton école, avec ton enseignant référent et ton tuteur.</p>
+<ul>
+<li><b>Ce qu'elle fixe</b> : missions, dates, horaires, gratification, avantages éventuels (logement, repas), protection sociale et assurance.</li>
+<li><b>La particularité de l'étranger</b> : une fiche sur les droits et devoirs du stagiaire dans le pays d'accueil doit être annexée à la convention.</li>
+<li><b>Le bon réflexe</b> : envoie à ton école les informations de l'entreprise dès l'accord oral, sans attendre.</li>
+</ul>
+<p>Source : ${srcStage}.</p>`],
+      ["Visa : stage en Europe ou hors Europe", `<p>Dans l'Union européenne, en tant que citoyen européen, tu as le droit de t'installer dans un autre pays pour y travailler ou y étudier, sans visa.</p>
+<ul>
+<li><b>En Europe</b> : tu peux rester jusqu'à 3 mois sans t'enregistrer comme résident ; au-delà, ou selon le pays, une déclaration peut être demandée. Garde toujours ta pièce d'identité sur toi (${srcUE}).</li>
+<li><b>Hors Europe</b> : un visa ou un permis est presque toujours nécessaire pour un stage, et un visa touriste ne permet en général pas de travailler. Les règles changent d'un pays à l'autre : vérifie-les auprès de l'ambassade du pays et sur ${srcConseils}, avant de signer ta convention.</li>
+</ul>
+<p>Les pages destination de Stagavis résument l'essentiel pays par pays, avec les liens officiels.</p>`],
+      ["Financer ton stage à l'étranger", `<p>Le minimum légal français de gratification (4,50 € de l'heure) ne s'applique pas à un stage fait hors de France : tout dépend du pays et de l'entreprise.</p>
+${stA1.length ? `<p>Sur les ${stA1.length} stages à l'étranger racontés ici, ${stA1.filter(isPaid).length} étaient payés :</p>${payBars(stA1)}` : ""}
+<ul>
+<li><b>Bourse Erasmus+</b> : pour un stage de 2 à 12 mois en Europe (Union européenne, Espace économique européen, Turquie, Macédoine du Nord et Serbie), en lien avec ton diplôme, si ton école a la charte Erasmus. Elle aide à payer le voyage et le séjour, son montant dépend de la durée et du pays, et elle se cumule avec la bourse sur critères sociaux. Un stage Erasmus+ par cycle d'études (${srcErasmus}).</li>
+<li><b>Ton école et ta région</b> : renseigne-toi auprès du service des relations internationales sur les aides à la mobilité qu'ils proposent.</li>
+<li><b>Ton budget</b> : loyer, transport, assurance, vie courante. Calcule-le avant de dire oui.</li>
+</ul>
+<p>Les règles en France sont dans le guide <a href="/guides/gratification-de-stage">gratification de stage</a>.</p>`],
+      ["Santé, assurance et sécurité", `<p>Prépare ta couverture santé avant le départ : elle n'est pas la même en Europe et ailleurs.</p>
+<ul>
+<li><b>En Europe</b> : demande ta carte européenne d'assurance maladie (CEAM). Elle est valable dans l'Union européenne, l'Espace économique européen, en Suisse et au Royaume-Uni, et peut s'utiliser depuis l'application Compte ameli (${srcCeam}). Si tu la demandes trop tard, un certificat provisoire valable 3 mois te sera remis.</li>
+<li><b>Une assurance en plus</b> : la CEAM ne remplace pas une assurance voyage pour le rapatriement ou le sauvetage (${srcCleiss}).</li>
+<li><b>Hors Europe</b> : la CEAM ne s'applique pas. Renseigne-toi auprès de ta caisse d'assurance maladie et prends une assurance santé et rapatriement pour toute la durée du stage.</li>
+<li><b>Responsabilité civile</b> : la convention peut te demander d'en justifier.</li>
+<li><b>Sécurité</b> : inscris-toi sur ${srcAriane}, le service gratuit du ministère des Affaires étrangères, et lis la fiche du pays dans ${srcConseils}.</li>
+</ul>`],
+      ["Logement et vie sur place", `<p>Cherche ton logement dès que le stage est confirmé, et méfie-toi des annonces qui demandent de payer avant toute visite.</p>
+<ul>
+<li><b>Demande à l'entreprise</b> : elle peut aider ses stagiaires à trouver un logement, ou connaissent d'anciens stagiaires.</li>
+<li><b>Commence par du temporaire</b> : une ou deux semaines en auberge ou en location courte, le temps de visiter sur place.</li>
+<li><b>Colocation</b> : c'est souvent le moyen le plus simple de se loger et de rencontrer du monde.</li>
+</ul>
+${advA.length ? `<p>Les conseils des étudiants partis à l'étranger :</p>${advA.filter((x) => !relance.includes(x)).slice(0, 3).map(quote).join("")}` : ""}
+<p>Les pages destination donnent les repères de chaque ville : quartier, transports, logement.</p>`],
+      ["Ce qu'en disent ceux qui sont partis", `${tickets(A.slice(0, 6))}<p>Tous les avis sont sur <a href="/experiences">les témoignages de stage</a>. Tu es parti ? <a href="/partager">Raconte ton stage</a> : il aidera le prochain à choisir.</p>`],
     ],
     after: cta,
     faq: [
-      ["Comment trouver un stage à l'étranger sans réseau ?", `En écrivant directement aux entreprises : sur Stagavis, ${spA} des ${nA} stages à l'étranger ont été obtenus par candidature spontanée. Les étudiants conseillent de relancer par téléphone deux ou trois jours après un premier mail.`],
-      ["Faut-il un visa pour un stage à l'étranger ?", "Pas dans l'Union européenne pour un citoyen européen. Hors Union européenne, presque toujours : visa J-1 aux États-Unis, programme Expérience internationale Canada au Canada, visa non-immigrant en Thaïlande… Vérifie auprès de l'ambassade du pays avant de signer ta convention."],
-      ["Un stage à l'étranger est-il payé ?", `Pas forcément : le minimum légal français ne s'applique pas hors de France. Sur ${nA} stages à l'étranger racontés sur Stagavis, ${paidA} étaient payés.`],
-      ["La convention de stage est-elle obligatoire à l'étranger ?", "Oui. Elle est signée par ton école, l'entreprise d'accueil et toi, et fixe les missions, les dates, la gratification et les assurances."],
+      ["Comment trouver un stage à l'étranger sans réseau ?", `En écrivant directement aux entreprises : sur Stagavis, ${spA} des ${nA} étudiants partis à l'étranger ont décroché leur place par candidature spontanée. Fais une liste de 30 à 50 entreprises dans la ville visée, écris un mail court dans la langue du pays à une personne précise, puis relance au bout d'une semaine par mail et par téléphone.`],
+      ["Faut-il un visa pour un stage à l'étranger ?", "Pas dans l'Union européenne pour un citoyen européen : tu peux y séjourner librement, avec seulement une déclaration possible au-delà de 3 mois selon le pays. Hors Europe, un visa ou un permis est presque toujours nécessaire pour un stage. Vérifie les règles auprès de l'ambassade du pays et sur France Diplomatie avant de signer ta convention."],
+      ["Un stage à l'étranger est-il payé ?", `Pas forcément : le minimum légal français de 4,50 € de l'heure ne s'applique pas hors de France, tout dépend du pays et de l'entreprise. Sur ${stA1.length} stages à l'étranger racontés sur Stagavis, ${stA1.filter(isPaid).length} étaient payés. En Europe, la bourse Erasmus+ peut aider à financer le voyage et le séjour.`],
+      ["La convention de stage est-elle obligatoire à l'étranger ?", "Oui. Elle est signée par toi, l'entreprise d'accueil et ton école, et fixe les missions, les dates, la gratification et la protection sociale. Pour un stage à l'étranger, une fiche sur les droits et devoirs du stagiaire dans le pays d'accueil doit y être annexée. Lance-la dès l'accord de l'entreprise : sa validation prend du temps."],
+      ["Qui peut obtenir une bourse Erasmus+ pour un stage ?", "Un étudiant inscrit dans un établissement qui a la charte Erasmus, de la première année au doctorat, pour un stage de 2 à 12 mois en lien avec son diplôme, en Europe. Elle est possible une fois par cycle d'études et dans l'année qui suit le diplôme si tu candidates encore inscrit. Elle se cumule avec la bourse sur critères sociaux."],
+      ["Quelle assurance santé pour un stage à l'étranger ?", "En Europe, la carte européenne d'assurance maladie (CEAM) couvre les soins dans l'Union européenne, l'Espace économique européen, en Suisse et au Royaume-Uni, mais pas le rapatriement : ajoute une assurance voyage. Hors Europe, la CEAM ne s'applique pas : renseigne-toi auprès de ta caisse et prends une assurance santé et rapatriement."],
+      ["Quand commencer à chercher un stage à l'étranger ?", "Le plus tôt possible, dès que ton école fixe les dates : en plus du recrutement, il faut compter la validation de la convention, la recherche de logement et, hors Europe, le visa, qui peut prendre plusieurs semaines. Une demande de bourse Erasmus+ suit aussi le calendrier de ton école."],
     ],
   };
 
