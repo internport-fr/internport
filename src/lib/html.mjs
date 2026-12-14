@@ -115,9 +115,9 @@ function header(path) {
         <div class="dd" id="dd-${r.id}"><ul>${r.items.map(([u, l, d, ic]) => `<li><a href="${u}"${cur(u)}${ic ? ' class="dd__ic"' : ""}>${ic ? IC[ic] : ""}<b>${esc(l)}</b><small>${esc(d)}</small></a></li>`).join("")}</ul></div>
       </li>`).join("")}</ul>
     </nav>
-    <a class="top__acc top__cta" href="/compte"${cur("/compte")}><svg class="top__bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span>Mon compte</span><b class="top__badge" data-acc-badge hidden></b></a>
     <a class="btn btn--signal btn--s top__cta" href="/partager">Partager mon stage</a>
     <a class="btn btn--signal btn--s top__share" href="/partager">Partager<span class="top__share-x"> mon stage</span></a>
+    <div class="me" data-me><a class="me__btn" href="/compte" title="Mon compte" data-me-btn${cur("/compte")}><span class="me__av" data-me-av><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.6" r="3.7"/><path d="M4.9 20a7.1 7.1 0 0 1 14.2 0"/></svg></span><span class="sr" data-me-label>Mon compte : se connecter ou créer un espace</span><b class="top__badge me__badge" data-acc-badge hidden></b></a></div>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-menu><span class="sr">Menu</span><span class="menu-btn__bars" aria-hidden="true"></span></button>
   </div>
 </header>

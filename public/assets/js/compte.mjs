@@ -17,7 +17,7 @@ const q = new URLSearchParams(location.search);
 const PUB = (p) => `${SUPA.url}/storage/v1/object/public/photos/${String(p).split("/").map(encodeURIComponent).join("/")}`;
 const STATUS = { pending: ["En relecture", "pending"], published: ["Publié", "ok"], rejected: ["Non publié", "no"] };
 const blobs = new Map();
-let ACC = null, MAIL = "";
+let ACC = null, MAIL = "", KEEP = true;
 
 function say(html, kind = "") {
   msg.className = `acc-msg card${kind ? ` acc-msg--${kind}` : ""}`;
@@ -43,7 +43,7 @@ emailForm.addEventListener("submit", async (e) => {
   await busy(emailForm.querySelector("[type=submit]"), "Envoi du code…", async () => {
     try {
       await sendCode(mail, safeNext() || "/compte");
-      MAIL = mail;
+      MAIL = mail; KEEP = emailForm.remember ? emailForm.remember.checked : true;
       $("[data-code-to]").innerHTML = `Code envoyé à <b>${esc(mail)}</b>. Il est valable une heure (regarde aussi dans les spams). Tu peux aussi cliquer sur le bouton de l'e-mail.`;
       emailForm.hidden = true; codeForm.hidden = false; codeForm.code.value = ""; codeForm.code.focus();
     } catch (er) { fail(emailForm, er.message); }
@@ -54,7 +54,7 @@ codeForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   fail(codeForm, "");
   await busy(codeForm.querySelector("[type=submit]"), "Connexion…", async () => {
-    try { await verifyCode(MAIL, codeForm.code.value); track("compte-connexion"); await afterLogin(); }
+    try { await verifyCode(MAIL, codeForm.code.value, KEEP); track("compte-connexion"); await afterLogin(); }
     catch (er) { fail(codeForm, er.message); }
   });
 });
@@ -98,6 +98,8 @@ function head() {
   $("[data-av]").innerHTML = av;
   $("[data-hi]").textContent = ACC.first_name || "Mon espace";
   $("[data-mail]").textContent = ACC.email || (me() && me().email) || "";
+  // Met à jour le petit personnage de l'en-tête (me.mjs).
+  dispatchEvent(new CustomEvent("stagavis:profile", { detail: { email: ACC.email || (me() && me().email) || "", first_name: ACC.first_name || "", avatar: ACC.avatar || "" } }));
 }
 function showLogin(m = "") {
   app.hidden = true; login.hidden = false; codeForm.hidden = true; emailForm.hidden = false;
@@ -116,6 +118,8 @@ function tab(k) {
   if (k === "avis" && !loaded.has("avis")) reviews();
 }
 $("[data-tabs]").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) tab(b.dataset.tab); });
+// Liens du menu de l'en-tête (/compte#alertes…) quand on est déjà sur cette page.
+addEventListener("hashchange", () => { const k = location.hash.slice(1); if (!app.hidden && ["nouveautes", "alertes", "avis", "profil"].includes(k)) { tab(k); scrollTo({ top: 0, behavior: "smooth" }); } });
 root.addEventListener("click", (e) => { const g = e.target.closest("[data-go]"); if (g) { msg.hidden = true; tab(g.dataset.go); } });
 
 /* ---------- nouveautés ---------- */

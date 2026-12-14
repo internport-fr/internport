@@ -39,7 +39,7 @@ loginForm.addEventListener("submit", async (e) => {
       b.textContent = "Se connecter";
       errEl.textContent = "Code envoyé : regarde la boîte mail de l'équipe."; errEl.classList.add("is-ok");
     } else {
-      await verifyCode(loginForm.email.value.trim(), loginForm.code.value);
+      await verifyCode(loginForm.email.value.trim(), loginForm.code.value, loginForm.remember ? loginForm.remember.checked : true);
       loginForm.reset(); codeSent = false; loginForm.querySelector("[data-code-row]").hidden = true; b.textContent = "Recevoir le code";
       await start();
     }

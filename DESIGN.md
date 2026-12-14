@@ -76,7 +76,7 @@ Jamais de texte blanc sur l'orange (3,1:1) : le bouton principal est orange avec
 - **Logo entreprise** : favicon haute résolution dans un carré blanc filé ; sinon monogramme.
 - **Carte destination** : photo 4:5 avec grain, dégradé bas, code pays orange, nom en Schibsted 750.
 - **Boutons** : principal orange/encre, secondaire filet encre, tertiaire lien souligné qui se dessine.
-- **« Mes alertes »** (en-tête) : texte orange avec une cloche ; au survol la cloche sonne et le souligné se dessine.
+- **Petit personnage** (en-tête, à droite de « Partager mon stage », `.me`) : rond de 40 px à contour fin, comme le bouton Menu. Pas connecté : silhouette, lien vers /compte. Connecté : photo ou initiale sur fond encre, pastille orange des nouveautés, et menu (nouveautés, alertes, avis et photos, profil, partager, se déconnecter). Sur les grandes photos, contour blanc.
 
 ## Mouvement
 - Entrée de la page d'accueil une fois au chargement : la photo s'installe (zoom 1,06 → 1 en 2,4 s), le texte monte légèrement.

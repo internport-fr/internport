@@ -31,6 +31,7 @@ export function accountPage(D) {
         <p class="acc-small">Entre ton adresse : on t'envoie un code à 6 chiffres. C'est tout.</p>
         <label class="field"><span>Adresse e-mail</span><input name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required placeholder="toi@exemple.fr"></label>
         <label class="acc-consent"><input type="checkbox" name="consent" required><span>J'accepte que Stagavis garde mon adresse pour mon compte. Elle n'est jamais affichée ni partagée, et je peux supprimer mon compte quand je veux (<a href="/confidentialite#compte">confidentialité</a>).</span></label>
+        <label class="acc-check acc-remember"><input type="checkbox" name="remember" checked><span><b>Rester connecté</b><small>Décoche sur un ordinateur partagé : tu seras déconnecté en fermant l'onglet.</small></span></label>
         <p class="err" data-err role="alert" hidden></p>
         <button class="btn btn--signal btn--block" type="submit">Recevoir mon code</button>
       </form>

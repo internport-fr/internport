@@ -1579,6 +1579,7 @@ export function adminPage() {
     <p>Pas de mot de passe : un code à 6 chiffres est envoyé à l'adresse de l'équipe.</p>
     <label class="field"><span>Email</span><input name="email" type="email" autocomplete="username" required></label>
     <label class="field" data-code-row hidden><span>Code reçu par e-mail</span><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+    <label class="acc-check acc-check--inline adm-remember"><input type="checkbox" name="remember" checked><span>Rester connecté</span></label>
     <p class="err" data-login-err role="alert"></p>
     <button class="btn btn--ink btn--block" type="submit" data-login-btn>Recevoir le code</button>
   </form>
