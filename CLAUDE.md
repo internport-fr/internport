@@ -47,7 +47,8 @@ Site statique de témoignages de stage (français, tutoiement). Dépôt : github
 - Ne jamais mettre ces secrets dans le dépôt.
 
 ## Comptes étudiants (/compte)
-- Connexion sans mot de passe : code à 6 chiffres (ou lien) envoyé par Supabase Auth, expéditeur Resend (SMTP). Session dans le navigateur : `public/assets/js/auth.mjs` (aucune bibliothèque).
+- Connexion sans mot de passe : code à 6 chiffres (ou lien) envoyé par Supabase Auth, expéditeur Resend (SMTP, contact@stagavis.fr). Session dans le navigateur : `public/assets/js/auth.mjs` (aucune bibliothèque). Garder « Email OTP length » à 6 dans Supabase (Authentication > Sign In / Providers > Email) : le site attend 6 chiffres.
+- Textes des e-mails de connexion (français) : `supabase/emails/`, à recoller dans Supabase > Authentication > Emails > Templates après modification.
 - Page `src/account.mjs` (accountPage), script `public/assets/js/compte.mjs` : nouveautés selon les critères, alertes (pays, régions, domaines), mes avis (statut, photos, prénom affiché ou non), profil (prénom, LinkedIn, photo, e-mail), suppression du compte.
 - Base : `supabase/2026-12-14_comptes.sql` (tables `profiles`, `experience_owners`, colonnes `user_id`, `zones`, `domains` d'`alert_accounts`, fonctions `my_*`). Le navigateur ne touche les tables du compte qu'à travers ces fonctions.
 - Un avis envoyé en étant connecté est rattaché au compte (déclencheur). Envoyé sans compte : un jeton `details.claim` gardé dans le navigateur permet de le rattacher au compte créé juste après ; l'espace admin le retire à la publication.
