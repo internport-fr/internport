@@ -2,7 +2,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { FR_REGIONS, FR_CITY_PAGES, PLACES } from "../data/context.mjs";
-import { SUPA, FIELDS, OFIELDS, norm, slug, clean, countryMeta, domainOf, verdict, scoreOf, PAY, isPaid, schoolOf, abroad } from "../../public/assets/js/shared.mjs";
+import { SUPA, FIELDS, OFIELDS, norm, slug, clean, countryMeta, domainOf, PAY, isPaid, schoolOf, abroad } from "../../public/assets/js/shared.mjs";
 
 const timeout = (ms) => new Promise((_, r) => setTimeout(() => r(new Error("délai dépassé")), ms));
 
@@ -68,12 +68,10 @@ export function shape({ experiences, offers }) {
   const companies = [...groupBy(X, (x) => x.cslug)].map(([s, items]) => {
     const names = items.map((x) => x.company);
     const name = names.sort((a, b) => names.filter((n) => n === b).length - names.filter((n) => n === a).length)[0];
-    const score = items.reduce((a, x) => a + verdict(x).score, 0) / items.length;
     return {
       slug: s,
       name,
       items: items.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))),
-      score,
       countries: [...new Set(items.map((x) => x.meta.name))],
       places: [...new Set(items.map((x) => (clean(x.city) ? `${x.city}, ${x.meta.name}` : x.meta.name)))],
       domains: [...new Set(items.map((x) => x.dom).filter(Boolean))],
@@ -150,8 +148,6 @@ export function shape({ experiences, offers }) {
     paid: count(isPaid),
     payKnown: count((x) => !!x.pay),
     offerYes: count((x) => x.offer === "Oui"),
-    top: count((x) => scoreOf(x) === 5),
-    avg: X.reduce((a, x) => a + scoreOf(x), 0) / (N || 1),
     pct: (n, d = N) => (d ? Math.round((n / d) * 100) : 0),
     byPay: Object.fromEntries(PAY.map((p) => [p, count((x) => x.pay === p)])),
     byChannel: Object.entries(X.reduce((m, x) => (x.channel ? ((m[x.channel] = (m[x.channel] || 0) + 1), m) : m), {})).sort((a, b) => b[1] - a[1]),

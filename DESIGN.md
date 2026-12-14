@@ -9,7 +9,7 @@ Inspiration : la collection Envato « Authentic Dusty Textures » (photo d'avent
 1. **Comprendre en 5 secondes** : en haut de l'accueil, ce qu'est Stagavis, la preuve (chiffres réels, dans la phrase d'accroche) et une seule action, la recherche.
 7. **Ordre de l'accueil** : photo et recherche, les témoignages avec filtres, « Par où tu continues ? », notre histoire et les destinations, les offres, les guides, « Raconte ton stage », la FAQ. Sur téléphone, le billet du dernier avis est masqué (le fil commence par cet avis).
 8. **Téléphone d'abord** : moins d'informations sur petit écran (3 derniers avis, 2 offres, pas de photo décorative), et les rangées de cartes (destinations, guides) se font glisser.
-2. **Les infos clés toujours au même endroit**, comme le temps de livraison sur Uber Eats : sur chaque carte de témoignage, une ligne fixe « verdict · gratification/mois · durée », en format court (« 600–1 000 € », « 5–6 mois »), avec icônes.
+2. **Les infos clés toujours au même endroit**, comme le temps de livraison sur Uber Eats : sur chaque carte de témoignage, une ligne fixe « gratification/mois · durée · embauche proposée », puis les points forts, en format court (« 600–1 000 € », « 5–6 mois »), avec icônes.
 3. **Chiffres avant le texte** : sur une fiche entreprise, la ligne de chiffres clés passe avant le résumé.
 4. **Un seul orange** pour l'action et les repères ; le reste en noir, blanc cassé et gris.
 5. **Mouvement discret** : la photo du haut s'installe une fois (léger zoom arrière), survols de 2 px ; rien ne bouge au défilement ; tout s'arrête si l'utilisateur demande moins d'animations.
@@ -52,7 +52,7 @@ Une question par écran. Un clic sur une réponse passe à la suivante ; les cha
 | `--signal` | `#FF5B22` | bouton principal (texte encre), repères |
 | `--signal-ink` | `#C23D0B` | liens et accents en texte (4,8:1 sur papier) |
 | `--night` | `#111417` | bandeau sombre, pied de page |
-| Tampons | `#0E7A53` Incroyable · `#2449B3` Bien · `#9C6410` Décevant · `#C22F1F` À éviter | verdicts uniquement |
+| Tampons et points forts | `#0E7A53` points forts (pastilles) · `#2449B3` tampon « N avis relus » | plus de couleur de verdict : la note n'est plus affichée |
 
 Jamais de texte blanc sur l'orange (3,1:1) : le bouton principal est orange avec texte encre.
 
@@ -64,15 +64,15 @@ Jamais de texte blanc sur l'orange (3,1:1) : le bouton principal est orange avec
 
 ## Composants
 - **Billet du dernier avis** (`.hticket`, accueil) : billet de train en papier crème, encoches en V aux bords, perforation pointillée, talon orange « Avis relu » écrit à la verticale et numéro tiré de l'adresse de l'avis. Champs encadrés (note, durée, gratification, destination, date), conseil sur deux lignes. Légère inclinaison qui se redresse au survol.
-- **Fil de témoignages** (`.feed`, accueil, juste après la photo) : puces de filtre avec icône et nombre (Tous, En France, À l'étranger, Stage, Alternance, Job étudiant, Payés), menus Domaine et Trier (plus récents, mieux notés, moins bien notés, mieux payés), 6 cartes (4 sur téléphone) puis « Afficher N témoignages de plus ». Toutes les cartes sont dans la page pour Google ; le script `home.mjs` filtre et trie dans le navigateur. Même principe sur /experiences (lots de 10, 6 sur téléphone ; la carte montre toujours tous les avis trouvés).
+- **Fil de témoignages** (`.feed`, accueil, juste après la photo) : puces de filtre avec icône et nombre (Tous, En France, À l'étranger, Stage, Alternance, Job étudiant, Payés), menus Domaine et Trier (plus récents, les plus détaillés, mieux payés), 6 cartes (4 sur téléphone) puis « Afficher N témoignages de plus ». Toutes les cartes sont dans la page pour Google ; le script `home.mjs` filtre et trie dans le navigateur. Même principe sur /experiences (lots de 10, 6 sur téléphone ; la carte montre toujours tous les avis trouvés).
 - **Tableau des départs** (`.board`, accueil, après le fil) : « Par où tu continues ? », remplace les trois rubriques. Lignes « Je veux… / Tu y trouves » avec une icône au trait, le chiffre réel en orange (qui bascule au survol) et une flèche. Sur téléphone : l'intitulé et le chiffre seulement.
 - **Guides par pays** (`.dminis`) : petites photos carrées au grain léger (code pays, nom, nombre de témoignages), 3 par ligne sur téléphone.
 - **Icônes au trait** (`IC` dans `src/lib/html.mjs`) : 24 × 24, trait 1,7, couleur du texte. Une par thème de guide (`GUIDE_CATS.icon`), reprises dans le menu Guides, les filtres et les cartes.
 - **Signature d'un guide** (`.byline`) : sous le titre, photo ronde de l'auteur, « Rédigé par {nom} » (lien vers son LinkedIn, petite icône « in » qui s'affirme au survol), puis rôle, date de mise à jour et temps de lecture. Auteurs déclarés dans `founders` de `src/config.mjs`, reliés aux guides par `author.name`.
 - **Notre histoire** (`/a-propos`) : récit en quatre temps (le point de départ, Yohanin en Thaïlande, Iban en Irlande, pourquoi Stagavis), portraits des fondateurs au grain léger, conseil de chacun cité depuis son avis publié. Aucune école citée.
 - **Carte de guide** (`.gcard`) : photo 16:10 au grain, thème avec son icône et temps de lecture, titre, deux lignes de résumé. La page /guides se filtre par thème et par mot, sans rechargement.
-- **Carte témoignage** (`.ticket`) : en-tête (logo, entreprise, poste), puis la ligne d'essentiel `.kf` (pastille de verdict colorée, gratification, durée), le conseil en deux lignes, l'auteur. Souche de 96 px (code pays, ville, type) séparée par une perforation. Variante `--full` sur les fiches entreprise.
-- **Tampon** (`.stamp`) : réservé au verdict d'ensemble en tête de fiche entreprise et aux écrans de confirmation.
+- **Carte témoignage** (`.ticket`) : en-tête (logo, entreprise, poste), puis la ligne d'essentiel `.kf` (gratification, durée, « On lui a proposé de rester »), puis les points forts en pastilles vertes, le conseil en deux lignes, l'auteur. Souche de 96 px (code pays, ville, type) séparée par une perforation. Variante `--full` sur les fiches entreprise.
+- **Tampon** (`.stamp`) : nombre d'avis relus en tête de fiche entreprise, et écrans de confirmation (« Merci »). Jamais de note.
 - **Logo entreprise** : favicon haute résolution dans un carré blanc filé ; sinon monogramme.
 - **Carte destination** : photo 4:5 avec grain, dégradé bas, code pays orange, nom en Schibsted 750.
 - **Boutons** : principal orange/encre, secondaire filet encre, tertiaire lien souligné qui se dessine.

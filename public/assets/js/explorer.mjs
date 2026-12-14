@@ -1,6 +1,6 @@
 // Témoignages : filtres, tri, carte, synchronisation de l'adresse.
 import { experiences, offers } from "./api.mjs";
-import { ticket, norm, slug, verdict, PAY, countryMeta, esc, isPaid, place, offerRow, domainOf, track } from "./shared.mjs";
+import { ticket, norm, slug, richness, PAY, countryMeta, esc, isPaid, place, offerRow, domainOf, track } from "./shared.mjs";
 
 const root = document.querySelector("[data-explorer]");
 const form = root.querySelector("[data-filters]");
@@ -52,7 +52,7 @@ function match(x) {
 const inView = (x) => !st.bounds || (x._pos && st.bounds.contains([x._pos[0], x._pos[1]]));
 const SORT = {
   new: (a, b) => String(b.created_at).localeCompare(String(a.created_at)),
-  top: (a, b) => verdict(b).score - verdict(a).score || String(b.created_at).localeCompare(String(a.created_at)),
+  top: (a, b) => richness(b) - richness(a) || String(b.created_at).localeCompare(String(a.created_at)),
   pay: (a, b) => PAY.indexOf(b.pay) - PAY.indexOf(a.pay),
   az: (a, b) => a.company.localeCompare(b.company, "fr"),
 };

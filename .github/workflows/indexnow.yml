@@ -1,0 +1,32 @@
+# Signale les pages de Stagavis à Bing (IndexNow) après chaque mise en ligne.
+# Bing sert de moteur de recherche à ChatGPT et Copilot : c'est ce qui leur permet de trouver
+# et citer les nouvelles pages (témoignages, fiches entreprise) sans attendre le passage du robot.
+name: Signaler les pages à Bing
+
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: ["Reconstruction nocturne"]
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: true
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SITE_URL: ${{ vars.SITE_URL || 'https://stagavis.fr' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Attendre la fin du déploiement Vercel
+        run: sleep 240
+      - name: Envoyer le sitemap à IndexNow
+        run: node scripts/indexnow.mjs

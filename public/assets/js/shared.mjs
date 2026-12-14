@@ -60,6 +60,15 @@ export const fmtScore = (n) => String(Math.round(n * 10) / 10).replace(".", ",")
 export const labelFor = (avg) => SCORE_LABELS[Math.min(5, Math.max(1, Math.round(avg)))];
 export const verdict = (x) => { const score = scoreOf(x); return { key: "s" + score, score, label: SCORE_LABELS[score] }; };
 export const verdictKey = (x) => verdict(x).key;
+// La note n'est plus affichée sur le site (décembre 2026) : une note basse sur une entreprise, moyennée et
+// mise en avant, exposait Stagavis à des plaintes. On montre à la place des faits (gratification, durée,
+// recrutement, embauche proposée) et les points forts choisis par l'étudiant. La colonne rating reste
+// remplie en base pour l'équipe (modération), jamais publiée.
+export const HIGHLIGHTS = ["J'ai beaucoup appris", "Bon encadrement", "Bonne ambiance", "Vraies responsabilités", "Missions variées", "Horaires souples, télétravail", "Tremplin pour la suite"];
+export const highlightsOf = (x) => { const h = x && x.details && x.details.highlights; return Array.isArray(h) ? h.filter((t) => HIGHLIGHTS.includes(t)).slice(0, 3) : []; };
+export const stayed = (x) => x && x.offer === "Oui";
+// Réponse « Tu le recommanderais ? » (vue par l'équipe seulement) → ancienne colonne rating.
+export const ratingFromRecommend = (r) => (r === "Oui, sans hésiter" ? "top" : r === "Oui, avec des réserves" ? "bien" : r === "Non" ? "moyen" : "bien");
 export function meter(score, max = 5) {
   return `<span class="meter" role="img" aria-label="${fmtScore(score)} sur ${max}">${Array.from({ length: max }, (_, i) => `<i class="${score >= i + 1 ? "on" : score > i ? "half" : ""}"></i>`).join("")}</span>`;
 }
@@ -211,10 +220,11 @@ export function logo(name, size = "m", logos = LOGOS) {
   return `<span class="logo logo--${size} logo--mono" style="--mc:${MONO[hash(name) % MONO.length]}" aria-hidden="true">${letter}</span>`;
 }
 
+// Tampon décoratif (« Merci », « Vol annulé », nombre de témoignages) : il ne porte plus de note.
 export function stamp(score, seed = "", size = "", text = null) {
   const sc = typeof score === "number" ? Math.min(5, Math.max(1, Math.round(score))) : LEGACY[score] || 3;
   const rot = (hash(seed) % 15) - 8;
-  return `<span class="stamp stamp--s${sc}${size ? " stamp--" + size : ""}" style="--rot:${rot}deg"><span class="sr">Note : </span><span class="stamp__in">${text || SCORE_LABELS[sc]}</span></span>`;
+  return `<span class="stamp stamp--s${sc}${size ? " stamp--" + size : ""}" style="--rot:${rot}deg"><span class="stamp__in">${text || ""}</span></span>`;
 }
 
 const field = (label, value) => (value ? `<div class="tf"><dt>${label}</dt><dd>${esc(value)}</dd></div>` : "");
@@ -242,13 +252,18 @@ export const ICON = {
   time: '<svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
   pin: '<svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 21s6.5-5.8 6.5-11A6.5 6.5 0 0 0 5.5 10c0 5.2 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>',
 };
+const CHECK = '<svg class="ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+// Points forts cochés par l'étudiant (format court ou complet)
+export function highlightChips(x, max = 3) {
+  const h = highlightsOf(x).slice(0, max);
+  return h.length ? `<ul class="hl" aria-label="Ses points forts">${h.map((t) => `<li>${CHECK}${esc(t)}</li>`).join("")}</ul>` : "";
+}
 export function keyFacts(x, { place: withPlace = false } = {}) {
-  const v = verdict(x);
-  const note = `<li class="kf__v kf__v--${v.key}"><span class="sr">Note : </span><b>${v.score}</b><small>/5</small> · ${v.label}</li>`;
+  const note = stayed(x) ? `<li class="kf__i kf__i--ok">${CHECK}<span>On lui a proposé de rester</span></li>` : "";
   const pay = x.pay ? `<li class="kf__i">${ICON.pay}<span><span class="sr">Gratification : </span>${esc(shortPay(x.pay))}${x.pay !== "Non rémunéré" ? "<small>/mois</small>" : ""}</span></li>` : "";
   const dur = x.duration ? `<li class="kf__i">${ICON.time}<span><span class="sr">Durée : </span>${esc(shortDur(x.duration))}</span></li>` : "";
   const loc = withPlace ? `<li class="kf__i">${ICON.pin}<span>${esc(place(x))}</span></li>` : "";
-  return `<ul class="kf">${note}${pay}${dur}${loc}</ul>`;
+  return `<ul class="kf">${pay}${dur}${loc}${note}</ul>`;
 }
 
 /**
@@ -272,14 +287,12 @@ export function ticket(x, opts = {}) {
     if (clean(x.recruitment)) blocks.push(["Le recrutement", x.recruitment]);
     if (clean(d.pros)) blocks.push(["Ce qui était bien", d.pros]);
     if (clean(d.cons)) blocks.push(["Ce qui l'était moins", d.cons]);
-    const scores = d.scores && (d.scores.mentoring || d.scores.learning || d.scores.ambiance)
-      ? `<div class="ticket__scores">${[["Encadrement", d.scores.mentoring], ["Apprentissage", d.scores.learning], ["Ambiance", d.scores.ambiance]].filter((s) => s[1]).map(([l, v]) => `<div><span class="lbl">${l}</span>${dots(v)}</div>`).join("")}</div>` : "";
+    const scores = highlightChips(x);
     const extra = [
       ["Type", x.type],
       ["Lieu", clean(x.city) ? `${x.city}, ${meta.name}` : meta.name],
       ["Trouvé via", x.channel],
       d.year ? ["Année", String(d.year)] : null,
-      d.recommend ? ["Recommande", d.recommend] : null,
       d.hours ? ["Heures / semaine", d.hours] : null,
       d.language ? ["Langue de travail", d.language] : null,
       d.response_time ? ["Délai de réponse", d.response_time] : null,
@@ -299,9 +312,9 @@ export function ticket(x, opts = {}) {
       ${life.length ? `<div class="ticket__life"><h${h + 1} class="lbl">Vivre sur place</h${h + 1}><dl>${life.map(([l, v]) => `<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></div>` : ""}
       ${!blocks.length && !quote && !life.length ? `<p class="ticket__empty">Pas encore de récit détaillé pour ce témoignage.</p>` : ""}`;
   } else {
-    body = quote
+    body = (quote
       ? `<blockquote class="ticket__quote"><p>${esc(quote)}</p></blockquote>`
-      : clean(x.missions) ? `<p class="ticket__missions">${esc(x.missions)}</p>` : "";
+      : clean(x.missions) ? `<p class="ticket__missions">${esc(x.missions)}</p>` : "") + highlightChips(x, 2);
   }
 
   const by = `<p class="ticket__by">${esc(author(x))}${sch ? ` · ${esc(sch)}` : ""}${full ? "" : `<span class="sr"> · ${esc(place(x))}${clean(x.city) ? ", " + esc(meta.name) : ""}</span>`}${x.created_at && full ? ` · publié en ${frDate(x.created_at, false)}` : ""}</p>`;
@@ -317,12 +330,15 @@ export function ticket(x, opts = {}) {
 </article>`.replace(/ id=""/, "");
 }
 
+// Quantité d'informations utiles d'un témoignage (pour le tri « Les plus détaillés »)
+export const richness = (x) => [x.missions, x.recruitment, x.advice, x.pay, x.channel].filter((v) => clean(v)).length + highlightsOf(x).length + (x.details && x.details.tasks && x.details.tasks.length ? 1 : 0);
+
 /* ---------- fil de témoignages de l'accueil (filtres et tri dans le navigateur) ---------- */
-// Chaque carte porte ses critères : date (t), note (s), France ou étranger (z), type (ty),
+// Chaque carte porte ses critères : date (t), détail du récit (s), France ou étranger (z), type (ty),
 // payé ou non (p), rang de gratification (pi), domaine (d). hide : carte masquée au départ.
 export function feedTicket(x, hide = false) {
   const t = Date.parse(x.created_at) || 0;
-  const attrs = `data-t="${t}" data-s="${verdict(x).score}" data-z="${abroad(x) ? "etr" : "fr"}" data-ty="${slug(x.type || "")}" data-p="${isPaid(x) ? 1 : 0}" data-pi="${PAY.indexOf(x.pay)}" data-d="${slug(x.dom || domainOf(x) || "")}"`;
+  const attrs = `data-t="${t}" data-s="${richness(x)}" data-z="${abroad(x) ? "etr" : "fr"}" data-ty="${slug(x.type || "")}" data-p="${isPaid(x) ? 1 : 0}" data-pi="${PAY.indexOf(x.pay)}" data-d="${slug(x.dom || domainOf(x) || "")}"`;
   return ticket(x).replace('<article class="ticket"', `<article ${attrs}${hide ? " hidden" : ""} class="ticket"`);
 }
 
@@ -339,10 +355,10 @@ export function offerTips(o, exps) {
   const P = [];
   const ex = exps.filter((x) => norm(x.company) === norm(o.company));
   if (ex.length) {
-    const best = ex.slice().sort((a, b) => verdict(b).score - verdict(a).score)[0];
     const a = ex.find((x) => clean(x.advice));
     const ch = ex.map((x) => x.channel).find(Boolean);
-    P.push(`<div class="tip"><p class="tip__h">${plural(ex.length, "étudiant y est passé", "étudiants y sont passés")}</p><p>Note : ${verdict(best).score}/5, ${verdict(best).label.toLowerCase()}${ch ? ` · place trouvée via ${esc(ch.toLowerCase())}` : ""}.${a ? ` Son conseil : « ${esc(a.advice)} »` : ""}</p><a class="tlink" href="/entreprises/${slug(o.company)}">Lire ${ex.length > 1 ? "leurs témoignages" : "son témoignage"}</a></div>`);
+    const facts = [ch ? `place trouvée via ${esc(ch.toLowerCase())}` : "", ex.some(stayed) ? "on a proposé de rester à au moins l'un d'eux" : ""].filter(Boolean);
+    P.push(`<div class="tip"><p class="tip__h">${plural(ex.length, "étudiant y est passé", "étudiants y sont passés")}</p><p>${facts.length ? facts.join(" · ").replace(/^./, (m) => m.toUpperCase()) + "." : ""}${a ? ` Son conseil : « ${esc(a.advice)} »` : ""}</p><a class="tlink" href="/entreprises/${slug(o.company)}">Lire ${ex.length > 1 ? "leurs témoignages" : "son témoignage"}</a></div>`);
   } else {
     const sim = o.domain ? exps.filter((x) => (x.dom || domainOf(x)) === o.domain) : [];
     const pool = (sim.length ? sim : exps).filter((x) => clean(x.advice) && x.advice.length > 20);

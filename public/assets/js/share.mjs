@@ -1,6 +1,6 @@
 // Questionnaire « Partager mon avis » : une question par écran, un clic suffit, récapitulatif avant l'envoi.
 import { insert, upload, toJpeg } from "./api.mjs";
-import { esc, norm, slug, PAY, DURATIONS, TYPES, CHANNELS, SCORE_LABELS, legacyRating, track } from "./shared.mjs";
+import { esc, norm, slug, PAY, DURATIONS, TYPES, CHANNELS, HIGHLIGHTS, ratingFromRecommend, track } from "./shared.mjs";
 import { signedIn, me, headers as authHeaders, addClaim, rpc as authRpc } from "./auth.mjs";
 
 const root = document.querySelector("[data-quiz]");
@@ -39,10 +39,9 @@ const Q = [
   { id: "duration", sec: "Le stage", title: "Combien de temps ?", type: "choice", req: true, opts: () => DURATIONS },
   { id: "year", sec: "Le stage", title: "Il a commencé en…", type: "choice", opts: () => YEARS },
 
-  { id: "score", sec: "Ton avis", title: "Ta note globale ?", hint: "De 1 (à éviter) à 5 (incroyable).", type: "score", req: true },
+  { id: "highlights", sec: "Ton avis", title: "Ce que ce stage t'a apporté ?", hint: "Coche jusqu'à 3 points forts. Ils s'affichent sur ton témoignage.", type: "multi", max: 3, opts: () => HIGHLIGHTS },
   { id: "pay", sec: "Ton avis", title: "Ta gratification par mois ?", type: "choice", opts: () => [...PAY, "Je préfère ne pas dire"] },
-  { id: "scores", sec: "Ton avis", title: "Note ces trois points", type: "scales", items: [["mentoring", "Encadrement, tuteur"], ["learning", "Ce que tu as appris"], ["ambiance", "Ambiance"]], ends: ["Faible", "Excellent"] },
-  { id: "recommend", sec: "Ton avis", title: "Tu le recommanderais à un ami ?", type: "choice", opts: () => ["Oui, sans hésiter", "Oui, avec des réserves", "Non"] },
+  { id: "recommend", sec: "Ton avis", title: "Tu le recommanderais à un ami ?", hint: "Pour l'équipe Stagavis seulement : cette réponse n'est jamais affichée sur le site.", type: "choice", req: true, opts: () => ["Oui, sans hésiter", "Oui, avec des réserves", "Non"] },
 
   { id: "missions", sec: "Ton récit", title: "Tes missions, en quelques mots", type: "long", ph: "Ce que tu faisais vraiment au quotidien" },
   { id: "tasks", sec: "Ton récit", title: "Comment se répartissait ta journée ?", hint: "Facultatif. Ajoute 2 à 4 tâches et règle le temps passé : les pourcentages s'ajustent tout seuls.", type: "tasks" },
@@ -71,7 +70,7 @@ const Q = [
   { id: "recap", sec: "Vérifie", title: "Tout est bon ?", type: "recap" },
 ];
 const byId = Object.fromEntries(Q.map((q) => [q.id, q]));
-const RK = { photos: "Photos", avatar: "Photo de profil", company: "Entreprise", contact: "Site", country: "Pays", city: "Ville", type: "Type", role: "Poste", duration: "Durée", year: "Début", score: "Note", pay: "Gratification", scores: "Notes détaillées", recommend: "Recommande", missions: "Missions", tasks: "Journée", typical_day: "Journée type", channel: "Trouvé via", recruitment: "Recrutement", advice: "Conseil", offer: "Embauche proposée", city_scores: "Notes de la ville", housing: "Logement", rent: "Loyer", language: "Langue", visa: "Démarches", show_name: "Prénom affiché", author_display: "Prénom", school: "École", level: "Niveau", contact_ok: "Contact LinkedIn", linkedin: "LinkedIn" };
+const RK = { photos: "Photos", avatar: "Photo de profil", company: "Entreprise", contact: "Site", country: "Pays", city: "Ville", type: "Type", role: "Poste", duration: "Durée", year: "Début", highlights: "Points forts", pay: "Gratification", recommend: "Recommande (pas affiché)", missions: "Missions", tasks: "Journée", typical_day: "Journée type", channel: "Trouvé via", recruitment: "Recrutement", advice: "Conseil", offer: "Embauche proposée", city_scores: "Notes de la ville", housing: "Logement", rent: "Loyer", language: "Langue", visa: "Démarches", show_name: "Prénom affiché", author_display: "Prénom", school: "École", level: "Niveau", contact_ok: "Contact LinkedIn", linkedin: "LinkedIn" };
 const active = () => Q.filter((q) => !q.when || q.when());
 const T = (v) => (typeof v === "function" ? v() : v);
 
@@ -161,8 +160,9 @@ function render() {
     html = shell(q, `<input class="qz__input" data-input aria-labelledby="qz-t" value="${esc(A[q.id] || "")}" placeholder="${esc(q.ph || "")}" autocomplete="off"${sugg.length ? ' list="qz-dl"' : ""} maxlength="160">${sugg.length ? `<datalist id="qz-dl">${sugg.map((c) => `<option value="${esc(c)}">`).join("")}</datalist>` : ""}${sugg.length && sugg.length <= 8 ? `<div class="qz__chips">${sugg.map((c) => `<button class="chip chip--btn" type="button" data-fill="${esc(c)}">${esc(c)}</button>`).join("")}</div>` : ""}`, `${skip(q)}${cont()}`);
   } else if (q.type === "long") {
     html = shell(q, `<textarea class="qz__input qz__area" data-input aria-labelledby="qz-t" rows="4" maxlength="800" placeholder="${esc(q.ph || "")}">${esc(A[q.id] || "")}</textarea>`, `${skip(q)}${cont()}`);
-  } else if (q.type === "score") {
-    html = shell(q, `<div class="scorepick">${[5, 4, 3, 2, 1].map((n) => `<button class="sp sp--s${n}" type="button" data-pick="${n}" aria-pressed="${+A.score === n}"><b>${n}</b><span>${SCORE_LABELS[n]}</span></button>`).join("")}</div>`);
+  } else if (q.type === "multi") {
+    const sel = Array.isArray(A[q.id]) ? A[q.id] : [];
+    html = shell(q, `<div class="qz__opts qz__opts--grid" role="group" aria-labelledby="qz-t">${q.opts().map((o) => `<button class="opt opt--multi" type="button" data-toggle="${esc(o)}" aria-pressed="${sel.includes(o)}">${esc(o)}</button>`).join("")}</div><p class="qz__hint" data-multicount>${sel.length}/${q.max} choisi${sel.length > 1 ? "s" : ""}</p>`, `${skip(q)}${cont()}`);
   } else if (q.type === "scales") {
     const v = A[q.id] || {};
     html = shell(q, `<div class="scales2">${q.items.map(([k, l]) => { const ends = (q.endsBy && q.endsBy[k]) || q.ends; return `<div class="sc2" data-scale="${k}"><p class="sc2__l">${esc(l)}</p><div class="sc2__row">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-rate="${n}" aria-pressed="${+v[k] === n}" aria-label="${esc(l)} : ${n} sur 5">${n}</button>`).join("")}</div><p class="sc2__ends"><span>${ends[0]}</span><span>${ends[1]}</span></p></div>`; }).join("")}</div>`, `${skip(q)}${cont()}`);
@@ -245,8 +245,7 @@ const SHOW = {
   photos: () => (PH.length ? `${PH.length} photo${PH.length > 1 ? "s" : ""}` : ""),
   avatar: () => (AV ? "Oui" : ""),
   company: (v) => v + (A.companyIsNew ? " (nouvelle)" : ""),
-  score: (v) => `${v}/5 · ${SCORE_LABELS[v]}`,
-  scores: (v) => Object.entries(v || {}).filter(([, n]) => n).map(([k, n]) => `${{ mentoring: "Encadrement", learning: "Apprentissage", ambiance: "Ambiance" }[k]} ${n}/5`).join(" · "),
+  highlights: (v) => (Array.isArray(v) ? v.join(" · ") : ""),
   city_scores: (v) => Object.entries(v || {}).filter(([, n]) => n).map(([k, n]) => `${{ transport: "Transports", cost: "Coût de la vie", housing: "Logement", life: "Vie sociale" }[k]} ${n}/5`).join(" · "),
   tasks: (v) => { const t = (v || []).filter((r) => r.label && +r.pct > 0); const tot = t.reduce((a, r) => a + +r.pct, 0) || 1; return t.map((r) => `${r.label} ${Math.round((+r.pct / tot) * 100)} %`).join(" · "); },
 };
@@ -270,10 +269,19 @@ stage.addEventListener("click", (e) => {
   const pick = e.target.closest("[data-pick]");
   if (pick) {
     stage.querySelectorAll("[data-pick]").forEach((b) => b.setAttribute("aria-pressed", String(b === pick)));
-    A[q.id] = q.type === "score" ? +pick.dataset.pick : pick.dataset.pick;
+    A[q.id] = pick.dataset.pick;
     if (q.id === "country" && A.city && !(DATA.cities[A.country] || []).includes(A.city)) A.city = "";
     setTimeout(advance, reduce ? 0 : 160);
     return;
+  }
+  const tog = e.target.closest("[data-toggle]");
+  if (tog) {
+    const sel = Array.isArray(A[q.id]) ? A[q.id].slice() : [];
+    const o = tog.dataset.toggle; const i = sel.indexOf(o);
+    if (i >= 0) sel.splice(i, 1); else if (sel.length < q.max) sel.push(o); else { err(`${q.max} points forts maximum : retire-en un pour en choisir un autre.`); return; }
+    err(""); A[q.id] = sel; tog.setAttribute("aria-pressed", String(i < 0));
+    const c = stage.querySelector("[data-multicount]"); if (c) c.textContent = `${sel.length}/${q.max} choisi${sel.length > 1 ? "s" : ""}`;
+    save(); return;
   }
   if (e.target.closest("[data-other]")) { const box = stage.querySelector("[data-otherbox]"); box.hidden = false; box.querySelector("input").focus(); return; }
   const rate = e.target.closest("[data-rate]");
@@ -292,7 +300,7 @@ stage.addEventListener("click", (e) => {
   if (e.target.closest("[data-skip]")) {
     if (q.type === "photos") { PH.forEach((p) => URL.revokeObjectURL(p.url)); PH = []; }
     else if (q.type === "avatar") { if (AV) URL.revokeObjectURL(AV.url); AV = null; }
-    else if (q.type !== "choice") A[q.id] = q.type === "tasks" ? [] : q.type === "scales" ? {} : "";
+    else if (q.type !== "choice") A[q.id] = q.type === "tasks" || q.type === "multi" ? [] : q.type === "scales" ? {} : "";
     advance(); return;
   }
   if (e.target.closest("[data-continue]")) { submitStep(); return; }
@@ -354,9 +362,9 @@ stage.addEventListener("keydown", (e) => {
 document.addEventListener("keydown", (e) => {
   if (!done.hidden || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
   const q = byId[cur];
-  if (!/^[1-9]$/.test(e.key) || !(q.type === "choice" || q.type === "score")) return;
+  if (!/^[1-9]$/.test(e.key) || q.type !== "choice") return;
   const btns = [...stage.querySelectorAll("[data-pick]")];
-  const b = q.type === "score" ? btns.find((x) => x.dataset.pick === e.key) : btns[+e.key - 1];
+  const b = btns[+e.key - 1];
   if (b) b.click();
 });
 
@@ -389,10 +397,9 @@ async function send() {
   const year = /^\d{4}$/.test(A.year || "") ? +A.year : null;
   const ab = abroad();
   const details = Object.fromEntries(Object.entries({
-    form: "v3",
-    score: +A.score,
+    form: "v4",
     year,
-    scores: A.scores && Object.keys(A.scores).length ? A.scores : null,
+    highlights: Array.isArray(A.highlights) ? A.highlights.filter((h) => HIGHLIGHTS.includes(h)).slice(0, 3) : null,
     recommend: v("recommend"),
     tasks: (A.tasks || []).filter((r) => r.label && +r.pct > 0).map((r) => ({ label: r.label.trim().slice(0, 40), pct: +r.pct })),
     typical_day: v("typical_day"),
@@ -405,7 +412,7 @@ async function send() {
   }).filter(([, x]) => x !== null && x !== "" && !(Array.isArray(x) && !x.length)));
   const row = {
     company: v("company"), city: v("city"), country: v("country"), type: v("type"), role: v("role"), duration: v("duration"),
-    rating: legacyRating(+A.score), pay, channel: v("channel"), missions: v("missions"), recruitment: v("recruitment"), advice: v("advice"),
+    rating: ratingFromRecommend(A.recommend), pay, channel: v("channel"), missions: v("missions"), recruitment: v("recruitment"), advice: v("advice"),
     offer: A.offer === "Oui" || A.offer === "Non" ? A.offer : null, contact: A.companyIsNew ? v("contact") : null,
     author_display: A.show_name === "Oui, mon prénom" ? v("author_display") : null, school: v("school"),
     status: "pending", source: "site",

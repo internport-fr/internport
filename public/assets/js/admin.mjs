@@ -1,7 +1,7 @@
 // Espace de validation : connexion admin par code e-mail (Supabase Auth, voir auth.mjs), avis et photos à valider,
 // photos de profil des comptes, signalements.
 // Les droits sont vérifiés côté Supabase (règles « internport_ » et fonction is_admin) : cette page ne fait qu'afficher.
-import { SUPA, esc, SCORE_LABELS, scoreOf, reviewPath, frDate } from "./shared.mjs";
+import { SUPA, esc, SCORE_LABELS, scoreOf, highlightsOf, reviewPath, frDate } from "./shared.mjs";
 import { toast } from "./app.mjs";
 import { sendCode, verifyCode, api, rpc, signedIn, me, logout } from "./auth.mjs";
 
@@ -116,7 +116,7 @@ function card(x) {
     <header class="adm-card__h">
       <div><p class="adm-card__co">${esc(x.company)} <span>· ${esc(x.role || "")}</span></p>
       <p class="adm-card__m">${esc([x.type, x.duration, [x.city, x.country].filter(Boolean).join(", "), x.created_at ? `reçu le ${frDate(x.created_at)}` : "", x.source ? `via ${x.source}` : ""].filter(Boolean).join(" · "))}</p></div>
-      <span class="kf__v kf__v--s${s}"><b>${s}</b><small>/5</small> · ${SCORE_LABELS[s]}</span>
+      <span class="kf__v kf__v--s${s}" title="Réponse vue seulement par l'équipe, jamais publiée">${esc(d.recommend ? `Recommande : ${d.recommend}` : `Ancienne note : ${SCORE_LABELS[s]}`)} · interne</span>
     </header>
     ${pending.length || avatarPending ? `<div class="adm-photos"><p class="lbl">Photos en attente · décoche celles à ne pas publier</p><div class="adm-grid">${pending.map((p) => `<div class="adm-ph"><img data-pending="${esc(p)}" alt=""><label><input type="checkbox" data-keep value="${esc(p)}" checked> Publier</label><input class="adm-alt" data-alt-for="${esc(p)}" value="${esc(alts[p] || "")}" maxlength="200" placeholder="Description (texte alternatif)" aria-label="Description de la photo"></div>`).join("")}${avatarPending ? `<label class="adm-ph adm-ph--avatar"><img data-pending="${esc(avatarPending)}" alt=""><span><input type="checkbox" data-keep-avatar checked> Photo de profil</span></label>` : ""}</div></div>` : ""}
     ${pub.length || avatar ? `<div class="adm-photos"><p class="lbl">Photos publiées</p><div class="adm-grid">${pub.map((p) => `<figure class="adm-ph"><img src="${esc(PUBLIC(p))}" alt="" loading="lazy"><input class="adm-alt" data-alt-for="${esc(p)}" value="${esc(alts[p] || "")}" maxlength="200" placeholder="Description (texte alternatif)" aria-label="Description de la photo"><button class="linkbtn" type="button" data-unpub="${esc(p)}">Retirer</button></figure>`).join("")}${avatar ? `<figure class="adm-ph adm-ph--avatar"><img src="${esc(PUBLIC(avatar))}" alt=""><button class="linkbtn" type="button" data-unavatar>Retirer</button></figure>` : ""}</div></div>` : ""}
@@ -124,7 +124,7 @@ function card(x) {
       <div class="adm-cols">${F("Entreprise", "company", x.company)}${F("Poste", "role", x.role)}${F("Ville", "city", x.city)}${F("Pays", "country", x.country)}${F(many ? "Prénom affiché ⚠ garder le prénom seul" : "Prénom affiché", "author_display", x.author_display)}${F("École", "school", x.school)}</div>
       ${F("Missions", "missions", x.missions, true)}${F("Journée type", "d.typical_day", d.typical_day, true)}${F("Recrutement", "recruitment", x.recruitment, true)}${F("Conseil", "advice", x.advice, true)}${d.visa ? F("Visa et démarches", "d.visa", d.visa, true) : ""}
     </form>
-    <dl class="adm-ro">${RO("Gratification", x.pay)}${RO("Trouvé via", x.channel)}${RO("Embauche proposée", x.offer)}${RO("Recommande", d.recommend)}${RO("Notes détaillées", d.scores)}${RO("Journée", tasks)}${RO("Notes de la ville", d.city_scores)}${RO("Logement", d.housing)}${RO("Loyer", d.rent)}${RO("Langue", d.language)}${RO("Niveau", d.level)}${RO("Année", d.year)}${RO("LinkedIn", d.linkedin_ok ? d.linkedin : "")}${RO("Site de l'entreprise", x.contact)}</dl>
+    <dl class="adm-ro">${RO("Gratification", x.pay)}${RO("Trouvé via", x.channel)}${RO("Embauche proposée", x.offer)}${RO("Points forts", highlightsOf(x))}${RO("Notes détaillées (anciennes)", d.scores)}${RO("Journée", tasks)}${RO("Notes de la ville", d.city_scores)}${RO("Logement", d.housing)}${RO("Loyer", d.rent)}${RO("Langue", d.language)}${RO("Niveau", d.level)}${RO("Année", d.year)}${RO("LinkedIn", d.linkedin_ok ? d.linkedin : "")}${RO("Site de l'entreprise", x.contact)}</dl>
     <div class="adm-acts">
       ${x.status === "published" && pending.length ? `<button class="btn btn--ghost btn--s" type="button" data-act="photos-reject">Refuser ces photos</button><button class="btn btn--signal btn--s" type="button" data-act="photos">Publier les photos cochées</button>` : ""}
       ${x.status === "published" ? `<a class="tlink" href="${reviewPath(x)}" target="_blank">Voir la page</a><button class="btn btn--ghost btn--s" type="button" data-act="save">Enregistrer les modifications</button><button class="btn btn--ghost btn--s" type="button" data-act="unpublish">Dépublier</button>`

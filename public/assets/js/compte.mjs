@@ -1,6 +1,6 @@
 // « Mon compte » : connexion par code, nouveautés selon les critères, alertes, avis (photos, prénom), profil.
 // Toutes les écritures passent par les fonctions Supabase my_* (supabase/2026-12-14_comptes.sql).
-import { SUPA, OFIELDS, esc, frDate, reviewPath, SCORE_LABELS, scoreOf, track } from "./shared.mjs";
+import { SUPA, OFIELDS, esc, frDate, reviewPath, track } from "./shared.mjs";
 import { toJpeg } from "./api.mjs";
 import { signedIn, me, sendCode, verifyCode, fromLink, rpc, api, headers, logout, changeEmail, claimsList, dropClaim, matchOffer, matchReview, ALL } from "./auth.mjs";
 import { toast } from "./app.mjs";
@@ -146,7 +146,7 @@ async function news() {
   const n = [...mo, ...mr].filter(isNew).length;
   const badge = $("[data-badge]"); badge.textContent = n; badge.hidden = !n;
   const offer = (o) => `<a class="acc-item" href="${esc(o.url || "/offres")}" target="_blank" rel="noopener"><span class="acc-item__t">${isNew(o) ? '<span class="chip chip--new">Nouveau</span>' : ""}<b>${esc(o.title)}</b></span><span class="acc-item__m">${esc([o.company, o.city, o.country].filter(Boolean).join(" · "))}${o.domain ? ` · ${esc(o.domain)}` : ""}</span></a>`;
-  const review = (x) => { const s = scoreOf(x); return `<a class="acc-item" href="${reviewPath(x)}"><span class="acc-item__t">${isNew(x) ? '<span class="chip chip--new">Nouveau</span>' : ""}<b>${esc(x.company)}</b><span class="kf__v kf__v--s${s}"><b>${s}</b><small>/5</small> ${SCORE_LABELS[s]}</span></span><span class="acc-item__m">${esc([x.role, x.city, x.country].filter(Boolean).join(" · "))}</span></a>`; };
+  const review = (x) => { return `<a class="acc-item" href="${reviewPath(x)}"><span class="acc-item__t">${isNew(x) ? '<span class="chip chip--new">Nouveau</span>' : ""}<b>${esc(x.company)}</b></span><span class="acc-item__m">${esc([x.role, x.city, x.country].filter(Boolean).join(" · "))}</span></a>`; };
   const crit = a ? [a.countries && a.countries.length && !a.countries.includes(ALL) ? a.countries.join(", ") : "Tous les pays", a.zones && a.zones.length ? a.zones.join(", ") : "", a.domains && a.domains.length ? a.domains.join(", ") : ""].filter(Boolean).join(" · ") : "";
   pane.innerHTML = `${a ? `<p class="acc-crit"><span class="lbl">Tes critères</span> ${esc(crit)} <button class="linkbtn" type="button" data-go="alertes">Modifier</button></p>` : `<div class="card acc-card acc-card--hint"><p><b>Ton espace est prêt.</b> Choisis tes pays, régions et domaines pour ne voir ici que ce qui te concerne. En attendant, voici les dernières nouveautés.</p><button class="btn btn--ink btn--s" type="button" data-go="alertes">Choisir mes critères</button></div>`}
   ${a && a.want_offers === false ? "" : `<h2 class="h3 acc-h">Offres de stage <small>${mo.length ? `${mo.length} sur les 45 derniers jours` : ""}</small></h2>${mo.length ? `<div class="acc-list">${mo.slice(0, 30).map(offer).join("")}</div><p><a class="tlink" href="/offres">Toutes les offres</a></p>` : `<p class="acc-empty">Aucune offre ne correspond à tes critères ces 45 derniers jours. <button class="linkbtn" type="button" data-go="alertes">Élargir mes critères</button></p>`}`}

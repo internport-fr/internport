@@ -27,7 +27,6 @@ if (feed) {
   const ORDER = {
     date: recent,
     score: (a, b) => num(b, "s") - num(a, "s") || recent(a, b),
-    low: (a, b) => num(a, "s") - num(b, "s") || recent(a, b),
     pay: (a, b) => num(b, "pi") - num(a, "pi") || recent(a, b),
   };
   const isAll = () => !st.zone && !st.type && !st.paid && !st.dom;

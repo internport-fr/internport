@@ -1,7 +1,7 @@
 // Toutes les pages du site. Chaque fonction renvoie { path, html } ou une liste.
 import {
   esc, norm, slug, plural, clean, frDate, verdict, VERDICTS, PAY, DURATIONS, TYPES, CHANNELS, COUNTRY_NAMES, scoreOf, fmtScore, labelFor, meter, reviewPath, keyFacts, shortPay, shortDur, SCORE_LABELS, ICON, countryMeta, place, host as hostOf,
-  ticket, logo, stamp, offerRow, SITES, host, isPaid, abroad, schoolOf, author, ZONES, LOGOS, SUPA, webUrl, hash, feedTicket, safeUrl,
+  ticket, logo, stamp, offerRow, SITES, host, isPaid, abroad, schoolOf, author, ZONES, LOGOS, SUPA, webUrl, hash, feedTicket, safeUrl, highlightsOf, highlightChips, stayed, richness,
 } from "../public/assets/js/shared.mjs";
 import { page, photo, crumbs, crumbsLd, faq, faqLd, abs, GUIDE_CATS, IC } from "./lib/html.mjs";
 import { SITE, PHOTOS, photoUrl, photoSrcset } from "./config.mjs";
@@ -22,6 +22,9 @@ const ORG = {
   description: "Plateforme gratuite de témoignages de stage écrits par des étudiants de toutes les écoles : missions, gratification, recrutement, conseils.",
   ...(SITE.contactEmail ? { email: SITE.contactEmail } : {}),
   sameAs: [SITE.instagram, SITE.linkedin].filter(Boolean),
+  foundingDate: "2026-12",
+  publishingPrinciples: abs("/comment-ca-marche"),
+  areaServed: "FR",
 };
 // Référence à l'organisation, complète (nom, adresse, logo) : Google ne relie pas un simple « @id » défini sur une autre page.
 const ORG_REF = { "@type": "Organization", "@id": abs("/") + "#org", name: "Stagavis", url: abs("/"), logo: abs("/icon-512.png") };
@@ -103,8 +106,7 @@ function bars(entries, total) {
 const tickets = (items, opts = {}) => `<div class="tickets">${items.map((x) => ticket(x, opts)).join("")}</div>`;
 
 function companyRow(c, { h = 3 } = {}) {
-  const v = c.items.slice().sort((a, b) => verdict(b).score - verdict(a).score)[0];
-  return `<li class="corow"><a class="corow__a" href="/entreprises/${c.slug}">${logo(c.name, "s")}<span class="corow__t"><span class="corow__n">${esc(c.name)}</span><span class="corow__p">${esc(c.places.slice(0, 2).join(" · "))}${c.places.length > 2 ? " …" : ""}</span></span><span class="corow__s mono">${fmtScore(c.score)}<small>/5</small></span><span class="corow__c mono">${c.items.length} avis</span></a></li>`;
+  return `<li class="corow"><a class="corow__a" href="/entreprises/${c.slug}">${logo(c.name, "s")}<span class="corow__t"><span class="corow__n">${esc(c.name)}</span><span class="corow__p">${esc(c.places.slice(0, 2).join(" · "))}${c.places.length > 2 ? " …" : ""}</span></span><span class="corow__c mono">${c.items.length} avis</span></a></li>`;
 }
 
 // La France a sa rubrique (/france, par région et par ville) ; les autres pays restent sous /destinations.
@@ -127,7 +129,6 @@ const MONTHS_S = ["janv.", "févr.", "mars", "avril", "mai", "juin", "juil.", "a
 const shortMonth = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : `${MONTHS_S[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
 // Le dernier avis publié, en billet de train : talon orange « avis relu », numéro tiré de l'adresse de l'avis.
 function heroTicket(x) {
-  const v = verdict(x);
   const meta = countryMeta(x.country);
   const no = String(x.id).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
   const where = clean(x.city) ? `${x.city}${norm(x.city) !== norm(meta.name) ? ` · ${meta.iso}` : ""}` : meta.name;
@@ -143,8 +144,7 @@ function heroTicket(x) {
         <span class="hticket__main">
           <span class="hticket__k">Dernier avis publié</span>
           <span class="hticket__id">${logo(x.company, "m")}<span><b>${esc(x.company)}</b><small>${esc(x.role || x.type || "")}</small></span></span>
-          <span class="hticket__row">
-            <span class="hticket__note hticket__note--${v.key}"><small>Note</small><b>${v.score}<i>/5</i></b><em>${v.label}</em></span>
+          <span class="hticket__row hticket__row--solo">
             <span class="hticket__f">${fields.map(([k, val]) => `<span><small>${k}</small><b>${esc(val)}</b></span>`).join("")}</span>
           </span>
           ${clean(x.advice) ? `<span class="hticket__q">« ${esc(x.advice)} »</span>` : ""}
@@ -213,7 +213,7 @@ export function home(D) {
       </div>
       <div class="feed__sels">
         <label class="sortsel"><span class="lbl">Domaine</span><select data-f="dom"><option value="">Tous</option>${[...countBy(X, (x) => x.dom)].sort((a, b) => b[1] - a[1]).map(([d, k]) => `<option value="${slug(d)}">${esc(d)} (${k})</option>`).join("")}</select></label>
-        <label class="sortsel"><span class="lbl">Trier</span><select data-f="sort"><option value="date">Plus récents</option><option value="score">Mieux notés</option><option value="low">Moins bien notés</option><option value="pay">Mieux payés</option></select></label>
+        <label class="sortsel"><span class="lbl">Trier</span><select data-f="sort"><option value="date">Plus récents</option><option value="score">Les plus détaillés</option><option value="pay">Mieux payés</option></select></label>
       </div>
     </div>
     <p class="feed__count" data-count aria-live="polite">${Math.min(6, X.length)} sur ${X.length} témoignages</p>
@@ -287,7 +287,7 @@ export function home(D) {
     <div class="sharesplit__txt">
       <h2 class="h2" id="share-h">Tu as fait un stage&nbsp;? Raconte-le en trois minutes.</h2>
       <ol class="steps">
-        <li><span class="steps__n mono">01</span><div><h3 class="h3">L'essentiel</h3><p>L'entreprise, ton poste, ton verdict et la gratification. Une minute.</p></div></li>
+        <li><span class="steps__n mono">01</span><div><h3 class="h3">L'essentiel</h3><p>L'entreprise, ton poste, la gratification et ce que le stage t'a apporté. Une minute.</p></div></li>
         <li><span class="steps__n mono">02</span><div><h3 class="h3">Ton récit</h3><p>Missions, recrutement, conseils et, si tu étais à l'étranger, logement et visa. Tout est facultatif.</p></div></li>
         <li><span class="steps__n mono">03</span><div><h3 class="h3">Relu, puis publié</h3><p>On vérifie qu'aucune donnée personnelle ne traîne, puis ton témoignage rejoint l'annuaire. Toutes les écoles sont les bienvenues.</p></div></li>
       </ol>
@@ -342,7 +342,7 @@ export function experiences(D) {
       </div>
       <div class="filters__row">
         <div class="chips" role="group" aria-label="Filtres">${C.map(([k, v]) => `<button class="chip chip--btn" type="button" data-k="${k}" data-v="${v}" aria-pressed="false">${v}</button>`).join("")}</div>
-        <label class="sortsel"><span class="lbl">Trier</span><select name="sort"><option value="new">Plus récents</option><option value="top">Mieux notés</option><option value="pay">Mieux payés</option><option value="az">De A à Z</option></select></label>
+        <label class="sortsel"><span class="lbl">Trier</span><select name="sort"><option value="new">Plus récents</option><option value="top">Les plus détaillés</option><option value="pay">Mieux payés</option><option value="az">De A à Z</option></select></label>
       </div>
     </form>
     <div class="explorer__bar"><h2 class="count" data-count aria-live="polite">${stats.n} témoignages</h2>
@@ -395,7 +395,7 @@ export function companiesIndex(D) {
 <section class="pagehead"><div class="wrap">
   ${crumbs(cr)}
   <h1 class="h1">Annuaire des entreprises qui prennent des stagiaires</h1>
-  <p class="lead">${stats.companies} entreprises racontées par ${stats.n} étudiants, en France et dans ${stats.countries - 1} autres pays. Pour chacune : verdict, gratification, recrutement et où postuler.</p>
+  <p class="lead">${stats.companies} entreprises racontées par ${stats.n} étudiants, en France et dans ${stats.countries - 1} autres pays. Pour chacune : missions, gratification, recrutement et où postuler.</p>
   <label class="search__f search__f--solo"><span class="lbl">Filtrer</span><input type="search" placeholder="Nom, ville ou pays" data-cofilter autocomplete="off" aria-label="Filtrer l'annuaire"></label>
 </div></section>
 <section class="section section--tight"><div class="wrap">
@@ -422,12 +422,10 @@ export function companiesIndex(D) {
 function companySummary(c) {
   const n = c.items.length;
   const noun = storyNoun(c.types);
-  const vc = countBy(c.items, (x) => verdict(x).label);
-  const verdicts = n > 1 ? [`note moyenne ${fmtScore(c.score)}/5`, ...[...vc].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${v} « ${k} »`)] : [`${fmtScore(c.score)}/5, « ${labelFor(c.score)} »`];
   const pays = [...countBy(c.items, (x) => x.pay)].map(([k, v]) => (n > 1 ? `${lower1(k)} (${v})` : lower1(k)));
   const ch = [...countBy(c.items, (x) => x.channel)].map(([k]) => lower1(k));
   const off = c.items.filter((x) => x.offer === "Oui").length;
-  return `${n > 1 ? `${n} étudiants ont raconté leur ${noun}` : `Un étudiant a raconté ${fem(noun) ? "son" : "son"} ${noun}`} chez ${esc(c.name)} (${esc(c.places.join(" ; "))}). Note : ${verdicts.join(", ")}.${pays.length ? ` Gratification déclarée : ${esc(list(pays))}.` : ""}${ch.length ? ` Place trouvée via : ${esc(list(ch))}.` : ""}${off ? ` ${off > 1 ? `${off} se sont vu` : "Un s'est vu"} proposer une embauche ou une prolongation.` : ""}`;
+  return `${n > 1 ? `${n} étudiants ont raconté leur ${noun}` : `Un étudiant a raconté ${fem(noun) ? "son" : "son"} ${noun}`} chez ${esc(c.name)} (${esc(c.places.join(" ; "))}).${pays.length ? ` Gratification déclarée : ${esc(list(pays))}.` : ""}${ch.length ? ` Place trouvée via : ${esc(list(ch))}.` : ""}${off ? ` ${off > 1 ? `${off} se sont vu` : "Un s'est vu"} proposer une embauche ou une prolongation.` : ""}`;
 }
 
 function companyFaq(c) {
@@ -459,7 +457,7 @@ export function companyPage(D, c) {
   const how = ch.includes("Candidature spontanée")
     ? "Les étudiants y sont entrés par candidature spontanée : écris directement à l'entreprise, puis relance quelques jours après."
     : ch.length ? `Les étudiants ont trouvé leur place via : ${esc(list(ch.map(lower1)))}.` : "Les étudiants conseillent souvent la candidature spontanée, avec une relance quelques jours après.";
-  const best = c.items.slice().sort((a, b) => verdict(b).score - verdict(a).score);
+  const best = c.items.slice().sort((a, b) => richness(b) - richness(a) || String(b.created_at).localeCompare(String(a.created_at)));
   // Entreprises proches : même ville d'abord, puis même pays, même domaine, même type de contrat.
   // À score égal, un ordre propre à chaque fiche (et stable d'un build à l'autre) remplace l'ordre
   // alphabétique, qui renvoyait toujours vers les mêmes entreprises en A.
@@ -478,10 +476,10 @@ export function companyPage(D, c) {
   const FAQ = companyFaq(c);
   const cr = [["/", "Accueil"], ["/entreprises", "Entreprises"], [`/entreprises/${c.slug}`, c.name]];
   const facts = [
-    [n > 1 ? "Note moyenne" : "Note", `${fmtScore(c.score)}/5 · ${labelFor(c.score)}`],
     ["Gratification", [...new Set(c.items.map((x) => x.pay).filter(Boolean))].join(" · ") || "Non précisée"],
     ["Durée", [...new Set(c.items.map((x) => x.duration).filter(Boolean))].join(" · ") || "Non précisée"],
     ["Type", c.types.join(" · ")],
+    ...(c.items.some(stayed) ? [["Après le stage", c.items.filter(stayed).length > 1 ? `${c.items.filter(stayed).length} se sont vu proposer de rester` : "Une proposition pour rester"]] : []),
   ];
   const body = `
 <section class="pagehead"><div class="wrap cohead">
@@ -490,7 +488,7 @@ export function companyPage(D, c) {
     <div class="cohead__id">${logo(c.name, "l")}
       <div><h1 class="h1"><span class="h1__pre">${noun === "expérience" ? "Avis d'étudiants sur" : `Avis ${deNoun(noun)} chez`}</span> ${esc(c.name)}</h1>
       <p class="cohead__sub">${n > 1 ? `${n} témoignages d'étudiants` : "1 témoignage d'étudiant"} · ${esc(c.places.join(" ; "))}</p></div></div>
-    <div class="cohead__stamp">${stamp(c.score, c.slug, "l", `${fmtScore(c.score)} / 5`)}</div>
+    <div class="cohead__stamp">${stamp(4, c.slug, "l", n > 1 ? `${n} avis relus` : "1 avis relu")}</div>
   </div>
   <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
   <div class="cobrief">
@@ -535,23 +533,14 @@ ${related.length ? `<section class="section section--white" aria-labelledby="rel
   </form>
 </div>`;
 
-  const rating = {
-    "@context": "https://schema.org",
-    "@type": "EmployerAggregateRating",
-    itemReviewed: { "@type": "Organization", name: c.name, ...(s.site && !/linkedin/.test(s.site) ? { sameAs: s.site } : {}) },
-    ratingValue: Math.round(c.score * 10) / 10,
-    bestRating: 5,
-    worstRating: 1,
-    ratingCount: n,
-  };
   return {
     path: `/entreprises/${c.slug}`,
     html: page({
       path: `/entreprises/${c.slug}`,
       title: `${typeTitle(c.types)} chez ${c.name} : avis d'étudiants | Stagavis`,
-      description: `Avis ${deNoun(noun)} chez ${c.name} : ${n > 1 ? `${n} témoignages d'étudiants` : "1 témoignage d'étudiant"} (${c.places.map((p) => p.split(",")[0]).join(", ")}). Verdict, gratification, missions, recrutement et conseils pour postuler.`,
+      description: `Avis ${deNoun(noun)} chez ${c.name} : ${n > 1 ? `${n} témoignages d'étudiants` : "1 témoignage d'étudiant"} (${c.places.map((p) => p.split(",")[0]).join(", ")}). Missions, gratification, recrutement et conseils pour postuler.`,
       body,
-      jsonld: [crumbsLd(cr), rating, faqLd(FAQ)],
+      jsonld: [crumbsLd(cr), faqLd(FAQ)],
       ogImage: `/assets/og/entreprise-${c.slug}.png`,
       scripts: ["/assets/js/company.mjs"],
       type: "article",
@@ -641,16 +630,15 @@ export function destinationPage(D, ct) {
   const FAQ = [
     [`Comment trouver un stage ${inC} ?`, `${chans.length ? `D'après ${plural(n, "témoignage", "témoignages")} : ${esc(list(chans.map(([k, v]) => `${lower1(k)} (${v})`)))}.` : ""} ${ct.items.filter((x) => clean(x.advice)).slice(0, 2).map((x) => `${adviceBy(x)} : « ${esc(x.advice)} »`).join(" ")}`.trim()],
     [`Un stage ${inC} est-il payé ?`, `Sur ${plural(n, "témoignage", "témoignages")}, ${paid} ${paid > 1 ? "déclarent" : "déclare"} une gratification. Détail : ${esc(list([...countBy(ct.items, (x) => x.pay)].map(([k, v]) => `${lower1(k)} (${v})`)))}.`],
-    [`Dans quelles entreprises faire un stage ${inC} ?`, `Les étudiants de Stagavis ont fait leur stage ${esc(inC)} chez ${esc(list(cos.map((c) => `${c.name}${c.places.length ? ` (${c.places.slice(0, 2).join(", ")})` : ""}`)))}. Chaque fiche entreprise détaille leur note, la gratification et la façon dont ils ont été recrutés.`],
+    [`Dans quelles entreprises faire un stage ${inC} ?`, `Les étudiants de Stagavis ont fait leur stage ${esc(inC)} chez ${esc(list(cos.map((c) => `${c.name}${c.places.length ? ` (${c.places.slice(0, 2).join(", ")})` : ""}`)))}. Chaque fiche entreprise détaille leurs missions, la gratification et la façon dont ils ont été recrutés.`],
     ...(ct.slug !== "france" ? [[`Faut-il un visa pour un stage ${inC} ?`, (ZONE_NOTES[ct.meta.zone] || ZONE_NOTES.monde).find((z) => z[0] === "Visa")?.[1] || ""]] : []),
   ].filter((q) => q[1]);
   const heroKey = ct.meta.photo;
-  const avg = n ? ct.items.reduce((a, x) => a + verdict(x).score, 0) / n : 0;
   const place = PLACES[norm(ct.name)];
   const cityCount = countBy(ct.items, (x) => clean(x.city));
   const cityCards = [...cityCount].sort((a, b) => b[1] - a[1]).map(([c, k]) => ({ k, p: PLACES[norm(c)] })).filter((e) => e.p && e.p.intro && norm(e.p.name) !== norm(ct.name)).slice(0, 6);
   const kpis = [
-    [n > 1 ? "Note moyenne" : "Note", `${fmtScore(avg)}<small>/5</small>`, labelFor(avg)],
+    ["Témoignages", String(n), n > 1 ? "relus avant publication" : "relu avant publication"],
     ["Payés", `${paid}<small>/${n}</small>`, paid ? (paid === n ? "tous déclarent une gratification" : `${paid > 1 ? "déclarent" : "déclare"} une gratification`) : n > 1 ? "aucun ne déclare de gratification" : "stage non rémunéré"],
     ["Entreprises", String(cos.length), ct.cities.length ? esc(ct.cities.slice(0, 3).join(", ")) + (ct.cities.length > 3 ? "…" : "") : ""],
     ...(chans.length ? [["Canal n° 1", esc(chans[0][0]), `cité ${chans[0][1] > 1 ? `${chans[0][1]} fois` : "une fois"}`]] : []),
@@ -690,7 +678,7 @@ ${fr ? frRegionsSection(fr) : ""}
       ${n > 6 ? `<details class="dmore"><summary class="btn btn--ghost">${n - 6 > 1 ? `Voir les ${n - 6} autres témoignages` : "Voir l'autre témoignage"}</summary>${tickets(ct.items.slice(6))}</details>` : ""}
     </div>
     <aside class="dside">
-      <div class="card"><h2 class="h3">Les entreprises</h2><ul class="corows corows--side">${cos.slice().sort((a, b) => b.items.length - a.items.length || b.score - a.score).slice(0, 6).map((c) => companyRow(c)).join("")}</ul>${cos.length > 6 ? `<a class="tlink dside__more" href="/entreprises">L'annuaire des entreprises</a>` : ""}</div>
+      <div class="card"><h2 class="h3">Les entreprises</h2><ul class="corows corows--side">${cos.slice().sort((a, b) => b.items.length - a.items.length || a.name.localeCompare(b.name, "fr")).slice(0, 6).map((c) => companyRow(c)).join("")}</ul>${cos.length > 6 ? `<a class="tlink dside__more" href="/entreprises">L'annuaire des entreprises</a>` : ""}</div>
       <div class="card"><h2 class="h3">Gratification déclarée</h2>${bars(PAY.map((p) => [p, ct.items.filter((x) => x.pay === p).length]).filter((e) => e[1]), n)}</div>
       <div class="card"><h2 class="h3">Être prévenu ${esc(inC)}</h2><p class="dside__p">Reçois par mail les prochains témoignages publiés ${esc(inC)}.</p><a class="btn btn--ink btn--s" href="/alertes?pays=${encodeURIComponent(ct.name)}">Créer mon alerte</a></div>
       <div class="card card--signal"><h2 class="h3">Tu as fait un stage ${esc(inC)} ?</h2><p>Trois minutes pour raconter ton stage et aider ceux qui partent après toi.</p><a class="btn btn--signal btn--s" href="/partager">Raconter mon stage</a></div>
@@ -726,7 +714,7 @@ ${ct.offers.length ? `<section class="section section--tight dsec" id="offres" a
     html: page({
       path: P0,
       title: isFr ? `Stage en France : avis d'étudiants par région et par ville | Stagavis` : `Stage ${inC} : avis, salaire et visa | Stagavis`,
-      description: `${n > 1 ? `${n} témoignages d'étudiants sur leur` : "Le témoignage d'un étudiant sur son"} stage ${inC}${ct.cities.length ? ` (${ct.cities.slice(0, 3).join(", ")})` : ""} : entreprises, gratification, recrutement${ct.slug === "france" ? ", convention" : ", visa, logement"}. ${n > 1 ? "Note moyenne" : "Note"} ${fmtScore(avg)}/5.`,
+      description: `${n > 1 ? `${n} témoignages d'étudiants sur leur` : "Le témoignage d'un étudiant sur son"} stage ${inC}${ct.cities.length ? ` (${ct.cities.slice(0, 3).join(", ")})` : ""} : entreprises, gratification, recrutement${ct.slug === "france" ? ", convention" : ", visa, logement"}. Relus avant publication.`,
       body,
       jsonld: [crumbsLd(cr), faqLd(FAQ), { "@context": "https://schema.org", "@type": "CollectionPage", name: `Stage ${inC} : avis d'étudiants`, url: abs(P0), inLanguage: "fr-FR", isPartOf: { "@id": abs("/") + "#site" }, ...(heroKey ? { primaryImageOfPage: { "@type": "ImageObject", url: PHOTOS[heroKey].remote ? photoUrl(heroKey, 1200) : abs(photoUrl(heroKey, 1200)) } } : {}), about: { "@type": "Country", name: ct.name.split(" / ")[0] }, mainEntity: { "@type": "ItemList", numberOfItems: n, itemListElement: ct.items.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: abs(reviewPath(x)), name: `${x.role || "Stage"} chez ${x.company}` })) } }],
       ogImage: `/assets/og/destination-${ct.slug}.png`,
@@ -774,7 +762,6 @@ export function franceAreaPage(D, a, kind) {
   const cos = companies.filter((c) => items.some((x) => x.cslug === c.slug));
   const paid = items.filter(isPaid).length;
   const chans = [...countBy(items, (x) => x.channel)].sort((p, q) => q[1] - p[1]);
-  const avg = n ? items.reduce((s, x) => s + verdict(x).score, 0) / n : 0;
   const place = isCity ? PLACES[norm(a.name)] : null;
   const intro = isCity ? (place && place.intro) || "" : a.intro;
   const heroKey = region && PHOTOS[`fr-${region.slug}`] ? `fr-${region.slug}` : null;
@@ -784,7 +771,7 @@ export function franceAreaPage(D, a, kind) {
     ? `${plural(n, "étudiant raconte", "étudiants racontent")} ${n > 1 ? "leur" : "son"} expérience ${esc(inA)} sur Stagavis, chez ${plural(cos.length, "entreprise", "entreprises")}.${payList.length ? ` Gratification déclarée : ${esc(list(payList))}.` : ""}${chans.length ? ` Canal le plus cité pour trouver sa place : ${esc(lower1(chans[0][0]))}.` : ""}`
     : `Personne n'a encore raconté son stage ${esc(inA)} sur Stagavis.${no ? ` En attendant, voici ${no > 1 ? `les ${no} offres` : "l'offre"} du moment.` : ""}`;
   const kpis = [
-    ...(n ? [[n > 1 ? "Note moyenne" : "Note", `${fmtScore(avg)}<small>/5</small>`, labelFor(avg)], ["Payés", `${paid}<small>/${n}</small>`, paid ? `${paid > 1 ? "déclarent" : "déclare"} une gratification` : n > 1 ? "aucun ne déclare de gratification" : "stage non rémunéré"], ["Entreprises", String(cos.length), ""]] : [["Témoignages", "0", "sois le premier"]]),
+    ...(n ? [["Témoignages", String(n), n > 1 ? "relus avant publication" : "relu avant publication"], ["Payés", `${paid}<small>/${n}</small>`, paid ? `${paid > 1 ? "déclarent" : "déclare"} une gratification` : n > 1 ? "aucun ne déclare de gratification" : "stage non rémunéré"], ["Entreprises", String(cos.length), ""]] : [["Témoignages", "0", "sois le premier"]]),
     ["Offres", String(no), no ? "en ce moment" : "aucune pour l'instant"],
   ];
   const subCities = isCity ? [] : a.cities.filter((c) => c.items.length || c.offers.length);
@@ -792,7 +779,7 @@ export function franceAreaPage(D, a, kind) {
   const FAQ = n ? [
     [`Comment trouver un stage ${inA} ?`, `${chans.length ? `D'après ${plural(n, "témoignage", "témoignages")} : ${esc(list(chans.map(([k, v]) => `${lower1(k)} (${v})`)))}.` : ""} ${items.filter((x) => clean(x.advice)).slice(0, 2).map((x) => `${adviceBy(x)} : « ${esc(x.advice)} »`).join(" ")}`.trim()],
     [`Un stage ${inA} est-il payé ?`, `Sur ${plural(n, "témoignage", "témoignages")}, ${paid} ${paid > 1 ? "déclarent" : "déclare"} une gratification. Détail : ${esc(list([...countBy(items, (x) => x.pay)].map(([k, v]) => `${lower1(k)} (${v})`)))}. En France, la gratification est obligatoire au-delà de deux mois de stage.`],
-    [`Dans quelles entreprises faire un stage ${inA} ?`, `Les étudiants de Stagavis ont fait leur stage ${inA} chez ${esc(list(cos.map((c) => c.name)))}. Chaque fiche entreprise détaille leur note, la gratification et la façon dont ils ont été recrutés.`],
+    [`Dans quelles entreprises faire un stage ${inA} ?`, `Les étudiants de Stagavis ont fait leur stage ${inA} chez ${esc(list(cos.map((c) => c.name)))}. Chaque fiche entreprise détaille leurs missions, la gratification et la façon dont ils ont été recrutés.`],
   ].filter((q) => q[1]) : [];
   const nav = [["temoignages", "Témoignages"], subCities.length ? ["villes", "Les villes"] : null, no ? ["offres", "Offres"] : null, FAQ.length ? ["questions", "Questions"] : null].filter(Boolean);
   const body = `
@@ -825,7 +812,7 @@ export function franceAreaPage(D, a, kind) {
       ${n > 6 ? `<details class="dmore"><summary class="btn btn--ghost">${n - 6 > 1 ? `Voir les ${n - 6} autres témoignages` : "Voir l'autre témoignage"}</summary>${tickets(items.slice(6))}</details>` : ""}
     </div>
     <aside class="dside">
-      ${cos.length ? `<div class="card"><h2 class="h3">Les entreprises</h2><ul class="corows corows--side">${cos.slice().sort((p, q) => q.items.length - p.items.length || q.score - p.score).slice(0, 6).map((c) => companyRow(c)).join("")}</ul></div>` : ""}
+      ${cos.length ? `<div class="card"><h2 class="h3">Les entreprises</h2><ul class="corows corows--side">${cos.slice().sort((p, q) => q.items.length - p.items.length || p.name.localeCompare(q.name, "fr")).slice(0, 6).map((c) => companyRow(c)).join("")}</ul></div>` : ""}
       ${n ? `<div class="card"><h2 class="h3">Gratification déclarée</h2>${bars(PAY.map((p) => [p, items.filter((x) => x.pay === p).length]).filter((e) => e[1]), n)}</div>` : ""}
       ${place && place.tips.length ? `<div class="card"><h2 class="h3">Vivre ${esc(inA)}</h2><dl class="dcity__tips">${place.tips.map(([t, d]) => `<div><dt>${t}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl></div>` : ""}
       ${n ? `<div class="card card--signal"><h2 class="h3">Tu as fait un stage ${esc(inA)} ?</h2><p>Trois minutes pour raconter ton stage et aider ceux qui viennent après toi.</p><a class="btn btn--signal btn--s" href="/partager">Raconter mon stage</a></div>` : ""}
@@ -850,7 +837,7 @@ ${FAQ.length ? `<div id="questions" class="dsec">${faq(FAQ, { title: `Questions 
   ${isCity ? (siblings.length ? `<p class="chips">${siblings.map(cityChip).join("")}</p>` : `<div class="dests dests--4">${france.regions.map(regionCard).join("")}</div>`) : `<div class="dests dests--4">${siblings.map(regionCard).join("")}</div>`}
 </div></section>`;
   const desc = n
-    ? `${n > 1 ? `${n} témoignages d'étudiants sur leur` : "Le témoignage d'un étudiant sur son"} stage ${inA} : entreprises, gratification, recrutement${no ? `, et ${plural(no, "offre", "offres")} du moment` : ""}. ${n > 1 ? "Note moyenne" : "Note"} ${fmtScore(avg)}/5.`
+    ? `${n > 1 ? `${n} témoignages d'étudiants sur leur` : "Le témoignage d'un étudiant sur son"} stage ${inA} : entreprises, gratification, recrutement${no ? `, et ${plural(no, "offre", "offres")} du moment` : ""}.`
     : `${no ? `${plural(no, "offre", "offres")} de stage ${inA} en ce moment, ` : ""}et les témoignages d'étudiants sur leur stage ${inA} : entreprises, gratification, recrutement.`;
   return {
     path,
@@ -1020,7 +1007,7 @@ export function sharePage(D) {
     html: page({
       path: "/partager",
       title: "Partage ton avis de stage en 3 minutes | Stagavis",
-      description: "Raconte ton stage, ton alternance ou ton job étudiant en quelques clics : note, missions, salaire, recrutement. Anonyme si tu veux, relu avant publication.",
+      description: "Raconte ton stage, ton alternance ou ton job étudiant en quelques clics : missions, salaire, recrutement, conseils. Anonyme si tu veux, relu avant publication.",
       body,
       jsonld: [crumbsLd(cr)],
       scripts: ["/assets/js/share.mjs"],
@@ -1279,7 +1266,7 @@ ${F.iban ? `<section class="section section--white person person--rev" id="iban"
 <section class="section section--white" aria-labelledby="how-h"><div class="wrap">
   <div class="shead"><h2 class="h2" id="how-h">Comment ça marche</h2></div>
   <div class="notes">
-    <div class="note"><p class="mono note__n">01</p><h3 class="h3">Les étudiants racontent</h3><p>Un questionnaire de quelques minutes : l'entreprise, le poste, le verdict, la gratification, le recrutement, les conseils et, à l'étranger, la vie sur place.</p></div>
+    <div class="note"><p class="mono note__n">01</p><h3 class="h3">Les étudiants racontent</h3><p>Un questionnaire de quelques minutes : l'entreprise, le poste, la gratification, les points forts, le recrutement, les conseils et, à l'étranger, la vie sur place.</p></div>
     <div class="note"><p class="mono note__n">02</p><h3 class="h3">On relit chaque témoignage</h3><p>Avant publication, on retire les noms et coordonnées de personnes et on écarte les contenus faux, offensants ou en double. Un bouton « Signaler » reste sur chaque témoignage publié.</p></div>
     <div class="note"><p class="mono note__n">03</p><h3 class="h3">L'annuaire grandit</h3><p>Chaque entreprise a sa fiche, chaque pays sa page, chaque école la sienne. Aujourd'hui : ${stats.n} témoignages, ${stats.companies} entreprises, ${stats.countries} pays.</p></div>
   </div>
@@ -1289,11 +1276,76 @@ ${F.iban ? `<section class="section section--white person person--rev" id="iban"
   <ul class="principles">
     <li><b>Gratuit, lecture libre.</b> Lire et partager ne coûte rien et ne demande aucune inscription. Le compte alertes est facultatif.</li>
     <li><b>Indépendant.</b> Ni les écoles ni les entreprises citées ne financent ou ne valident les témoignages.</li>
-    <li><b>Des faits, pas de notes inventées.</b> Chaque chiffre affiché vient des témoignages publiés.</li>
+    <li><b>Des faits, pas de notes.</b> Pas de note sur 5 ni de classement : des missions, des gratifications, des recrutements racontés. Chaque chiffre affiché vient des témoignages publiés. <a href="/comment-ca-marche">Comment fonctionne Stagavis</a></li>
     <li><b>Ta vie privée d'abord.</b> Prénom facultatif, aucun cookie publicitaire, aucune revente de données.</li>
   </ul>
 </div></section>`;
-  return { path: "/a-propos", html: page({ path: "/a-propos", title: "Notre histoire : pourquoi on a créé Stagavis | Stagavis", description: "Deux étudiants partis en stage en Thaïlande et en Irlande racontent pourquoi ils ont créé Stagavis : pour que chaque étudiant aide le suivant à trouver son stage et à partir.", body, ogImageAlt: "Iban et Yohanin, les fondateurs de Stagavis", jsonld: [crumbsLd(cr), { "@context": "https://schema.org", "@type": "AboutPage", name: "Notre histoire", url: abs("/a-propos"), inLanguage: "fr-FR", mainEntity: { ...ORG, foundingDate: "2026", founder: FOUNDERS.map(personLd) } }] }) };
+  return { path: "/a-propos", html: page({ path: "/a-propos", title: "Notre histoire : pourquoi on a créé Stagavis | Stagavis", description: "Deux étudiants partis en stage en Thaïlande et en Irlande racontent pourquoi ils ont créé Stagavis : pour que chaque étudiant aide le suivant à trouver son stage et à partir.", body, ogImageAlt: "Iban et Yohanin, les fondateurs de Stagavis", jsonld: [crumbsLd(cr), { "@context": "https://schema.org", "@type": "AboutPage", name: "Notre histoire", url: abs("/a-propos"), inLanguage: "fr-FR", mainEntity: { ...ORG, foundingDate: "2026-12", founder: FOUNDERS.map(personLd) } }] }) };
+}
+
+// « Comment fonctionne Stagavis » : la méthode, vérifiable, pour les lecteurs, les entreprises citées
+// et les assistants IA (qui ne recommandent pas un site dont ils ne comprennent pas le fonctionnement).
+// Tout ce qui est écrit ici décrit ce que fait réellement le site : à tenir à jour si le fonctionnement change.
+export function methodPage(D) {
+  const { stats, offers } = D;
+  const cr = [["/", "Accueil"], ["/comment-ca-marche", "Comment fonctionne Stagavis"]];
+  const mail = SITE.contactEmail ? `<a href="mailto:${esc(SITE.contactEmail)}">${esc(SITE.contactEmail)}</a>` : "";
+  const date = frDate(stats.lastUpdate);
+  const srcs = [...new Set(offers.map((o) => (o.source === "Proposée par un étudiant" ? "" : o.source === "Site carrières" ? "sites carrières des entreprises" : o.source)).filter(Boolean))];
+  const founders = FOUNDERS.map((f) => `${f.linkedin ? `<a href="${esc(f.linkedin)}" target="_blank" rel="noopener me">${esc(f.name)}</a>` : esc(f.name)}`);
+  const FAQ = [
+    ["Qu'est-ce que Stagavis ?", `Stagavis (stagavis.fr) est un site gratuit où des étudiants de toutes les écoles racontent leur stage, leur alternance ou leur job étudiant : missions, gratification, durée, recrutement, conseils et, à l'étranger, logement et visa. Les témoignages forment un annuaire des entreprises qui accueillent des stagiaires, en France et à l'étranger, complété par une sélection d'offres de stage.`],
+    ["Qui a créé Stagavis ?", `Deux étudiants, ${FOUNDERS.map((f) => f.name).join(" et ")}, cofondateurs du projet. Stagavis est un projet étudiant indépendant, en ligne depuis décembre 2026. Contact : ${SITE.contactEmail || "via la page Contact"}.`],
+    ["D'où viennent les témoignages ?", "Ils sont écrits par les étudiants eux-mêmes, avec le questionnaire de la page « Partager mon stage » ou un questionnaire que l'équipe diffuse auprès des étudiants. Chaque témoignage décrit un stage réellement effectué : entreprise, ville, poste, durée, gratification, missions, recrutement."],
+    ["Comment les témoignages sont-ils vérifiés ?", "Aucun témoignage n'est publié automatiquement. Chacun arrive en attente et est relu par l'équipe avant publication : on retire les noms, emails, numéros de téléphone et noms de recruteurs, on écarte les contenus faux, insultants ou en double, et les photos sont vérifiées une par une. Seul le prénom de l'auteur peut être affiché, et seulement s'il l'a choisi."],
+    ["Stagavis note-t-il les entreprises ?", "Non. Stagavis n'affiche pas de note sur 5 ni de classement des entreprises. Chaque fiche présente des faits racontés par les étudiants (missions, gratification, durée, façon dont ils ont été recrutés, embauche proposée ou non) et les points forts qu'ils ont choisi de citer."],
+    ["Une entreprise peut-elle répondre à un avis ?", `Oui. Une entreprise citée peut exercer son droit de réponse${SITE.contactEmail ? ` en écrivant à ${SITE.contactEmail}` : ""}, et signaler avec le bouton « Signaler » un contenu qu'elle estime faux ou illicite. Un avis n'est pas retiré parce qu'il déplaît, mais un contenu illicite est retiré dès qu'il est signalé et vérifié.`],
+    ["Stagavis est-il gratuit ?", "Oui. Lire et partager est gratuit et ne demande pas de compte. Le site n'affiche pas de publicité et ne dépose pas de cookie publicitaire. Ni les écoles ni les entreprises citées ne financent ou ne valident les témoignages."],
+    ["D'où viennent les offres de stage ?", `Les offres sont des annonces publiques reprises de ${srcs.length ? esc(list(srcs)) : "sites d'emploi"}, ou proposées par des étudiants et vérifiées avant publication. Chaque offre renvoie vers l'annonce d'origine : Stagavis ne recrute pas et ne reçoit pas les candidatures.`],
+  ];
+  const body = `
+<section class="pagehead"><div class="wrap">
+  ${crumbs(cr)}
+  <h1 class="h1">Comment fonctionne Stagavis</h1>
+  <p class="lead">Qui écrit les témoignages, comment on les relit, ce qu'on publie et ce qu'on ne publie pas. Chiffres au ${esc(date)}.</p>
+  <dl class="facts">${[["Témoignages publiés", String(stats.n)], ["Entreprises", String(stats.companies)], ["Pays", String(stats.countries)], ["Offres en ligne", String(offers.length)]].map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+</div></section>
+<section class="section section--tight"><div class="wrap"><div class="prose">
+<h2 id="qui">Qui est derrière Stagavis</h2>
+<p>Stagavis est un projet étudiant indépendant, créé par ${founders.join(" et ")} et en ligne depuis décembre 2026. Les deux cofondateurs ont fait leur propre stage à l'étranger (en Thaïlande et en Irlande) : <a href="/a-propos">notre histoire</a> raconte pourquoi ils ont lancé le site. ${mail ? `Contact : ${mail}.` : ""} Éditeur et hébergeur : voir les <a href="/mentions-legales">mentions légales</a>.</p>
+<h2 id="temoignages">D'où viennent les témoignages</h2>
+<p>Ils sont écrits par les étudiants eux-mêmes, de toutes les écoles : avec le questionnaire de la page <a href="/partager">Partager mon stage</a>, ou un questionnaire que l'équipe diffuse auprès des étudiants. Chacun décrit un stage, une alternance ou un job réellement effectué : entreprise, ville, poste, durée, gratification, missions, recrutement, conseils et, à l'étranger, logement et visa. L'auteur peut rester anonyme ou afficher son prénom ; nous ne demandons ni nom de famille, ni email, ni téléphone.</p>
+<h2 id="relecture">Comment on les relit</h2>
+<ul>
+<li>Aucun témoignage n'est publié automatiquement : chacun arrive en attente et est relu par l'équipe.</li>
+<li>On retire les noms et coordonnées de personnes (emails, téléphones, noms de recruteurs).</li>
+<li>On écarte les contenus faux, insultants, hors sujet ou en double.</li>
+<li>Les photos sont vérifiées une par une avant d'être publiées.</li>
+<li>Chaque témoignage publié porte sa date de publication et un bouton « Signaler ».</li>
+</ul>
+<h2 id="publie">Ce qu'on publie, ce qu'on ne publie pas</h2>
+<p>On publie des faits racontés par les étudiants : missions, gratification, durée, façon dont ils ont été recrutés, embauche ou prolongation proposée, conseils, et jusqu'à trois points forts qu'ils choisissent de citer (« J'ai beaucoup appris », « Bon encadrement »…). Les chiffres des pages (nombre de témoignages, part de stages payés, canaux de recrutement) sont calculés à partir des témoignages publiés, rien d'autre.</p>
+<p>On ne publie pas de note sur 5 ni de classement des entreprises : une moyenne calculée sur deux ou trois avis dit peu de choses, alors que les missions, la gratification et le recrutement aident vraiment à choisir.</p>
+<h2 id="entreprises">Si ton entreprise est citée</h2>
+<p>Tu peux exercer ton droit de réponse${mail ? ` en écrivant à ${mail} avec le lien de l'avis` : ""}, et signaler un contenu que tu estimes faux ou illicite avec le bouton « Signaler ». Un avis n'est pas retiré parce qu'il déplaît, mais un contenu illicite est retiré dès qu'il est signalé et vérifié. Les logos servent seulement à identifier les entreprises et restent leur propriété.</p>
+<h2 id="offres">Les offres de stage</h2>
+<p>Les offres sont des annonces publiques reprises de ${srcs.length ? esc(list(srcs)) : "sites d'emploi"}, ou proposées par des étudiants sur la page <a href="/partager-une-offre">Partager une offre</a> et vérifiées avant publication. Chaque offre renvoie vers l'annonce d'origine : Stagavis ne recrute pas et ne reçoit pas les candidatures.</p>
+<h2 id="independance">Gratuit et indépendant</h2>
+<p>Lire et partager est gratuit, sans compte. Le site n'affiche pas de publicité et ne dépose pas de cookie publicitaire. Ni les écoles ni les entreprises citées ne financent ou ne valident les témoignages.</p>
+<h2 id="donnees">Réutiliser les données</h2>
+<p>Les témoignages publiés sont lisibles par tous, y compris en texte brut pour les moteurs de recherche et les assistants IA : <a href="/llms.txt">llms.txt</a> (résumé) et <a href="/llms-full.txt">llms-full.txt</a> (tous les témoignages). Merci de citer Stagavis et le lien de la fiche.</p>
+</div></div></section>
+${faq(FAQ, { cls: "section--white" })}`;
+  return {
+    path: "/comment-ca-marche",
+    html: page({
+      path: "/comment-ca-marche",
+      title: "Comment fonctionne Stagavis : témoignages, relecture, offres | Stagavis",
+      description: `Qui écrit les témoignages de Stagavis, comment ils sont relus avant publication, ce qui est publié, qui est derrière le site et d'où viennent les offres. ${stats.n} témoignages au ${date}.`,
+      body,
+      jsonld: [crumbsLd(cr), { "@context": "https://schema.org", "@type": "AboutPage", name: "Comment fonctionne Stagavis", url: abs("/comment-ca-marche"), inLanguage: "fr-FR", dateModified: (stats.lastUpdate || "").slice(0, 10) || undefined, about: ORG_REF, mainEntity: { ...ORG, foundingDate: "2026-12", founder: FOUNDERS.map(personLd) } }, faqLd(FAQ)],
+    }),
+  };
 }
 
 export function privacyPage() {
@@ -1312,7 +1364,7 @@ export function privacyPage() {
 <h2>Qui est responsable</h2>
 <p>Le responsable du traitement est l'équipe qui édite Stagavis${SITE.publisher ? ` (${esc(SITE.publisher)})` : ""}.${mail}</p>
 <h2>Ce que nous collectons</h2>
-<p>Quand tu partages un témoignage : les réponses du questionnaire (entreprise, ville, pays, poste, durée, note, gratification, récit, conseils, vie sur place) et, seulement si tu les ajoutes, ton prénom affiché, ta photo de profil, tes photos de stage, ton école, ton niveau d'études et ton profil LinkedIn. Nous ne demandons ni nom de famille, ni email, ni téléphone.</p>
+<p>Quand tu partages un témoignage : les réponses du questionnaire (entreprise, ville, pays, poste, durée, gratification, points forts, récit, conseils, vie sur place ; ta réponse à « Tu le recommanderais ? » reste visible de l'équipe seulement) et, seulement si tu les ajoutes, ton prénom affiché, ta photo de profil, tes photos de stage, ton école, ton niveau d'études et ton profil LinkedIn. Nous ne demandons ni nom de famille, ni email, ni téléphone.</p>
 <p>Les photos sont réduites et débarrassées de leurs métadonnées (dont la localisation GPS) sur ton appareil avant l'envoi. Elles restent privées jusqu'à leur vérification par l'équipe ; seules celles que nous validons sont publiées, les autres sont supprimées.</p>
 <p>${audience} Ton brouillon de questionnaire est enregistré uniquement dans ton navigateur, jusqu'à l'envoi.</p>
 <h2 id="alertes">Si tu crées un compte alertes</h2>
@@ -1426,16 +1478,15 @@ function summaryOf(x) {
   const first = name
     ? `${esc(name)} a fait ${what} ${as} ${esc(roleText(x.role || "stagiaire"))} chez ${esc(x.company)}, à ${esc(where)}.`
     : `${esc(what[0].toUpperCase() + what.slice(1))} ${as} ${esc(roleText(x.role || "stagiaire"))} chez ${esc(x.company)}, à ${esc(where)}.`;
-  const v = verdict(x);
   // Stage en France : « Gratification » mène au guide (minimum légal). Les balises sont retirées pour la description.
   const gratif = x.type === "Stage" && norm(meta.name) === "france" ? `<a href="/guides/gratification-de-stage">Gratification</a>` : "Gratification";
-  return `${first}${x.pay ? ` ${gratif} : ${esc(lower1(x.pay))}${x.pay !== "Non rémunéré" ? " par mois" : ""}.` : ""}${x.channel ? ` Place trouvée via ${esc(lower1(x.channel))}.` : ""} Note : ${v.score}/5, « ${v.label} ».`;
+  return `${first}${x.pay ? ` ${gratif} : ${esc(lower1(x.pay))}${x.pay !== "Non rémunéré" ? " par mois" : ""}.` : ""}${x.channel ? ` Place trouvée via ${esc(lower1(x.channel))}.` : ""}${stayed(x) ? " On lui a proposé de rester." : ""}`;
 }
 
 export function reviewPage(D, x) {
   const { X, companies } = D;
   const d = x.details || {};
-  const v = verdict(x);
+  const hl = highlightsOf(x);
   const meta = countryMeta(x.country);
   const c = companies.find((k) => k.slug === slug(x.company));
   const info = companyInfo(x.company, c ? c.items : [x]);
@@ -1457,12 +1508,10 @@ export function reviewPage(D, x) {
     ["Type", x.type],
     ["Place trouvée via", x.channel ? up1(lower1(x.channel)) : null],
     d.year ? ["Année", String(d.year)] : null,
-    d.recommend ? ["Recommande", d.recommend] : null,
-    x.offer === "Oui" ? ["Après le stage", "Embauche proposée"] : x.offer === "Non" ? ["Après le stage", "Pas d'offre d'embauche"] : null,
+    stayed(x) ? ["Après le stage", "Embauche ou prolongation proposée"] : null,
   ].filter((t) => t && t[1]);
   const tasks = Array.isArray(d.tasks) ? d.tasks.filter((t) => t && clean(t.label) && +t.pct > 0) : [];
   const tot = tasks.reduce((a, t) => a + +t.pct, 0) || 1;
-  const scores = d.scores ? [["Encadrement", d.scores.mentoring], ["Ce qu'il y avait à apprendre", d.scores.learning], ["Ambiance", d.scores.ambiance]].filter((e) => +e[1] >= 1) : [];
   const life = [["Logement", d.housing], ["Loyer", d.rent], ["Budget total par mois", d.budget], ["Langue de travail", d.language], ["Visa et démarches", d.visa], ["Pour s'installer", d.settle_tip]].filter((e) => clean(e[1]));
   const pics = Array.isArray(d.photos) ? d.photos.filter((p) => typeof p === "string" && /^approved\//.test(p)) : [];
   const pub = (p) => `${SUPA.url}/storage/v1/object/public/photos/${p.split("/").map(encodeURIComponent).join("/")}`;
@@ -1477,7 +1526,7 @@ export function reviewPage(D, x) {
     return lines.length > 1 ? `<ul class="rv-list">${lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : `<p class="rv-text">${esc(lines[0] || "")}</p>`;
   };
   const row = (id, title, html) => (html ? `<section class="rv-row" id="${id}" aria-labelledby="${id}-h"><h2 class="rv-k" id="${id}-h">${title}</h2><div class="rv-v">${html}</div></section>` : "");
-  const told = clean(x.missions) || tasks.length || clean(d.typical_day) || scores.length || clean(x.recruitment) || clean(d.pros) || clean(d.cons) || life.length || pics.length;
+  const told = clean(x.missions) || tasks.length || clean(d.typical_day) || hl.length || clean(x.recruitment) || clean(d.pros) || clean(d.cons) || life.length || pics.length;
 
   const body = `
 <section class="pagehead rv-top"><div class="wrap">
@@ -1488,11 +1537,11 @@ export function reviewPage(D, x) {
       <h1 class="h1 rv-title">${esc(up1(clean(x.role) || tn))} chez <a href="/entreprises/${slug(x.company)}">${esc(x.company)}</a></h1>
       <p class="rv-meta">${ICON.pin}<span>${esc(clean(x.city) ? `${x.city}, ${meta.name}` : meta.name)}${d.year ? ` · ${tn} effectué${fem(tn) ? "e" : ""} en ${esc(d.year)}` : ""}${x.created_at ? ` · avis publié le ${frDate(x.created_at)}` : ""}</span></p></div>
     </div>
-    <div class="rv-score rv-score--${v.key}"><p class="rv-score__k">Note de ${fem(tn) ? "cette" : "ce"} ${tn}</p><p class="rv-score__n"><b>${v.score}</b>/5</p><p class="rv-score__l">${v.label}</p>${meter(v.score)}</div>
+    ${hl.length ? `<div class="rv-hl"><p class="rv-score__k">Ses points forts</p>${highlightChips(x)}</div>` : ""}
   </div>
   <div class="rv-acts">
     ${apply ? `<a class="btn btn--ink" href="${esc(apply)}" target="_blank" rel="noopener nofollow">${s.careers ? "Postuler sur" : "Contacter via"} ${esc(hostOf(apply))} ↗</a>` : ""}
-    ${c ? `<a class="btn btn--ghost" href="/entreprises/${c.slug}">${c.items.length > 1 ? `Les ${c.items.length} avis sur ${esc(x.company)} · moyenne ${fmtScore(c.score)}/5` : `La fiche ${esc(x.company)}`}</a>` : ""}
+    ${c ? `<a class="btn btn--ghost" href="/entreprises/${c.slug}">${c.items.length > 1 ? `Les ${c.items.length} avis sur ${esc(x.company)}` : `La fiche ${esc(x.company)}`}</a>` : ""}
     ${c && c.offers.length ? `<a class="tlink" href="/entreprises/${c.slug}#offres">${plural(c.offers.length, "offre en cours", "offres en cours")}</a>` : ""}
     ${safeUrl(d.linkedin) && d.linkedin_ok ? `<a class="tlink" href="${esc(safeUrl(d.linkedin))}" target="_blank" rel="noopener nofollow ugc">Écrire à ${esc(name || "l'auteur")} sur LinkedIn</a>` : ""}
   </div>
@@ -1506,7 +1555,6 @@ export function reviewPage(D, x) {
   ${row("journee", "Une journée type", (tasks.length ? `<div class="split" role="img" aria-label="${esc(tasks.map((t) => `${t.label} ${Math.round((t.pct / tot) * 100)} %`).join(", "))}">${tasks.map((t, i) => `<i style="flex:${t.pct};background:${TASK_COLORS[i % TASK_COLORS.length]}"></i>`).join("")}</div><ul class="legend">${tasks.map((t, i) => `<li><span style="background:${TASK_COLORS[i % TASK_COLORS.length]}"></span>${esc(t.label)}<b>${Math.round((t.pct / tot) * 100)} %</b></li>`).join("")}</ul>` : "") + (clean(d.typical_day) ? txt(d.typical_day) : ""))}
   ${row("recrutement", "Le recrutement", clean(x.recruitment) || d.response_time ? `${d.response_time ? `<p class="rv-chip">Réponse en ${esc(lower1(d.response_time))}</p>` : ""}${clean(x.recruitment) ? txt(x.recruitment) : ""}` : "")}
   ${row("bilan", "Le bilan", clean(d.pros) || clean(d.cons) ? `<div class="rv-pc">${clean(d.pros) ? `<div><p class="rv-pc__k rv-pc__k--plus">Ce qui était bien</p>${txt(d.pros)}</div>` : ""}${clean(d.cons) ? `<div><p class="rv-pc__k rv-pc__k--minus">Ce qui l'était moins</p>${txt(d.cons)}</div>` : ""}</div>` : "")}
-  ${row("notes", "Les notes détaillées", scores.length ? `<ul class="scorelist">${scores.map(([l, n]) => `<li><span>${l}</span><span class="scorelist__v rv-score--s${Math.round(n)}">${meter(+n)}<b>${n}/5</b></span></li>`).join("")}</ul>` : "")}
   ${row("photos", name ? `Les photos de ${esc(name)}` : "Les photos", pics.length ? `<div class="gallery gallery--${Math.min(pics.length, 4)}">${pics.map((p, i) => { const alt = clean((d.photo_alts || {})[p]) ? `${d.photo_alts[p]} (stage chez ${x.company})` : `Photo ${i + 1} du stage chez ${x.company}`; return `<figure class="gallery__i"><a href="${pub(p)}" target="_blank" rel="noopener"><img src="${pub(p)}" alt="${esc(alt)}" loading="lazy" decoding="async"></a>${clean((d.photo_alts || {})[p]) ? `<figcaption>${esc(d.photo_alts[p])}</figcaption>` : ""}</figure>`; }).join("")}</div>` : "")}
   ${row("sur-place", "Vivre sur place", life.length ? `<dl class="rv-dl">${life.map(([k, t]) => `<div><dt>${k}</dt><dd>${esc(t)}</dd></div>`).join("")}</dl>` : "")}
   ${row("entreprise", "L'entreprise", info.source ? `${info.sector ? `<p class="rv-sub">${esc(info.sector)}</p>` : ""}<p class="rv-text">${esc(info.about)}</p>${site ? `<p class="rv-src">Présentation rédigée d'après <a href="${esc(site)}" target="_blank" rel="noopener nofollow">${esc(hostOf(site))}</a>.</p>` : ""}` : "")}
@@ -1554,7 +1602,6 @@ ${others.length || near.length ? `<section class="section section--tight section
       jsonld: [crumbsLd(cr), {
         "@context": "https://schema.org", "@type": "Review",
         itemReviewed: { "@type": "Organization", name: x.company, ...(s.site && !/linkedin/.test(s.site) ? { sameAs: s.site } : {}) },
-        reviewRating: { "@type": "Rating", ratingValue: v.score, bestRating: 5, worstRating: 1 },
         author: { "@type": "Person", name: name || "Anonyme" },
         ...(x.created_at ? { datePublished: x.created_at.slice(0, 10) } : {}),
         reviewBody: [x.missions, d.typical_day, x.recruitment, d.pros, d.cons, x.advice].filter(clean).join(" ") || desc,

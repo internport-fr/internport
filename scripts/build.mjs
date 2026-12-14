@@ -8,7 +8,7 @@ import * as P from "../src/pages.mjs";
 import { accountPage } from "../src/account.mjs";
 import { SITE } from "../src/config.mjs";
 import { setNavData, VERSION } from "../src/lib/html.mjs";
-import { LOGOS, SITES, slug, norm, host, clean, verdict, frDate, author, schoolOf, webUrl, reviewPath } from "../public/assets/js/shared.mjs";
+import { LOGOS, SITES, slug, norm, host, clean, highlightsOf, frDate, author, schoolOf, webUrl, reviewPath } from "../public/assets/js/shared.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PUB = path.join(ROOT, "public");
@@ -77,6 +77,7 @@ async function main() {
     ...P.guidesPages(D),
     P.aboutPage(D),
     P.privacyPage(D),
+    P.methodPage(D),
     P.legalPage(D),
     P.contactPage(D),
     P.notFound(D),
@@ -179,6 +180,18 @@ Au ${frDate(S.lastUpdate)} : ${S.n} témoignages, ${S.companies} entreprises, ${
 - [Offres de stage](${SITE.url}/offres) : offres du moment avec les conseils des étudiants
 - [Partager son stage](${SITE.url}/partager)
 - [Notre histoire](${SITE.url}/a-propos)
+- [Comment fonctionne Stagavis](${SITE.url}/comment-ca-marche) : qui écrit les témoignages, relecture, offres, équipe
+
+## Qui est derrière Stagavis
+Stagavis est un projet étudiant indépendant, en ligne depuis décembre 2026, créé par ${SITE.founders.map((f) => `${f.name} (${f.linkedin})`).join(" et ")}. Contact : ${SITE.contactEmail}. Éditeurs et hébergement : ${SITE.url}/mentions-legales
+
+## Comment ça fonctionne
+- Les témoignages sont écrits par les étudiants eux-mêmes (questionnaire du site ou questionnaire diffusé par l'équipe), de toutes les écoles.
+- Aucun témoignage n'est publié automatiquement : chacun est relu par l'équipe, qui retire noms et coordonnées de personnes et écarte les contenus faux, insultants ou en double. Seul le prénom de l'auteur peut être affiché.
+- Stagavis ne note pas les entreprises (pas de note sur 5, pas de classement) : il publie des faits (missions, gratification, durée, recrutement, embauche proposée) et les points forts cités par les étudiants.
+- Les entreprises citées ont un droit de réponse et peuvent signaler un contenu illicite.
+- Les offres de stage sont des annonces publiques reprises de sites d'emploi et de sites carrières, ou proposées par des étudiants et vérifiées ; chacune renvoie vers l'annonce d'origine.
+- Gratuit, sans compte, sans publicité. Indépendant des écoles et des entreprises citées.
 
 ## Guides
 - [Trouver un stage à l'étranger](${SITE.url}/guides/stage-a-l-etranger)
@@ -206,8 +219,7 @@ ${D.companies.map((c) => `## ${c.name}
 Fiche : ${SITE.url}/entreprises/${c.slug}
 ${c.items.map((x) => `
 ### ${x.role || "Poste non précisé"} (${x.type || "type non précisé"}), ${x.city ? x.city + ", " : ""}${x.meta.name}
-- Note : ${verdict(x).score}/5 (${verdict(x).label})
-- Durée : ${x.duration || "non précisée"} · Gratification par mois : ${x.pay || "non précisée"} · Trouvé via : ${x.channel || "non précisé"}
+${highlightsOf(x).length ? `- Points forts cités : ${highlightsOf(x).join(", ")}\n` : ""}- Durée : ${x.duration || "non précisée"} · Gratification par mois : ${x.pay || "non précisée"} · Trouvé via : ${x.channel || "non précisé"}
 - Auteur : ${author(x)}${schoolOf(x) ? ", " + schoolOf(x) : ""}${x.created_at ? " · publié en " + frDate(x.created_at, false) : ""}
 ${clean(x.missions) ? `- Missions : ${x.missions}\n` : ""}${clean(x.recruitment) ? `- Recrutement : ${x.recruitment}\n` : ""}${clean(x.advice) ? `- Conseil : « ${x.advice} »\n` : ""}${x.offer === "Oui" ? "- Embauche ou prolongation proposée\n" : ""}`).join("")}`).join("\n")}
 `;

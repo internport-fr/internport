@@ -1759,3 +1759,21 @@ dl.facts dd { font-size: 1.12rem; font-weight: 750; letter-spacing: -0.01em; }
   .me__av { width: 36px; height: 36px; }
   .me__menu { position: fixed; top: calc(var(--header) + 6px); left: 12px; right: 12px; width: auto; }
 }
+
+/* ---------- Points forts (remplacent la note sur 5, décembre 2026) ---------- */
+.hl { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; }
+.hl li { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 3px 11px 3px 8px; border-radius: 999px; background: color-mix(in srgb, var(--c-top) 8%, #fff); color: var(--c-top); font-weight: 650; font-size: .84rem; line-height: 1.2; }
+.hl .ic, .kf__i--ok .ic { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.kf__i--ok { color: var(--c-top); white-space: normal; }
+.ticket__scores.hl, .ticket--full .hl { margin-top: 14px; }
+.rv-hl { flex: none; max-width: 320px; display: grid; justify-items: end; text-align: right; }
+.rv-hl .hl { justify-content: flex-end; margin-top: 4px; }
+.hticket__row--solo { grid-template-columns: minmax(0, 1fr); }
+.opt--multi { min-height: 52px; }
+.opt--multi[aria-pressed="true"]::after { content: "✓"; margin-left: auto; font-weight: 800; }
+@media (max-width: 720px) {
+  .rv-hl { max-width: none; justify-items: start; text-align: left; }
+  .rv-hl .hl { justify-content: flex-start; }
+  .hl li { font-size: .8rem; }
+}
+@media (max-width: 720px) { .cobrief { grid-template-columns: minmax(0, 1fr); } }
