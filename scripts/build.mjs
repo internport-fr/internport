@@ -183,7 +183,7 @@ Au ${frDate(S.lastUpdate)} : ${S.n} témoignages, ${S.companies} entreprises, ${
 - [Comment fonctionne Stagavis](${SITE.url}/comment-ca-marche) : qui écrit les témoignages, relecture, offres, équipe
 
 ## Qui est derrière Stagavis
-Stagavis est un projet étudiant indépendant, en ligne depuis décembre 2026, créé par ${SITE.founders.map((f) => `${f.name} (${f.linkedin})`).join(" et ")}. Contact : ${SITE.contactEmail}. Éditeurs et hébergement : ${SITE.url}/mentions-legales
+Stagavis est un projet étudiant indépendant, en ligne depuis décembre 2026, créé par ${SITE.founders.map((f) => `${f.name} (${f.linkedin})`).join(" et ")}. Contact : ${SITE.contactEmail}.${SITE.linkedin ? ` Page LinkedIn : ${SITE.linkedin}.` : ""} Éditeurs et hébergement : ${SITE.url}/mentions-legales
 
 ## Comment ça fonctionne
 - Les témoignages sont écrits par les étudiants eux-mêmes (questionnaire du site ou questionnaire diffusé par l'équipe), de toutes les écoles.

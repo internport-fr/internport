@@ -18,7 +18,7 @@ export const SITE = {
   ],
   // Réseaux (facultatif)
   instagram: "",
-  linkedin: "",
+  linkedin: "https://www.linkedin.com/company/stagavis/",
   // Mesure d'audience sans cookie (Umami Cloud, offre gratuite). Colle ici l'identifiant du site
   // (Umami > Settings > Websites > Edit > Website ID) ou mets-le dans la variable UMAMI_ID de Vercel.
   // Tant qu'il est vide, aucun script n'est chargé.
