@@ -35,7 +35,15 @@ const db = async (path: string, init: RequestInit = {}) => {
 const norm = (s: string) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const slug = (s: string) => norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const SCORE: Record<string, [number, string]> = { top: [5, "Incroyable"], bien: [4, "Bien"], moyen: [2, "Décevant"], eviter: [1, "À éviter"] };
+// Note sur 5 : details.score quand il existe (un 3/5 « Correct » est enregistré « moyen » dans l'ancienne colonne rating).
+const LABELS: Record<number, string> = { 5: "Incroyable", 4: "Bien", 3: "Correct", 2: "Décevant", 1: "À éviter" };
+const LEGACY: Record<string, number> = { top: 5, bien: 4, moyen: 2, eviter: 1 };
+const scoreOf = (x: any): [number, string] => {
+  const s = Math.round(Number(x?.details?.score));
+  const n = s >= 1 && s <= 5 ? s : LEGACY[x?.rating] || 0;
+  return [n, LABELS[n] || ""];
+};
+const safeUrl = (u: unknown) => (/^https?:\/\/[^\s"'<>]+$/i.test(String(u ?? "").trim()) ? String(u).trim() : "");
 // Même règle que reviewPath() dans public/assets/js/shared.mjs.
 const reviewUrl = (x: any) => `${SITE}/avis/${slug(x.company)}-${slug(x.role || x.type || "stage").slice(0, 48).replace(/-$/, "")}-${String(x.id).toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 6)}`;
 const ALL = "*";
@@ -82,7 +90,7 @@ async function digest() {
   if (!RESEND) return { ok: false, reason: "envoi non configuré" };
   const since = new Date(Date.now() - 60 * 864e5).toISOString();
   const old = new Set((await db(`alert_announced?select=kind,item_id`) as any[]).map((r) => `${r.kind}:${r.item_id}`));
-  const reviews = (await db(`experiences?status=eq.published&created_at=gte.${since}&select=id,company,role,city,country,type,rating,pay,duration,advice&order=created_at.desc`) as any[]).filter((x) => !old.has(`review:${x.id}`));
+  const reviews = (await db(`experiences?status=eq.published&created_at=gte.${since}&select=id,company,role,city,country,type,rating,details,pay,duration,advice&order=created_at.desc`) as any[]).filter((x) => !old.has(`review:${x.id}`));
   const offers = (await db(`offers?active=eq.true&created_at=gte.${since}&select=id,title,company,city,country,zone,domain,url,posted_at&order=posted_at.desc.nullslast`) as any[]).filter((x) => !old.has(`offer:${x.id}`));
   if (!reviews.length && !offers.length) return { ok: true, sent: 0, reviews: 0, offers: 0 };
 
@@ -103,10 +111,10 @@ async function digest() {
     const hi = a.first_name ? `Salut ${esc(a.first_name)},` : "Salut,";
     let inner = `<p style="line-height:1.6;margin:0 0 8px">${hi} voici les nouveautés qui correspondent à tes critères.</p>`;
     if (R.length) inner += `<h2 style="font-size:16px;margin:22px 0 8px">${R.length > 1 ? `${R.length} nouveaux témoignages` : "Un nouveau témoignage"}</h2>` + R.slice(0, 10).map((x) => {
-      const [n, l] = SCORE[x.rating] || [0, ""];
+      const [n, l] = scoreOf(x);
       return `<a href="${reviewUrl(x)}" style="display:block;text-decoration:none;color:#16181C;border:1px solid #E3E1DA;border-radius:12px;padding:14px 16px;margin:0 0 10px"><b style="font-size:15px">${esc(x.company)}</b><br><span style="color:#565B63;font-size:13px">${esc(x.role)} · ${esc([x.city, x.country].filter(Boolean).join(", "))}</span><br><span style="font-size:13px">${n ? `<b>${n}/5</b> ${esc(l)}` : ""}${x.pay ? ` · ${esc(x.pay)}` : ""}${x.duration ? ` · ${esc(x.duration)}` : ""}</span>${x.advice ? `<br><span style="font-size:13px;color:#565B63;font-style:italic">« ${esc(String(x.advice).slice(0, 160))}${String(x.advice).length > 160 ? "…" : ""} »</span>` : ""}</a>`;
     }).join("");
-    if (O.length) inner += `<h2 style="font-size:16px;margin:22px 0 8px">${O.length > 1 ? `${O.length} nouvelles offres de stage` : "Une nouvelle offre de stage"}</h2>` + O.slice(0, 10).map((o) => `<a href="${esc(o.url)}" style="display:block;text-decoration:none;color:#16181C;border-bottom:1px solid #E3E1DA;padding:10px 0"><b style="font-size:14px">${esc(o.title)}</b><br><span style="color:#565B63;font-size:13px">${esc([o.company, o.city, o.country].filter(Boolean).join(" · "))}</span></a>`).join("") + btn(`${SITE}/offres`, "Toutes les offres");
+    if (O.length) inner += `<h2 style="font-size:16px;margin:22px 0 8px">${O.length > 1 ? `${O.length} nouvelles offres de stage` : "Une nouvelle offre de stage"}</h2>` + O.slice(0, 10).map((o) => `<a href="${esc(safeUrl(o.url) || `${SITE}/offres`)}" style="display:block;text-decoration:none;color:#16181C;border-bottom:1px solid #E3E1DA;padding:10px 0"><b style="font-size:14px">${esc(o.title)}</b><br><span style="color:#565B63;font-size:13px">${esc([o.company, o.city, o.country].filter(Boolean).join(" · "))}</span></a>`).join("") + btn(`${SITE}/offres`, "Toutes les offres");
     const subject = R.length ? `${R.length > 1 ? `${R.length} nouveaux témoignages` : "Nouveau témoignage"} : ${R[0].company}${R.length > 1 ? " et d'autres" : ""}` : `${O.length > 1 ? `${O.length} nouvelles offres` : "Nouvelle offre"} de stage`;
     try {
       await send(a.email, subject, shell("Du nouveau sur Stagavis", inner + btn(`${SITE}/compte#nouveautes`, "Voir dans mon espace"), a), a);

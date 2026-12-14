@@ -33,7 +33,7 @@ function cleanUrl(raw) {
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   err.hidden = true;
-  if (val("website")) return; // robot
+  if (val("hp_check")) { form.hidden = true; done.hidden = false; return; } // robot : faux succès, rien n'est envoyé
   const title = val("title"), company = val("company"), url = cleanUrl(val("url"));
   if (!title) return fail("Indique l'intitulé du poste.", "title");
   if (!company) return fail("Indique le nom de l'entreprise.", "company");

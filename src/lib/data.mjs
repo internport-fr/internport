@@ -6,10 +6,10 @@ import { SUPA, FIELDS, OFIELDS, norm, slug, clean, countryMeta, domainOf, verdic
 
 const timeout = (ms) => new Promise((_, r) => setTimeout(() => r(new Error("délai dépassé")), ms));
 
-async function rest(table, select, order) {
-  const url = `${SUPA.url}/rest/v1/${table}?select=${select}&order=${order}`;
+async function rest(table, select, order, filter = "") {
+  const url = `${SUPA.url}/rest/v1/${table}?select=${select}&order=${order}${filter ? "&" + filter : ""}`;
   const res = await Promise.race([fetch(url, { headers: { apikey: SUPA.key, Authorization: `Bearer ${SUPA.key}` } }), timeout(12000)]);
-  if (!res.ok) throw new Error(`${table} : HTTP ${res.status} ${await res.text()}`);
+  if (!res.ok) { const t = await res.text(); const e = new Error(`${table} : HTTP ${res.status} ${t}`); e.status = res.status; e.body = t; throw e; }
   return res.json();
 }
 
@@ -18,12 +18,16 @@ export async function loadData(root) {
   let experiences, offers, live = true, hasDetails = true;
   try {
     try {
-      experiences = await rest("experiences", FIELDS + ",details", "created_at.desc");
+      experiences = await rest("experiences", FIELDS + ",details", "created_at.desc", "status=eq.published");
     } catch (e) {
-      hasDetails = false; // colonne `details` pas encore créée : voir supabase/
-      experiences = await rest("experiences", FIELDS, "created_at.desc");
+      // Colonne `details` absente (erreur Postgres 42703) : on continue sans elle.
+      // Toute autre panne (délai, 5xx) ne doit pas faire croire au navigateur que la colonne n'existe pas :
+      // sinon chaque 3/5 « Correct » s'afficherait 2/5 « Décevant » jusqu'au build suivant.
+      if (!(e.status === 400 && /42703|PGRST204/.test(e.body || ""))) throw e;
+      hasDetails = false;
+      experiences = await rest("experiences", FIELDS, "created_at.desc", "status=eq.published");
     }
-    offers = await rest("offers", OFIELDS, "posted_at.desc").catch((e) => {
+    offers = await rest("offers", OFIELDS, "posted_at.desc.nullslast", "active=eq.true").catch((e) => {
       console.warn("Offres indisponibles, copie locale :", e.message);
       return snap.offers;
     });

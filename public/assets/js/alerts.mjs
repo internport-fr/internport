@@ -101,7 +101,7 @@ function askCode(v) {
 }
 async function createWithAccount() {
   const v = values();
-  if (form.website.value) return; // robot
+  if (form.hp_check && form.hp_check.value) { form.hidden = true; return say(`<p class="lbl">C'est noté</p><h2 class="h3">Merci !</h2>`, "ok"); } // robot : faux succès
   const m = check(v, { needEmail: !signedIn() });
   if (m) return fail(m);
   submit.disabled = true; submit.textContent = signedIn() ? "Enregistrement…" : "Envoi du code…";
@@ -127,7 +127,7 @@ async function openSignedIn() {
 // ----- Ancienne création (lien secret), gardée pour mémoire -----
 async function create() {
   const v = values();
-  if (form.website.value) return; // robot
+  if (form.hp_check.value) { form.hidden = true; return say(`<p class="lbl">Compte créé</p><h2 class="h3">C'est noté, merci !</h2>`, "ok"); } // robot : faux succès
   const m = check(v, { needEmail: true });
   if (m) return fail(m);
   submit.disabled = true; submit.textContent = "Création…";
@@ -156,7 +156,10 @@ async function openAccount() {
   if (!uuid.test(token)) { token = null; return say(`<h2 class="h3">Lien incomplet</h2><p>Ce lien ne correspond à aucun compte. Recopie le lien complet depuis ton mail, ou crée un nouveau compte ci-dessous.</p>`, "warn"); }
   let justConfirmed = false;
   if (q.get("ok")) justConfirmed = await rpc("alert_confirm", { p_token: token }).catch(() => false);
-  const a = await rpc("alert_get", { p_token: token }).catch(() => null);
+  let a;
+  // Une panne réseau n'est pas « compte supprimé » : on garde le lien enregistré et on propose de réessayer.
+  try { a = await rpc("alert_get", { p_token: token }); }
+  catch { return say(`<h2 class="h3">Ton compte n'a pas pu être chargé</h2><p>La connexion ou notre serveur ne répond pas pour l'instant. <a href="${location.pathname + location.search}">Réessaie dans un moment</a>.</p>`, "warn"); }
   if (!a) { store.set(null); token = null; history.replaceState(null, "", "/alertes"); return say(`<h2 class="h3">Ce compte n'existe plus</h2><p>Il a peut-être été supprimé. Tu peux en créer un nouveau ci-dessous.</p>`, "warn"); }
   store.set(token);
   document.querySelector("[data-mode-label]").textContent = a.confirmed ? "Mon compte · adresse confirmée" : "Mon compte · en attente de confirmation";

@@ -4,9 +4,9 @@ import { SUPA, FIELDS, OFIELDS, LOGOS } from "./shared.mjs";
 const H = { apikey: SUPA.key, Authorization: `Bearer ${SUPA.key}` };
 const withTimeout = (p, ms = 8000) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error("délai dépassé")), ms))]);
 
-async function get(table, select, order) {
-  const r = await withTimeout(fetch(`${SUPA.url}/rest/v1/${table}?select=${select}&order=${order}`, { headers: H }));
-  if (!r.ok) throw new Error(`${table} ${r.status}`);
+async function get(table, select, order, filter = "") {
+  const r = await withTimeout(fetch(`${SUPA.url}/rest/v1/${table}?select=${select}&order=${order}${filter ? "&" + filter : ""}`, { headers: H }));
+  if (!r.ok) { const e = new Error(`${table} ${r.status}`); e.status = r.status; throw e; }
   return r.json();
 }
 
@@ -37,9 +37,12 @@ export async function experiences() {
   const m = await meta();
   try {
     if (m.has_details !== false) {
-      try { return { data: await get("experiences", FIELDS + ",details", "created_at.desc"), live: true }; } catch {}
+      // Nouvel essai sans `details` seulement si la base refuse la colonne (400) ;
+      // après un délai dépassé, on passe directement à la copie du site (sinon 16 s d'attente).
+      try { return { data: await get("experiences", FIELDS + ",details", "created_at.desc", "status=eq.published"), live: true }; }
+      catch (e) { if (e.status !== 400) throw e; }
     }
-    return { data: await get("experiences", FIELDS, "created_at.desc"), live: true };
+    return { data: await get("experiences", FIELDS, "created_at.desc", "status=eq.published"), live: true };
   } catch (e) {
     console.warn("Stagavis : base injoignable, copie du site utilisée.", e);
     return { data: (await snapshot()).experiences, live: false };
@@ -48,7 +51,7 @@ export async function experiences() {
 
 export async function offers() {
   meta();
-  try { return { data: await get("offers", OFIELDS, "posted_at.desc"), live: true }; }
+  try { return { data: await get("offers", OFIELDS, "posted_at.desc.nullslast", "active=eq.true"), live: true }; }
   catch (e) { console.warn("Stagavis : offres injoignables, copie du site utilisée.", e); return { data: (await snapshot()).offers, live: false }; }
 }
 

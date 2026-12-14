@@ -137,7 +137,7 @@ function progress() {
 function shell(q, inner, foot = "") {
   return `<div class="qz__q" data-q="${q.id}">
     <p class="qz__sec">${esc(q.sec)}</p>
-    <h2 class="qz__t" tabindex="-1">${esc(T(q.title))}</h2>
+    <h2 class="qz__t" id="qz-t" tabindex="-1">${esc(T(q.title))}</h2>
     ${q.hint ? `<p class="qz__hint">${esc(q.hint)}</p>` : ""}
     <div class="qz__a">${inner}</div>
     <p class="qz__err" role="alert" data-err></p>
@@ -155,12 +155,12 @@ function render() {
     const val = A[q.id];
     const isOther = q.other && val && !opts.includes(val);
     html = shell(q, `<div class="qz__opts${opts.length > 6 ? " qz__opts--grid" : ""}">${opts.map((o, i) => `<button class="opt" type="button" data-pick="${esc(o)}" aria-pressed="${val === o}"><span class="opt__k">${i < 9 ? i + 1 : ""}</span>${esc(o)}</button>`).join("")}${q.other ? `<button class="opt opt--other" type="button" data-other aria-pressed="${!!isOther}">${esc(q.other)}</button>` : ""}</div>
-      ${q.other ? `<div class="qz__otherbox" data-otherbox ${isOther ? "" : "hidden"}><input class="qz__input" data-input list="qz-dl" value="${isOther ? esc(val) : ""}" placeholder="Nom du pays" autocomplete="off"><datalist id="qz-dl">${DATA.allCountries.map((c) => `<option value="${esc(c)}">`).join("")}</datalist>${cont()}</div>` : ""}`, skip(q));
+      ${q.other ? `<div class="qz__otherbox" data-otherbox ${isOther ? "" : "hidden"}><input class="qz__input" data-input aria-label="Nom du pays" list="qz-dl" value="${isOther ? esc(val) : ""}" placeholder="Nom du pays" autocomplete="off"><datalist id="qz-dl">${DATA.allCountries.map((c) => `<option value="${esc(c)}">`).join("")}</datalist>${cont()}</div>` : ""}`, skip(q));
   } else if (q.type === "text") {
     const sugg = q.sugg ? q.sugg() : [];
-    html = shell(q, `<input class="qz__input" data-input value="${esc(A[q.id] || "")}" placeholder="${esc(q.ph || "")}" autocomplete="off"${sugg.length ? ' list="qz-dl"' : ""} maxlength="160">${sugg.length ? `<datalist id="qz-dl">${sugg.map((c) => `<option value="${esc(c)}">`).join("")}</datalist>` : ""}${sugg.length && sugg.length <= 8 ? `<div class="qz__chips">${sugg.map((c) => `<button class="chip chip--btn" type="button" data-fill="${esc(c)}">${esc(c)}</button>`).join("")}</div>` : ""}`, `${skip(q)}${cont()}`);
+    html = shell(q, `<input class="qz__input" data-input aria-labelledby="qz-t" value="${esc(A[q.id] || "")}" placeholder="${esc(q.ph || "")}" autocomplete="off"${sugg.length ? ' list="qz-dl"' : ""} maxlength="160">${sugg.length ? `<datalist id="qz-dl">${sugg.map((c) => `<option value="${esc(c)}">`).join("")}</datalist>` : ""}${sugg.length && sugg.length <= 8 ? `<div class="qz__chips">${sugg.map((c) => `<button class="chip chip--btn" type="button" data-fill="${esc(c)}">${esc(c)}</button>`).join("")}</div>` : ""}`, `${skip(q)}${cont()}`);
   } else if (q.type === "long") {
-    html = shell(q, `<textarea class="qz__input qz__area" data-input rows="4" maxlength="800" placeholder="${esc(q.ph || "")}">${esc(A[q.id] || "")}</textarea>`, `${skip(q)}${cont()}`);
+    html = shell(q, `<textarea class="qz__input qz__area" data-input aria-labelledby="qz-t" rows="4" maxlength="800" placeholder="${esc(q.ph || "")}">${esc(A[q.id] || "")}</textarea>`, `${skip(q)}${cont()}`);
   } else if (q.type === "score") {
     html = shell(q, `<div class="scorepick">${[5, 4, 3, 2, 1].map((n) => `<button class="sp sp--s${n}" type="button" data-pick="${n}" aria-pressed="${+A.score === n}"><b>${n}</b><span>${SCORE_LABELS[n]}</span></button>`).join("")}</div>`);
   } else if (q.type === "scales") {
@@ -169,7 +169,7 @@ function render() {
   } else if (q.type === "tasks") {
     html = shell(q, tasksUI(), `${skip(q)}${cont()}`);
   } else if (q.type === "company") {
-    html = shell(q, `<div class="combo"><input class="qz__input" data-company value="${esc(A.company || "")}" placeholder="Tape le nom de l'entreprise" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="combo-list" aria-autocomplete="list"><ul class="combo__list" id="combo-list" role="listbox" data-list></ul></div>`);
+    html = shell(q, `<div class="combo"><input class="qz__input" data-company aria-labelledby="qz-t" value="${esc(A.company || "")}" placeholder="Tape le nom de l'entreprise" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="combo-list" aria-autocomplete="list"><ul class="combo__list" id="combo-list" role="listbox" data-list></ul></div>`);
   } else if (q.type === "photos") {
     html = shell(q, `<div class="phs">${PH.map((p, i) => `<figure class="ph"><img src="${p.url}" alt="Photo ${i + 1}"><button type="button" class="ph__x" data-phx="${i}" aria-label="Retirer la photo ${i + 1}">×</button><input class="ph__alt" data-phalt="${i}" value="${esc(p.alt || "")}" maxlength="160" placeholder="Que montre-t-elle ? (facultatif)" aria-label="Description de la photo ${i + 1}, facultative"></figure>`).join("")}${PH.length < MAXPH ? `<label class="ph ph--add"><input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple data-files hidden><span aria-hidden="true">+</span><span>${PH.length ? "Ajouter" : "Choisir des photos"}</span></label>` : ""}</div><p class="qz__hint">${PH.length}/${MAXPH} photo${PH.length > 1 ? "s" : ""}. Elles sont réduites et leurs données de localisation retirées avant l'envoi. Une courte description aide les lecteurs et Google.</p>`, `${skip(q)}${cont()}`);
   } else if (q.type === "avatar") {
@@ -227,7 +227,7 @@ function tasksUI() {
   A.tasks = t;
   return `<div class="tasks">
     <div class="split split--big" data-split></div>
-    <div class="tasks__rows" data-rows>${t.map((r, i) => `<div class="trow" data-row="${i}"><span class="trow__c" style="background:${COLORS[i]}"></span><input class="qz__input trow__l" data-tl="${i}" value="${esc(r.label)}" placeholder="Tâche ${i + 1}" maxlength="40"><input class="trow__r" type="range" min="0" max="100" step="5" value="${r.pct}" data-tp="${i}" aria-label="Temps passé, tâche ${i + 1}"><b class="trow__v" data-tv="${i}"></b>${t.length > 1 ? `<button class="trow__x" type="button" data-tx="${i}" aria-label="Retirer la tâche ${i + 1}">×</button>` : ""}</div>`).join("")}</div>
+    <div class="tasks__rows" data-rows>${t.map((r, i) => `<div class="trow" data-row="${i}"><span class="trow__c" style="background:${COLORS[i]}"></span><input class="qz__input trow__l" data-tl="${i}" aria-label="Tâche ${i + 1}" value="${esc(r.label)}" placeholder="Tâche ${i + 1}" maxlength="40"><input class="trow__r" type="range" min="0" max="100" step="5" value="${r.pct}" data-tp="${i}" aria-label="Temps passé, tâche ${i + 1}"><b class="trow__v" data-tv="${i}"></b>${t.length > 1 ? `<button class="trow__x" type="button" data-tx="${i}" aria-label="Retirer la tâche ${i + 1}">×</button>` : ""}</div>`).join("")}</div>
     ${t.length < 4 ? `<button class="linkbtn" type="button" data-tadd>+ Ajouter une tâche</button>` : ""}
     <div class="qz__chips"><span class="qz__chipsl">Idées :</span>${TASK_IDEAS.map((x) => `<button class="chip chip--btn" type="button" data-tidea="${esc(x)}">${esc(x)}</button>`).join("")}</div>
   </div>`;
@@ -362,7 +362,8 @@ document.addEventListener("keydown", (e) => {
 
 function submitStep(toRecap = false) {
   const q = byId[cur];
-  const input = stage.querySelector("[data-input]");
+  // Champ « Autre pays » caché quand un pays de la liste est choisi : on l'ignore.
+  const input = [...stage.querySelectorAll("[data-input]")].find((el) => !el.closest("[hidden]"));
   if (input && (q.type === "text" || q.type === "long" || q.type === "choice")) {
     const v = input.value.trim();
     if (q.req && !v) return err("Cette réponse est nécessaire pour continuer.");
@@ -435,7 +436,8 @@ async function send() {
   }
   try {
     try { await insert("experiences", { ...row, details }, auth); }
-    catch (er) { if (/details/.test(er.body || "") || er.status === 400) await insert("experiences", row, auth); else throw er; }
+    // Sans `details` seulement si la base refuse cette colonne : sinon la note 3/5 serait enregistrée comme 2/5.
+    catch (er) { if (er.status === 400 && /42703|PGRST204/.test(er.body || "")) await insert("experiences", row, auth); else throw er; }
     if (claim) addClaim(claim);
     lastSent = Date.now();
     track("questionnaire-envoye", { type: A.type || "", pays: A.country || "" });

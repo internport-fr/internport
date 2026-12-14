@@ -1,7 +1,7 @@
 // Toutes les pages du site. Chaque fonction renvoie { path, html } ou une liste.
 import {
   esc, norm, slug, plural, clean, frDate, verdict, VERDICTS, PAY, DURATIONS, TYPES, CHANNELS, COUNTRY_NAMES, scoreOf, fmtScore, labelFor, meter, reviewPath, keyFacts, shortPay, shortDur, SCORE_LABELS, ICON, countryMeta, place, host as hostOf,
-  ticket, logo, stamp, offerRow, SITES, host, isPaid, abroad, schoolOf, author, ZONES, LOGOS, SUPA, webUrl, hash, feedTicket,
+  ticket, logo, stamp, offerRow, SITES, host, isPaid, abroad, schoolOf, author, ZONES, LOGOS, SUPA, webUrl, hash, feedTicket, safeUrl,
 } from "../public/assets/js/shared.mjs";
 import { page, photo, crumbs, crumbsLd, faq, faqLd, abs, GUIDE_CATS, IC } from "./lib/html.mjs";
 import { SITE, PHOTOS, photoUrl, photoSrcset } from "./config.mjs";
@@ -510,7 +510,7 @@ export function companyPage(D, c) {
       ${links.length ? `<ul class="golinks">${links.map(([u, t]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener nofollow"><span><b>${t}</b><small>${esc(host(u))}</small></span><span aria-hidden="true">↗</span></a></li>`).join("")}</ul>` : ""}
       <p>${how}</p>
     </div>
-    ${c.offers.length ? `<div class="card" id="offres"><h2 class="h3">Offres en cours</h2><ul class="golinks">${c.offers.map((o) => `<li><a href="${esc(o.url)}" target="_blank" rel="noopener nofollow"><span><b>${esc(o.title)}</b><small>${esc([o.city, o.country].filter(Boolean).join(", "))} · ${frDate(o.posted_at)}</small></span><span aria-hidden="true">↗</span></a></li>`).join("")}</ul></div>` : ""}
+    ${c.offers.length ? `<div class="card" id="offres"><h2 class="h3">Offres en cours</h2><ul class="golinks">${c.offers.map((o) => `<li><a href="${esc(safeUrl(o.url) || "/offres")}" target="_blank" rel="noopener nofollow"><span><b>${esc(o.title)}</b><small>${esc([o.city, o.country].filter(Boolean).join(", "))} · ${frDate(o.posted_at)}</small></span><span aria-hidden="true">↗</span></a></li>`).join("")}</ul></div>` : ""}
     <div class="card card--signal">
       <h2 class="h3">Tu es passé par ${esc(c.name)} ?</h2>
       <p>Ajoute ton témoignage : chaque avis rend la fiche plus juste.</p>
@@ -637,11 +637,11 @@ export function destinationPage(D, ct) {
   const notes = ct.slug === "france" ? ZONE_NOTES.fr : [...(ZONE_NOTES[ct.meta.zone] || ZONE_NOTES.monde), ...ALWAYS_ABROAD];
   const lifeTips = ct.items.filter((x) => x.details && (x.details.housing || x.details.visa || x.details.settle_tip));
   const payList = [...countBy(ct.items, (x) => x.pay)].sort((a, b) => b[1] - a[1]).map(([k, v]) => (n > 1 ? `${lower1(k)} (${v})` : lower1(k)));
-  const summary = `${plural(n, "étudiant raconte", "étudiants racontent")} ${n > 1 ? "leur" : "son"} expérience ${inC} sur Stagavis, chez ${plural(cos.length, "entreprise", "entreprises")}${ct.cities.length ? ` (${esc(list(ct.cities))})` : ""}.${payList.length ? ` Gratification déclarée : ${esc(list(payList))}.` : ""}${chans.length ? ` Canal le plus cité pour trouver sa place : ${esc(lower1(chans[0][0]))}.` : ""}`;
+  const summary = `${plural(n, "étudiant raconte", "étudiants racontent")} ${n > 1 ? "leur" : "son"} expérience ${esc(inC)} sur Stagavis, chez ${plural(cos.length, "entreprise", "entreprises")}${ct.cities.length ? ` (${esc(list(ct.cities))})` : ""}.${payList.length ? ` Gratification déclarée : ${esc(list(payList))}.` : ""}${chans.length ? ` Canal le plus cité pour trouver sa place : ${esc(lower1(chans[0][0]))}.` : ""}`;
   const FAQ = [
     [`Comment trouver un stage ${inC} ?`, `${chans.length ? `D'après ${plural(n, "témoignage", "témoignages")} : ${esc(list(chans.map(([k, v]) => `${lower1(k)} (${v})`)))}.` : ""} ${ct.items.filter((x) => clean(x.advice)).slice(0, 2).map((x) => `${adviceBy(x)} : « ${esc(x.advice)} »`).join(" ")}`.trim()],
     [`Un stage ${inC} est-il payé ?`, `Sur ${plural(n, "témoignage", "témoignages")}, ${paid} ${paid > 1 ? "déclarent" : "déclare"} une gratification. Détail : ${esc(list([...countBy(ct.items, (x) => x.pay)].map(([k, v]) => `${lower1(k)} (${v})`)))}.`],
-    [`Dans quelles entreprises faire un stage ${inC} ?`, `Les étudiants de Stagavis ont fait leur stage ${inC} chez ${esc(list(cos.map((c) => `${c.name}${c.places.length ? ` (${c.places.slice(0, 2).join(", ")})` : ""}`)))}. Chaque fiche entreprise détaille leur note, la gratification et la façon dont ils ont été recrutés.`],
+    [`Dans quelles entreprises faire un stage ${inC} ?`, `Les étudiants de Stagavis ont fait leur stage ${esc(inC)} chez ${esc(list(cos.map((c) => `${c.name}${c.places.length ? ` (${c.places.slice(0, 2).join(", ")})` : ""}`)))}. Chaque fiche entreprise détaille leur note, la gratification et la façon dont ils ont été recrutés.`],
     ...(ct.slug !== "france" ? [[`Faut-il un visa pour un stage ${inC} ?`, (ZONE_NOTES[ct.meta.zone] || ZONE_NOTES.monde).find((z) => z[0] === "Visa")?.[1] || ""]] : []),
   ].filter((q) => q[1]);
   const heroKey = ct.meta.photo;
@@ -1068,7 +1068,7 @@ export function offerSharePage(D) {
         <label class="field"><span>Entreprise</span><input name="company" maxlength="120" required placeholder="Nom de l'entreprise"></label>
       </div>
       <label class="field oform__url"><span>Lien vers l'annonce</span><input name="url" type="url" inputmode="url" maxlength="600" required placeholder="https://…"><small>Le lien de l'offre sur le site de l'entreprise, LinkedIn, Indeed, Welcome to the Jungle…</small></label>
-      <label class="aform__hp" aria-hidden="true">Site web <input name="website" tabindex="-1" autocomplete="off"></label>
+      <label class="aform__hp" aria-hidden="true">Ne pas remplir <input name="hp_check" tabindex="-1" autocomplete="off"></label>
     </fieldset>
 
     <fieldset class="aform__step">
@@ -1486,7 +1486,7 @@ export function reviewPage(D, x) {
     <div class="rv-id">${logo(x.company, "l")}
       <div><p class="rv-kicker">Avis ${deNoun(tn)}${name ? ` ${vowel(name) ? "d'" : "de "}${esc(name)}` : " anonyme"}${sch ? ` · ${esc(sch)}` : ""}</p>
       <h1 class="h1 rv-title">${esc(up1(clean(x.role) || tn))} chez <a href="/entreprises/${slug(x.company)}">${esc(x.company)}</a></h1>
-      <p class="rv-meta">${ICON.pin}<span>${esc(clean(x.city) ? `${x.city}, ${meta.name}` : meta.name)}${d.year ? ` · ${tn} effectué${fem(tn) ? "e" : ""} en ${d.year}` : ""}${x.created_at ? ` · avis publié le ${frDate(x.created_at)}` : ""}</span></p></div>
+      <p class="rv-meta">${ICON.pin}<span>${esc(clean(x.city) ? `${x.city}, ${meta.name}` : meta.name)}${d.year ? ` · ${tn} effectué${fem(tn) ? "e" : ""} en ${esc(d.year)}` : ""}${x.created_at ? ` · avis publié le ${frDate(x.created_at)}` : ""}</span></p></div>
     </div>
     <div class="rv-score rv-score--${v.key}"><p class="rv-score__k">Note de ${fem(tn) ? "cette" : "ce"} ${tn}</p><p class="rv-score__n"><b>${v.score}</b>/5</p><p class="rv-score__l">${v.label}</p>${meter(v.score)}</div>
   </div>
@@ -1494,7 +1494,7 @@ export function reviewPage(D, x) {
     ${apply ? `<a class="btn btn--ink" href="${esc(apply)}" target="_blank" rel="noopener nofollow">${s.careers ? "Postuler sur" : "Contacter via"} ${esc(hostOf(apply))} ↗</a>` : ""}
     ${c ? `<a class="btn btn--ghost" href="/entreprises/${c.slug}">${c.items.length > 1 ? `Les ${c.items.length} avis sur ${esc(x.company)} · moyenne ${fmtScore(c.score)}/5` : `La fiche ${esc(x.company)}`}</a>` : ""}
     ${c && c.offers.length ? `<a class="tlink" href="/entreprises/${c.slug}#offres">${plural(c.offers.length, "offre en cours", "offres en cours")}</a>` : ""}
-    ${d.linkedin && d.linkedin_ok ? `<a class="tlink" href="${esc(d.linkedin)}" target="_blank" rel="noopener nofollow ugc">Écrire à ${esc(name || "l'auteur")} sur LinkedIn</a>` : ""}
+    ${safeUrl(d.linkedin) && d.linkedin_ok ? `<a class="tlink" href="${esc(safeUrl(d.linkedin))}" target="_blank" rel="noopener nofollow ugc">Écrire à ${esc(name || "l'auteur")} sur LinkedIn</a>` : ""}
   </div>
   ${facts.length ? `<dl class="rv-facts">${facts.map(([k, val]) => `<div><dt>${k}</dt><dd>${esc(val)}</dd></div>`).join("")}</dl>` : ""}
 </div></section>
@@ -1637,7 +1637,7 @@ export function alertsPage(D) {
         <label class="field"><span>Prénom <small>(facultatif)</small></span><input name="first_name" autocomplete="given-name" maxlength="40" placeholder="Léa"></label>
         <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" maxlength="254" required placeholder="toi@exemple.fr" data-email></label>
       </div>
-      <label class="aform__hp" aria-hidden="true">Site web <input name="website" tabindex="-1" autocomplete="off"></label>
+      <label class="aform__hp" aria-hidden="true">Ne pas remplir <input name="hp_check" tabindex="-1" autocomplete="off"></label>
     </fieldset>
 
     <fieldset class="aform__step">
