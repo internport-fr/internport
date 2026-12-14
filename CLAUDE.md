@@ -53,7 +53,8 @@ Site statique de témoignages de stage (français, tutoiement). Dépôt : github
 - Base : `supabase/2026-12-14_comptes.sql` (tables `profiles`, `experience_owners`, colonnes `user_id`, `zones`, `domains` d'`alert_accounts`, fonctions `my_*`). Le navigateur ne touche les tables du compte qu'à travers ces fonctions.
 - Un avis envoyé en étant connecté est rattaché au compte (déclencheur). Envoyé sans compte : un jeton `details.claim` gardé dans le navigateur permet de le rattacher au compte créé juste après ; l'espace admin le retire à la publication.
 - Photos : description facultative (`details.photo_alts`, texte alternatif et légende). Photos et photo de profil validées dans /admin (onglets « À valider » et « Photos de profil »). Photos jamais validées supprimées après 90 jours par la fonction `alerts`.
-- Pastille de nouveautés dans l'en-tête : `public/assets/js/notify.mjs`, chargé seulement si une session existe.
+- En-tête : petit personnage à droite de « Partager mon stage » (`src/lib/html.mjs`, bloc `.me`). Pas connecté : lien vers /compte. Connecté : `public/assets/js/me.mjs` (chargé par `app.mjs` seulement si une session existe) affiche photo ou initiale, pastille de nouveautés et menu vers tout l'espace.
+- « Rester connecté » (coché par défaut) : session gardée dans le navigateur et renouvelée toute seule. Décoché : gardée dans l'onglet seulement. Une panne passagère ne déconnecte pas ; deux onglets partagent la même session (`auth.mjs`).
 - Admin : connexion par code e-mail, adresses autorisées dans la table `admins`.
 - Envoi quotidien : `supabase/2026-12-14_alertes_quotidiennes.sql` (pg_cron + pg_net, secret généré dans Vault). Il ne faut qu'un secret dans Supabase > Edge Functions > Secrets : `RESEND_API_KEY`.
 

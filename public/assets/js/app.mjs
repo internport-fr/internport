@@ -56,5 +56,11 @@ document.addEventListener("click", async (e) => {
   catch { toast("Copie impossible : copie l'adresse depuis la barre du navigateur."); }
 });
 
-// Compte : pastille de nouveautés sur « Mon compte », seulement si l'étudiant est connecté sur cet appareil.
-try { if (localStorage.getItem("stagavis:session")) import("./notify.mjs").catch(() => {}); } catch {}
+// Compte : menu du petit personnage (photo, nouveautés, accès à l'espace), chargé seulement si l'étudiant est
+// connecté sur cet appareil, ou dès qu'il se connecte sur la page.
+{
+  let meLoaded = false;
+  const loadMe = () => { if (!meLoaded) { meLoaded = true; import("./me.mjs").catch(() => { meLoaded = false; }); } };
+  try { if (localStorage.getItem("stagavis:session") || sessionStorage.getItem("stagavis:session")) loadMe(); } catch {}
+  addEventListener("stagavis:session", (e) => { if (e.detail) loadMe(); });
+}

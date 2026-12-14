@@ -1361,15 +1361,8 @@ dl.facts dd { font-size: 1.12rem; font-weight: 750; letter-spacing: -0.01em; }
 .band .alertcta { margin-top: clamp(28px, 3vw, 40px); background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); color: #fff; }
 .band .alertcta p { color: var(--night-ink); }
 /* « Mes alertes » : orange, une cloche qui sonne et un souligné qui se dessine à chaque survol */
-.top__acc { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding-inline: 4px; font-weight: 700; text-decoration: none; color: var(--signal-ink); white-space: nowrap; font-size: .95rem; }
-.top__acc span { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; padding-bottom: 2px; transition: background-size .3s var(--ease); }
-.top__bell { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; transform-origin: 50% 12%; }
-.top__acc:hover span, .top__acc:focus-visible span, .top__acc[aria-current] span { background-size: 100% 1.5px; }
-.top__acc:hover .top__bell, .top__acc:focus-visible .top__bell { animation: ring .7s var(--ease); }
 @keyframes ring { 0% { transform: rotate(0); } 18% { transform: rotate(16deg); } 36% { transform: rotate(-13deg); } 54% { transform: rotate(8deg); } 72% { transform: rotate(-4deg); } 100% { transform: rotate(0); } }
-.has-dhero .top:not(.is-scrolled) .top__acc { color: var(--signal); }
 .menu .menu__acc { color: var(--signal-ink); }
-@media (max-width: 1100px) { .top__acc.top__cta { display: none; } }
 @media (max-width: 960px) {
   .ahead__grid, .atypes { grid-template-columns: minmax(0, 1fr); }
 }
@@ -1615,10 +1608,8 @@ dl.facts dd { font-size: 1.12rem; font-weight: 750; letter-spacing: -0.01em; }
 /* ============================================================
    Comptes étudiants : « Mon compte », pastille de l'en-tête, descriptions des photos
    ============================================================ */
-.top__acc { position: relative; }
 .top__badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--signal); color: var(--ink); font: 700 .7rem/1 var(--f-ui); }
 .top__badge[hidden] { display: none; }
-.top__acc .top__badge { position: absolute; top: 4px; left: 12px; box-shadow: 0 0 0 2px var(--paper); }
 .menu__acc .top__badge { margin-left: 6px; vertical-align: 3px; }
 
 .acc { display: grid; gap: var(--s-5); padding-bottom: var(--s-8); }
@@ -1730,3 +1721,41 @@ dl.facts dd { font-size: 1.12rem; font-weight: 750; letter-spacing: -0.01em; }
 .done__follow p { margin: 0; }
 .phs:has(.ph__alt) { grid-template-columns: repeat(auto-fill, minmax(min(170px, calc(50% - 5px)), 1fr)); }
 .err.is-ok { color: var(--ink-2); font-weight: 500; }
+
+/* ---------- petit personnage : menu du compte (me.mjs) ---------- */
+.me { position: relative; flex: none; }
+.me__btn { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--ink); text-decoration: none; cursor: pointer; }
+.me__av { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; overflow: hidden; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line-2); transition: box-shadow .15s, background-color .15s; }
+.me__av svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.me__av img { width: 100%; height: 100%; object-fit: cover; }
+.me__ini { font-weight: 750; font-size: 1.02rem; line-height: 1; }
+.me__btn:hover .me__av, .me__btn:focus-visible .me__av, .me__btn[aria-current] .me__av { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.me.is-in .me__av { background: var(--ink); color: #fff; box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--line-2); }
+.me.is-in .me__btn:hover .me__av, .me.is-in .me__btn[aria-expanded="true"] .me__av { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink); }
+.me__badge { position: absolute; top: -1px; right: -3px; box-shadow: 0 0 0 2px var(--paper); }
+.has-dhero .top:not(.is-scrolled) .me:not(.is-in) .me__av { background: rgba(255, 255, 255, .14); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .65); }
+.me__menu { position: absolute; top: calc(100% + 10px); right: 0; width: 290px; padding: 8px; background: var(--card); border-radius: 16px; box-shadow: 0 0 0 1px var(--line), 0 22px 44px -18px rgba(22, 24, 28, .38); z-index: 60; animation: me-in .18s var(--ease); }
+.me__menu[hidden] { display: none; }
+@keyframes me-in { from { opacity: 0; transform: translateY(-6px); } }
+.me__head { display: flex; align-items: center; gap: 12px; padding: 8px 10px 14px; margin-bottom: 6px; border-bottom: 1px dashed var(--line-2); }
+.me__head > div { min-width: 0; }
+.me__head b { display: block; font-weight: 700; }
+.me__head small { display: block; font-size: .82rem; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.me__av--l { flex: none; width: 44px; height: 44px; background: var(--ink); color: #fff; box-shadow: none; }
+.me__menu ul { list-style: none; display: grid; gap: 2px; margin: 0; padding: 0; }
+.me__menu .me__sub { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+.me__menu a, .me__menu li button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 10px; background: none; font: 600 .95rem/1.2 var(--f-ui); color: var(--ink); text-align: left; text-decoration: none; cursor: pointer; }
+.me__menu a:hover, .me__menu a:focus-visible, .me__menu li button:hover, .me__menu li button:focus-visible { background: var(--paper); }
+.me__menu svg { width: 19px; height: 19px; flex: none; fill: none; stroke: var(--ink-2); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.me__menu a .top__badge { margin-left: auto; }
+.me__menu [data-me-out] { color: var(--ink-2); }
+.acc-remember { margin-top: 12px; }
+.adm-remember { margin: 12px 0 0; }
+.menu-btn, .brand { flex: none; }
+@media (max-width: 400px) { .top__in { gap: 8px; } }
+@media (max-width: 350px) { .brand span { display: none; } }
+@media (max-width: 480px) {
+  .me__btn { width: 40px; }
+  .me__av { width: 36px; height: 36px; }
+  .me__menu { position: fixed; top: calc(var(--header) + 6px); left: 12px; right: 12px; width: auto; }
+}

@@ -11,17 +11,28 @@ export const ALL = "*";
 let sess = read();
 let refreshing = null;
 
-function read() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch { return null; } }
+// « Rester connecté » (par défaut) : session gardée dans ce navigateur (localStorage), renouvelée toute seule.
+// Case décochée : session gardée seulement dans cet onglet (sessionStorage), effacée à sa fermeture.
+function read() { try { return JSON.parse(localStorage.getItem(KEY) || sessionStorage.getItem(KEY) || "null"); } catch { return null; } }
 function save(s) {
   sess = s;
-  try { s ? localStorage.setItem(KEY, JSON.stringify(s)) : localStorage.removeItem(KEY); } catch {}
+  try {
+    localStorage.removeItem(KEY); sessionStorage.removeItem(KEY);
+    if (s) (s.keep === false ? sessionStorage : localStorage).setItem(KEY, JSON.stringify(s));
+  } catch {}
   try { sessionStorage.removeItem("stagavis:notif"); } catch {}
   dispatchEvent(new CustomEvent("stagavis:session", { detail: s ? { email: s.email } : null }));
 }
+// Connexion ou déconnexion dans un autre onglet : on suit.
+addEventListener("storage", (e) => {
+  if (e.key !== KEY) return;
+  sess = read();
+  dispatchEvent(new CustomEvent("stagavis:session", { detail: sess ? { email: sess.email } : null }));
+});
 function claims(jwt) { try { return JSON.parse(decodeURIComponent(escape(atob(jwt.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))))); } catch { return {}; } }
-function fromTokens(j) {
+function fromTokens(j, keep = true) {
   const c = claims(j.access_token);
-  return { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + ((+j.expires_in || 3600) - 60) * 1000, email: (j.user && j.user.email) || c.email || "", id: (j.user && j.user.id) || c.sub || "" };
+  return { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + ((+j.expires_in || 3600) - 60) * 1000, email: (j.user && j.user.email) || c.email || "", id: (j.user && j.user.id) || c.sub || "", keep: keep !== false };
 }
 
 export const signedIn = () => !!sess;
@@ -49,13 +60,13 @@ export async function sendCode(email, next = "/compte") {
 }
 
 // 2. Valider le code reçu.
-export async function verifyCode(email, code) {
+export async function verifyCode(email, code, keep = true) {
   const token = String(code).replace(/\D/g, "");
   if (token.length < 6) throw new Error("Le code fait 6 chiffres.");
   const r = await fetch(`${SUPA.url}/auth/v1/verify`, { method: "POST", headers: BASE, body: JSON.stringify({ type: "email", email: String(email).trim().toLowerCase(), token }) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw authError(j, r.status);
-  save(fromTokens(j));
+  save(fromTokens(j, keep));
   return me();
 }
 
@@ -73,10 +84,20 @@ export function fromLink() {
 
 async function refresh() {
   if (!refreshing) refreshing = (async () => {
+    // Un jeton de renouvellement ne sert qu'une fois : si un autre onglet l'a déjà utilisé, on reprend sa session.
+    const other = read();
+    if (other && other.refresh !== sess.refresh) { sess = other; if (Date.now() < sess.exp) return; }
+    const keep = sess.keep !== false;
     const r = await fetch(`${SUPA.url}/auth/v1/token?grant_type=refresh_token`, { method: "POST", headers: BASE, body: JSON.stringify({ refresh_token: sess.refresh }) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) { save(null); throw new Error("Ta session a expiré : reconnecte-toi."); }
-    save(fromTokens(j));
+    if (!r.ok) {
+      const again = read();
+      if (again && again.refresh !== sess.refresh) { sess = again; return; }
+      // Session vraiment terminée (jeton refusé) : on se déconnecte. Une panne passagère ne déconnecte pas.
+      if (r.status === 400 || r.status === 401 || r.status === 403) { save(null); throw new Error("Ta session a expiré : reconnecte-toi."); }
+      throw new Error("Connexion au serveur impossible pour l'instant. Réessaie dans un moment.");
+    }
+    save(fromTokens(j, keep));
   })().finally(() => { refreshing = null; });
   return refreshing;
 }
