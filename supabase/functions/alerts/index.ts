@@ -121,25 +121,42 @@ async function digest() {
 }
 
 // Ménage : photos en attente (jamais validées) de plus de KEEP_PENDING_DAYS jours.
+// Ménage aussi les photos de profil des comptes supprimés : dossier profiles/<id>/ en attente dont le compte
+// n'existe plus, et photos publiques avatars/ que plus aucun profil ni avis n'utilise (après un jour, pour ne pas
+// gêner une validation en cours).
 async function cleanup() {
   const cutoff = Date.now() - KEEP_PENDING_DAYS * 864e5;
-  const list = async (prefix: string) => {
-    const r = await fetch(`${SB}/storage/v1/object/list/photos-pending`, { method: "POST", headers: H, body: JSON.stringify({ prefix, limit: 1000, offset: 0 }) });
+  const list = async (bucket: string, prefix: string) => {
+    const r = await fetch(`${SB}/storage/v1/object/list/${bucket}`, { method: "POST", headers: H, body: JSON.stringify({ prefix, limit: 1000, offset: 0 }) });
     return r.ok ? (await r.json() as any[]) : [];
   };
+  const remove = async (bucket: string, paths: string[]) => {
+    for (let i = 0; i < paths.length; i += 100) {
+      await fetch(`${SB}/storage/v1/object/${bucket}`, { method: "DELETE", headers: H, body: JSON.stringify({ prefixes: paths.slice(i, i + 100) }) });
+    }
+  };
+  const accounts = new Set((await db(`profiles?select=id`) as any[]).map((p) => p.id));
   const old: string[] = [];
   for (const top of ["pending", "profiles"]) {
-    for (const dir of await list(`${top}/`)) {
+    for (const dir of await list("photos-pending", `${top}/`)) {
       if (dir.id) continue; // fichier posé à la racine : ignoré
-      for (const f of await list(`${top}/${dir.name}/`)) {
-        if (f.id && Date.parse(f.created_at || f.updated_at || "") < cutoff) old.push(`${top}/${dir.name}/${f.name}`);
+      const gone = top === "profiles" && !accounts.has(dir.name);
+      for (const f of await list("photos-pending", `${top}/${dir.name}/`)) {
+        if (f.id && (gone || Date.parse(f.created_at || f.updated_at || "") < cutoff)) old.push(`${top}/${dir.name}/${f.name}`);
       }
     }
   }
-  for (let i = 0; i < old.length; i += 100) {
-    await fetch(`${SB}/storage/v1/object/photos-pending`, { method: "DELETE", headers: H, body: JSON.stringify({ prefixes: old.slice(i, i + 100) }) });
-  }
-  return old.length;
+  await remove("photos-pending", old);
+  const used = new Set<string>([
+    ...(await db(`profiles?avatar=not.is.null&select=avatar`) as any[]).map((p) => p.avatar),
+    ...(await db(`experiences?details->>avatar=not.is.null&select=avatar:details->>avatar`) as any[]).map((x) => x.avatar),
+  ]);
+  const dayAgo = Date.now() - 864e5;
+  const orphans = (await list("photos", "avatars/"))
+    .filter((f) => f.id && !used.has(`avatars/${f.name}`) && Date.parse(f.created_at || f.updated_at || "") < dayAgo)
+    .map((f) => `avatars/${f.name}`);
+  await remove("photos", orphans);
+  return old.length + orphans.length;
 }
 
 async function cronOk(secret: string | null) {
