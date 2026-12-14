@@ -2,14 +2,16 @@
 //
 //  POST { action: "confirm", token }  → envoie (une fois par 10 min max) le mail de confirmation.
 //  POST { action: "digest" } + en-tête x-cron-secret → envoie les nouveautés :
-//     - nouveaux témoignages publiés, UNIQUEMENT dans les pays cochés par l'étudiant ;
-//     - nouvelles offres actives, dans les pays cochés (toutes si « Tous les pays »).
+//     - nouveaux témoignages publiés dans les pays de l'étudiant (tous s'il n'en a choisi aucun) ;
+//     - nouvelles offres actives selon ses pays, régions et domaines (vide = pas de filtre) ;
+//     puis supprime les photos en attente jamais validées depuis plus de 90 jours.
+//  L'appel quotidien vient de la base (pg_cron, voir supabase/2026-12-14_alertes_quotidiennes.sql) :
+//  le secret x-cron-secret est vérifié par la fonction SQL alerts_cron_ok (coffre Vault), ou par CRON_SECRET s'il est défini.
 //
-// Secrets à définir dans Supabase (jamais dans le dépôt) :
+// Secrets à définir dans Supabase > Edge Functions > Secrets (jamais dans le dépôt) :
 //   RESEND_API_KEY  clé de l'API Resend (resend.com)
-//   MAIL_FROM       ex. "Stagavis <alertes@stagavis.fr>" (domaine vérifié chez Resend)
-//   CRON_SECRET     mot de passe partagé avec la tâche planifiée
-//   SITE_URL        ex. "https://stagavis.fr"
+//   MAIL_FROM       facultatif, par défaut "Stagavis <alertes@stagavis.fr>" (domaine vérifié chez Resend)
+//   SITE_URL        facultatif, par défaut "https://stagavis.fr"
 // Tant que RESEND_API_KEY manque, la fonction répond sans rien envoyer.
 
 const SB = Deno.env.get("SUPABASE_URL")!;
@@ -17,7 +19,8 @@ const SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const RESEND = Deno.env.get("RESEND_API_KEY");
 const FROM = Deno.env.get("MAIL_FROM") ?? "Stagavis <alertes@stagavis.fr>";
 const CRON = Deno.env.get("CRON_SECRET");
-const SITE = (Deno.env.get("SITE_URL") ?? "https://internport-one.vercel.app").replace(/\/$/, "");
+const SITE = (Deno.env.get("SITE_URL") ?? "https://stagavis.fr").replace(/\/$/, "");
+const KEEP_PENDING_DAYS = 90;
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, apikey, authorization, x-cron-secret", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
@@ -25,7 +28,8 @@ const H = { apikey: SRK, Authorization: `Bearer ${SRK}`, "Content-Type": "applic
 const db = async (path: string, init: RequestInit = {}) => {
   const r = await fetch(`${SB}/rest/v1/${path}`, { ...init, headers: { ...H, ...(init.headers || {}) } });
   if (!r.ok) throw new Error(`${path.split("?")[0]} ${r.status} ${await r.text()}`);
-  return r.status === 204 ? null : r.json();
+  const t = await r.text(); // 201 ou 204 sans contenu (Prefer: return=minimal) : rien à lire
+  return t ? JSON.parse(t) : null;
 };
 
 const norm = (s: string) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -44,24 +48,27 @@ const safeUrl = (u: unknown) => (/^https?:\/\/[^\s"'<>]+$/i.test(String(u ?? "")
 const reviewUrl = (x: any) => `${SITE}/avis/${slug(x.company)}-${slug(x.role || x.type || "stage").slice(0, 48).replace(/-$/, "")}-${String(x.id).toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 6)}`;
 const ALL = "*";
 
-async function send(to: string, subject: string, html: string, token: string) {
+const manage = (a: any) => (a && a.user_id ? `${SITE}/compte#alertes` : `${SITE}/alertes?t=${a && a.token ? a.token : a}`);
+const stop = (a: any) => (a && a.user_id ? `${SITE}/compte#alertes` : `${SITE}/alertes?t=${a && a.token ? a.token : a}&stop=1`);
+
+async function send(to: string, subject: string, html: string, token: any) {
   if (!RESEND) return { skipped: true };
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${RESEND}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: FROM, to: [to], subject, html, headers: { "List-Unsubscribe": `<${SITE}/alertes?t=${token}&stop=1>` } }),
+    body: JSON.stringify({ from: FROM, to: [to], subject, html, headers: { "List-Unsubscribe": `<${stop(token)}>` } }),
   });
   if (!r.ok) throw new Error(`Resend ${r.status} ${await r.text()}`);
   return r.json();
 }
 
-const shell = (title: string, inner: string, token: string) => `<!doctype html><html lang="fr"><body style="margin:0;background:#F6F5F1;font-family:Helvetica,Arial,sans-serif;color:#16181C">
+const shell = (title: string, inner: string, token: any) => `<!doctype html><html lang="fr"><body style="margin:0;background:#F6F5F1;font-family:Helvetica,Arial,sans-serif;color:#16181C">
 <div style="max-width:560px;margin:0 auto;padding:28px 20px">
 <p style="margin:0 0 20px;font-weight:800;font-size:20px;letter-spacing:-.02em"><span style="display:inline-block;width:14px;height:14px;background:#FF5B22;border-radius:3px;margin-right:8px;vertical-align:-1px"></span>stagavis</p>
 <div style="background:#fff;border-radius:14px;padding:24px;border:1px solid #E3E1DA">
 <h1 style="margin:0 0 12px;font-size:22px;line-height:1.25">${title}</h1>${inner}</div>
-<p style="font-size:12px;color:#565B63;line-height:1.5;margin:18px 4px 0">Tu reçois ce mail parce que tu as créé un compte alertes sur Stagavis.<br>
-<a href="${SITE}/alertes?t=${token}" style="color:#C23D0B">Modifier mes pays</a> · <a href="${SITE}/alertes?t=${token}&stop=1" style="color:#C23D0B">Me désinscrire et supprimer mon compte</a></p>
+<p style="font-size:12px;color:#565B63;line-height:1.5;margin:18px 4px 0">Tu reçois ce mail parce que tu as activé des alertes sur Stagavis.<br>
+<a href="${manage(token)}" style="color:#C23D0B">Modifier mes critères</a> · <a href="${stop(token)}" style="color:#C23D0B">Ne plus recevoir ces mails</a></p>
 </div></body></html>`;
 
 const btn = (href: string, label: string) => `<p style="margin:20px 0 4px"><a href="${href}" style="display:inline-block;background:#FF5B22;color:#16181C;font-weight:700;text-decoration:none;padding:12px 20px;border-radius:999px">${label}</a></p>`;
@@ -80,24 +87,29 @@ async function confirm(token: string) {
 }
 
 async function digest() {
-  if (!RESEND) return json({ ok: false, reason: "envoi non configuré" });
+  if (!RESEND) return { ok: false, reason: "envoi non configuré" };
   const since = new Date(Date.now() - 60 * 864e5).toISOString();
   const old = new Set((await db(`alert_announced?select=kind,item_id`) as any[]).map((r) => `${r.kind}:${r.item_id}`));
   const reviews = (await db(`experiences?status=eq.published&created_at=gte.${since}&select=id,company,role,city,country,type,rating,details,pay,duration,advice&order=created_at.desc`) as any[]).filter((x) => !old.has(`review:${x.id}`));
-  const offers = (await db(`offers?active=eq.true&created_at=gte.${since}&select=id,title,company,city,country,url,posted_at&order=posted_at.desc.nullslast`) as any[]).filter((x) => !old.has(`offer:${x.id}`));
-  if (!reviews.length && !offers.length) return json({ ok: true, sent: 0, reviews: 0, offers: 0 });
+  const offers = (await db(`offers?active=eq.true&created_at=gte.${since}&select=id,title,company,city,country,zone,domain,url,posted_at&order=posted_at.desc.nullslast`) as any[]).filter((x) => !old.has(`offer:${x.id}`));
+  if (!reviews.length && !offers.length) return { ok: true, sent: 0, reviews: 0, offers: 0 };
 
-  const accounts = await db(`alert_accounts?confirmed_at=not.is.null&select=email,first_name,token,countries,want_reviews,want_offers`) as any[];
+  const accounts = await db(`alert_accounts?confirmed_at=not.is.null&select=email,first_name,token,user_id,countries,zones,domains,want_reviews,want_offers`) as any[];
+  // Prénom du profil (espace Stagavis) quand le compte d'alertes n'en a pas.
+  const ids = accounts.map((a) => a.user_id).filter(Boolean);
+  if (ids.length) {
+    const names = new Map((await db(`profiles?id=in.(${ids.join(",")})&select=id,first_name`) as any[]).map((p) => [p.id, p.first_name]));
+    for (const a of accounts) if (!a.first_name && names.get(a.user_id)) a.first_name = names.get(a.user_id);
+  }
   let sent = 0; const errors: string[] = [];
   for (const a of accounts) {
-    const all = (a.countries || []).includes(ALL);
-    const mine = new Set((a.countries || []).map(norm));
-    const inMine = (c: string) => all || mine.has(norm(c));
-    const R = a.want_reviews ? reviews.filter((x) => inMine(x.country)) : [];
-    const O = a.want_offers ? offers.filter((x) => all || !mine.size || inMine(x.country)) : [];
+    // Liste vide ou « * » = pas de filtre (même règle que matchOffer / matchReview dans public/assets/js/auth.mjs).
+    const ok = (list: string[] | null, v: string) => { const L = (list || []).map(norm); return !L.length || L.includes(ALL) || L.includes(norm(v)); };
+    const R = a.want_reviews ? reviews.filter((x) => ok(a.countries, x.country)) : [];
+    const O = a.want_offers ? offers.filter((x) => ok(a.countries, x.country) && ok(a.zones, x.zone) && ok(a.domains, x.domain)) : [];
     if (!R.length && !O.length) continue;
     const hi = a.first_name ? `Salut ${esc(a.first_name)},` : "Salut,";
-    let inner = `<p style="line-height:1.6;margin:0 0 8px">${hi} voici les nouveautés dans tes pays.</p>`;
+    let inner = `<p style="line-height:1.6;margin:0 0 8px">${hi} voici les nouveautés qui correspondent à tes critères.</p>`;
     if (R.length) inner += `<h2 style="font-size:16px;margin:22px 0 8px">${R.length > 1 ? `${R.length} nouveaux témoignages` : "Un nouveau témoignage"}</h2>` + R.slice(0, 10).map((x) => {
       const [n, l] = scoreOf(x);
       return `<a href="${reviewUrl(x)}" style="display:block;text-decoration:none;color:#16181C;border:1px solid #E3E1DA;border-radius:12px;padding:14px 16px;margin:0 0 10px"><b style="font-size:15px">${esc(x.company)}</b><br><span style="color:#565B63;font-size:13px">${esc(x.role)} · ${esc([x.city, x.country].filter(Boolean).join(", "))}</span><br><span style="font-size:13px">${n ? `<b>${n}/5</b> ${esc(l)}` : ""}${x.pay ? ` · ${esc(x.pay)}` : ""}${x.duration ? ` · ${esc(x.duration)}` : ""}</span>${x.advice ? `<br><span style="font-size:13px;color:#565B63;font-style:italic">« ${esc(String(x.advice).slice(0, 160))}${String(x.advice).length > 160 ? "…" : ""} »</span>` : ""}</a>`;
@@ -105,15 +117,60 @@ async function digest() {
     if (O.length) inner += `<h2 style="font-size:16px;margin:22px 0 8px">${O.length > 1 ? `${O.length} nouvelles offres de stage` : "Une nouvelle offre de stage"}</h2>` + O.slice(0, 10).map((o) => `<a href="${esc(safeUrl(o.url) || `${SITE}/offres`)}" style="display:block;text-decoration:none;color:#16181C;border-bottom:1px solid #E3E1DA;padding:10px 0"><b style="font-size:14px">${esc(o.title)}</b><br><span style="color:#565B63;font-size:13px">${esc([o.company, o.city, o.country].filter(Boolean).join(" · "))}</span></a>`).join("") + btn(`${SITE}/offres`, "Toutes les offres");
     const subject = R.length ? `${R.length > 1 ? `${R.length} nouveaux témoignages` : "Nouveau témoignage"} : ${R[0].company}${R.length > 1 ? " et d'autres" : ""}` : `${O.length > 1 ? `${O.length} nouvelles offres` : "Nouvelle offre"} de stage`;
     try {
-      await send(a.email, subject, shell("Du nouveau sur Stagavis", inner, a.token), a.token);
+      await send(a.email, subject, shell("Du nouveau sur Stagavis", inner + btn(`${SITE}/compte#nouveautes`, "Voir dans mon espace"), a), a);
       sent++;
       await db(`alert_accounts?token=eq.${a.token}`, { method: "PATCH", body: JSON.stringify({ ...(R.length ? { last_reviews_sent_at: new Date().toISOString() } : {}), ...(O.length ? { last_offers_sent_at: new Date().toISOString() } : {}) }) });
       await new Promise((r) => setTimeout(r, 600));
     } catch (e) { errors.push(String(e).slice(0, 200)); }
   }
   const rows = [...reviews.map((x) => ({ kind: "review", item_id: x.id })), ...offers.map((x) => ({ kind: "offer", item_id: x.id }))];
-  await db(`alert_announced`, { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify(rows) });
-  return json({ ok: !errors.length, sent, reviews: reviews.length, offers: offers.length, errors });
+  if (rows.length) await db(`alert_announced`, { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify(rows) });
+  return { ok: !errors.length, sent, reviews: reviews.length, offers: offers.length, errors };
+}
+
+// Ménage : photos en attente (jamais validées) de plus de KEEP_PENDING_DAYS jours.
+// Ménage aussi les photos de profil des comptes supprimés : dossier profiles/<id>/ en attente dont le compte
+// n'existe plus, et photos publiques avatars/ que plus aucun profil ni avis n'utilise (après un jour, pour ne pas
+// gêner une validation en cours).
+async function cleanup() {
+  const cutoff = Date.now() - KEEP_PENDING_DAYS * 864e5;
+  const list = async (bucket: string, prefix: string) => {
+    const r = await fetch(`${SB}/storage/v1/object/list/${bucket}`, { method: "POST", headers: H, body: JSON.stringify({ prefix, limit: 1000, offset: 0 }) });
+    return r.ok ? (await r.json() as any[]) : [];
+  };
+  const remove = async (bucket: string, paths: string[]) => {
+    for (let i = 0; i < paths.length; i += 100) {
+      await fetch(`${SB}/storage/v1/object/${bucket}`, { method: "DELETE", headers: H, body: JSON.stringify({ prefixes: paths.slice(i, i + 100) }) });
+    }
+  };
+  const accounts = new Set((await db(`profiles?select=id`) as any[]).map((p) => p.id));
+  const old: string[] = [];
+  for (const top of ["pending", "profiles"]) {
+    for (const dir of await list("photos-pending", `${top}/`)) {
+      if (dir.id) continue; // fichier posé à la racine : ignoré
+      const gone = top === "profiles" && !accounts.has(dir.name);
+      for (const f of await list("photos-pending", `${top}/${dir.name}/`)) {
+        if (f.id && (gone || Date.parse(f.created_at || f.updated_at || "") < cutoff)) old.push(`${top}/${dir.name}/${f.name}`);
+      }
+    }
+  }
+  await remove("photos-pending", old);
+  const used = new Set<string>([
+    ...(await db(`profiles?avatar=not.is.null&select=avatar`) as any[]).map((p) => p.avatar),
+    ...(await db(`experiences?details->>avatar=not.is.null&select=avatar:details->>avatar`) as any[]).map((x) => x.avatar),
+  ]);
+  const dayAgo = Date.now() - 864e5;
+  const orphans = (await list("photos", "avatars/"))
+    .filter((f) => f.id && !used.has(`avatars/${f.name}`) && Date.parse(f.created_at || f.updated_at || "") < dayAgo)
+    .map((f) => `avatars/${f.name}`);
+  await remove("photos", orphans);
+  return old.length + orphans.length;
+}
+
+async function cronOk(secret: string | null) {
+  if (!secret) return false;
+  if (CRON && secret === CRON) return true;
+  try { return (await db(`rpc/alerts_cron_ok`, { method: "POST", body: JSON.stringify({ p_secret: secret }) })) === true; } catch { return false; }
 }
 
 Deno.serve(async (req) => {
@@ -124,8 +181,10 @@ Deno.serve(async (req) => {
   try {
     if (body.action === "confirm") return await confirm(String(body.token || ""));
     if (body.action === "digest") {
-      if (!CRON || req.headers.get("x-cron-secret") !== CRON) return json({ error: "non autorisé" }, 401);
-      return await digest();
+      if (!(await cronOk(req.headers.get("x-cron-secret")))) return json({ error: "non autorisé" }, 401);
+      const out: any = await digest();
+      try { out.photos_deleted = await cleanup(); } catch (e) { out.cleanup_error = String(e).slice(0, 200); }
+      return json(out);
     }
     return json({ error: "action inconnue" }, 400);
   } catch (e) {

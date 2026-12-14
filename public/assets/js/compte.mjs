@@ -1,0 +1,329 @@
+// « Mon compte » : connexion par code, nouveautés selon les critères, alertes, avis (photos, prénom), profil.
+// Toutes les écritures passent par les fonctions Supabase my_* (supabase/2026-12-14_comptes.sql).
+import { SUPA, OFIELDS, esc, frDate, reviewPath, SCORE_LABELS, scoreOf, track } from "./shared.mjs";
+import { toJpeg } from "./api.mjs";
+import { signedIn, me, sendCode, verifyCode, fromLink, rpc, api, headers, logout, changeEmail, claimsList, dropClaim, matchOffer, matchReview, ALL } from "./auth.mjs";
+import { toast } from "./app.mjs";
+
+const root = document.querySelector("[data-acc]");
+const $ = (s, el = root) => el.querySelector(s);
+const $$ = (s, el = root) => [...el.querySelectorAll(s)];
+const msg = $("[data-msg]");
+const login = $("[data-login]");
+const app = $("[data-app]");
+const emailForm = $("[data-email-form]");
+const codeForm = $("[data-code-form]");
+const q = new URLSearchParams(location.search);
+const PUB = (p) => `${SUPA.url}/storage/v1/object/public/photos/${String(p).split("/").map(encodeURIComponent).join("/")}`;
+const STATUS = { pending: ["En relecture", "pending"], published: ["Publié", "ok"], rejected: ["Non publié", "no"] };
+const blobs = new Map();
+let ACC = null, MAIL = "";
+
+function say(html, kind = "") {
+  msg.className = `acc-msg card${kind ? ` acc-msg--${kind}` : ""}`;
+  msg.innerHTML = html;
+  msg.hidden = false;
+  msg.focus({ preventScroll: true });
+  msg.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+const fail = (form, m) => { const e = $("[data-err]", form); e.textContent = m; e.hidden = !m; };
+async function busy(btn, label, fn) {
+  const old = btn.textContent; btn.disabled = true; btn.textContent = label;
+  try { return await fn(); } finally { btn.disabled = false; btn.textContent = old; }
+}
+const safeNext = () => { const n = q.get("next") || ""; return /^\/[a-z0-9/_-]*$/i.test(n) && !n.startsWith("//") ? n : ""; };
+
+/* ---------- connexion ---------- */
+emailForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  fail(emailForm, "");
+  const mail = emailForm.email.value.trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return fail(emailForm, "Vérifie ton adresse e-mail.");
+  if (!emailForm.consent.checked) return fail(emailForm, "Coche la case d'accord pour créer ton espace.");
+  await busy(emailForm.querySelector("[type=submit]"), "Envoi du code…", async () => {
+    try {
+      await sendCode(mail, safeNext() || "/compte");
+      MAIL = mail;
+      $("[data-code-to]").innerHTML = `Code envoyé à <b>${esc(mail)}</b>. Il est valable une heure (regarde aussi dans les spams). Tu peux aussi cliquer sur le bouton de l'e-mail.`;
+      emailForm.hidden = true; codeForm.hidden = false; codeForm.code.value = ""; codeForm.code.focus();
+    } catch (er) { fail(emailForm, er.message); }
+  });
+});
+codeForm.addEventListener("input", (e) => { if (e.target.name === "code" && e.target.value.replace(/\D/g, "").length === 6) codeForm.requestSubmit(); });
+codeForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  fail(codeForm, "");
+  await busy(codeForm.querySelector("[type=submit]"), "Connexion…", async () => {
+    try { await verifyCode(MAIL, codeForm.code.value); track("compte-connexion"); await afterLogin(); }
+    catch (er) { fail(codeForm, er.message); }
+  });
+});
+$("[data-resend]").addEventListener("click", async (e) => {
+  const b = e.target; b.disabled = true;
+  try { await sendCode(MAIL, safeNext() || "/compte"); fail(codeForm, ""); toast("Nouveau code envoyé."); } catch (er) { fail(codeForm, er.message); }
+  setTimeout(() => (b.disabled = false), 30000);
+});
+$("[data-other]").addEventListener("click", () => { codeForm.hidden = true; emailForm.hidden = false; emailForm.email.focus(); });
+$("[data-logout]").addEventListener("click", async () => { await logout(); location.href = "/compte"; });
+
+async function afterLogin() {
+  const n = safeNext();
+  if (n && n !== "/compte") { location.href = n; return; }
+  await open();
+}
+
+/* ---------- espace ---------- */
+async function open() {
+  login.hidden = true;
+  try { ACC = await rpc("my_account"); }
+  catch (er) {
+    if (er.status === 401) { await logout(); return showLogin("Ta session a expiré : reconnecte-toi."); }
+    return say(`<h2 class="h3">Ton espace n'a pas pu s'ouvrir</h2><p>${esc(er.message)}</p>`, "warn");
+  }
+  let claimed = 0;
+  for (const c of claimsList()) { try { if (await rpc("my_review_claim", { p_claim: c })) claimed++; } catch {} dropClaim(c); }
+  app.hidden = false;
+  $("[data-acc-title]", document).textContent = ACC.first_name ? `Salut ${ACC.first_name}` : "Ton espace Stagavis";
+  $("[data-acc-lead]", document).textContent = "Tes nouveautés, tes alertes, tes avis et ton profil.";
+  head();
+  fillPrefs();
+  fillProfile();
+  if (claimed) say(`<p class="lbl">C'est fait</p><h2 class="h3">${claimed > 1 ? `${claimed} avis rattachés` : "Ton avis est rattaché"} à ton espace</h2><p>Tu verras ici quand ${claimed > 1 ? "ils seront publiés" : "il sera publié"}, et tu peux déjà ajouter des photos.</p>`, "ok");
+  else if (q.get("email") === "ok") say(`<h2 class="h3">Adresse e-mail mise à jour</h2><p>Tu te connectes maintenant avec <b>${esc(ACC.email)}</b>.</p>`, "ok");
+  const first = (location.hash || "").slice(1);
+  tab(["nouveautes", "alertes", "avis", "profil"].includes(first) ? first : claimed ? "avis" : "nouveautes");
+}
+function head() {
+  const av = ACC.avatar ? `<img src="${PUB(ACC.avatar)}" alt="">` : esc((ACC.first_name || ACC.email || "?")[0].toUpperCase());
+  $("[data-av]").innerHTML = av;
+  $("[data-hi]").textContent = ACC.first_name || "Mon espace";
+  $("[data-mail]").textContent = ACC.email || (me() && me().email) || "";
+}
+function showLogin(m = "") {
+  app.hidden = true; login.hidden = false; codeForm.hidden = true; emailForm.hidden = false;
+  if (q.get("suivre")) $("[data-acc-lead]", document).textContent = "Crée ton espace en 30 secondes pour suivre l'avis que tu viens d'envoyer : tu sauras quand il est publié et tu pourras y ajouter des photos.";
+  if (q.get("next") === "/alertes") $("[data-acc-lead]", document).textContent = "Connecte-toi pour retrouver et modifier tes alertes.";
+  if (m) fail(emailForm, m);
+}
+
+/* ---------- onglets ---------- */
+const loaded = new Set();
+function tab(k) {
+  $$("[data-tab]").forEach((b) => { const on = b.dataset.tab === k; b.setAttribute("aria-selected", on); b.setAttribute("aria-pressed", on); });
+  $$("[data-pane]").forEach((p) => { p.hidden = p.dataset.pane !== k; });
+  history.replaceState(null, "", `${location.pathname}${location.search}#${k}`);
+  if (k === "nouveautes") news();
+  if (k === "avis" && !loaded.has("avis")) reviews();
+}
+$("[data-tabs]").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) tab(b.dataset.tab); });
+root.addEventListener("click", (e) => { const g = e.target.closest("[data-go]"); if (g) { msg.hidden = true; tab(g.dataset.go); } });
+
+/* ---------- nouveautés ---------- */
+async function anon(path) {
+  const r = await fetch(`${SUPA.url}/rest/v1/${path}`, { headers: { apikey: SUPA.key, Authorization: `Bearer ${SUPA.key}` } });
+  if (!r.ok) throw new Error(`${r.status}`);
+  return r.json();
+}
+async function news() {
+  const pane = $('[data-pane="nouveautes"]');
+  const a = ACC.alerts;
+  const since = new Date(Date.now() - 45 * 864e5).toISOString();
+  let O = [], R = [];
+  try {
+    [O, R] = await Promise.all([
+      anon(`offers?select=${OFIELDS},created_at&created_at=gte.${since}&order=created_at.desc&limit=200`).catch(() => anon(`offers?select=${OFIELDS}&order=posted_at.desc.nullslast&limit=60`)),
+      anon(`experiences?select=id,created_at,company,role,type,city,country,rating,duration,pay,details&created_at=gte.${since}&order=created_at.desc&limit=60`),
+    ]);
+  } catch { pane.innerHTML = `<p class="acc-empty">Impossible de charger les nouveautés pour l'instant.</p>`; return; }
+  const seen = Date.parse(ACC.last_seen_at || 0) || 0;
+  const isNew = (x) => Date.parse(x.created_at || x.posted_at || 0) > seen;
+  const mo = a ? O.filter((o) => matchOffer(o, a)) : O.slice(0, 12);
+  const mr = a ? R.filter((x) => matchReview(x, a)) : R.slice(0, 6);
+  const n = [...mo, ...mr].filter(isNew).length;
+  const badge = $("[data-badge]"); badge.textContent = n; badge.hidden = !n;
+  const offer = (o) => `<a class="acc-item" href="${esc(o.url || "/offres")}" target="_blank" rel="noopener"><span class="acc-item__t">${isNew(o) ? '<span class="chip chip--new">Nouveau</span>' : ""}<b>${esc(o.title)}</b></span><span class="acc-item__m">${esc([o.company, o.city, o.country].filter(Boolean).join(" · "))}${o.domain ? ` · ${esc(o.domain)}` : ""}</span></a>`;
+  const review = (x) => { const s = scoreOf(x); return `<a class="acc-item" href="${reviewPath(x)}"><span class="acc-item__t">${isNew(x) ? '<span class="chip chip--new">Nouveau</span>' : ""}<b>${esc(x.company)}</b><span class="kf__v kf__v--s${s}"><b>${s}</b><small>/5</small> ${SCORE_LABELS[s]}</span></span><span class="acc-item__m">${esc([x.role, x.city, x.country].filter(Boolean).join(" · "))}</span></a>`; };
+  const crit = a ? [a.countries && a.countries.length && !a.countries.includes(ALL) ? a.countries.join(", ") : "Tous les pays", a.zones && a.zones.length ? a.zones.join(", ") : "", a.domains && a.domains.length ? a.domains.join(", ") : ""].filter(Boolean).join(" · ") : "";
+  pane.innerHTML = `${a ? `<p class="acc-crit"><span class="lbl">Tes critères</span> ${esc(crit)} <button class="linkbtn" type="button" data-go="alertes">Modifier</button></p>` : `<div class="card acc-card acc-card--hint"><p><b>Ton espace est prêt.</b> Choisis tes pays, régions et domaines pour ne voir ici que ce qui te concerne. En attendant, voici les dernières nouveautés.</p><button class="btn btn--ink btn--s" type="button" data-go="alertes">Choisir mes critères</button></div>`}
+  ${a && a.want_offers === false ? "" : `<h2 class="h3 acc-h">Offres de stage <small>${mo.length ? `${mo.length} sur les 45 derniers jours` : ""}</small></h2>${mo.length ? `<div class="acc-list">${mo.slice(0, 30).map(offer).join("")}</div><p><a class="tlink" href="/offres">Toutes les offres</a></p>` : `<p class="acc-empty">Aucune offre ne correspond à tes critères ces 45 derniers jours. <button class="linkbtn" type="button" data-go="alertes">Élargir mes critères</button></p>`}`}
+  ${a && a.want_reviews === false ? "" : `<h2 class="h3 acc-h">Témoignages <small>${mr.length ? `${mr.length} sur les 45 derniers jours` : ""}</small></h2>${mr.length ? `<div class="acc-list">${mr.slice(0, 20).map(review).join("")}</div>` : `<p class="acc-empty">Pas de nouveau témoignage dans tes pays ces 45 derniers jours.</p>`}`}`;
+  if (n) {
+    rpc("my_seen").then((t) => { ACC.last_seen_at = t; try { sessionStorage.removeItem("stagavis:notif"); } catch {} document.querySelectorAll("[data-acc-badge]").forEach((b) => { b.hidden = true; }); }).catch(() => {});
+  }
+}
+
+/* ---------- alertes ---------- */
+const prefs = $("[data-prefs]");
+function fillPrefs() {
+  const a = ACC.alerts || {};
+  const set = (name, list) => $$(`input[name="${name}"]`, prefs).forEach((i) => { i.checked = (list || []).includes(i.value); });
+  set("country", (a.countries || []).filter((c) => c !== ALL));
+  set("zone", a.zones); set("domain", a.domains);
+  prefs.want_offers.checked = a.want_offers !== false;
+  prefs.want_reviews.checked = a.want_reviews !== false;
+  ccount();
+}
+function ccount() { const n = $$('input[name="country"]:checked', prefs).length; $("[data-ccount]", prefs).textContent = n ? `${n} choisi${n > 1 ? "s" : ""}` : "tous les pays"; }
+prefs.addEventListener("change", ccount);
+prefs.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  fail(prefs, "");
+  const vals = (name) => $$(`input[name="${name}"]:checked`, prefs).map((i) => i.value);
+  const v = { p_countries: vals("country"), p_zones: vals("zone"), p_domains: vals("domain"), p_offers: prefs.want_offers.checked, p_reviews: prefs.want_reviews.checked };
+  if (!v.p_offers && !v.p_reviews) return fail(prefs, "Choisis au moins les offres ou les témoignages.");
+  await busy(prefs.querySelector("[type=submit]"), "Enregistrement…", async () => {
+    try {
+      await rpc("my_alerts_save", v);
+      ACC.alerts = { countries: v.p_countries, zones: v.p_zones, domains: v.p_domains, want_offers: v.p_offers, want_reviews: v.p_reviews };
+      try { sessionStorage.removeItem("stagavis:notif"); } catch {}
+      track("alerte-inscription", { pays: v.p_countries.length || "tous" });
+      msg.hidden = true;
+      toast("Alertes enregistrées.");
+      tab("nouveautes");
+    } catch (er) { fail(prefs, er.message); }
+  });
+});
+
+/* ---------- mes avis ---------- */
+async function pendingSrc(p) {
+  if (!blobs.has(p)) {
+    try { const r = await api(`/storage/v1/object/authenticated/photos-pending/${p}`, { raw: true }); blobs.set(p, URL.createObjectURL(await r.blob())); }
+    catch { blobs.set(p, ""); }
+  }
+  return blobs.get(p);
+}
+async function reviews() {
+  const pane = $('[data-pane="avis"]');
+  let L = [];
+  try { L = await rpc("my_reviews"); loaded.add("avis"); }
+  catch { pane.innerHTML = `<p class="acc-empty">Impossible de charger tes avis pour l'instant.</p>`; return; }
+  if (!L.length) {
+    pane.innerHTML = `<div class="card acc-card acc-card--hint"><h2 class="h3">Aucun avis rattaché pour l'instant</h2><p>Les avis que tu envoies en étant connecté apparaissent ici, avec leur statut et leurs photos.</p><a class="btn btn--signal" href="/partager">Raconter mon stage</a></div>`;
+    return;
+  }
+  pane.innerHTML = L.map((x) => {
+    const [st, cls] = STATUS[x.status] || STATUS.pending;
+    const alts = x.photo_alts || {};
+    const ph = (p, pend) => `<figure class="acc-ph${pend ? " acc-ph--pend" : ""}"><img ${pend ? `data-pend="${esc(p)}"` : `src="${PUB(p)}"`} alt="${esc(alts[p] || "")}" loading="lazy">${pend ? '<span class="acc-ph__tag">En relecture</span>' : ""}<input class="acc-ph__alt" data-alt="${esc(p)}" value="${esc(alts[p] || "")}" maxlength="160" placeholder="Que montre la photo ?" aria-label="Description de la photo"></figure>`;
+    const photos = [...(x.photos || []).map((p) => ph(p, false)), ...(x.pending_photos || []).map((p) => ph(p, true))];
+    const room = 12 - (x.photos || []).length - (x.pending_photos || []).length;
+    return `<article class="card acc-rv" data-rv="${esc(x.id)}">
+      <header class="acc-rv__h"><div><p class="acc-rv__co">${esc(x.company)}</p><p class="acc-small">${esc([x.role, x.type, [x.city, x.country].filter(Boolean).join(", ")].filter(Boolean).join(" · "))}${x.created_at ? ` · envoyé le ${frDate(x.created_at)}` : ""}</p></div><span class="acc-st acc-st--${cls}">${st}</span></header>
+      ${x.status === "published" ? `<p><a class="tlink" href="${reviewPath(x)}">Voir mon avis en ligne</a></p>` : x.status === "pending" ? `<p class="acc-small">L'équipe relit chaque avis avant publication, en général sous quelques jours.</p>` : `<p class="acc-small">Cet avis n'a pas été publié. Une question ? <a href="/contact">Écris-nous</a>.</p>`}
+      <label class="acc-check acc-check--inline"><input type="checkbox" data-showname ${x.show_name ? "checked" : ""}><span>Afficher mon prénom${ACC.avatar ? " et ma photo" : ""} sur cet avis</span></label>
+      <div class="acc-phs">${photos.join("")}${room > 0 ? `<label class="acc-ph acc-ph--add"><input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple data-add hidden><span aria-hidden="true">+</span><span>Ajouter des photos</span></label>` : ""}</div>
+      <p class="acc-small">${photos.length ? "Une courte description de chaque photo aide les lecteurs et Google. " : ""}Les nouvelles photos sont relues par l'équipe avant publication.</p>
+    </article>`;
+  }).join("");
+  for (const img of $$("img[data-pend]", pane)) { const s = await pendingSrc(img.dataset.pend); if (s) img.src = s; else img.closest(".acc-ph").classList.add("is-missing"); }
+}
+const avisPane = $('[data-pane="avis"]');
+avisPane.addEventListener("change", async (e) => {
+  const card = e.target.closest("[data-rv]");
+  if (!card) return;
+  const id = card.dataset.rv;
+  if (e.target.matches("[data-alt]")) {
+    try { await rpc("my_photo_alt", { p_id: id, p_path: e.target.dataset.alt, p_alt: e.target.value }); toast("Description enregistrée."); } catch (er) { toast(er.message); }
+    return;
+  }
+  if (e.target.matches("[data-showname]")) {
+    try { await rpc("my_review_set_name", { p_id: id, p_show: e.target.checked }); toast(e.target.checked ? "Ton prénom s'affichera sur cet avis." : "Cet avis s'affichera en anonyme."); }
+    catch (er) { e.target.checked = !e.target.checked; toast(er.message); if (/prénom/.test(er.message)) tab("profil"); }
+    return;
+  }
+  if (e.target.matches("[data-add]")) {
+    const files = [...e.target.files].filter((f) => /^image\//.test(f.type) || /\.(heic|heif)$/i.test(f.name)).slice(0, 6);
+    if (!files.length) return;
+    const label = e.target.closest("label");
+    label.classList.add("is-busy");
+    const folder = (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`).toLowerCase();
+    const H = await headers();
+    const done = [];
+    for (let i = 0; i < files.length; i++) {
+      try {
+        const blob = await toJpeg(files[i], 1600);
+        const path = `pending/${folder}/${i + 1}.jpg`;
+        const r = await fetch(`${SUPA.url}/storage/v1/object/photos-pending/${path}`, { method: "POST", headers: { ...H, "Content-Type": "image/jpeg", "x-upsert": "false" }, body: blob });
+        if (r.ok) done.push({ path, alt: "" });
+      } catch {}
+    }
+    try {
+      if (!done.length) throw new Error("Les photos n'ont pas pu être envoyées. Réessaie.");
+      await rpc("my_review_add_photos", { p_id: id, p_photos: done });
+      toast(done.length > 1 ? `${done.length} photos envoyées : elles seront visibles après relecture.` : "Photo envoyée : elle sera visible après relecture.", 4000);
+      loaded.delete("avis"); await reviews();
+    } catch (er) { toast(er.message); label.classList.remove("is-busy"); }
+  }
+});
+
+/* ---------- profil ---------- */
+const profile = $("[data-profile]");
+async function fillProfile() {
+  profile.first_name.value = ACC.first_name || "";
+  profile.linkedin.value = ACC.linkedin || "";
+  const big = $("[data-av-big]");
+  const note = $("[data-av-note]");
+  $("[data-avatar-rm]").hidden = !ACC.avatar && !ACC.avatar_pending;
+  if (ACC.avatar_pending) {
+    const s = await pendingSrc(ACC.avatar_pending);
+    big.innerHTML = s ? `<img src="${s}" alt="">` : "";
+    note.textContent = "Nouvelle photo en attente de validation par l'équipe.";
+  } else if (ACC.avatar) { big.innerHTML = `<img src="${PUB(ACC.avatar)}" alt="">`; note.textContent = ""; }
+  else { big.textContent = (ACC.first_name || ACC.email || "?")[0].toUpperCase(); note.textContent = ""; }
+}
+profile.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  fail(profile, "");
+  await busy(profile.querySelector("[type=submit]"), "Enregistrement…", async () => {
+    try {
+      await rpc("my_profile_save", { p_first_name: profile.first_name.value, p_linkedin: profile.linkedin.value });
+      ACC = await rpc("my_account"); head(); fillProfile();
+      $("[data-acc-title]", document).textContent = ACC.first_name ? `Salut ${ACC.first_name}` : "Ton espace Stagavis";
+      loaded.delete("avis");
+      toast("Profil enregistré.");
+    } catch (er) { fail(profile, er.message); }
+  });
+});
+$("[data-avatar]").addEventListener("change", async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const note = $("[data-av-note]");
+  note.textContent = "Envoi…";
+  try {
+    const blob = await toJpeg(f, 480, true);
+    const path = `profiles/${me().id}/avatar-${Date.now()}.jpg`;
+    const H = await headers();
+    const r = await fetch(`${SUPA.url}/storage/v1/object/photos-pending/${path}`, { method: "POST", headers: { ...H, "Content-Type": "image/jpeg", "x-upsert": "false" }, body: blob });
+    if (!r.ok) throw new Error("La photo n'a pas pu être envoyée. Réessaie.");
+    await rpc("my_avatar_set", { p_path: path });
+    blobs.set(path, URL.createObjectURL(blob));
+    ACC.avatar_pending = path;
+    fillProfile();
+    toast("Photo envoyée : elle s'affichera après validation.", 4000);
+  } catch (er) { note.textContent = er.message; }
+  e.target.value = "";
+});
+$("[data-avatar-rm]").addEventListener("click", async () => {
+  try { await rpc("my_avatar_remove"); ACC.avatar = null; ACC.avatar_pending = null; head(); fillProfile(); toast("Photo retirée."); } catch (er) { toast(er.message); }
+});
+const emailChange = $("[data-email-change]");
+emailChange.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  fail(emailChange, "");
+  const v = emailChange.email.value.trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return fail(emailChange, "Vérifie la nouvelle adresse.");
+  await busy(emailChange.querySelector("[type=submit]"), "Envoi…", async () => {
+    try { await changeEmail(v); emailChange.reset(); say(`<h2 class="h3">Confirme ta nouvelle adresse</h2><p>On a envoyé un lien à <b>${esc(v)}</b>. Clique dessus pour terminer le changement (regarde aussi dans les spams).</p>`, "ok"); }
+    catch (er) { fail(emailChange, /already|registered|exists/i.test(er.message) ? "Cette adresse a déjà un compte." : er.message); }
+  });
+});
+$("[data-delete]").addEventListener("click", async (e) => {
+  if (!confirm("Supprimer ton compte ? Ton adresse, ton profil et tes alertes seront effacés tout de suite. Tes avis restent en ligne, en anonyme.")) return;
+  e.target.disabled = true;
+  try { await rpc("my_account_delete"); await logout(); app.hidden = true; say(`<p class="lbl">Compte supprimé</p><h2 class="h3">C'est fait</h2><p>Ton adresse et ton profil ont été effacés. Tu peux recréer un espace quand tu veux.</p>`, "ok"); }
+  catch (er) { e.target.disabled = false; toast(`Suppression impossible : ${er.message}`); }
+});
+
+/* ---------- démarrage ---------- */
+try { if (fromLink()) await afterLogin(); else if (signedIn()) await open(); else showLogin(); }
+catch (er) { showLogin(er.message); }

@@ -1,7 +1,8 @@
-// Compte alertes : création, confirmation, modification et suppression.
-// Pas de mot de passe : le compte s'ouvre avec le lien secret envoyé par mail (?t=…).
+// Alertes : les nouvelles alertes vivent dans le compte Stagavis (connexion par code reçu par e-mail, voir auth.mjs).
+// Les anciens comptes alertes (lien secret ?t=…) restent utilisables ici.
 // Toutes les opérations passent par les fonctions Supabase alert_* (la table n'est pas lisible).
 import { SUPA, track } from "./shared.mjs";
+import { signedIn, me, sendCode, verifyCode, rpc as authRpc } from "./auth.mjs";
 
 const H = { apikey: SUPA.key, Authorization: `Bearer ${SUPA.key}`, "Content-Type": "application/json" };
 const KEY = "stagavis:alertes";
@@ -70,7 +71,60 @@ function check(v, { needEmail }) {
   return "";
 }
 
-// ----- Création -----
+// ----- Compte Stagavis (nouveau) -----
+async function saveAccount(v) {
+  const cur = await authRpc("my_account").catch(() => null);
+  const a = (cur && cur.alerts) || {};
+  await authRpc("my_alerts_save", { p_countries: v.countries, p_zones: a.zones || [], p_domains: a.domains || [], p_reviews: v.reviews, p_offers: v.offers });
+  if (v.first_name && cur && v.first_name !== cur.first_name) await authRpc("my_profile_save", { p_first_name: v.first_name, p_linkedin: cur.linkedin || null }).catch(() => {});
+  track("alerte-inscription", { pays: v.countries.includes("*") ? "tous" : v.countries.length });
+  say(`<p class="lbl">C'est enregistré</p><h2 class="h3">Tes alertes sont actives</h2><p>${v.countries.includes("*") ? "Tous les pays" : `${v.countries.length} pays`} · ${[v.reviews && "témoignages", v.offers && "offres"].filter(Boolean).join(" et ")}. Tu peux aussi filtrer les offres par région et par domaine, et retrouver tes nouveautés dans ton espace.</p><div class="anote__btns"><a class="btn btn--ink btn--s" href="/compte#alertes">Affiner dans mon espace</a></div>`, "ok");
+}
+function askCode(v) {
+  say(`<p class="lbl">Dernière étape</p><h2 class="h3">Entre le code reçu par e-mail</h2><p>On vient d'envoyer un code à 6 chiffres à <b>${escapeHtml(v.email)}</b> (regarde aussi dans les spams). Il crée ton espace Stagavis, sans mot de passe.</p>
+  <form class="acode" data-code><label class="field"><span>Code</span><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" required placeholder="123456"></label><button class="btn btn--signal btn--s" type="submit">Valider</button></form><p class="aform__err" data-code-err role="alert" hidden></p><p><button class="linkbtn" type="button" data-resend>Renvoyer un code</button></p>`, "ok");
+  const f = note.querySelector("[data-code]");
+  const e2 = note.querySelector("[data-code-err]");
+  f.code.focus();
+  f.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    e2.hidden = true;
+    const b = f.querySelector("button"); b.disabled = true;
+    try { await verifyCode(v.email, f.code.value); form.hidden = true; await saveAccount(v); }
+    catch (er) { e2.textContent = er.message; e2.hidden = false; b.disabled = false; }
+  });
+  note.querySelector("[data-resend]").onclick = async (ev) => {
+    ev.target.disabled = true;
+    try { await sendCode(v.email, "/alertes"); e2.textContent = "Nouveau code envoyé."; } catch (er) { e2.textContent = er.message; }
+    e2.hidden = false; setTimeout(() => (ev.target.disabled = false), 30000);
+  };
+}
+async function createWithAccount() {
+  const v = values();
+  if (form.hp_check && form.hp_check.value) { form.hidden = true; return say(`<p class="lbl">C'est noté</p><h2 class="h3">Merci !</h2>`, "ok"); } // robot : faux succès
+  const m = check(v, { needEmail: !signedIn() });
+  if (m) return fail(m);
+  submit.disabled = true; submit.textContent = signedIn() ? "Enregistrement…" : "Envoi du code…";
+  try {
+    if (signedIn()) await saveAccount(v);
+    else { await sendCode(v.email, "/alertes"); askCode(v); }
+  } catch (e) { fail(e.message); }
+  finally { submit.disabled = false; submit.textContent = signedIn() ? "Enregistrer mes alertes" : "Créer mon compte"; }
+}
+async function openSignedIn() {
+  const a = await authRpc("my_account").catch(() => null);
+  if (!a) return;
+  document.querySelector("[data-mode-label]").textContent = "Mon compte";
+  document.querySelector("[data-mode-title]").textContent = a.first_name ? `Tes alertes, ${a.first_name}` : "Tes alertes";
+  form.first_name.value = a.first_name || "";
+  const em = form.querySelector("[data-email]");
+  em.value = a.email || me().email; em.readOnly = true;
+  if (a.alerts) { form.want_reviews.checked = a.alerts.want_reviews; form.want_offers.checked = a.alerts.want_offers; pick(a.alerts.countries || []); }
+  form.querySelector("[data-consent-row]").hidden = true;
+  submit.textContent = "Enregistrer mes alertes";
+}
+
+// ----- Ancienne création (lien secret), gardée pour mémoire -----
 async function create() {
   const v = values();
   if (form.hp_check.value) { form.hidden = true; return say(`<p class="lbl">Compte créé</p><h2 class="h3">C'est noté, merci !</h2>`, "ok"); } // robot : faux succès
@@ -150,14 +204,16 @@ function askDelete() {
 
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
-form.addEventListener("submit", (e) => { e.preventDefault(); err.hidden = true; token ? save() : create(); });
+form.addEventListener("submit", (e) => { e.preventDefault(); err.hidden = true; token ? save() : createWithAccount(); });
 del.addEventListener("click", askDelete);
 
 if (token) openAccount();
+else if (signedIn()) openSignedIn();
 else {
   const pre = (q.get("pays") || "").split(",").map((s) => s.trim()).filter(Boolean);
   if (pre.length) pick(pre);
   const saved = store.get();
   if (saved) say(`<p>Tu as déjà un compte alertes sur cet appareil. <a href="/alertes?t=${saved}">Modifier mes alertes</a></p>`, "", false);
+  else say(`<p>Déjà un espace Stagavis ? <a href="/compte?next=/alertes">Connecte-toi</a> pour retrouver tes alertes.</p>`, "", false);
   refresh();
 }

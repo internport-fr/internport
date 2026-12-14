@@ -1,6 +1,7 @@
 // Questionnaire « Partager mon avis » : une question par écran, un clic suffit, récapitulatif avant l'envoi.
 import { insert, upload, toJpeg } from "./api.mjs";
 import { esc, norm, slug, PAY, DURATIONS, TYPES, CHANNELS, SCORE_LABELS, legacyRating, track } from "./shared.mjs";
+import { signedIn, me, headers as authHeaders, addClaim, rpc as authRpc } from "./auth.mjs";
 
 const root = document.querySelector("[data-quiz]");
 const stage = root.querySelector("[data-stage]");
@@ -18,7 +19,7 @@ let hist = [];         // pile des questions vues (pour Retour)
 let cur = null;        // id de la question affichée
 let editing = false;   // vrai quand on modifie depuis le récapitulatif
 let lastSent = 0;
-let PH = [];           // photos choisies : { file, url }
+let PH = [];           // photos choisies : { file, url, alt }
 let AV = null;         // photo de profil : { file, url }
 const MAXPH = 6;
 
@@ -170,7 +171,7 @@ function render() {
   } else if (q.type === "company") {
     html = shell(q, `<div class="combo"><input class="qz__input" data-company aria-labelledby="qz-t" value="${esc(A.company || "")}" placeholder="Tape le nom de l'entreprise" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="combo-list" aria-autocomplete="list"><ul class="combo__list" id="combo-list" role="listbox" data-list></ul></div>`);
   } else if (q.type === "photos") {
-    html = shell(q, `<div class="phs">${PH.map((p, i) => `<figure class="ph"><img src="${p.url}" alt="Photo ${i + 1}"><button type="button" class="ph__x" data-phx="${i}" aria-label="Retirer la photo ${i + 1}">×</button></figure>`).join("")}${PH.length < MAXPH ? `<label class="ph ph--add"><input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple data-files hidden><span aria-hidden="true">+</span><span>${PH.length ? "Ajouter" : "Choisir des photos"}</span></label>` : ""}</div><p class="qz__hint">${PH.length}/${MAXPH} photo${PH.length > 1 ? "s" : ""}. Elles sont réduites et leurs données de localisation retirées avant l'envoi.</p>`, `${skip(q)}${cont()}`);
+    html = shell(q, `<div class="phs">${PH.map((p, i) => `<figure class="ph"><img src="${p.url}" alt="Photo ${i + 1}"><button type="button" class="ph__x" data-phx="${i}" aria-label="Retirer la photo ${i + 1}">×</button><input class="ph__alt" data-phalt="${i}" value="${esc(p.alt || "")}" maxlength="160" placeholder="Que montre-t-elle ? (facultatif)" aria-label="Description de la photo ${i + 1}, facultative"></figure>`).join("")}${PH.length < MAXPH ? `<label class="ph ph--add"><input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple data-files hidden><span aria-hidden="true">+</span><span>${PH.length ? "Ajouter" : "Choisir des photos"}</span></label>` : ""}</div><p class="qz__hint">${PH.length}/${MAXPH} photo${PH.length > 1 ? "s" : ""}. Elles sont réduites et leurs données de localisation retirées avant l'envoi. Une courte description aide les lecteurs et Google.</p>`, `${skip(q)}${cont()}`);
   } else if (q.type === "avatar") {
     html = shell(q, `<div class="av">${AV ? `<img class="av__img" src="${AV.url}" alt="Ta photo de profil">` : `<span class="av__img av__img--empty" aria-hidden="true">${esc((A.author_display || "?")[0].toUpperCase())}</span>`}<label class="btn btn--ghost"><input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" data-avatar hidden>${AV ? "Changer la photo" : "Choisir une photo"}</label>${AV ? `<button class="linkbtn" type="button" data-avx>Retirer</button>` : ""}</div>`, `${skip(q)}${cont()}`);
   } else if (q.type === "recap") {
@@ -319,6 +320,7 @@ stage.addEventListener("input", (e) => {
   if (e.target.matches("[data-tl]")) { A.tasks[+e.target.dataset.tl].label = e.target.value; save(); return; }
   if (e.target.matches("[data-tp]")) { A.tasks[+e.target.dataset.tp].pct = +e.target.value; tasksUpdate(); save(); return; }
   if (e.target.matches("[data-input]")) { err(""); }
+  if (e.target.matches("[data-phalt]")) { const p = PH[+e.target.dataset.phalt]; if (p) p.alt = e.target.value; return; }
   if (e.target.matches("[data-consent]")) A.consent = e.target.checked;
 });
 stage.addEventListener("change", (e) => {
@@ -408,6 +410,9 @@ async function send() {
     author_display: A.show_name === "Oui, mon prénom" ? v("author_display") : null, school: v("school"),
     status: "pending", source: "site",
   };
+  const auth = await authHeaders();
+  const claim = signedIn() ? null : (crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}-${Math.random().toString(16).slice(2)}`).toLowerCase();
+  if (claim) details.claim = claim;
   btn.disabled = true; btn.textContent = "Envoi…";
   let photoNote = "";
   if (PH.length || AV) {
@@ -416,18 +421,24 @@ async function send() {
     let failed = 0;
     for (let i = 0; i < PH.length; i++) {
       btn.textContent = `Envoi des photos (${i + 1}/${PH.length})…`;
-      try { ok.push(await upload("photos-pending", `pending/${id}/${i + 1}.jpg`, await toJpeg(PH[i].file, 1600))); } catch { failed++; }
+      try {
+        const path = await upload("photos-pending", `pending/${id}/${i + 1}.jpg`, await toJpeg(PH[i].file, 1600), auth);
+        ok.push(path);
+        const alt = (PH[i].alt || "").trim().slice(0, 160);
+        if (alt) (details.photo_alts = details.photo_alts || {})[path] = alt;
+      } catch { failed++; }
     }
-    if (AV) { try { details.avatar_pending = await upload("photos-pending", `pending/${id}/avatar.jpg`, await toJpeg(AV.file, 480, true)); } catch { failed++; } }
+    if (AV) { try { details.avatar_pending = await upload("photos-pending", `pending/${id}/avatar.jpg`, await toJpeg(AV.file, 480, true), auth); } catch { failed++; } }
     if (ok.length) details.pending_photos = ok;
     if (ok.length || details.avatar_pending) details.upload_id = id;
     if (failed) photoNote = failed === PH.length + (AV ? 1 : 0) ? "Tes photos n'ont pas pu être envoyées : ton avis part sans elles." : "Certaines photos n'ont pas pu être envoyées.";
     btn.textContent = "Envoi…";
   }
   try {
-    try { await insert("experiences", { ...row, details }); }
+    try { await insert("experiences", { ...row, details }, auth); }
     // Sans `details` seulement si la base refuse cette colonne : sinon la note 3/5 serait enregistrée comme 2/5.
-    catch (er) { if (er.status === 400 && /42703|PGRST204/.test(er.body || "")) await insert("experiences", row); else throw er; }
+    catch (er) { if (er.status === 400 && /42703|PGRST204/.test(er.body || "")) await insert("experiences", row, auth); else throw er; }
+    if (claim) addClaim(claim);
     lastSent = Date.now();
     track("questionnaire-envoye", { type: A.type || "", pays: A.country || "" });
     finish(photoNote);
@@ -441,6 +452,10 @@ function finish(note = "") {
   try { localStorage.removeItem(KEY); } catch {}
   const n = done.querySelector("[data-photo-note]");
   if (n) { n.textContent = note; n.hidden = !note; }
+  const f = done.querySelector("[data-follow]");
+  if (f) f.innerHTML = signedIn()
+    ? `<p>Ton avis est rattaché à ton compte (${esc(me().email)}) : tu verras dans ton espace quand il sera publié.</p><a class="btn btn--ink" href="/compte#avis">Voir mon espace</a>`
+    : `<p><b>Suis ton avis.</b> Crée ton espace en 30 secondes, sans mot de passe : tu sauras quand il est publié, tu pourras ajouter des photos et recevoir les offres qui te correspondent.</p><a class="btn btn--ink" href="/compte?suivre=1">Créer mon espace</a>`;
   root.hidden = true; done.hidden = false; done.focus();
   done.scrollIntoView({ block: "start" });
 }
@@ -458,3 +473,4 @@ if (!restore()) {
   }
 }
 render();
+if (signedIn()) authRpc("my_account").then((a) => { if (a && a.first_name && !A.author_display) { A.author_display = a.first_name; save(); } }).catch(() => {});

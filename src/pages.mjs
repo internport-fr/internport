@@ -1009,6 +1009,7 @@ export function sharePage(D) {
     <h2 class="h2 h2--s">C'est envoyé, merci !</h2>
     <p>Ton avis va être vérifié puis publié, avec tes photos. Il aidera les prochains à choisir leur stage. Dernier coup de pouce : fais tourner le questionnaire à ta promo.</p>
     <p class="qz__err" data-photo-note hidden></p>
+    <div class="done__follow" data-follow></div>
     ${share("/partager", "J'ai partagé mon avis de stage sur Stagavis, partage le tien, ça aide la promo suivante :")}
     <a class="tlink" href="/experiences">Lire les autres avis</a>
   </div>
@@ -1317,6 +1318,9 @@ export function privacyPage() {
 <h2 id="alertes">Si tu crées un compte alertes</h2>
 <p>Le compte alertes est facultatif. Nous enregistrons ton email, ton prénom si tu le donnes, les pays cochés, les types de mails choisis et la date de ton accord. Ils servent uniquement à t'envoyer les nouveaux témoignages publiés dans tes pays et les nouvelles offres de stage. Base légale : ton consentement, donné en cochant la case. Ton adresse n'est jamais publiée, vendue ni partagée.</p>
 <p>Chaque mail contient un lien pour modifier tes pays ou supprimer ton compte : la suppression efface immédiatement toutes ces données. Les mails sont envoyés par un service d'envoi spécialisé, qui ne reçoit que ton adresse et le contenu du mail.</p>
+<h2 id="compte">Si tu crées un espace Stagavis</h2>
+<p>L'espace (« Mon compte ») est facultatif : tu peux envoyer un témoignage sans compte. Si tu en crées un, nous enregistrons ton adresse e-mail (pour te connecter avec un code, sans mot de passe), ton prénom et ton lien LinkedIn si tu les donnes, ta photo de profil si tu en envoies une, tes critères d'alertes (pays, régions, domaines), la date de ta dernière visite et le lien entre ton compte et tes avis. Base légale : ton consentement, donné en cochant la case à la création.</p>
+<p>Ton adresse n'est jamais affichée. Ton prénom et ta photo n'apparaissent que sur les avis où tu as choisi de les afficher, et les photos passent par une relecture de l'équipe avant publication. Les photos jamais validées sont supprimées au bout de 90 jours. Tu peux tout modifier dans ton espace, et le supprimer en un clic : ton adresse, ton profil et tes alertes sont alors effacés tout de suite, et tes avis restent en ligne sans ton prénom ni ta photo. Les e-mails (codes de connexion, alertes) sont envoyés par Resend, un service d'envoi spécialisé, qui ne reçoit que ton adresse et le contenu du mail.</p>
 <h2>Pourquoi</h2>
 <p>Pour publier ton témoignage après relecture, et l'agréger dans les fiches entreprise, destination et école. La base légale est ton consentement, donné en cochant la case au moment de l'envoi.</p>
 <h2>Qui y a accès</h2>
@@ -1503,7 +1507,7 @@ export function reviewPage(D, x) {
   ${row("recrutement", "Le recrutement", clean(x.recruitment) || d.response_time ? `${d.response_time ? `<p class="rv-chip">Réponse en ${esc(lower1(d.response_time))}</p>` : ""}${clean(x.recruitment) ? txt(x.recruitment) : ""}` : "")}
   ${row("bilan", "Le bilan", clean(d.pros) || clean(d.cons) ? `<div class="rv-pc">${clean(d.pros) ? `<div><p class="rv-pc__k rv-pc__k--plus">Ce qui était bien</p>${txt(d.pros)}</div>` : ""}${clean(d.cons) ? `<div><p class="rv-pc__k rv-pc__k--minus">Ce qui l'était moins</p>${txt(d.cons)}</div>` : ""}</div>` : "")}
   ${row("notes", "Les notes détaillées", scores.length ? `<ul class="scorelist">${scores.map(([l, n]) => `<li><span>${l}</span><span class="scorelist__v rv-score--s${Math.round(n)}">${meter(+n)}<b>${n}/5</b></span></li>`).join("")}</ul>` : "")}
-  ${row("photos", name ? `Les photos de ${esc(name)}` : "Les photos", pics.length ? `<div class="gallery gallery--${Math.min(pics.length, 4)}">${pics.map((p, i) => `<a class="gallery__i" href="${pub(p)}" target="_blank" rel="noopener"><img src="${pub(p)}" alt="Photo ${i + 1} du stage chez ${esc(x.company)}" loading="lazy" decoding="async"></a>`).join("")}</div>` : "")}
+  ${row("photos", name ? `Les photos de ${esc(name)}` : "Les photos", pics.length ? `<div class="gallery gallery--${Math.min(pics.length, 4)}">${pics.map((p, i) => { const alt = clean((d.photo_alts || {})[p]) ? `${d.photo_alts[p]} (stage chez ${x.company})` : `Photo ${i + 1} du stage chez ${x.company}`; return `<figure class="gallery__i"><a href="${pub(p)}" target="_blank" rel="noopener"><img src="${pub(p)}" alt="${esc(alt)}" loading="lazy" decoding="async"></a>${clean((d.photo_alts || {})[p]) ? `<figcaption>${esc(d.photo_alts[p])}</figcaption>` : ""}</figure>`; }).join("")}</div>` : "")}
   ${row("sur-place", "Vivre sur place", life.length ? `<dl class="rv-dl">${life.map(([k, t]) => `<div><dt>${k}</dt><dd>${esc(t)}</dd></div>`).join("")}</dl>` : "")}
   ${row("entreprise", "L'entreprise", info.source ? `${info.sector ? `<p class="rv-sub">${esc(info.sector)}</p>` : ""}<p class="rv-text">${esc(info.about)}</p>${site ? `<p class="rv-src">Présentation rédigée d'après <a href="${esc(site)}" target="_blank" rel="noopener nofollow">${esc(hostOf(site))}</a>.</p>` : ""}` : "")}
   ${row("ville", `${pl.name === meta.name ? "Le pays" : "La ville"} : ${esc(pl.name)}`, hasPlace ? `${pl.area ? `<p class="rv-sub">${esc(pl.area)}</p>` : ""}${pl.intro ? `<p class="rv-text">${esc(pl.intro)}</p>` : ""}${pl.tips && pl.tips.length ? `<details class="rv-more"><summary>Repères pour s'installer</summary><dl class="rv-dl">${pl.tips.map(([k, t]) => `<div><dt>${k}</dt><dd>${esc(t)}</dd></div>`).join("")}</dl></details>` : ""}${hasCityScores ? `<p class="rv-sub">La ville notée par les étudiants</p><ul class="scorelist">${cs.filter((e) => e[1] != null).map(([l, n]) => `<li><span>${l}</span><span class="scorelist__v">${meter(n)}<b>${fmtScore(n)}/5</b></span></li>`).join("")}</ul>` : ""}${placeHref ? `<a class="tlink" href="${placeHref}">${esc(placeLabel)}</a>` : ""}` : "")}
@@ -1572,14 +1576,15 @@ export function adminPage() {
 <section class="section section--flush"><div class="wrap adm" data-admin>
   <form class="card adm-login" data-login hidden>
     <h2 class="h3">Connexion</h2>
+    <p>Pas de mot de passe : un code à 6 chiffres est envoyé à l'adresse de l'équipe.</p>
     <label class="field"><span>Email</span><input name="email" type="email" autocomplete="username" required></label>
-    <label class="field"><span>Mot de passe</span><input name="password" type="password" autocomplete="current-password" required></label>
+    <label class="field" data-code-row hidden><span>Code reçu par e-mail</span><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
     <p class="err" data-login-err role="alert"></p>
-    <button class="btn btn--ink btn--block" type="submit">Se connecter</button>
+    <button class="btn btn--ink btn--block" type="submit" data-login-btn>Recevoir le code</button>
   </form>
   <div class="card adm-setup" data-setup hidden>
     <h2 class="h3">L'espace n'est pas encore activé</h2>
-    <p>Lance une fois le fichier <code>supabase/2026-12-07_espace_validation.sql</code> dans Supabase (SQL Editor), ajoute vos emails dans la table <code>admins</code>, puis crée vos comptes dans Authentication &gt; Users.</p>
+    <p>Lance une fois les fichiers de <code>supabase/</code> dans Supabase (SQL Editor), puis ajoute vos adresses dans la table <code>admins</code>.</p>
     <button class="btn btn--ghost" type="button" data-logout>Se déconnecter</button>
   </div>
   <div data-app hidden>
