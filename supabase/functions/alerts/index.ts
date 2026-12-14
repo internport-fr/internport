@@ -28,7 +28,8 @@ const H = { apikey: SRK, Authorization: `Bearer ${SRK}`, "Content-Type": "applic
 const db = async (path: string, init: RequestInit = {}) => {
   const r = await fetch(`${SB}/rest/v1/${path}`, { ...init, headers: { ...H, ...(init.headers || {}) } });
   if (!r.ok) throw new Error(`${path.split("?")[0]} ${r.status} ${await r.text()}`);
-  return r.status === 204 ? null : r.json();
+  const t = await r.text(); // 201 ou 204 sans contenu (Prefer: return=minimal) : rien à lire
+  return t ? JSON.parse(t) : null;
 };
 
 const norm = (s: string) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -86,6 +87,12 @@ async function digest() {
   if (!reviews.length && !offers.length) return { ok: true, sent: 0, reviews: 0, offers: 0 };
 
   const accounts = await db(`alert_accounts?confirmed_at=not.is.null&select=email,first_name,token,user_id,countries,zones,domains,want_reviews,want_offers`) as any[];
+  // Prénom du profil (espace Stagavis) quand le compte d'alertes n'en a pas.
+  const ids = accounts.map((a) => a.user_id).filter(Boolean);
+  if (ids.length) {
+    const names = new Map((await db(`profiles?id=in.(${ids.join(",")})&select=id,first_name`) as any[]).map((p) => [p.id, p.first_name]));
+    for (const a of accounts) if (!a.first_name && names.get(a.user_id)) a.first_name = names.get(a.user_id);
+  }
   let sent = 0; const errors: string[] = [];
   for (const a of accounts) {
     // Liste vide ou « * » = pas de filtre (même règle que matchOffer / matchReview dans public/assets/js/auth.mjs).

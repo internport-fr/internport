@@ -27,7 +27,7 @@ let codeSent = false;
 loginForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   const errEl = loginForm.querySelector("[data-login-err]");
-  errEl.textContent = "";
+  errEl.textContent = ""; errEl.classList.remove("is-ok");
   const b = loginForm.querySelector("[data-login-btn]");
   b.disabled = true;
   try {
@@ -37,7 +37,7 @@ loginForm.addEventListener("submit", async (e) => {
       loginForm.querySelector("[data-code-row]").hidden = false;
       loginForm.code.focus();
       b.textContent = "Se connecter";
-      errEl.textContent = "Code envoyé : regarde la boîte mail de l'équipe.";
+      errEl.textContent = "Code envoyé : regarde la boîte mail de l'équipe."; errEl.classList.add("is-ok");
     } else {
       await verifyCode(loginForm.email.value.trim(), loginForm.code.value);
       loginForm.reset(); codeSent = false; loginForm.querySelector("[data-code-row]").hidden = true; b.textContent = "Recevoir le code";

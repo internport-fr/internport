@@ -1009,6 +1009,7 @@ export function sharePage(D) {
     <h2 class="h2 h2--s">C'est envoyé, merci !</h2>
     <p>Ton avis va être vérifié puis publié, avec tes photos. Il aidera les prochains à choisir leur stage. Dernier coup de pouce : fais tourner le questionnaire à ta promo.</p>
     <p class="qz__err" data-photo-note hidden></p>
+    <div class="done__follow" data-follow></div>
     ${share("/partager", "J'ai partagé mon avis de stage sur Stagavis, partage le tien, ça aide la promo suivante :")}
     <a class="tlink" href="/experiences">Lire les autres avis</a>
   </div>

@@ -90,7 +90,6 @@ async function open() {
   fillProfile();
   if (claimed) say(`<p class="lbl">C'est fait</p><h2 class="h3">${claimed > 1 ? `${claimed} avis rattachés` : "Ton avis est rattaché"} à ton espace</h2><p>Tu verras ici quand ${claimed > 1 ? "ils seront publiés" : "il sera publié"}, et tu peux déjà ajouter des photos.</p>`, "ok");
   else if (q.get("email") === "ok") say(`<h2 class="h3">Adresse e-mail mise à jour</h2><p>Tu te connectes maintenant avec <b>${esc(ACC.email)}</b>.</p>`, "ok");
-  else if (!ACC.alerts) say(`<p class="lbl">Bienvenue</p><h2 class="h3">Ton espace est prêt</h2><p>Choisis tes pays, régions et domaines : tu verras ici les offres et les témoignages qui te correspondent.</p><p><button class="btn btn--ink btn--s" type="button" data-go="alertes">Choisir mes critères</button></p>`, "ok");
   const first = (location.hash || "").slice(1);
   tab(["nouveautes", "alertes", "avis", "profil"].includes(first) ? first : claimed ? "avis" : "nouveautes");
 }
@@ -145,7 +144,7 @@ async function news() {
   const offer = (o) => `<a class="acc-item" href="${esc(o.url || "/offres")}" target="_blank" rel="noopener"><span class="acc-item__t">${isNew(o) ? '<span class="chip chip--new">Nouveau</span>' : ""}<b>${esc(o.title)}</b></span><span class="acc-item__m">${esc([o.company, o.city, o.country].filter(Boolean).join(" · "))}${o.domain ? ` · ${esc(o.domain)}` : ""}</span></a>`;
   const review = (x) => { const s = scoreOf(x); return `<a class="acc-item" href="${reviewPath(x)}"><span class="acc-item__t">${isNew(x) ? '<span class="chip chip--new">Nouveau</span>' : ""}<b>${esc(x.company)}</b><span class="kf__v kf__v--s${s}"><b>${s}</b><small>/5</small> ${SCORE_LABELS[s]}</span></span><span class="acc-item__m">${esc([x.role, x.city, x.country].filter(Boolean).join(" · "))}</span></a>`; };
   const crit = a ? [a.countries && a.countries.length && !a.countries.includes(ALL) ? a.countries.join(", ") : "Tous les pays", a.zones && a.zones.length ? a.zones.join(", ") : "", a.domains && a.domains.length ? a.domains.join(", ") : ""].filter(Boolean).join(" · ") : "";
-  pane.innerHTML = `${a ? `<p class="acc-crit"><span class="lbl">Tes critères</span> ${esc(crit)} <button class="linkbtn" type="button" data-go="alertes">Modifier</button></p>` : `<div class="card acc-card acc-card--hint"><p><b>Choisis tes critères</b> pour ne voir que ce qui te concerne. En attendant, voici les dernières nouveautés.</p><button class="btn btn--ink btn--s" type="button" data-go="alertes">Choisir mes critères</button></div>`}
+  pane.innerHTML = `${a ? `<p class="acc-crit"><span class="lbl">Tes critères</span> ${esc(crit)} <button class="linkbtn" type="button" data-go="alertes">Modifier</button></p>` : `<div class="card acc-card acc-card--hint"><p><b>Ton espace est prêt.</b> Choisis tes pays, régions et domaines pour ne voir ici que ce qui te concerne. En attendant, voici les dernières nouveautés.</p><button class="btn btn--ink btn--s" type="button" data-go="alertes">Choisir mes critères</button></div>`}
   ${a && a.want_offers === false ? "" : `<h2 class="h3 acc-h">Offres de stage <small>${mo.length ? `${mo.length} sur les 45 derniers jours` : ""}</small></h2>${mo.length ? `<div class="acc-list">${mo.slice(0, 30).map(offer).join("")}</div><p><a class="tlink" href="/offres">Toutes les offres</a></p>` : `<p class="acc-empty">Aucune offre ne correspond à tes critères ces 45 derniers jours. <button class="linkbtn" type="button" data-go="alertes">Élargir mes critères</button></p>`}`}
   ${a && a.want_reviews === false ? "" : `<h2 class="h3 acc-h">Témoignages <small>${mr.length ? `${mr.length} sur les 45 derniers jours` : ""}</small></h2>${mr.length ? `<div class="acc-list">${mr.slice(0, 20).map(review).join("")}</div>` : `<p class="acc-empty">Pas de nouveau témoignage dans tes pays ces 45 derniers jours.</p>`}`}`;
   if (n) {
@@ -178,6 +177,7 @@ prefs.addEventListener("submit", async (e) => {
       ACC.alerts = { countries: v.p_countries, zones: v.p_zones, domains: v.p_domains, want_offers: v.p_offers, want_reviews: v.p_reviews };
       try { sessionStorage.removeItem("stagavis:notif"); } catch {}
       track("alerte-inscription", { pays: v.p_countries.length || "tous" });
+      msg.hidden = true;
       toast("Alertes enregistrées.");
       tab("nouveautes");
     } catch (er) { fail(prefs, er.message); }
