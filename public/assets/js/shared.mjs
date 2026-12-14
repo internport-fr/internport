@@ -31,6 +31,10 @@ export const webUrl = (s) => {
   }
 };
 
+// Lien construit à partir des données (offre, LinkedIn) : seulement http(s).
+// Une adresse « javascript: » glissée dans la base ne doit jamais devenir un lien cliquable.
+export const safeUrl = (u) => { const t = String(u ?? "").trim(); return /^https?:\/\/[^\s"'<>]+$/i.test(t) ? t : ""; };
+
 const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 export const frDate = (iso, withDay = true) => {
   if (!iso) return "";
@@ -301,7 +305,7 @@ export function ticket(x, opts = {}) {
   }
 
   const by = `<p class="ticket__by">${esc(author(x))}${sch ? ` · ${esc(sch)}` : ""}${full ? "" : `<span class="sr"> · ${esc(place(x))}${clean(x.city) ? ", " + esc(meta.name) : ""}</span>`}${x.created_at && full ? ` · publié en ${frDate(x.created_at, false)}` : ""}</p>`;
-  const contact = full && d.linkedin && d.linkedin_ok ? `<a class="btn btn--quiet btn--s" href="${esc(d.linkedin)}" target="_blank" rel="noopener nofollow ugc">Écrire à ${esc(author(x))} sur LinkedIn ↗</a>` : "";
+  const contact = full && safeUrl(d.linkedin) && d.linkedin_ok ? `<a class="btn btn--quiet btn--s" href="${esc(safeUrl(d.linkedin))}" target="_blank" rel="noopener nofollow ugc">Écrire à ${esc(author(x))} sur LinkedIn ↗</a>` : "";
   const foot = full ? `<div class="ticket__foot">${by}${contact}<a class="tlink" href="${reviewPath(x)}">Lire l'avis en détail</a></div>` : by;
 
   return `<article class="ticket${full ? " ticket--full" : ""}" id="${full ? "t-" + esc(x.id) : ""}" data-id="${esc(x.id)}">
@@ -366,7 +370,7 @@ export function offerRow(o, exps, opts = {}) {
     <p class="offer__co">${esc(co)}${offerPlace(o) ? ` · ${esc(offerPlace(o))}` : ""}</p>
     <p class="chips">${isNew ? '<span class="chip chip--new">Nouvelle</span>' : ""}${o.domain ? `<span class="chip">${esc(o.domain)}</span>` : ""}${o.pay ? `<span class="chip">${esc(o.pay)}</span>` : ""}${posted ? `<span class="chip chip--quiet">${posted}</span>` : ""}</p>
   </div>
-  <div class="offer__go"><a class="btn btn--ink btn--s" href="${esc(o.url)}" target="_blank" rel="noopener nofollow" data-umami-event="offre-clic" data-umami-event-entreprise="${esc(o.company || "")}">Voir l'offre ↗</a><span class="offer__src">sur ${src}</span></div>
+  <div class="offer__go"><a class="btn btn--ink btn--s" href="${esc(safeUrl(o.url) || "/offres")}" target="_blank" rel="noopener nofollow" data-umami-event="offre-clic" data-umami-event-entreprise="${esc(o.company || "")}">Voir l'offre ↗</a><span class="offer__src">sur ${src}</span></div>
   ${offerTips(o, exps)}
 </article>`;
 }

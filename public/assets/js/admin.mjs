@@ -100,11 +100,18 @@ root.querySelector("[data-reload]").addEventListener("click", load);
 /* ---------- carte d'un avis ---------- */
 const F = (label, name, val, area = false) => `<label class="field"><span>${label}</span>${area ? `<textarea name="${name}" rows="3">${esc(val || "")}</textarea>` : `<input name="${name}" value="${esc(val || "")}">`}</label>`;
 const RO = (label, val) => (val == null || val === "" || (Array.isArray(val) && !val.length) ? "" : `<div><dt>${label}</dt><dd>${esc(Array.isArray(val) ? val.join(", ") : typeof val === "object" ? Object.entries(val).map(([k, v]) => `${k} ${v}`).join(" · ") : String(val))}</dd></div>`);
+// Chemins de photos venus de la base : n'importe qui peut écrire `details` en envoyant un avis,
+// donc on ne garde que des chemins au format attendu (sinon code injecté dans cette page, ou liste qui plante).
+const PATH_OK = /^(pending|approved|avatars)\/[\w\/.-]+$/;
+const paths = (v) => (Array.isArray(v) ? v.filter((p) => typeof p === "string" && PATH_OK.test(p) && !p.includes("..")) : []);
+const path1 = (v) => paths([v])[0] || null;
 function card(x) {
-  const d = x.details || {};
+  const d = x.details && typeof x.details === "object" ? x.details : {};
   const s = scoreOf(x);
-  const pending = d.pending_photos || [];
-  const pub = d.photos || [];
+  const pending = paths(d.pending_photos);
+  const pub = paths(d.photos);
+  const avatar = path1(d.avatar), avatarPending = path1(d.avatar_pending);
+  const many = String(x.author_display || "").trim().split(/\s+/).length > 1;
   const tasks = Array.isArray(d.tasks) ? d.tasks.map((t) => `${t.label} ${t.pct} %`).join(" · ") : "";
   return `<article class="card adm-card" data-id="${esc(x.id)}">
     <header class="adm-card__h">
@@ -112,10 +119,10 @@ function card(x) {
       <p class="adm-card__m">${esc([x.type, x.duration, [x.city, x.country].filter(Boolean).join(", "), x.created_at ? `reçu le ${frDate(x.created_at)}` : "", x.source ? `via ${x.source}` : ""].filter(Boolean).join(" · "))}</p></div>
       <span class="kf__v kf__v--s${s}"><b>${s}</b><small>/5</small> · ${SCORE_LABELS[s]}</span>
     </header>
-    ${pending.length || d.avatar_pending ? `<div class="adm-photos"><p class="lbl">Photos en attente · décoche celles à ne pas publier</p><div class="adm-grid">${pending.map((p) => `<label class="adm-ph"><img data-pending="${esc(p)}" alt=""><span><input type="checkbox" data-keep value="${esc(p)}" checked> Publier</span></label>`).join("")}${d.avatar_pending ? `<label class="adm-ph adm-ph--avatar"><img data-pending="${esc(d.avatar_pending)}" alt=""><span><input type="checkbox" data-keep-avatar checked> Photo de profil</span></label>` : ""}</div></div>` : ""}
-    ${pub.length || d.avatar ? `<div class="adm-photos"><p class="lbl">Photos publiées</p><div class="adm-grid">${pub.map((p) => `<figure class="adm-ph"><img src="${PUBLIC(p)}" alt="" loading="lazy"><button class="linkbtn" type="button" data-unpub="${esc(p)}">Retirer</button></figure>`).join("")}${d.avatar ? `<figure class="adm-ph adm-ph--avatar"><img src="${PUBLIC(d.avatar)}" alt=""><button class="linkbtn" type="button" data-unavatar>Retirer</button></figure>` : ""}</div></div>` : ""}
+    ${pending.length || avatarPending ? `<div class="adm-photos"><p class="lbl">Photos en attente · décoche celles à ne pas publier</p><div class="adm-grid">${pending.map((p) => `<label class="adm-ph"><img data-pending="${esc(p)}" alt=""><span><input type="checkbox" data-keep value="${esc(p)}" checked> Publier</span></label>`).join("")}${avatarPending ? `<label class="adm-ph adm-ph--avatar"><img data-pending="${esc(avatarPending)}" alt=""><span><input type="checkbox" data-keep-avatar checked> Photo de profil</span></label>` : ""}</div></div>` : ""}
+    ${pub.length || avatar ? `<div class="adm-photos"><p class="lbl">Photos publiées</p><div class="adm-grid">${pub.map((p) => `<figure class="adm-ph"><img src="${esc(PUBLIC(p))}" alt="" loading="lazy"><button class="linkbtn" type="button" data-unpub="${esc(p)}">Retirer</button></figure>`).join("")}${avatar ? `<figure class="adm-ph adm-ph--avatar"><img src="${esc(PUBLIC(avatar))}" alt=""><button class="linkbtn" type="button" data-unavatar>Retirer</button></figure>` : ""}</div></div>` : ""}
     <form class="adm-form" data-form>
-      <div class="adm-cols">${F("Entreprise", "company", x.company)}${F("Poste", "role", x.role)}${F("Ville", "city", x.city)}${F("Pays", "country", x.country)}${F("Prénom affiché", "author_display", x.author_display)}${F("École", "school", x.school)}</div>
+      <div class="adm-cols">${F("Entreprise", "company", x.company)}${F("Poste", "role", x.role)}${F("Ville", "city", x.city)}${F("Pays", "country", x.country)}${F(many ? "Prénom affiché ⚠ garder le prénom seul" : "Prénom affiché", "author_display", x.author_display)}${F("École", "school", x.school)}</div>
       ${F("Missions", "missions", x.missions, true)}${F("Journée type", "d.typical_day", d.typical_day, true)}${F("Recrutement", "recruitment", x.recruitment, true)}${F("Conseil", "advice", x.advice, true)}${d.visa ? F("Visa et démarches", "d.visa", d.visa, true) : ""}
     </form>
     <dl class="adm-ro">${RO("Gratification", x.pay)}${RO("Trouvé via", x.channel)}${RO("Embauche proposée", x.offer)}${RO("Recommande", d.recommend)}${RO("Notes détaillées", d.scores)}${RO("Journée", tasks)}${RO("Notes de la ville", d.city_scores)}${RO("Logement", d.housing)}${RO("Loyer", d.rent)}${RO("Langue", d.language)}${RO("Niveau", d.level)}${RO("Année", d.year)}${RO("LinkedIn", d.linkedin_ok ? d.linkedin : "")}${RO("Site de l'entreprise", x.contact)}</dl>
@@ -178,20 +185,20 @@ listEl.addEventListener("click", async (e) => {
     const ed = edits(cardEl, x);
     const keep = [...cardEl.querySelectorAll("[data-keep]:checked")].map((i) => i.value);
     const folder = String(d.upload_id || x.id).replace(/[^a-z0-9-]/gi, "");
-    const photos = [...(d.photos || [])];
+    const photos = [...paths(d.photos)];
     for (let i = 0; i < keep.length; i++) photos.push(await copyToPublic(keep[i], `approved/${folder}/${Date.now()}-${i + 1}.jpg`));
-    let avatar = d.avatar || null;
-    if (d.avatar_pending && cardEl.querySelector("[data-keep-avatar]")?.checked) avatar = await copyToPublic(d.avatar_pending, `avatars/${folder}-${Date.now()}.jpg`);
+    let avatar = path1(d.avatar);
+    if (path1(d.avatar_pending) && cardEl.querySelector("[data-keep-avatar]")?.checked) avatar = await copyToPublic(path1(d.avatar_pending), `avatars/${folder}-${Date.now()}.jpg`);
     const details = { ...ed.details, photos, avatar, pending_photos: [], avatar_pending: null };
     await patch(x, { ...ed.cols, status: "published", details });
-    await removeFiles("photos-pending", [...(d.pending_photos || []), d.avatar_pending].filter(Boolean)).catch(() => {});
+    await removeFiles("photos-pending", [...paths(d.pending_photos), path1(d.avatar_pending)].filter(Boolean)).catch(() => {});
     toast("Avis publié. Mets le site à jour pour créer sa page.", 4000);
   });
   if (act === "reject") {
     if (!confirm("Refuser cet avis ? Ses photos en attente seront supprimées.")) return;
     return run("Refus…", async () => {
       await patch(x, { status: "rejected", details: x.details ? { ...d, pending_photos: [], avatar_pending: null } : undefined });
-      await removeFiles("photos-pending", [...(d.pending_photos || []), d.avatar_pending].filter(Boolean)).catch(() => {});
+      await removeFiles("photos-pending", [...paths(d.pending_photos), path1(d.avatar_pending)].filter(Boolean)).catch(() => {});
       toast("Avis refusé.");
     });
   }
@@ -201,7 +208,7 @@ listEl.addEventListener("click", async (e) => {
   if (act === "delete") {
     if (!confirm("Supprimer définitivement cet avis ? Cette action est irréversible.")) return;
     return run("Suppression…", async () => {
-      await removeFiles("photos", [...(d.photos || []), d.avatar].filter(Boolean)).catch(() => {});
+      await removeFiles("photos", [...paths(d.photos), path1(d.avatar)].filter(Boolean)).catch(() => {});
       await api(`/rest/v1/experiences?id=eq.${encodeURIComponent(x.id)}`, { method: "DELETE", headers: { Prefer: "return=minimal" } });
       toast("Avis supprimé.");
     });
@@ -209,11 +216,11 @@ listEl.addEventListener("click", async (e) => {
   if (btn.dataset.unpub) {
     const p = btn.dataset.unpub;
     if (!confirm("Retirer cette photo du site ?")) return;
-    return run("…", async () => { await patch(x, { details: { ...d, photos: (d.photos || []).filter((q) => q !== p) } }); await removeFiles("photos", [p]).catch(() => {}); toast("Photo retirée."); });
+    return run("…", async () => { await patch(x, { details: { ...d, photos: paths(d.photos).filter((q) => q !== p) } }); await removeFiles("photos", [p]).catch(() => {}); toast("Photo retirée."); });
   }
   if (btn.hasAttribute("data-unavatar")) {
     if (!confirm("Retirer la photo de profil ?")) return;
-    return run("…", async () => { await patch(x, { details: { ...d, avatar: null } }); await removeFiles("photos", [d.avatar]).catch(() => {}); toast("Photo de profil retirée."); });
+    return run("…", async () => { await patch(x, { details: { ...d, avatar: null } }); await removeFiles("photos", [path1(d.avatar)].filter(Boolean)).catch(() => {}); toast("Photo de profil retirée."); });
   }
 });
 

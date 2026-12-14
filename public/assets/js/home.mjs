@@ -6,7 +6,7 @@
 //    les nouvelles cartes. On ne compte d'abord que les témoignages (requête légère) : la liste complète
 //    n'est téléchargée que si le nombre a changé.
 import { experiences, count } from "./api.mjs";
-import { feedTicket } from "./shared.mjs";
+import { feedTicket, slug, countryMeta } from "./shared.mjs";
 
 let refresh = () => {};
 const feed = document.querySelector("[data-feed]");
@@ -92,8 +92,9 @@ if (stats && n != null && n !== shown) {
     const X = data.filter((x) => x.company && x.country);
     const b = stats.querySelectorAll("b");
     b[0].textContent = X.length;
-    b[1].textContent = new Set(X.map((x) => x.company.trim().toLowerCase())).size;
-    b[2].textContent = new Set(X.map((x) => x.country.trim())).size;
+    // Même façon de compter que le générateur (sinon « Credit Agricole » et « Crédit Agricole » compteraient double).
+    b[1].textContent = new Set(X.map((x) => slug(x.company))).size;
+    b[2].textContent = new Set(X.map((x) => countryMeta(x.country).slug)).size;
     const list = feed && feed.querySelector("[data-list]");
     if (list) {
       const have = new Set([...list.children].map((el) => el.dataset.id));

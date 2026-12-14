@@ -42,7 +42,7 @@ st.zone = qs.get("zone") || "";
 st.dom = qs.get("domaine") || "";
 if (![...root.querySelectorAll("[data-zone]")].some((b) => b.dataset.zone === st.zone)) st.zone = "";
 root.querySelectorAll("[data-zone]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.zone === st.zone)));
-if (st.dom) domEl.value = st.dom;
+if (st.dom) { domEl.value = st.dom; if (domEl.value !== st.dom) st.dom = ""; } // domaine inconnu dans le lien : on l'ignore
 function syncUrl() {
   const q = new URLSearchParams();
   if (st.zone) q.set("zone", st.zone);

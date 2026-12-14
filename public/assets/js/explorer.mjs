@@ -69,8 +69,12 @@ function syncUrl() {
 const STEP = matchMedia("(max-width: 680px)").matches ? 6 : 10;
 let limit = STEP;
 let lastN = 0, lastNear = false;
+// Tant que les données ne sont pas arrivées, la liste pré-générée reste affichée : les filtres
+// touchés pendant le chargement sont gardés (st) et appliqués dès l'arrivée des données.
+let ready = false;
 function rerender() { limit = STEP; render(); }
 function render() {
+  if (!ready) return;
   const T = terms(st.q);
   let B = D.filter(match), rank = null, near = false;
   if (T.length) {
@@ -103,7 +107,7 @@ function emptyHtml() {
 let tdeb;
 function trackSearch() {
   clearTimeout(tdeb);
-  tdeb = setTimeout(() => { if (st.q || st.ou) track(lastN ? "recherche" : "recherche-sans-resultat", { q: st.q.slice(0, 60), ou: st.ou.slice(0, 40), resultats: lastN, proches: lastNear }); }, 1500);
+  tdeb = setTimeout(() => { if (ready && (st.q || st.ou)) track(lastN ? "recherche" : "recherche-sans-resultat", { q: st.q.slice(0, 60), ou: st.ou.slice(0, 40), resultats: lastN, proches: lastNear }); }, 1500);
 }
 
 /* ---------- carte (chargée à la demande) ---------- */
@@ -249,6 +253,7 @@ root.querySelector(".viewtoggle").addEventListener("click", (e) => {
 const [{ data }, off] = await Promise.all([experiences(), offers()]);
 D = data.filter((x) => x.company && x.country).map((x) => ({ ...x, company: x.company.trim(), details: x.details || {}, dom: domainOf(x), _pos: pos(x) }));
 O = off.data.filter((o) => o && o.title);
+ready = true;
 render();
 trackSearch(); // recherche arrivée de l'accueil (?q=…&ou=…)
 const desktop = matchMedia("(min-width: 961px)");
