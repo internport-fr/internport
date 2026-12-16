@@ -72,6 +72,7 @@ function render() {
         ${item("nouveautes", "/compte#nouveautes", "Nouveautés", n ? `<b class="top__badge">${n > 9 ? "9+" : n}</b>` : "")}
         ${item("alertes", "/compte#alertes", "Mes alertes")}
         ${item("avis", "/compte#avis", "Mes avis et mes photos")}
+        ${item("avis", "/compte#likes", "Mes avis aimés")}
         ${item("profil", "/compte#profil", "Mon profil")}
       </ul>
       <ul class="me__sub">

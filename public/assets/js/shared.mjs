@@ -266,6 +266,8 @@ export function keyFacts(x, { place: withPlace = false } = {}) {
   return `<ul class="kf">${pay}${dur}${loc}${note}</ul>`;
 }
 
+export const reviewLikeButton = (id) => `<button class="review-like" type="button" data-review-like="${esc(id)}" aria-label="Cet avis m'a été utile" aria-pressed="false" title="Un cœur indique que ce récit t'a été utile, pas une note de l'entreprise."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/></svg><span data-like-count>–</span></button>`;
+
 /**
  * Carte d'un témoignage, façon carte d'embarquement.
  * En haut : qui et quoi. Puis l'essentiel (verdict, gratification, durée), toujours au même endroit.
@@ -318,8 +320,9 @@ export function ticket(x, opts = {}) {
   }
 
   const by = `<p class="ticket__by">${esc(author(x))}${sch ? ` · ${esc(sch)}` : ""}${full ? "" : `<span class="sr"> · ${esc(place(x))}${clean(x.city) ? ", " + esc(meta.name) : ""}</span>`}${x.created_at && full ? ` · publié en ${frDate(x.created_at, false)}` : ""}</p>`;
+  const like = reviewLikeButton(x.id);
   const contact = full && safeUrl(d.linkedin) && d.linkedin_ok ? `<a class="btn btn--quiet btn--s" href="${esc(safeUrl(d.linkedin))}" target="_blank" rel="noopener nofollow ugc">Écrire à ${esc(author(x))} sur LinkedIn ↗</a>` : "";
-  const foot = full ? `<div class="ticket__foot">${by}${contact}<a class="tlink" href="${reviewPath(x)}">Lire l'avis en détail</a></div>` : by;
+  const foot = full ? `<div class="ticket__foot">${by}${like}${contact}<a class="tlink" href="${reviewPath(x)}">Lire l'avis en détail</a></div>` : `<div class="ticket__byline">${by}${like}</div>`;
 
   return `<article class="ticket${full ? " ticket--full" : ""}" id="${full ? "t-" + esc(x.id) : ""}" data-id="${esc(x.id)}">
   <div class="ticket__main">

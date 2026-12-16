@@ -247,6 +247,17 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .ticket__empty { color: var(--ink-2); font-size: .95rem; margin: 0; }
 .ticket__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding-top: 12px; border-top: 1px solid var(--line); }
 .ticket__foot .ticket__by { margin: 0; margin-right: auto; }
+.ticket__byline { display: flex; align-items: center; gap: 12px; margin-top: auto; }
+.ticket__byline .ticket__by { min-width: 0; flex: 1; margin: 0; }
+.review-like { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; min-width: 58px; min-height: 44px; padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--card); color: var(--ink-2); font: 700 .84rem/1 var(--f-ui); cursor: pointer; transition: transform .18s ease, color .18s ease, border-color .18s ease, background .18s ease; }
+.review-like svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.review-like:hover { color: var(--signal-ink); border-color: var(--signal-ink); transform: translateY(-2px); }
+.review-like[aria-pressed="true"] { color: var(--signal-ink); border-color: color-mix(in srgb, var(--signal-ink) 35%, var(--line)); background: color-mix(in srgb, var(--signal) 8%, #fff); }
+.review-like[aria-pressed="true"] svg { fill: currentColor; }
+.review-like:active { transform: translateY(0) scale(.96); }
+.review-like:disabled { opacity: .52; cursor: not-allowed; transform: none; }
+.review-like:focus-visible { outline: 3px solid var(--signal-ink); outline-offset: 3px; }
+.ticket__foot .review-like { margin-inline: 8px 0; }
 .ticket--full:target { box-shadow: 0 0 0 2px var(--signal), var(--shadow-up); }
 
 /* logo entreprise */
@@ -713,6 +724,8 @@ dl.facts dd { margin: 4px 0 0; font-weight: 650; color: var(--ink); }
 .ticket--full .ticket__quote { display: block; -webkit-line-clamp: unset; font-size: 1.16rem; font-weight: 560; padding-left: 16px; border-left: 3px solid var(--signal); }
 .ticket--full .ticket__quote p::before, .ticket--full .ticket__quote p::after { content: none; }
 .ticket--full .ticket__fields { padding: 12px 0; border-block: 1px solid var(--line); }
+
+@media (prefers-reduced-motion: reduce) { .review-like { transition: none; } }
 
 /* chapitre sombre : pourquoi + destinations */
 .band { padding-block: clamp(80px, 10vw, 144px); }

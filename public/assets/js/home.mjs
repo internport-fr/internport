@@ -7,6 +7,7 @@
 //    n'est téléchargée que si le nombre a changé.
 import { experiences, count } from "./api.mjs";
 import { feedTicket, slug, countryMeta } from "./shared.mjs";
+import { loadReviewLikes, paintReviewLikes } from "./likes.mjs";
 
 let refresh = () => {};
 const feed = document.querySelector("[data-feed]");
@@ -27,6 +28,7 @@ if (feed) {
   const ORDER = {
     date: recent,
     score: (a, b) => num(b, "s") - num(a, "s") || recent(a, b),
+    likes: (a, b) => num(b, "likes") - num(a, "likes") || recent(a, b),
     pay: (a, b) => num(b, "pi") - num(a, "pi") || recent(a, b),
   };
   const isAll = () => !st.zone && !st.type && !st.paid && !st.dom;
@@ -80,6 +82,11 @@ if (feed) {
   feed.querySelector("[data-reset]")?.addEventListener("click", reset);
   refresh = apply;
   apply();
+  loadReviewLikes().then(() => { paintReviewLikes(list); apply(); });
+  document.addEventListener("stagavis:review-like", () => {
+    paintReviewLikes(list);
+    if (st.sort === "likes") apply();
+  });
 }
 
 const stats = document.querySelector("[data-stats]");
@@ -100,6 +107,7 @@ if (stats && n != null && n !== shown) {
       const fresh = X.filter((x) => !have.has(String(x.id)));
       if (fresh.length) {
         list.insertAdjacentHTML("afterbegin", fresh.map((x) => feedTicket(x)).join(""));
+        paintReviewLikes(list);
         refresh();
       }
     }

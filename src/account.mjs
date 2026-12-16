@@ -19,7 +19,7 @@ export function accountPage(D) {
 <section class="pagehead pagehead--tight acc-head"><div class="wrap">
   ${crumbs(cr)}
   <h1 class="h1" data-acc-title>Ton espace Stagavis</h1>
-  <p class="lead" data-acc-lead>Tes alertes, tes avis et tes photos au même endroit. Pas de mot de passe : un code reçu par e-mail suffit.</p>
+  <p class="lead" data-acc-lead>Tes alertes, tes avis aimés et tes photos au même endroit. Pas de mot de passe : un code reçu par e-mail suffit.</p>
 </div></section>
 <section class="section section--flush"><div class="wrap acc" data-acc>
   <div class="acc-msg card" data-msg hidden role="status" tabindex="-1"></div>
@@ -30,7 +30,7 @@ export function accountPage(D) {
         <h2 class="h3">Connexion ou création de compte</h2>
         <p class="acc-small">Entre ton adresse : on t'envoie un code à 6 chiffres. C'est tout.</p>
         <label class="field"><span>Adresse e-mail</span><input name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required placeholder="toi@exemple.fr"></label>
-        <label class="acc-consent"><input type="checkbox" name="consent" required><span>J'accepte que Stagavis garde mon adresse pour mon compte. Elle n'est jamais affichée ni partagée, et je peux supprimer mon compte quand je veux (<a href="/confidentialite#compte">confidentialité</a>).</span></label>
+        <label class="acc-consent"><input type="checkbox" name="consent" required><span>J'accepte que Stagavis conserve mon adresse et les informations nécessaires à mon espace, dont mes alertes et les avis que j'aime. Mon adresse n'est jamais affichée ni partagée, et je peux supprimer mon compte quand je veux (<a href="/confidentialite#compte">confidentialité</a>).</span></label>
         <label class="acc-check acc-remember"><input type="checkbox" name="remember" checked><span><b>Rester connecté</b><small>Décoche sur un ordinateur partagé : tu seras déconnecté en fermant l'onglet.</small></span></label>
         <p class="err" data-err role="alert" hidden></p>
         <button class="btn btn--signal btn--block" type="submit">Recevoir mon code</button>
@@ -47,6 +47,7 @@ export function accountPage(D) {
     <ul class="acc-why">
       <li><b>Des alertes à ta mesure</b><span>Pays, région, domaine : les offres et les témoignages qui te correspondent, dans ton espace et par e-mail.</span></li>
       <li><b>Tes avis</b><span>Suis leur publication, ajoute des photos et décide si ton prénom s'affiche.</span></li>
+      <li><b>Tes avis aimés</b><span>Retrouve les récits qui t'ont été utiles.</span></li>
       <li><b>Ton profil</b><span>Prénom et photo, mis à jour sur tous tes avis.</span></li>
     </ul>
   </div>
@@ -60,6 +61,7 @@ export function accountPage(D) {
       <button class="chip chip--btn" role="tab" type="button" data-tab="nouveautes" aria-selected="true" aria-pressed="true">Nouveautés <b class="acc-badge" data-badge hidden></b></button>
       <button class="chip chip--btn" role="tab" type="button" data-tab="alertes" aria-selected="false" aria-pressed="false">Mes alertes</button>
       <button class="chip chip--btn" role="tab" type="button" data-tab="avis" aria-selected="false" aria-pressed="false">Mes avis</button>
+      <button class="chip chip--btn" role="tab" type="button" data-tab="likes" aria-selected="false" aria-pressed="false">Avis aimés</button>
       <button class="chip chip--btn" role="tab" type="button" data-tab="profil" aria-selected="false" aria-pressed="false">Mon profil</button>
     </div>
 
@@ -92,6 +94,8 @@ export function accountPage(D) {
     </div>
 
     <div class="acc-pane" role="tabpanel" data-pane="avis" hidden><p class="acc-empty">Chargement…</p></div>
+
+    <div class="acc-pane" role="tabpanel" data-pane="likes" hidden><p class="acc-empty">Chargement…</p></div>
 
     <div class="acc-pane" role="tabpanel" data-pane="profil" hidden>
       <div class="card acc-card">

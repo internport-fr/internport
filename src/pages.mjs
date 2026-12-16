@@ -1,7 +1,7 @@
 // Toutes les pages du site. Chaque fonction renvoie { path, html } ou une liste.
 import {
   esc, norm, slug, plural, clean, frDate, verdict, VERDICTS, PAY, DURATIONS, TYPES, CHANNELS, COUNTRY_NAMES, scoreOf, fmtScore, labelFor, meter, reviewPath, keyFacts, shortPay, shortDur, SCORE_LABELS, ICON, countryMeta, place, host as hostOf,
-  ticket, logo, stamp, offerRow, SITES, host, isPaid, abroad, schoolOf, author, ZONES, LOGOS, SUPA, webUrl, hash, feedTicket, safeUrl, highlightsOf, highlightChips, stayed, richness,
+  ticket, logo, stamp, offerRow, SITES, host, isPaid, abroad, schoolOf, author, ZONES, LOGOS, SUPA, webUrl, hash, feedTicket, safeUrl, highlightsOf, highlightChips, stayed, richness, reviewLikeButton,
 } from "../public/assets/js/shared.mjs";
 import { page, photo, crumbs, crumbsLd, faq, faqLd, abs, GUIDE_CATS, IC } from "./lib/html.mjs";
 import { SITE, PHOTOS, photoUrl, photoSrcset } from "./config.mjs";
@@ -213,7 +213,7 @@ export function home(D) {
       </div>
       <div class="feed__sels">
         <label class="sortsel"><span class="lbl">Domaine</span><select data-f="dom"><option value="">Tous</option>${[...countBy(X, (x) => x.dom)].sort((a, b) => b[1] - a[1]).map(([d, k]) => `<option value="${slug(d)}">${esc(d)} (${k})</option>`).join("")}</select></label>
-        <label class="sortsel"><span class="lbl">Trier</span><select data-f="sort"><option value="date">Plus récents</option><option value="score">Les plus détaillés</option><option value="pay">Mieux payés</option></select></label>
+        <label class="sortsel"><span class="lbl">Trier</span><select data-f="sort"><option value="date">Plus récents</option><option value="score">Les plus détaillés</option><option value="likes">Les plus utiles</option><option value="pay">Mieux payés</option></select></label>
       </div>
     </div>
     <p class="feed__count" data-count aria-live="polite">${Math.min(6, X.length)} sur ${X.length} témoignages</p>
@@ -303,7 +303,7 @@ ${faq(FAQ, { cls: "section--white" })}
     html: page({
       path: "/",
       title: "Avis de stage et témoignages d'étudiants | Stagavis",
-      description: `${stats.n} témoignages de stage écrits par des étudiants : missions, gratification, recrutement, conseils, dans ${stats.companies} entreprises. Gratuit, sans compte, toutes écoles.`,
+      description: `${stats.n} témoignages de stage écrits par des étudiants : missions, gratification, recrutement, conseils, dans ${stats.companies} entreprises. Lecture gratuite sans compte ; espace facultatif pour les alertes et les avis aimés.`,
       body,
       preload: PRECONNECT + `<link rel="preload" as="image" href="/assets/img/photos/hero-ville-1800.webp" imagesrcset="/assets/img/photos/hero-ville-640.webp 640w, /assets/img/photos/hero-ville-1200.webp 1200w, /assets/img/photos/hero-ville-1800.webp 1800w" imagesizes="100vw">`,
       jsonld: [
@@ -342,7 +342,7 @@ export function experiences(D) {
       </div>
       <div class="filters__row">
         <div class="chips" role="group" aria-label="Filtres">${C.map(([k, v]) => `<button class="chip chip--btn" type="button" data-k="${k}" data-v="${v}" aria-pressed="false">${v}</button>`).join("")}</div>
-        <label class="sortsel"><span class="lbl">Trier</span><select name="sort"><option value="new">Plus récents</option><option value="top">Les plus détaillés</option><option value="pay">Mieux payés</option><option value="az">De A à Z</option></select></label>
+        <label class="sortsel"><span class="lbl">Trier</span><select name="sort"><option value="new">Plus récents</option><option value="top">Les plus détaillés</option><option value="likes">Les plus utiles</option><option value="pay">Mieux payés</option><option value="az">De A à Z</option></select></label>
       </div>
     </form>
     <div class="explorer__bar"><h2 class="count" data-count aria-live="polite">${stats.n} témoignages</h2>
@@ -1331,7 +1331,7 @@ export function methodPage(D) {
 <h2 id="offres">Les offres de stage</h2>
 <p>Les offres sont des annonces publiques reprises de ${srcs.length ? esc(list(srcs)) : "sites d'emploi"}, ou proposées par des étudiants sur la page <a href="/partager-une-offre">Partager une offre</a> et vérifiées avant publication. Chaque offre renvoie vers l'annonce d'origine : Stagavis ne recrute pas et ne reçoit pas les candidatures.</p>
 <h2 id="independance">Gratuit et indépendant</h2>
-<p>Lire et partager est gratuit, sans compte. Le site n'affiche pas de publicité et ne dépose pas de cookie publicitaire. Ni les écoles ni les entreprises citées ne financent ou ne valident les témoignages.</p>
+<p>Lire et partager est gratuit, sans compte. Un espace facultatif permet de recevoir des alertes et de retrouver les témoignages aimés. Les cœurs indiquent qu'un récit a été utile à un lecteur ; ils ne donnent pas de note aux entreprises. Le site n'affiche pas de publicité et ne dépose pas de cookie publicitaire. Ni les écoles ni les entreprises citées ne financent ou ne valident les témoignages.</p>
 <h2 id="donnees">Réutiliser les données</h2>
 <p>Les témoignages publiés sont lisibles par tous, y compris en texte brut pour les moteurs de recherche et les assistants IA : <a href="/llms.txt">llms.txt</a> (résumé) et <a href="/llms-full.txt">llms-full.txt</a> (tous les témoignages). Merci de citer Stagavis et le lien de la fiche.</p>
 </div></div></section>
@@ -1371,8 +1371,8 @@ export function privacyPage() {
 <p>Le compte alertes est facultatif. Nous enregistrons ton email, ton prénom si tu le donnes, les pays cochés, les types de mails choisis et la date de ton accord. Ils servent uniquement à t'envoyer les nouveaux témoignages publiés dans tes pays et les nouvelles offres de stage. Base légale : ton consentement, donné en cochant la case. Ton adresse n'est jamais publiée, vendue ni partagée.</p>
 <p>Chaque mail contient un lien pour modifier tes pays ou supprimer ton compte : la suppression efface immédiatement toutes ces données. Les mails sont envoyés par un service d'envoi spécialisé, qui ne reçoit que ton adresse et le contenu du mail.</p>
 <h2 id="compte">Si tu crées un espace Stagavis</h2>
-<p>L'espace (« Mon compte ») est facultatif : tu peux envoyer un témoignage sans compte. Si tu en crées un, nous enregistrons ton adresse e-mail (pour te connecter avec un code, sans mot de passe), ton prénom et ton lien LinkedIn si tu les donnes, ta photo de profil si tu en envoies une, tes critères d'alertes (pays, régions, domaines), la date de ta dernière visite et le lien entre ton compte et tes avis. Base légale : ton consentement, donné en cochant la case à la création.</p>
-<p>Ton adresse n'est jamais affichée. Ton prénom et ta photo n'apparaissent que sur les avis où tu as choisi de les afficher, et les photos passent par une relecture de l'équipe avant publication. Les photos jamais validées sont supprimées au bout de 90 jours. Tu peux tout modifier dans ton espace, et le supprimer en un clic : ton adresse, ton profil et tes alertes sont alors effacés tout de suite, et tes avis restent en ligne sans ton prénom ni ta photo. Les e-mails (codes de connexion, alertes) sont envoyés par Resend, un service d'envoi spécialisé, qui ne reçoit que ton adresse et le contenu du mail.</p>
+<p>L'espace (« Mon compte ») est facultatif : tu peux envoyer un témoignage sans compte. Si tu en crées un, nous enregistrons ton adresse e-mail (pour te connecter avec un code, sans mot de passe), ton prénom et ton lien LinkedIn si tu les donnes, ta photo de profil si tu en envoies une, tes critères d'alertes (pays, régions, domaines), la date de ta dernière visite, le lien entre ton compte et tes avis, ainsi que les avis que tu as aimés et la date de chaque cœur. La liste est visible dans ton espace ; le site public affiche seulement le nombre de cœurs et si ton compte a aimé l'avis, jamais l'identité des personnes qui l'ont aimé. Base légale : ton consentement, donné en cochant la case à la création.</p>
+<p>Ton adresse n'est jamais affichée. Ton prénom et ta photo n'apparaissent que sur les avis où tu as choisi de les afficher, et les photos passent par une relecture de l'équipe avant publication. Les photos jamais validées sont supprimées au bout de 90 jours. Tu peux tout modifier dans ton espace, et le supprimer en un clic : ton adresse, ton profil, tes alertes et tes cœurs sont alors effacés tout de suite, et tes avis restent en ligne sans ton prénom ni ta photo. Les e-mails (codes de connexion, alertes) sont envoyés par Resend, un service d'envoi spécialisé, qui ne reçoit que ton adresse et le contenu du mail.</p>
 <h2>Pourquoi</h2>
 <p>Pour publier ton témoignage après relecture, et l'agréger dans les fiches entreprise, destination et école. La base légale est ton consentement, donné en cochant la case au moment de l'envoi.</p>
 <h2>Qui y a accès</h2>
@@ -1540,6 +1540,7 @@ export function reviewPage(D, x) {
     ${hl.length ? `<div class="rv-hl"><p class="rv-score__k">Ses points forts</p>${highlightChips(x)}</div>` : ""}
   </div>
   <div class="rv-acts">
+    ${reviewLikeButton(x.id)}
     ${apply ? `<a class="btn btn--ink" href="${esc(apply)}" target="_blank" rel="noopener nofollow">${s.careers ? "Postuler sur" : "Contacter via"} ${esc(hostOf(apply))} ↗</a>` : ""}
     ${c ? `<a class="btn btn--ghost" href="/entreprises/${c.slug}">${c.items.length > 1 ? `Les ${c.items.length} avis sur ${esc(x.company)}` : `La fiche ${esc(x.company)}`}</a>` : ""}
     ${c && c.offers.length ? `<a class="tlink" href="/entreprises/${c.slug}#offres">${plural(c.offers.length, "offre en cours", "offres en cours")}</a>` : ""}

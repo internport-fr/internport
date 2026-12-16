@@ -1,6 +1,7 @@
 // Témoignages : filtres, tri, carte, synchronisation de l'adresse.
 import { experiences, offers } from "./api.mjs";
 import { ticket, norm, slug, richness, PAY, countryMeta, esc, isPaid, place, offerRow, domainOf, track } from "./shared.mjs";
+import { loadReviewLikes, reviewLikeCount, paintReviewLikes } from "./likes.mjs";
 
 const root = document.querySelector("[data-explorer]");
 const form = root.querySelector("[data-filters]");
@@ -53,6 +54,7 @@ const inView = (x) => !st.bounds || (x._pos && st.bounds.contains([x._pos[0], x.
 const SORT = {
   new: (a, b) => String(b.created_at).localeCompare(String(a.created_at)),
   top: (a, b) => richness(b) - richness(a) || String(b.created_at).localeCompare(String(a.created_at)),
+  likes: (a, b) => reviewLikeCount(b.id) - reviewLikeCount(a.id) || String(b.created_at).localeCompare(String(a.created_at)),
   pay: (a, b) => PAY.indexOf(b.pay) - PAY.indexOf(a.pay),
   az: (a, b) => a.company.localeCompare(b.company, "fr"),
 };
@@ -93,6 +95,7 @@ function render() {
   listEl.innerHTML = R.length
     ? `${near ? `<p class="explorer__near">Aucun avis ne contient tous les mots de « ${esc(st.q)} » : voici les plus proches.</p>` : ""}<div class="tickets">${V.map((x) => ticket(x)).join("")}</div>${left > 0 ? `<div class="feed__foot xmore"><p class="feed__count">${V.length} sur ${R.length} témoignages</p><button class="btn btn--ink feed__more" type="button" data-more>Afficher ${left} témoignage${left > 1 ? "s" : ""} de plus</button></div>` : ""}`
     : emptyHtml();
+  paintReviewLikes(listEl);
   renderOffers();
   drawPins(B);
 }
@@ -205,6 +208,7 @@ form.addEventListener("input", (e) => {
 });
 form.addEventListener("submit", (e) => e.preventDefault());
 form.sort.addEventListener("change", () => { st.sort = form.sort.value; rerender(); });
+document.addEventListener("stagavis:review-like", () => { if (st.sort === "likes") rerender(); });
 form.addEventListener("click", (e) => {
   const b = e.target.closest(".chip--btn");
   if (!b) return;
@@ -250,7 +254,7 @@ root.querySelector(".viewtoggle").addEventListener("click", (e) => {
 });
 
 /* ---------- démarrage ---------- */
-const [{ data }, off] = await Promise.all([experiences(), offers()]);
+const [{ data }, off] = await Promise.all([experiences(), offers(), loadReviewLikes()]);
 D = data.filter((x) => x.company && x.country).map((x) => ({ ...x, company: x.company.trim(), details: x.details || {}, dom: domainOf(x), _pos: pos(x) }));
 O = off.data.filter((o) => o && o.title);
 ready = true;

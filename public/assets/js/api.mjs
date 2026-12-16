@@ -33,6 +33,17 @@ export async function count() {
   } catch { return null; }
 }
 
+// Appel public d'une fonction Supabase (par exemple des compteurs agrégés).
+export async function publicRpc(fn, args = {}) {
+  const r = await withTimeout(fetch(`${SUPA.url}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: { ...H, "Content-Type": "application/json" },
+    body: JSON.stringify(args),
+  }));
+  if (!r.ok) { const e = new Error(`Fonction ${fn} indisponible (${r.status})`); e.status = r.status; throw e; }
+  return r.json();
+}
+
 export async function experiences() {
   const m = await meta();
   try {
