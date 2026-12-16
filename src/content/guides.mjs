@@ -1,23 +1,18 @@
 // Guides : texte éditorial + chiffres calculés à partir des témoignages publiés.
-import { esc, clean, PAY, isPaid, abroad, author, schoolOf, plural } from "../../public/assets/js/shared.mjs";
+import { esc, PAY, isPaid, abroad, plural } from "../../public/assets/js/shared.mjs";
 
-const quote = (x) => `<blockquote class="pq"><p>${esc(x.advice)}</p><footer>${esc(author(x))}${schoolOf(x) ? `, ${esc(schoolOf(x))}` : ""} · ${esc(x.role)} chez <a href="/entreprises/${x.cslug}">${esc(x.company)}</a>, ${esc(x.city || x.meta.name)}</footer></blockquote>`;
 const cta = `<div class="wrap"><div class="card card--signal invite"><div><h2 class="h3">Tu es déjà passé par là ?</h2><p>Ton témoignage rendra ce guide plus juste pour la promo suivante.</p></div><a class="btn btn--ink" href="/partager">Partager mon stage</a></div></div>`;
 
-export function guides(D, { tickets, bars, inCountry }) {
+export function guides(D, { bars, inCountry }) {
   const { X, stats } = D;
   const A = X.filter(abroad);
   const nA = A.length;
   const spA = A.filter((x) => x.channel === "Candidature spontanée").length;
   const paidA = A.filter(isPaid).length;
-  const advA = A.filter((x) => clean(x.advice) && x.advice.length > 15);
-  const adv = X.filter((x) => clean(x.advice) && x.advice.length > 15);
-  const relance = adv.filter((x) => /relanc|rappel|appel|telephon|mail/i.test(x.advice));
   const spont = X.filter((x) => x.channel === "Candidature spontanée");
   const pct = stats.pct;
   const byType = (t) => X.filter((x) => x.type === t);
   const payBars = (arr) => bars(PAY.map((p) => [p, arr.filter((x) => x.pay === p).length]), arr.length);
-  const destList = [...new Set(A.map((x) => x.meta.name))];
 
   // Stage à l'étranger : chiffres calculés à partir des témoignages publiés.
   const stA1 = A.filter((x) => x.type === "Stage");
@@ -27,13 +22,20 @@ export function guides(D, { tickets, bars, inCountry }) {
   const lst1 = (arr) => (arr.length <= 1 ? arr.join("") : arr.slice(0, -1).join(", ") + " et " + arr[arr.length - 1]);
   const ext = (href, label) => `<a href="${href}" target="_blank" rel="noopener">${label}</a>`;
   const srcStage = ext("https://www.service-public.gouv.fr/particuliers/vosdroits/F16734", "Service-Public, stage d'un étudiant en milieu professionnel (fiche vérifiée le 1er janvier 2026)");
-  const srcErasmus = ext("https://www.service-public.gouv.fr/particuliers/vosdroits/F382", "Service-Public, faire un stage dans une entreprise en Europe (fiche vérifiée le 30 octobre 2025)");
   const srcUE = ext("https://europa.eu/youreurope/citizens/residence/residence-rights/index_fr.htm", "Your Europe, le portail de l'Union européenne sur les droits de séjour");
   const srcCeam = ext("https://www.ameli.fr/assure/adresses-et-contacts/votre-carte-vitale-appli-carte-vitale-carte-europeenne-d-assurance-maladie-ceam/commander-une-carte-europeenne-d-assurance-maladie-ceam", "Ameli, commander une CEAM");
   const srcCleiss = ext("https://www.cleiss.fr/particuliers/ceam.html", "Cleiss, la carte européenne d'assurance maladie");
   const srcConseils = ext("https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/", "les Conseils aux voyageurs de France Diplomatie");
   const srcAriane = ext("https://fildariane.diplomatie.gouv.fr/", "Fil d'Ariane");
 
+
+  const srcStageRules = ext("https://www.enseignementsup-recherche.gouv.fr/fr/guide-des-stages-etudiants-en-france-et-l-etranger-87533", "Ministère de l’Enseignement supérieur, guide des stages 2026 et règles applicables à l’étranger");
+  const srcPSS2027 = ext("https://www.legifrance.gouv.fr/jorf/id/JORFARTI000055159299", "arrêté du 18 novembre 2026 sur le plafond de la Sécurité sociale 2027");
+  const srcHousingScam = ext("https://info.monlogementetudiant.beta.gouv.fr/comment-eviter-les-arnaques-au-logement-etudiant/", "Mon Logement Étudiant, repérer les arnaques au logement");
+  const srcAMI = ext("https://www.service-public.gouv.fr/particuliers/vosdroits/F380?lang=fr", "Service-Public, aide à la mobilité internationale (2026-2027)");
+  const srcErasmusMobility = ext("https://agence.erasmusplus.fr/profils/vous-souhaitez-partir-a-letranger/", "Agence Erasmus+ France, mobilités d’études et de stage");
+  const srcErasmusGrant = ext("https://agence.erasmusplus.fr/aide-a-la-mobilite-erasmus/bourse-erasmus-enseignement-superieur/", "Agence Erasmus+ France, règles et estimation de la bourse");
+  const srcFranceTravail = ext("https://www.francetravail.fr/candidat/vos-recherches/preparer-votre-candidature/accompagne-dans-sa-recherche/reussir-sa-candidature-spontanee.html", "France Travail, réussir sa candidature spontanée");
   const g1 = {
     slug: "stage-a-l-etranger",
     cat: "partir-a-l-etranger",
@@ -44,9 +46,9 @@ export function guides(D, { tickets, bars, inCountry }) {
     h1: "Stage à l'étranger : la méthode de ceux qui l'ont fait, de la recherche au départ",
     description: `Trouver un stage à l'étranger : destinations, candidature, convention, visa, Erasmus+, budget et santé, avec ${nA} témoignages d'étudiants partis.`,
     lead: `On a cherché nos six mois de stage à l'étranger, et c'était dur. Voici ce qui a marché pour nous et pour les ${nA} étudiants qui racontent leur expérience hors de France sur Stagavis.`,
-    brief: `Pour trouver un stage à l'étranger, vise des entreprises plutôt que des offres, écris court dans la langue du pays, relance, puis lance la convention et le visa dès le premier oui. Sur Stagavis, ${plural(nA, "témoignage vient", "témoignages viennent")} de l'étranger, dans ${plural(abCountries.length, "pays", "pays")} ; ${spA} ${spA > 1 ? "places ont été décrochées" : "place a été décrochée"} en candidature spontanée et ${paidA} ${paidA > 1 ? "étaient payées" : "était payée"}. Le minimum de gratification français ne s'applique pas hors de France : en Europe, la bourse Erasmus+ peut aider à financer un stage de 2 à 12 mois.`,
+    brief: `Prépare d’abord les dates et les règles de ton école, puis lance en parallèle la recherche, la convention, le logement et les démarches de séjour. Sur Stagavis, ${nA} témoignages décrivent des stages à l’étranger ; ${spA} mentionnent une candidature spontanée et ${paidA} une gratification ou un salaire. Ces récits sont publiés volontairement et ne forment pas un sondage représentatif. Le minimum français ne s’applique pas automatiquement à tout stage hors de France : vérifie aussi le pays d’accueil et le statut juridique de la structure.`,
     sections: [
-      ["Où partent les étudiants en stage à l'étranger ?", `<p>Les étudiants de Stagavis sont partis ${abCountries.length ? `dans ${plural(abCountries.length, "pays", "pays")} : ${lst1(destLinks)}` : "dans plusieurs pays"}. Chaque destination a sa page, avec les témoignages, les entreprises et l'essentiel pour partir.</p>
+      ["Où partent les étudiants en stage à l'étranger ?", `<p>Les étudiants de Stagavis sont partis ${abCountries.length ? `dans ${plural(abCountries.length, "pays", "pays")} : ${lst1(destLinks)}` : "dans plusieurs pays"}. Chaque page destination rassemble des repères de préparation, de budget et de démarches.</p>
 <p>La bonne destination n'est pas forcément celle dont tu rêves : c'est celle qui tient dans ton calendrier. Trois questions pour trancher :</p>
 <ol>
 <li><b>Union européenne ou non ?</b> En Europe, les démarches sont légères. Ailleurs, le visa ajoute des semaines, parfois des frais.</li>
@@ -62,12 +64,12 @@ export function guides(D, { tickets, bars, inCountry }) {
 <li><b>Erasmus+</b> : la demande de bourse passe par le service des relations internationales de ton école, avec son propre calendrier.</li>
 </ul>`],
       ["Où trouver un stage à l'étranger", `<p>Les offres publiées ne sont qu'une partie du marché : écrire directement aux entreprises et activer ton réseau comptent autant.</p>
-${chanA.length ? `<p>Comment ils ont décroché leur place :</p>${bars(chanA, nA)}` : ""}
+${chanA.length ? `<p>Voies d’accès mentionnées dans ces récits volontaires (échantillon non représentatif) :</p>${bars(chanA, nA)}` : ""}
 <ul>
-<li><b>Candidature spontanée</b> : une liste de 30 à 50 entreprises dans la ville visée, et un mail à une personne précise. ${spA ? `C'est ainsi que ${spA} des ${nA} étudiants partis à l'étranger ont trouvé.` : ""}</li>
+<li><b>Candidature spontanée</b> : une liste de 30 à 50 structures dans la ville visée, et un mail à une personne précise. ${spA ? `Parmi les ${nA} récits publiés, ${spA} mentionnent cette voie ; ces témoignages volontaires ne représentent pas tous les étudiants.` : ""}</li>
 <li><b>Ton école</b> : les offres de stage du service des relations entreprises, les anciens partis dans le pays, les partenaires Erasmus+.</li>
 <li><b>Ton réseau</b> : famille, anciens de ton école, contacts LinkedIn sur place.</li>
-<li><b>Les entreprises françaises implantées à l'étranger</b>, et les entreprises de l'<a href="/entreprises">annuaire Stagavis</a> où d'autres étudiants sont déjà passés.</li>
+<li><b>Ton réseau d'école</b> : service des stages, coordinateur mobilité, anciens étudiants et associations alumni qui connaissent le pays.</li>
 <li><b>Les plateformes</b> : LinkedIn, JobTeaser et les sites d'offres du pays.</li>
 </ul>`],
       ["Candidater dans la langue du pays, et relancer", `<p>Écris dans la langue de l'entreprise, court et précis : ta formation, tes dates et la durée, ce que tu peux apporter, ton CV en pièce jointe.</p>
@@ -77,7 +79,6 @@ ${chanA.length ? `<p>Comment ils ont décroché leur place :</p>${bars(chanA, nA
 <li><b>Entretien</b> : il peut se faire en visio, dans la langue de l'entreprise. Prépare ta présentation et tes questions à l'avance.</li>
 <li><b>Relance</b> : une semaine après, par mail puis par téléphone.</li>
 </ul>
-${(relance.length ? relance : advA).length ? `<p>Ce qu'en disent les étudiants :</p>${(relance.length ? relance : advA).slice(0, 3).map(quote).join("")}` : ""}
 <p>Le modèle de mail, le modèle de relance et le suivi des envois sont dans le guide <a href="/guides/candidature-spontanee">candidature spontanée</a>.</p>`],
       ["La convention de stage à l'étranger", `<p>La convention de stage est obligatoire, même hors de France : elle est signée par toi, l'entreprise d'accueil et ton école, avec ton enseignant référent et ton tuteur.</p>
 <ul>
@@ -92,10 +93,10 @@ ${(relance.length ? relance : advA).length ? `<p>Ce qu'en disent les étudiants 
 <li><b>Hors Europe</b> : un visa ou un permis est presque toujours nécessaire pour un stage, et un visa touriste ne permet en général pas de travailler. Les règles changent d'un pays à l'autre : vérifie-les auprès de l'ambassade du pays et sur ${srcConseils}, avant de signer ta convention.</li>
 </ul>
 <p>Les pages destination de Stagavis résument l'essentiel pays par pays, avec les liens officiels.</p>`],
-      ["Financer ton stage à l'étranger", `<p>Le minimum légal français de gratification (4,50 € de l'heure) ne s'applique pas à un stage fait hors de France : tout dépend du pays et de l'entreprise.</p>
+      ["Financer ton stage à l'étranger", `<p>Pour un organisme dont le siège est à l'étranger, les règles locales s'appliquent en principe à la gratification. Des cas particuliers existent lorsque l'organisme ou la convention relève du droit français : vérifie la situation avec ton école avant de budgéter ton départ (${srcStageRules}).</p>
 ${stA1.length ? `<p>Sur les ${stA1.length} stages à l'étranger racontés ici, ${stA1.filter(isPaid).length} étaient payés :</p>${payBars(stA1)}` : ""}
 <ul>
-<li><b>Bourse Erasmus+</b> : pour un stage de 2 à 12 mois en Europe (Union européenne, Espace économique européen, Turquie, Macédoine du Nord et Serbie), en lien avec ton diplôme, si ton école a la charte Erasmus. Elle aide à payer le voyage et le séjour, son montant dépend de la durée et du pays, et elle se cumule avec la bourse sur critères sociaux. Un stage Erasmus+ par cycle d'études (${srcErasmus}).</li>
+<li><b>Bourse Erasmus+</b> : si ton établissement participe au programme, il peut financer une mobilité de stage en Europe, généralement de 2 à 12 mois, intégrée à ton cursus. Le montant et les critères dépendent de ton établissement ; demande-lui aussi comment sont calculées les limites de durée par cycle (${srcErasmusMobility}).</li>
 <li><b>Ton école et ta région</b> : renseigne-toi auprès du service des relations internationales sur les aides à la mobilité qu'ils proposent.</li>
 <li><b>Ton budget</b> : loyer, transport, assurance, vie courante. Calcule-le avant de dire oui.</li>
 </ul>
@@ -114,17 +115,16 @@ ${stA1.length ? `<p>Sur les ${stA1.length} stages à l'étranger racontés ici, 
 <li><b>Commence par du temporaire</b> : une ou deux semaines en auberge ou en location courte, le temps de visiter sur place.</li>
 <li><b>Colocation</b> : c'est souvent le moyen le plus simple de se loger et de rencontrer du monde.</li>
 </ul>
-${advA.length ? `<p>Les conseils des étudiants partis à l'étranger :</p>${advA.filter((x) => !relance.includes(x)).slice(0, 3).map(quote).join("")}` : ""}
 <p>Les pages destination donnent les repères de chaque ville : quartier, transports, logement.</p>`],
-      ["Ce qu'en disent ceux qui sont partis", `${tickets(A.slice(0, 6))}<p>Tous les avis sont sur <a href="/experiences">les témoignages de stage</a>. Tu es parti ? <a href="/partager">Raconte ton stage</a> : il aidera le prochain à choisir.</p>`],
+      ["Ce que montrent ces retours", "<p>Les témoignages publiés décrivent des parcours individuels. Ils varient selon le pays, la ville, le cursus et le type de stage ; ils ne représentent pas l'ensemble des stages à l'étranger.</p><p>Si tu es parti, <a href='/partager'>partage un conseil de préparation</a> qui pourra servir au prochain étudiant.</p>"],
     ],
     after: cta,
     faq: [
-      ["Comment trouver un stage à l'étranger sans réseau ?", `En écrivant directement aux entreprises : sur Stagavis, ${spA} des ${nA} étudiants partis à l'étranger ont décroché leur place par candidature spontanée. Fais une liste de 30 à 50 entreprises dans la ville visée, écris un mail court dans la langue du pays à une personne précise, puis relance au bout d'une semaine par mail et par téléphone.`],
+      ["Comment trouver un stage à l'étranger sans réseau ?", `La candidature spontanée est une piste : parmi les ${nA} récits publiés sur Stagavis, ${spA} mentionnent cette voie. Ces témoignages sont volontaires et ne représentent pas tous les étudiants. Fais une liste de 30 à 50 structures dans la ville visée, écris un mail court dans la langue du pays à une personne précise, puis relance au bout d'une semaine par mail et par téléphone.`],
       ["Faut-il un visa pour un stage à l'étranger ?", "Pas dans l'Union européenne pour un citoyen européen : tu peux y séjourner librement, avec seulement une déclaration possible au-delà de 3 mois selon le pays. Hors Europe, un visa ou un permis est presque toujours nécessaire pour un stage. Vérifie les règles auprès de l'ambassade du pays et sur France Diplomatie avant de signer ta convention."],
-      ["Un stage à l'étranger est-il payé ?", `Pas forcément : le minimum légal français de 4,50 € de l'heure ne s'applique pas hors de France, tout dépend du pays et de l'entreprise. Sur ${stA1.length} stages à l'étranger racontés sur Stagavis, ${stA1.filter(isPaid).length} étaient payés. En Europe, la bourse Erasmus+ peut aider à financer le voyage et le séjour.`],
+      ["Un stage à l'étranger est-il payé ?", `Cela dépend du pays et du statut de l'organisme. Si son siège est à l'étranger, les règles locales s'appliquent en principe ; certains cas peuvent relever du droit français. Parmi les ${stA1.length} récits de stage à l'étranger publiés sur Stagavis, ${stA1.filter(isPaid).length} indiquent une gratification ou un salaire. Ces récits volontaires ne représentent pas tous les stages. Une bourse Erasmus+ peut aider à financer le séjour.`],
       ["La convention de stage est-elle obligatoire à l'étranger ?", "Oui. Elle est signée par toi, l'entreprise d'accueil et ton école, et fixe les missions, les dates, la gratification et la protection sociale. Pour un stage à l'étranger, une fiche sur les droits et devoirs du stagiaire dans le pays d'accueil doit y être annexée. Lance-la dès l'accord de l'entreprise : sa validation prend du temps."],
-      ["Qui peut obtenir une bourse Erasmus+ pour un stage ?", "Un étudiant inscrit dans un établissement qui a la charte Erasmus, de la première année au doctorat, pour un stage de 2 à 12 mois en lien avec son diplôme, en Europe. Elle est possible une fois par cycle d'études et dans l'année qui suit le diplôme si tu candidates encore inscrit. Elle se cumule avec la bourse sur critères sociaux."],
+      ["Qui peut obtenir une bourse Erasmus+ pour un stage ?", "Un étudiant inscrit dans un établissement qui participe au programme peut demander une mobilité de stage intégrée à son cursus. La durée est généralement de 2 à 12 mois, mais les critères, la sélection, le montant et les règles de cumul dépendent de l’établissement. Contacte son service des relations internationales avant de t’engager (" + srcErasmusMobility + ")."],
       ["Quelle assurance santé pour un stage à l'étranger ?", "En Europe, la carte européenne d'assurance maladie (CEAM) couvre les soins dans l'Union européenne, l'Espace économique européen, en Suisse et au Royaume-Uni, mais pas le rapatriement : ajoute une assurance voyage. Hors Europe, la CEAM ne s'applique pas : renseigne-toi auprès de ta caisse et prends une assurance santé et rapatriement."],
       ["Quand commencer à chercher un stage à l'étranger ?", "Le plus tôt possible, dès que ton école fixe les dates : en plus du recrutement, il faut compter la validation de la convention, la recherche de logement et, hors Europe, le visa, qui peut prendre plusieurs semaines. Une demande de bourse Erasmus+ suit aussi le calendrier de ton école."],
     ],
@@ -144,12 +144,8 @@ ${advA.length ? `<p>Les conseils des étudiants partis à l'étranger :</p>${adv
   const alt = byType("Alternance");
   const highPay = ["1 000 à 1 500 €", "Plus de 1 500 €"];
   const topStages = stAll.filter((x) => highPay.includes(x.pay));
-  const topCos = [...new Map(topStages.map((x) => [x.cslug, x])).values()];
-  const listFr = (arr) => (arr.length <= 1 ? arr.join("") : arr.slice(0, -1).join(", ") + " et " + arr[arr.length - 1]);
-  const coLink = (x) => `<a href="/entreprises/${x.cslug}">${esc(x.company)}</a>${x.city ? ` (${esc(x.city)})` : ""}`;
-  const moneyAdv = adv.filter((x) => /frais|budget|logement|loyer|argent|grati|salaire|n[ée]goci|€/i.test(x.advice));
   const SP = (href, label) => `<a href="${href}" target="_blank" rel="noopener">${label}</a>`;
-  const spGrat = SP("https://entreprendre.service-public.gouv.fr/vosdroits/F32131", "Service-Public, gratification minimale d'un stagiaire (fiche vérifiée le 1er janvier 2026)");
+  const spGrat = SP("https://code.travail.gouv.fr/fiche-ministere-travail/les-stages-etudiants-en-milieu-professionnel", "Code du travail numérique, gratification minimale des stages étudiants");
   const spStage = SP("https://www.service-public.gouv.fr/particuliers/vosdroits/F16734", "Service-Public, stage d'un étudiant en milieu professionnel (fiche vérifiée le 1er janvier 2026)");
   const spPlafond = SP("https://www.service-public.gouv.fr/particuliers/actualites/A15386", "Service-Public, plafond de la Sécurité sociale 2027 (mis à jour le 2 décembre 2026)");
   const spSimu = SP("https://entreprendre.service-public.gouv.fr/simulateur/calcul/gratification-stagiaire", "le simulateur officiel de Service-Public");
@@ -164,7 +160,7 @@ ${advA.length ? `<p>Les conseils des étudiants partis à l'étranger :</p>${adv
     h1: "Gratification de stage 2027 : le minimum légal et ce que touchent vraiment les étudiants",
     description: `Gratification de stage 2027 : 4,50 € de l'heure, obligatoire après 2 mois. Calcul mois par mois, impôts, étranger, et ce que déclarent ${stats.n} étudiants.`,
     lead: "Le droit fixe un minimum. Les témoignages montrent ce que les étudiants touchent vraiment. Voici les deux, avec les calculs.",
-    brief: `En France, la gratification de stage est obligatoire quand le stage dure plus de deux mois (à partir de la 309e heure). En 2027, comme en 2026, elle est d'au moins 4,50 € par heure de présence, soit ${eur(H * 140)} pour un mois de 20 jours à 7 heures et ${eur(H * 154)} pour 22 jours. Elle est versée chaque mois et n'est pas imposable dans la limite du Smic annuel. Sur Stagavis, ${stats.paid} étudiants sur ${stats.n} déclarent avoir été payés, tous types de contrats confondus.`,
+    brief: `En France, un stage étudiant de plus de deux mois dans le même organisme doit être gratifié à partir de la 309e heure. En 2027, le minimum est de 4,50 € par heure de présence : ${eur(H * 140)} pour 20 jours à 7 heures et ${eur(H * 154)} pour 22 jours. Sur Stagavis, ${stats.paid} des ${stats.n} témoignages indiquent une gratification ou un salaire ; la base mélange stages, alternances et jobs, et n'est pas représentative de tous les étudiants.`,
     sections: [
       ["La gratification de stage, c'est quoi ?", `<p>La gratification est la somme que l'entreprise verse à un stagiaire. Ce n'est pas un salaire : un stagiaire n'est pas un salarié, il est en formation, sous convention de stage signée avec son école.</p>
 <ul>
@@ -187,7 +183,7 @@ ${advA.length ? `<p>Les conseils des étudiants partis à l'étranger :</p>${adv
 <li><b>Administrations et organismes publics</b> : ils ne peuvent pas verser plus que le minimum légal.</li>
 <li><b>Changement au 1er janvier</b> : si ton stage chevauche deux années, la convention doit prévoir l'ajustement du montant au 1er janvier.</li>
 </ul>
-<p>Sources : ${spPlafond} ; ${spGrat}.</p>`],
+<p>Sources : ${spPlafond} ; ${spGrat} ; ${srcPSS2027}.</p>`],
       ["Comment calculer ta gratification mois par mois", `<p>La formule est simple : <b>nombre d'heures de présence dans le mois × 4,50 €</b>. Le montant change donc d'un mois à l'autre selon le nombre de jours travaillés.</p>
 <p>Pour un stage à temps plein, à 7 heures par jour :</p>
 <ul>
@@ -219,11 +215,10 @@ ${advA.length ? `<p>Les conseils des étudiants partis à l'étranger :</p>${adv
 ${stAll.length ? `<p>Pour les stages seulement, ${stAll.filter(isPaid).length} sur ${stAll.length} ont été payés :</p>${payBars(stAll)}` : ""}
 ${stFrShort.length >= 3 ? `<p>En France, ${plural(stFrShort.length, "stage de deux mois ou moins est raconté", "stages de deux mois ou moins sont racontés")} ici, dont ${stFrShortUnpaid} sans gratification. C'est cohérent avec la loi : en dessous de deux mois, l'entreprise n'est pas obligée de payer.</p>` : ""}
 ${stLong.length >= 3 ? `<p>Pour les stages de plus de deux mois, en France et à l'étranger, ${stLong.filter(isPaid).length} sur ${stLong.length} ont été payés :</p>${payBars(stLong)}` : ""}
-${topCos.length ? `<p>Les stages déclarés à plus de 1 000 € par mois ont eu lieu chez ${listFr(topCos.map(coLink))}. Leur fiche détaille la note, la gratification et le recrutement.</p>` : ""}
+${topStages.length ? "<p>Dans les témoignages publiés, " + topStages.length + " stage(s) apparaissent dans la tranche supérieure à 1 000 € par mois. Cette donnée décrit l’échantillon Stagavis et ne classe pas les entreprises.</p>" : ""}
 <p>Ces montants sont déclarés par les étudiants, par tranche, et ne remplacent pas ta convention. Tous les avis sont dans <a href="/experiences">les témoignages de stage</a>.</p>`],
-      ["Stage à l'étranger : la gratification n'est pas garantie", `<p>Le minimum français de 4,50 € de l'heure ne s'applique pas à un stage fait hors de France : tout dépend de la loi du pays et de l'entreprise. La convention doit alors contenir une fiche sur les droits et devoirs du stagiaire dans le pays d'accueil (${spStage}).</p>
+      ["Stage à l'étranger : la gratification n'est pas garantie", `<p>Si le siège de l'organisme d'accueil est à l'étranger, les règles locales s'appliquent en principe à la gratification. Le guide ministériel 2026 détaille les cas particuliers où le droit français peut s'appliquer selon l'organisme et la convention. Vérifie le siège juridique et les règles retenues avec ton école avant de budgéter ton départ (${srcStageRules}). Pour un stage à l'étranger, la convention doit aussi contenir une fiche sur les droits et devoirs du stagiaire dans le pays d'accueil (${spStage}).</p>
 ${stAb.length ? `<p>Sur les ${stAb.length} stages à l'étranger racontés ici, ${stAb.filter(isPaid).length} étaient payés :</p>${payBars(stAb)}` : ""}
-${moneyAdv.length ? moneyAdv.slice(0, 2).map(quote).join("") : ""}
 <p>Budget, visa, logement : tout est dans le guide <a href="/guides/stage-a-l-etranger">stage à l'étranger</a>, et pays par pays dans <a href="/destinations">les destinations de stage à l'étranger</a>.</p>`],
       ["Alternance et job étudiant : un salaire, pas une gratification", `<p>L'alternance et le job étudiant sont des contrats de travail : tu touches un salaire, avec des cotisations, et non une gratification.</p>
 <ul>
@@ -254,25 +249,18 @@ ${moneyAdv.length ? moneyAdv.slice(0, 2).map(quote).join("") : ""}
       ["Comment calculer sa gratification de stage ?", "Multiplie le nombre d'heures de présence du mois par 4,50 €. À 7 heures par jour, 20 jours donnent 140 heures, soit 630 € ; 21 jours donnent 661,50 € ; 22 jours, 693 €. L'entreprise peut aussi lisser le total du stage pour verser la même somme chaque mois. Le simulateur de Service-Public fait le calcul pour toi."],
       ["La gratification de stage est-elle imposable ?", "Non, dans la limite du montant annuel du Smic : au-delà, la part qui dépasse est imposable. Pour un stage payé au minimum légal, même de six mois, tu restes en dessous. Au minimum légal, il n'y a pas non plus de cotisations sociales, de CSG ni de CRDS : le montant brut et le montant net sont identiques."],
       ["La gratification est-elle versée dès le premier jour de stage ?", "Oui. Quand le stage dépasse deux mois, la gratification est due dès le premier jour, et pas seulement à partir du troisième mois. Elle est versée à la fin de chaque mois, pas en une fois à la fin du stage. En cas d'arrêt du stage, le montant est recalculé sur les heures réellement effectuées."],
-      ["Un stage à l'étranger doit-il être payé ?", "Le minimum français ne s'applique pas hors de France : la rémunération dépend de la loi du pays et de l'entreprise, et certains stages ne sont pas payés. La convention signée avec ton école reste obligatoire, avec une fiche sur les droits du stagiaire dans le pays d'accueil. Vérifie le montant avant de signer et prévois ton budget sur place."],
+      ["Un stage à l'étranger doit-il être payé ?", "Cela dépend du pays, du statut juridique de l'organisme et de la convention : les règles locales s'appliquent en principe lorsque son siège est à l'étranger, avec des cas particuliers relevant du droit français. Demande à ton école quelle règle s'applique à ta structure et quel montant figurera dans la convention. Celle-ci doit aussi inclure une fiche sur les droits du stagiaire dans le pays d'accueil. Prévois ton budget à partir des informations confirmées."],
       ["Peut-on négocier sa gratification de stage ?", "Oui, dans une entreprise privée : le minimum légal est un plancher. Le bon moment est entre la proposition de stage et la signature de la convention. Mets en avant ton niveau d'études, tes expériences et tes missions, et pense aux avantages comme les titres-restaurant ou le transport. Dans le secteur public, la gratification ne peut pas dépasser le minimum."],
     ],
   };
 
   // Candidature spontanée : chiffres calculés à partir des témoignages publiés.
-  const spCos = [...new Map(spont.map((x) => [x.cslug, x])).values()];
   const nSp = spont.length;
   const spFr = spont.filter((x) => !abroad(x));
   const spAb = spont.filter(abroad);
   const spPaid = spont.filter(isPaid).length;
-  const topChan = stats.byChannel[0];
-  const isTop = topChan && topChan[0] === "Candidature spontanée";
-  const second = stats.byChannel.find(([k]) => k !== "Candidature spontanée");
-  const persist = adv.filter((x) => /postul|candidat|\bcv\b|mail|relanc|insist|renon|acharn|sur place|appel|r[ée]ponse/i.test(x.advice));
-  const spRec = spont.filter((x) => clean(x.recruitment) && x.recruitment.length > 15 && /entretien|visio|appel|rendez|whatsapp|patron|verre|minute|t[ée]l[ée]phone/i.test(x.recruitment));
-  const coA = (x) => `<a href="/entreprises/${x.cslug}">${esc(x.company)}</a>`;
-  const listFr3 = (arr) => (arr.length <= 1 ? arr.join("") : arr.slice(0, -1).join(", ") + " et " + arr[arr.length - 1]);
   const spStage3 = `<a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F16734" target="_blank" rel="noopener">Service-Public, stage d'un étudiant en milieu professionnel (fiche vérifiée le 1er janvier 2026)</a>`;
+  const spCandidate = `<a href="https://www.francetravail.fr/candidat/vos-recherches/preparer-votre-candidature/accompagne-dans-sa-recherche/reussir-sa-candidature-spontanee.html" target="_blank" rel="noopener">France Travail, réussir sa candidature spontanée</a>`;
 
   const g3 = {
     slug: "candidature-spontanee",
@@ -282,13 +270,11 @@ ${moneyAdv.length ? moneyAdv.slice(0, 2).map(quote).join("") : ""}
     author: { name: "Iban Saint Pierre", role: "cofondateur de Stagavis" },
     title: "Candidature spontanée stage : méthode et modèles | Stagavis",
     h1: "Candidature spontanée de stage : la méthode pour décrocher une place sans offre",
-    description: `${pct(stats.spontaneous)} % des étudiants de Stagavis ont décroché leur place en candidature spontanée. Cibler, écrire, relancer : la méthode et les modèles de mail.`,
-    lead: "Pas besoin d'attendre une offre pour décrocher un stage. Voici comment les étudiants de Stagavis les ont décrochés, étape par étape, avec les modèles à copier.",
-    brief: `Une candidature spontanée, c'est proposer ta candidature à une entreprise qui n'a publié aucune offre. Sur Stagavis, ${stats.spontaneous} étudiants sur ${stats.n} (${pct(stats.spontaneous)} %) ont décroché leur stage, leur alternance ou leur job ainsi${isTop ? ", ce qui en fait le premier moyen cité" : ""}. La méthode tient en trois étapes : cibler 30 à 50 entreprises, envoyer un mail court à une personne précise, puis relancer au bout d'une semaine.`,
+    description: `Sur les témoignages Stagavis, ${pct(stats.spontaneous)} % mentionnent une candidature spontanée. Les chiffres décrivent les récits publiés, pas l'ensemble des étudiants. Méthode et modèles de mail.`,
+    lead: "Pas besoin d'attendre une offre pour candidater. Voici une méthode étape par étape, nourrie par les récits publiés sur Stagavis et complétée par des conseils pratiques, avec des modèles à adapter.",
+    brief: `Une candidature spontanée consiste à proposer ta candidature sans attendre une offre. Sur Stagavis, ${stats.spontaneous} récits sur ${stats.n} en mentionnent une comme moyen d'accès au stage, à l'alternance ou au job. Ce corpus est auto-déclaré et non représentatif ; il donne des pistes, pas une probabilité de réussite. La méthode : cibler des structures compatibles avec ton projet, écrire un mail précis et relancer sans arrêter les autres candidatures.`,
     sections: [
-      ["Pourquoi la candidature spontanée marche pour un stage", `<p>Elle marche parce que tu arrives avant l'offre, souvent sans concurrence. Sur Stagavis, c'est ${isTop ? "le premier" : "l'un des"} moyen${isTop ? "" : "s"} de trouver sa place :</p>${bars(stats.byChannel, stats.n)}
-<p>${nSp ? `${plural(nSp, "étudiant a", "étudiants ont")} décroché sa place en candidature spontanée${second ? `, contre ${second[1]} par ${esc(second[0].toLowerCase())}` : ""}. ${spFr.length ? `${spFr.length} en France` : ""}${spFr.length && spAb.length ? " et " : ""}${spAb.length ? `${spAb.length} à l'étranger` : ""}, et ${spPaid} ${spPaid > 1 ? "étaient payés" : "était payé"}.` : ""}</p>
-${spCos.length ? `<p>Ils sont entrés ainsi chez ${listFr3(spCos.map(coA))}.</p>` : ""}`],
+      ["Pourquoi la candidature spontanée marche pour un stage", "<p>La candidature spontanée figure parmi les voies d'accès mentionnées dans les témoignages publiés. Voici la répartition des moyens cités dans ce corpus ; elle ne représente pas l'ensemble des étudiants :</p>" + bars(stats.byChannel, stats.n) + (nSp ? "<p>" + nSp + " récits mentionnent cette voie. " + spFr.length + " sont en France, " + spAb.length + " à l'étranger et " + spPaid + " concernent un stage, une alternance ou un job payé.</p>" : "")],
       ["Quand envoyer ta candidature spontanée", `<p>Le plus tôt possible : une entreprise qui n'a pas prévu de stagiaire a besoin de temps pour trouver une mission, un tuteur et signer la convention.</p>
 <ul>
 <li><b>Commence plusieurs mois avant</b> la date de début demandée par ton école.</li>
@@ -298,7 +284,7 @@ ${spCos.length ? `<p>Ils sont entrés ainsi chez ${listFr3(spCos.map(coA))}.</p>
       ["Cibler les entreprises avant d'écrire", `<p>Une bonne candidature spontanée commence par une liste de 30 à 50 entreprises dans ton secteur et ta ville cible.</p>
 <ol>
 <li><b>Pars de ce que tu veux faire</b> : un domaine (marketing, achats, finance…), une ville, une durée.</li>
-<li><b>Liste les entreprises</b> : celles que tu connais, leurs concurrents, les PME de ta ville. Les <a href="/entreprises">fiches entreprises de Stagavis</a> montrent où d'autres étudiants ont été pris, et les <a href="/france">pages par région et par ville</a> les regroupent près de chez toi.</li>
+<li><b>Constitue une liste d'employeurs</b> : structures de ton secteur, organismes compatibles avec ton calendrier, offres publiées et événements de recrutement. Le réseau de ton école peut t'aider à trouver les bons interlocuteurs.</li>
 <li><b>Repère celles qui recrutent déjà</b> : une entreprise qui publie des <a href="/offres">offres de stage</a> accueille des stagiaires, même si l'annonce ne te correspond pas.</li>
 <li><b>Note une raison de leur écrire</b> : un produit, un projet, une ouverture de boutique, une actualité. C'est elle qui rendra ton mail personnel.</li>
 </ol>`],
@@ -324,7 +310,7 @@ ${spCos.length ? `<p>Ils sont entrés ainsi chez ${listFr3(spCos.map(coA))}.</p>
 <p>J'ai déjà [une réalisation concrète, avec un chiffre].</p>
 <p>Mon CV est en pièce jointe. Seriez-vous disponible pour un court échange cette semaine ?</p>
 <p>[Prénom Nom] · [téléphone] · [lien LinkedIn]</p></div>
-<p>Le modèle est au vouvoiement parce qu'il s'adresse à l'entreprise. Adapte la troisième ligne à chaque entreprise : c'est elle qui fait la différence.</p>`],
+<p>Le modèle est au vouvoiement parce qu'il s'adresse à l'entreprise. Adapte la troisième ligne à chaque entreprise : c'est elle qui fait la différence.</p><p>France Travail conseille également de cibler les structures et de personnaliser le message (${spCandidate}).</p>`],
       ["Proposer un stage qui tient la route", `<p>Ta proposition doit pouvoir devenir une convention de stage : une entreprise dira plus facilement oui si tout est clair et conforme.</p>
 <ul>
 <li><b>La convention est obligatoire</b> : elle est signée par toi, l'entreprise et ton école, et fixe les missions, les dates et la gratification.</li>
@@ -340,8 +326,7 @@ ${spCos.length ? `<p>Ils sont entrés ainsi chez ${listFr3(spCos.map(coA))}.</p>
 <li><b>LinkedIn</b> : une invitation avec une note de deux lignes, puis un message si elle accepte.</li>
 <li><b>Téléphone</b> : utile pour trouver le bon contact et pour relancer.</li>
 <li><b>Sur place</b> : pour une boutique, un hôtel, un restaurant ou une PME locale, passer avec ton CV peut faire la différence.</li>
-</ul>
-${spRec.length ? `<p>Comment ça s'est passé pour les étudiants pris en candidature spontanée :</p><ul>${spRec.slice(0, 5).map((x) => `<li><b>${coA(x)}</b> : ${esc(x.recruitment)}</li>`).join("")}</ul>` : ""}`],
+</ul>`],
       ["Relancer ta candidature spontanée", `<p>Sans réponse au bout d'une semaine, relance poliment : un mail court, puis un appel.</p>
 <ol>
 <li><b>Une semaine après</b> : un mail court, en réponse au premier pour garder l'historique.</li>
@@ -353,8 +338,7 @@ ${spRec.length ? `<p>Comment ça s'est passé pour les étudiants pris en candid
 <p>Je me permets de revenir vers vous au sujet de ma candidature pour un stage de [durée] à partir de [mois].</p>
 <p>Je reste très intéressé par [projet ou service], et disponible pour un échange de dix minutes quand cela vous arrange.</p>
 <p>Belle journée,</p>
-<p>[Prénom Nom] · [téléphone]</p></div>
-${(persist.length ? persist : adv).length ? `<p>Les étudiants de Stagavis le répètent :</p>${(persist.length ? persist : adv).slice(0, 4).map(quote).join("")}` : ""}`],
+<p>[Prénom Nom] · [téléphone]</p></div>`],
       ["Suivre tes envois", `<p>Au-delà de vingt candidatures, un tableau simple t'évite les oublis et les doubles envois.</p>
 <p>Une ligne par entreprise, avec ces colonnes :</p>
 <ul>
@@ -365,7 +349,7 @@ ${(persist.length ? persist : adv).length ? `<p>Les étudiants de Stagavis le r�
 <li><b>Réponse</b> : en attente, entretien, refus, accepté</li>
 </ul>`],
       ["Candidature spontanée à l'étranger", `<p>La méthode est la même, avec deux différences : écris dans la langue de l'entreprise, et vérifie tôt avec ton école que la convention est possible pour ce pays.</p>
-${spAb.length ? `<p>Sur Stagavis, ${plural(spAb.length, "stage à l'étranger a été décroché", "stages à l'étranger ont été décrochés")} en candidature spontanée, chez ${listFr3([...new Map(spAb.map((x) => [x.cslug, x])).values()].map((x) => `${coA(x)} (${esc(x.city || x.meta.name)})`))}.</p>` : ""}
+${spAb.length ? "<p>Dans les témoignages publiés, " + spAb.length + " candidatures spontanées ont débouché sur un stage à l'étranger. Ce chiffre décrit le corpus Stagavis et ne prédit pas tes chances.</p>" : ""}
 <p>Pour un stage hors de France, la convention doit contenir une fiche sur les droits et devoirs du stagiaire dans le pays d'accueil (${spStage3}). Visa, budget et logement : tout est dans le guide <a href="/guides/stage-a-l-etranger">stage à l'étranger</a>, et pays par pays dans <a href="/destinations">les destinations</a>.</p>`],
       ["Après le « oui » : entretien et convention", `<p>Un « oui » passe en général par un entretien, parfois très informel. Prépare-le sérieusement.</p>
 <ol>
@@ -374,11 +358,11 @@ ${spAb.length ? `<p>Sur Stagavis, ${plural(spAb.length, "stage à l'étranger a 
 <li><b>Lance la convention</b> avec ton école dès l'accord : c'est elle qui officialise le stage.</li>
 <li><b>Vérifie la gratification</b> si le stage dépasse deux mois.</li>
 </ol>
-<p>Une fois le stage terminé, <a href="/partager">raconte-le sur Stagavis</a> : ton témoignage aidera ceux qui écriront à la même entreprise.</p>`],
+<p>Une fois le stage terminé, <a href="/partager">raconte-le sur Stagavis</a> : ton témoignage aidera d'autres étudiants à préparer leur recherche.</p>`],
     ],
     after: cta,
     faq: [
-      ["La candidature spontanée marche-t-elle pour un stage ?", `Oui. Sur Stagavis, ${stats.spontaneous} étudiants sur ${stats.n}, soit ${pct(stats.spontaneous)} %, ont décroché leur place en candidature spontanée, sans offre publiée. Elle marche d'autant mieux que la liste d'entreprises est large, le mail court et adressé à une personne précise, et que tu relances au bout d'une semaine.`],
+      ["La candidature spontanée marche-t-elle pour un stage ?", `Oui. Dans les témoignages publiés sur Stagavis, ${stats.spontaneous} récits sur ${stats.n} mentionnent une candidature spontanée. Ce corpus volontaire n'est pas représentatif de tous les étudiants. Elle marche d'autant mieux que la liste d'entreprises est large, le mail court et adressé à une personne précise, et que tu relances au bout d'une semaine.`],
       ["Que mettre dans un mail de candidature spontanée pour un stage ?", "Cinq lignes suffisent : ta formation, le stage recherché avec sa durée et sa date de début, ce qui t'attire dans l'entreprise, une réalisation concrète, puis une demande d'échange. L'objet reprend le domaine, la durée et le mois de début. Joins ton CV en PDF et signe avec ton téléphone et ton profil LinkedIn."],
       ["Faut-il une lettre de motivation pour une candidature spontanée ?", "Pas forcément. Pour la plupart des PME, un mail court et personnalisé est plus efficace qu'une lettre d'une page. Garde la lettre de motivation pour les grands groupes ou les entreprises qui la demandent, et dans ce cas évite de répéter ton CV : explique plutôt pourquoi cette entreprise et ce que tu peux y apporter."],
       ["Quand relancer une candidature spontanée ?", "Au bout d'une semaine sans réponse, par un mail court envoyé en réponse au premier. Quelques jours plus tard, un appel à la personne contactée permet souvent d'obtenir une réponse. Sans nouvelles après deux relances, passe à la suite : tu pourras réécrire plus tard avec de nouvelles dates."],
@@ -388,5 +372,158 @@ ${spAb.length ? `<p>Sur Stagavis, ${plural(spAb.length, "stage à l'étranger a 
     ],
   };
 
-  return [g1, g2, g3];
+
+  const g4 = {
+    slug: "logement-stage-a-l-etranger",
+    cat: "partir-a-l-etranger",
+    short: "Logement à l’étranger",
+    photo: "sac-a-dos",
+    author: { name: "Iban Saint Pierre", role: "cofondateur de Stagavis" },
+    title: "Logement de stage à l’étranger : budget et arnaques | Stagavis",
+    h1: "Trouver un logement pour ton stage à l’étranger : méthode, budget, arnaques",
+    description: "Comment trouver un logement pour ton stage à l’étranger : comparer les options, prévoir les frais, préparer ton dossier et éviter les arnaques.",
+    lead: "Le logement se prépare dès que tu connais la ville et les dates du stage. Voici une méthode pour comparer les options, poser les bonnes questions et garder une solution de repli.",
+    brief: "Fixe tes dates, calcule le coût total du logement et vérifie l’annonce avant d’envoyer de l’argent. Les règles de location et les documents demandés changent d’un pays à l’autre : demande à ton école ou à une source officielle locale de confirmer les points qui s’appliquent à ton séjour.",
+    sections: [
+      ["Commence dès que tes dates sont assez sûres", "<p>Tu peux chercher dès que la ville et la période de ton stage sont confirmées. Les résidences étudiantes, les colocations et les locations meublées n’ont pas les mêmes calendriers, et les règles de réservation varient selon le pays. Il n’existe pas un délai valable partout : vérifie les dates d’ouverture des dossiers auprès des résidences ou de l’université locale.</p>" +
+        "<p>Avant de payer une réservation longue, vérifie que ton stage est confirmé et que l’école peut signer la convention. Si le visa, les dates de stage ou la ville ne sont pas encore sûrs, cherche d’abord une solution temporaire annulable. Cela te laisse le temps de visiter et de comprendre les trajets sans t’engager sur plusieurs mois.</p>" +
+        "<p>Garde une fiche par option : loyer, charges, durée minimale, frais à l’entrée, date de disponibilité, trajet jusqu’au lieu de stage et conditions d’annulation. Tu compareras des coûts complets plutôt qu’un seul loyer affiché.</p>"],
+      ["Où chercher sans t’éparpiller", "<p>Commence par les interlocuteurs qui connaissent les étudiants en mobilité : le service des relations internationales de ton école, les associations étudiantes de la ville d’accueil et les résidences universitaires. Demande s’il existe des logements partenaires, des listes d’attente ou des consignes propres à la période de ton stage.</p>" +
+        "<ul><li><b>Résidence étudiante</b> : règles d’admission et durée de séjour définies par la résidence ; vérifie si un stage suffit pour candidater.</li><li><b>Colocation</b> : elle réduit souvent le coût d’un logement entier, mais lis le contrat et demande comment les charges, le dépôt et le départ anticipé sont gérés.</li><li><b>Location meublée</b> : pratique pour un séjour court, mais le prix peut inclure des frais ou des services qu’il faut comparer.</li><li><b>Hébergement temporaire</b> : utile les premiers jours si tu as besoin de visiter avant de signer un bail plus long.</li></ul>" +
+        "<p>Les groupes en ligne peuvent donner des pistes, mais une annonce publiée dans un groupe n’est pas vérifiée pour autant. Reviens toujours à l’identité du bailleur, à l’adresse, au contrat et au mode de paiement.</p>"],
+      ["Compare le coût total, pas seulement le loyer", "<p>Fais deux calculs : ce que le logement coûte chaque mois et ce que tu dois avancer avant d’avoir les clés. Selon le pays et le type de logement, le loyer affiché peut ne pas inclure les charges, l’internet, l’eau, l’électricité, les frais de dossier ou le mobilier.</p>" +
+        "<ul><li><b>Chaque mois</b> : loyer, charges, internet, transport depuis le quartier, linge ou ménage si facturés séparément.</li><li><b>À l’entrée</b> : dépôt de garantie, premier loyer, éventuels frais de dossier, frais de plateforme, équipement de base et trajet depuis l’aéroport ou la gare.</li><li><b>À la sortie</b> : ménage, état des lieux, frais de résiliation ou perte possible d’une partie du dépôt si les conditions le prévoient.</li></ul>" +
+        "<p>Ajoute ces montants à ton budget de stage : gratification éventuelle, bourse confirmée, aide de ton école, dépenses quotidiennes et frais de voyage. Ne compte pas une aide tant que ton établissement ne t’a pas confirmé le montant et la date de versement. Une feuille de calcul avec une colonne par mois suffit pour repérer les mois où tu dois avancer le plus d’argent.</p>"],
+      ["Prépare un dossier adapté au pays", "<p>Les propriétaires ou résidences peuvent demander une pièce d’identité, une preuve d’inscription, une convention de stage, un justificatif de ressources ou un garant. La liste dépend de la loi locale, du type de logement et de la personne qui le propose : demande la liste écrite avant d’envoyer des documents.</p>" +
+        "<p>Prépare des copies lisibles et garde les originaux avec toi. Transmets seulement ce qui est nécessaire, par un canal fiable, à une personne ou une organisation dont tu as vérifié l’identité. Ne falsifie pas un justificatif et ne laisse pas circuler des documents qui ne sont pas demandés.</p>" +
+        "<p>Si un garant français n’est pas accepté, demande à la résidence ou au service mobilité quelles solutions sont admises dans ce pays. Ne paie pas un service de garant ou un dossier prioritaire avant d’avoir vérifié qui le fournit, ce qu’il couvre et si le montant est remboursable.</p>"],
+      ["Repère les signaux d’une annonce risquée", "<p>Une annonce peut être trompeuse même si les photos semblent professionnelles. Prends quelques minutes pour vérifier l’adresse, retrouver les images par recherche inversée, comparer le prix avec d’autres logements du quartier et poser des questions précises sur les dates, les charges et le contrat.</p>" +
+        "<ul><li>Le propriétaire refuse toute visite ou visioconférence et te demande de décider immédiatement.</li><li>Le prix est très inférieur aux autres annonces sans explication crédible.</li><li>La personne dit être à l’étranger, ne peut jamais parler en direct, ou change d’interlocuteur au moment du paiement.</li><li>On te demande un virement, des espèces, une carte cadeau ou des coordonnées bancaires avant que tu aies vérifié le logement et les conditions.</li><li>L’adresse, le nom du bailleur, les photos ou le contrat ne correspondent pas entre eux.</li></ul>" +
+        "<p>Le service public Mon Logement Étudiant décrit des réflexes de vérification utiles pour le logement étudiant en France ; à l’étranger, complète-les avec les recommandations de l’université ou d’une source officielle du pays d’accueil (" + srcHousingScam + ").</p>"],
+      ["Avant de réserver ou de verser un dépôt", "<p>Demande un document écrit qui précise l’adresse, les dates, le prix total, les charges comprises, le montant du dépôt, les conditions d’annulation et les modalités de remboursement. Lis aussi le règlement du logement et vérifie qui sera ton interlocuteur en cas de problème.</p>" +
+        "<p>Fais une visite en personne ou par visioconférence quand c’est possible. Si une réservation à distance est nécessaire, utilise le parcours de paiement officiel de la plateforme ou de la résidence, et conserve les messages, le contrat et le reçu. Les règles sur les dépôts, les frais et le droit de rétractation ne sont pas identiques dans tous les pays : ne déduis pas tes droits d’un modèle français.</p>" +
+        "<p>Si un point reste flou, n’envoie pas l’argent sous pression. Demande une réponse écrite à la résidence, à l’université ou au service logement local. Un délai de vérification vaut mieux qu’un virement impossible à récupérer.</p>"],
+      ["Prévois ton arrivée et un plan B", "<p>Note comment rejoindre le logement à l’arrivée, les horaires de remise des clés, le nom de la personne qui t’accueille et un numéro à appeler si le train ou l’avion a du retard. Prévois une solution temporaire pour les premiers jours si les clés ne sont pas encore confirmées.</p>" +
+        "<p>À l’entrée, suis la procédure d’inventaire prévue par ton contrat. Photographie l’état du logement, signale les dégâts déjà présents par écrit et conserve une copie du document signé. Vérifie aussi les trajets réels vers ton stage à l’heure où tu commenceras à travailler.</p>" +
+        "<p>Garde de côté assez d’argent pour un imprévu de logement : une nuit supplémentaire, un transport ou un changement d’adresse. Si tu dois déménager, informe ton école et ton organisme d’accueil de la nouvelle adresse selon les règles de ton séjour.</p>"],
+      ["Ta liste de vérification", "<ol><li>Confirmer les dates du stage et la possibilité de convention.</li><li>Demander à l’école et à la résidence quels logements sont ouverts aux stagiaires.</li><li>Comparer plusieurs options sur le coût complet et le trajet.</li><li>Vérifier l’identité du bailleur, l’adresse, le contrat et les photos.</li><li>Obtenir par écrit les dates, le prix, le dépôt et l’annulation.</li><li>Utiliser un moyen de paiement traçable et conserver les preuves.</li><li>Prévoir quelques nuits de secours et confirmer les clés avant le départ.</li></ol><p>Les situations changent d’une ville à l’autre. Si tu as un doute, demande au service logement de ton école ou à un organisme local d’information des locataires plutôt qu’à un inconnu qui te presse de payer.</p>"]
+,
+      ["Si ton plan change au dernier moment", "<p>Un propriétaire peut annuler, une résidence peut retarder la remise des clés ou un logement peut ne pas correspondre à l’annonce. Si cela arrive, rassemble le contrat, le reçu, les échanges et les photos, puis contacte immédiatement le bailleur ou la plateforme par écrit. Demande une solution ou un remboursement selon les conditions que tu as acceptées.</p>" +
+        "<p>Préviens aussi ton école et ton organisme d’accueil si tu ne peux pas rejoindre la ville à la date prévue. Ils peuvent t’indiquer les solutions temporaires proposées aux étudiants ou t’aider à clarifier si tes dates de stage doivent changer. Ne paie pas un second interlocuteur qui promet de récupérer ton dépôt sans vérifier son identité.</p>" +
+        "<p>Garde une nuit ou deux de repli dans ton budget si tu le peux. Si tu dois chercher à nouveau, reprends la liste de vérification : adresse, bailleur, visite, contrat, frais et paiement traçable. En cas de fraude, contacte ta banque rapidement pour demander si le paiement peut être bloqué, puis demande aux autorités locales comment signaler la situation.</p>"],
+    ],
+    after: cta,
+    faq: [
+      ["Quand commencer à chercher un logement pour un stage à l’étranger ?", "Dès que tu connais la ville et les dates probables. Les délais de résidence et de location varient selon la destination ; vérifie auprès de l’école, de l’université d’accueil ou de la résidence plutôt que de te fier à un délai universel."],
+      ["Quels documents préparer pour louer à l’étranger ?", "La demande dépend du pays et du type de logement. Prépare éventuellement ta pièce d’identité, ton certificat d’inscription, ta convention et une preuve de ressources, mais demande la liste officielle avant de transmettre des documents."],
+      ["Est-ce que je peux payer avant d’avoir visité ?", "Une réservation à distance peut exister, mais vérifie d’abord l’adresse, le bailleur, le contrat, le prix complet et les conditions de remboursement. Utilise le paiement officiel de la résidence ou de la plateforme et conserve un reçu. Méfie-toi des virements urgents hors plateforme."],
+      ["Comment reconnaître une arnaque au logement étudiant ?", "Les signaux d’alerte comprennent la pression pour payer vite, l’absence de visite ou d’appel, un prix anormalement bas, une adresse incohérente et un paiement demandé par un moyen difficile à tracer. Croise les informations et demande conseil à ton école."],
+      ["Mon organisme d’accueil peut-il m’aider à me loger ?", "Il peut parfois partager des pistes ou les coordonnées d’anciens étudiants, mais vérifie chaque annonce et chaque contrat toi-même. Ne considère pas un logement comme réservé avant d’avoir reçu une confirmation écrite et d’avoir compris les frais."],
+      ["Où demander de l’aide si j’ai un doute ?", "Contacte le service des relations internationales ou le service logement de ton établissement, puis un organisme officiel ou une association locale de locataires dans le pays d’accueil. Pour une fraude, conserve les échanges et contacte rapidement ta banque et les autorités locales."]
+    ]
+  };
+
+  const g5 = {
+    slug: "assurance-stage-a-l-etranger",
+    cat: "partir-a-l-etranger",
+    short: "Assurance à l’étranger",
+    photo: "equipe-table",
+    author: { name: "Iban Saint Pierre", role: "cofondateur de Stagavis" },
+    title: "Assurance pour un stage à l’étranger : quoi vérifier | Stagavis",
+    h1: "Quelle assurance prévoir pour un stage à l’étranger ? Santé, accidents, responsabilité civile",
+    description: "CEAM, soins hors Europe, accident pendant le stage, responsabilité civile et rapatriement : les vérifications à faire avant ton départ.",
+    lead: "Une carte européenne, une assurance santé et une assistance ne couvrent pas les mêmes risques. Avant de partir, vérifie avec ton école et ton assureur ce qui s’applique à ton stage et à ta destination.",
+    brief: "La couverture dépend du pays, du statut du stage, de la gratification et de la convention. Vérifie séparément les soins, les accidents liés au stage, la responsabilité civile et l’assistance ou le rapatriement ; ne suppose pas qu’une seule carte ou la couverture de l’organisme d’accueil suffit.",
+    sections: [
+      ["Commence par distinguer quatre protections", "<p>Le mot assurance regroupe plusieurs choses. Une assurance maladie rembourse certains soins ; la responsabilité civile couvre des dommages que tu causes à un tiers ; la garantie accident du travail concerne un accident lié au stage ; l’assistance peut organiser une aide, un transport médical ou un rapatriement selon le contrat.</p>" +
+        "<p>Avant de comparer une offre, note le pays, les dates, les activités prévues et le statut de ton organisme d’accueil. Demande à ton établissement quelles garanties sont déjà prévues par la convention ou par son assurance. Les réponses varient selon le montant de gratification et la situation administrative du stage.</p>" +
+        "<p>Le guide du ministère rappelle des démarches propres aux stages à l’étranger. Lis-le avec ta convention et demande confirmation à ton service des stages pour ton cas précis (" + srcStageRules + ").</p>"],
+      ["En Europe : demander la carte européenne d’assurance maladie", "<p>Si tu pars dans l’Union européenne, l’Espace économique européen ou en Suisse, renseigne-toi sur la carte européenne d’assurance maladie (CEAM). Demande-la suffisamment tôt à ton organisme d’assurance maladie ; si elle n’arrive pas avant le départ, l’organisme peut fournir un certificat provisoire selon la situation.</p>" +
+        "<p>La CEAM sert pour l’accès aux soins médicalement nécessaires dans le système public du pays où tu séjournes, selon les règles locales. Elle ne transforme pas les soins privés en soins publics et ne promet pas que tout sera gratuit. Demande comment présenter la carte, quels frais restent à avancer et comment conserver les factures (" + srcCeam + ").</p>" +
+        "<p>La CEAM n’est pas une garantie de rapatriement. Le CLEISS explique son usage et les limites à vérifier avant le départ (" + srcCleiss + ").</p>"],
+      ["Hors Europe : vérifier le pays et les remboursements", "<p>Hors de l’Union européenne, de l’Espace économique européen et de la Suisse, les règles dépendent du pays et des accords de sécurité sociale applicables. Les soins peuvent devoir être réglés sur place. Le remboursement éventuel par ta caisse française peut être soumis à des conditions et à des tarifs qui ne couvrent pas nécessairement la facture locale.</p>" +
+        "<p>Avant de partir, consulte la fiche pays du CLEISS et écris à ta caisse d’assurance maladie avec le nom du pays, la durée et le statut de ton stage. Demande si tu restes couvert, quels justificatifs garder et à quel organisme transmettre une demande de remboursement. Ne base pas ton budget sur un remboursement qui n’a pas été confirmé.</p>" +
+        "<p>Pour les destinations où une hospitalisation coûte cher, demande aussi à ton établissement quelles garanties il exige et à ton assureur ce qui est couvert. Les plafonds, franchises et exclusions comptent autant que le prix de la cotisation.</p>"],
+      ["Accident pendant le stage : demande qui déclare quoi", "<p>La convention identifie le stagiaire, l’établissement d’enseignement et l’organisme d’accueil. Avant le départ, demande par écrit qui contacter en cas d’accident pendant les heures de stage ou sur le trajet, qui effectue la déclaration et quels documents sont nécessaires. Le rattachement peut dépendre de la gratification et des règles applicables au stage.</p>" +
+        "<p>Enregistre les coordonnées de ton tuteur, de ton enseignant référent, du service des stages et de l’assureur de l’établissement. Si un accident arrive, préviens rapidement l’organisme d’accueil et ton école, garde les certificats médicaux et note les circonstances. N’attends pas la fin du séjour pour demander la procédure.</p>" +
+        "<p>Si tu as un doute sur l’étendue des garanties, demande au service juridique ou au gestionnaire d’assurance de ton établissement de lire la convention avec toi. Une réponse écrite avant le départ évite de découvrir les conditions après un incident.</p>"],
+      ["Responsabilité civile : vérifier le stage et le pays", "<p>Une assurance responsabilité civile peut couvrir certains dommages que tu causes à une autre personne. Elle n’est pas toujours valable pour toute activité professionnelle, pour tous les pays ou pour les dommages liés à un véhicule. Le contrat peut aussi distinguer vie privée, études et mission en entreprise.</p>" +
+        "<p>Demande à ton assureur une confirmation écrite qui mentionne le pays, les dates et le fait que tu effectues un stage conventionné. Vérifie le plafond de garantie, la franchise, les exclusions et la procédure de déclaration. Si tu loges dans une résidence, demande aussi si une assurance habitation distincte est nécessaire dans ce pays.</p>"],
+      ["Assistance et rapatriement : lire les limites", "<p>Une assistance peut aider à trouver un médecin, organiser un transport ou joindre un proche, mais seulement dans les conditions définies par le contrat. Vérifie les numéros à appeler, les plafonds, les pays couverts, les activités exclues et l’obligation éventuelle d’appeler avant d’engager des frais.</p>" +
+        "<p>Regarde aussi si le contrat prévoit une assistance juridique, un retour anticipé ou une aide en cas de perte de documents. Ne confonds pas assistance et remboursement des soins : ce sont des garanties distinctes. Le guide ministériel 2026 rappelle les démarches de protection sociale et d’assurance à prévoir pour un stage à l’étranger (" + srcStageRules + ").</p>"],
+      ["Ta fiche de vérification avant le départ", "<ul><li>Pays, dates et activités exactes couverts.</li><li>Nom de l’organisme qui gère les soins et les accidents liés au stage.</li><li>CEAM ou règles locales d’assurance maladie, selon la destination.</li><li>Responsabilité civile valable pendant le stage et dans le pays.</li><li>Assistance, rapatriement, plafonds, franchise et exclusions.</li><li>Procédure d’appel et documents à garder en cas de sinistre.</li><li>Confirmation écrite de l’école et de l’assureur si un point reste incertain.</li></ul><p>Pour préparer les démarches d’entrée et les conseils par pays, consulte aussi les <a href='https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/'>Conseils aux voyageurs de France Diplomatie</a>. Cette page informe sur la destination ; elle ne remplace pas l’analyse de ton contrat.</p>"]
+,
+      ["Garde les documents et connais la procédure de déclaration", "<p>Avant le départ, note dans un endroit accessible hors ligne le numéro de ton contrat, le numéro d’assistance, le contact de ton école et la personne à prévenir dans l’organisme d’accueil. Vérifie le fuseau horaire du service d’assistance et la langue dans laquelle il répond. Une copie numérique dans un espace sécurisé et une copie séparée de tes documents peuvent aider si ton téléphone est perdu.</p>" +
+        "<p>En cas de problème de santé, suis les instructions de la notice et de l’assistance. Si les soins sont urgents, cherche d’abord une aide médicale locale ; contacte ensuite ton assureur dès que possible selon les consignes du contrat. Pour les frais qui ne sont pas urgents, demande si une autorisation préalable est requise et si le prestataire doit être dans un réseau agréé.</p>" +
+        "<p>Garde les factures détaillées, les preuves de paiement, les ordonnances, les comptes rendus médicaux et les attestations de présence au stage. Note la date, le lieu et la personne contactée. Demande un numéro de dossier à l’assureur et conserve les messages envoyés. Les délais de déclaration et les formats acceptés figurent dans les conditions du contrat.</p>" +
+        "<p>Avant de partir, pose ces questions par écrit :</p><ul><li>Quel numéro appeler depuis le pays d’accueil ?</li><li>Dois-je obtenir un accord avant une hospitalisation ou un transport ?</li><li>Quelles pièces fournir pour le remboursement ?</li><li>La garantie couvre-t-elle les missions décrites dans ma convention ?</li><li>Qui doit déclarer un accident pendant le stage : moi, l’école ou l’organisme d’accueil ?</li></ul>" +
+        "<p>Ne publie pas sur un forum les détails d’un dossier médical ou les coordonnées de ton contrat. Transmets-les seulement à l’organisme qui gère ton dossier et aux personnes qui doivent intervenir.</p>"],
+,
+      ["Logement et effets personnels", "<p>Une assurance santé n’est pas toujours une assurance habitation. Si tu loues une chambre ou un studio, demande à la résidence ou au bailleur si une assurance des biens personnels ou une responsabilité liée au logement est exigée par le contrat local. Confirme à ton assureur le pays, la durée de location et la présence de tes effets pendant le stage.</p>" +
+        "<p>Vérifie ce qui est couvert en cas de vol, de dégât des eaux ou de dommages causés à un tiers, ainsi que les franchises et les exclusions. Un contrat peut protéger tes affaires dans ton logement sans couvrir un ordinateur perdu dans les transports, ou couvrir la responsabilité civile privée sans couvrir une mission professionnelle.</p>" +
+        "<p>Demande une attestation si la résidence en a besoin, et garde le nom de l’assureur avec tes autres contacts d’urgence. Si tu changes de logement ou de pays pendant le stage, vérifie si le contrat doit être mis à jour.</p>"],
+    ],
+    after: cta,
+    faq: [
+      ["La CEAM suffit-elle pour un stage en Europe ?", "Pas toujours. Elle facilite l’accès aux soins nécessaires dans le système public du pays, selon ses règles, mais ne couvre pas automatiquement les soins privés, le rapatriement ou toutes les dépenses. Vérifie ta situation auprès de ta caisse et de ton école."],
+      ["Quelle assurance santé prendre hors Europe ?", "Il n’existe pas un contrat qui convienne à toutes les destinations. Vérifie d’abord les règles du pays et les accords éventuels avec ta caisse, puis demande à ton école quelles garanties sont exigées. Compare plafonds, exclusions, franchise et assistance."],
+      ["Suis-je couvert en cas d’accident pendant mon stage ?", "La convention et le statut du stage déterminent les démarches et l’organisme compétent. Demande avant le départ qui déclare l’accident, à qui tu dois téléphoner et quels justificatifs conserver."],
+      ["Mon assurance responsabilité civile couvre-t-elle le stage ?", "Pas nécessairement. Demande à l’assureur une confirmation écrite pour le pays, les dates et l’activité de stage. Vérifie aussi les plafonds, les franchises et les exclusions liées au travail ou aux déplacements."],
+      ["Le rapatriement est-il compris dans la CEAM ?", "Non. La CEAM concerne l’accès aux soins dans les systèmes publics concernés ; l’assistance et le rapatriement relèvent d’autres garanties. Lis le contrat d’assistance et les conditions d’appel."]
+    ]
+  };
+
+  const g6 = {
+    slug: "aides-financieres-stage-etranger",
+    cat: "gratification-et-budget",
+    short: "Aides pour partir",
+    photo: "cafe-recit",
+    author: { name: "Iban Saint Pierre", role: "cofondateur de Stagavis" },
+    title: "Aides pour un stage à l’étranger : Erasmus+, AMI, école | Stagavis",
+    h1: "Financer un stage à l’étranger : Erasmus+, AMI et aides de ton école",
+    description: "Les principales aides pour financer un stage à l’étranger : Erasmus+, aide à la mobilité internationale, aides de l’école et budget à préparer.",
+    lead: "Une bourse peut réduire le coût du départ, mais elle ne finance pas toujours toute la période. Le bon premier contact est le service des relations internationales de ton établissement.",
+    brief: "Vérifie si ton établissement participe à Erasmus+, demande les conditions de l’aide à la mobilité internationale et repère les aides locales ou celles de ton école. Les règles et calendriers changent selon le programme et l’année universitaire ; attends une confirmation écrite avant de compter une aide dans ton budget.",
+    sections: [
+      ["Commence par ton établissement, pas par un formulaire isolé", "<p>Pour un stage intégré à ton cursus, ton école doit valider la convention et peut aussi porter une mobilité Erasmus+ ou distribuer certaines aides. Écris au service des relations internationales ou au service des stages dès que tu envisages un départ. Demande qui est responsable du programme, la date limite de candidature, les pièces à fournir et la date prévisionnelle de versement.</p>" +
+        "<p>Une bourse de mobilité n’est pas une offre de stage. Il faut d’abord trouver une structure d’accueil et vérifier que les missions, les dates et la convention correspondent aux exigences de ton cursus. Certains établissements sélectionnent les demandes selon leurs priorités, le budget disponible et la qualité pédagogique du projet.</p>" +
+        "<p>Prépare un calendrier qui met côte à côte la recherche de stage, la signature de convention, la demande d’aide, le visa et le logement. Les dossiers ont souvent des échéances différentes ; un mail rapide à ton établissement peut t’éviter de découvrir trop tard qu’une candidature devait être déposée avant le départ.</p>"],
+      ["Erasmus+ : le stage doit s’inscrire dans ta mobilité", "<p>Dans l’enseignement supérieur, Erasmus+ peut soutenir une période de stage intégrée à ton parcours si ton établissement participe au programme. Pour une mobilité classique, les stages étudiants durent généralement de 2 à 12 mois ; des formats plus courts existent dans des cadres hybrides spécifiques. La durée totale des mobilités est limitée par cycle d’études (" + srcErasmusMobility + ").</p>" +
+        "<p>Contacte le coordinateur Erasmus+ avant de t’engager. Il te dira quels pays, types de structure, missions et périodes sont éligibles dans l’appel de ton école. Erasmus+ n’attribue pas automatiquement une bourse à chaque étudiant : l’établissement organise la candidature et confirme le montant retenu.</p>" +
+        "<p>Le montant dépend des règles de l’année, de la destination, de la durée et de ta situation. Utilise l’outil officiel de l’Agence Erasmus+ pour obtenir un repère, puis demande le montant définitif à ton établissement avant de signer un bail ou d’acheter un billet (" + srcErasmusGrant + ").</p>"],
+      ["Aide à la mobilité internationale : vérifier l’AMI", "<p>L’aide à la mobilité internationale (AMI) peut concerner un séjour d’études ou un stage à l’étranger inscrit dans ton cursus. Pour l’année universitaire 2026-2027, Service-Public indique un montant de 400 € par mois, de 1 à 10 mensualités, pour un séjour de 1 à 10 mois consécutifs. Le nombre de mensualités dépend de la sélection de l’établissement et le total sur l’ensemble des études supérieures ne peut pas dépasser 10 mois.</p>" +
+        "<p>Les conditions publiées comprennent notamment une bourse sur critères sociaux ou une aide spécifique annuelle et la préparation d’un diplôme national relevant du ministère ; des conditions particulières existent pour les étudiants Erasmus+. Le dossier est demandé au service des relations internationales et doit présenter ton projet de stage (" + srcAMI + ").</p>" +
+        "<p>Ces règles sont liées à l’année universitaire. Si tu pars en 2027-2028 ou plus tard, re-vérifie le montant et les critères au moment de déposer ton dossier. Ne considère pas le maximum théorique comme la somme qui te sera forcément attribuée.</p>"],
+      ["Demande aussi les aides de ton école et de ta région", "<p>Ton établissement, ta région, ton département, une fondation ou un programme de coopération peut proposer un complément. Les conditions varient : certains financements ciblent un pays, un domaine, une durée, un niveau de ressources ou un cursus précis. Il n’existe pas de montant national unique pour ces aides.</p>" +
+        "<p>Pose les mêmes questions à chaque interlocuteur : le stage est-il éligible, quand faut-il candidater, quelle pièce prouve l’accord, le versement est-il avant ou après le départ, et peut-on cumuler cette aide avec Erasmus+ ou l’AMI ? Demande la réponse par écrit, car une page générale ne confirme pas ton dossier individuel.</p>" +
+        "<p>Si tu es boursier, demande aussi à ton établissement comment le stage affecte ta bourse et quelles démarches maintenir. Une absence de réponse ne vaut pas validation d’un cumul ou d’un maintien automatique.</p>"],
+      ["Construis un budget avant de retenir un montant d’aide", "<p>Note les dépenses qui existent même si l’aide arrive en retard : transport, frais de visa, assurance, premier loyer, dépôt, équipement, repas et trajets quotidiens. Mets en face les revenus confirmés : gratification inscrite dans la convention, bourse dont le montant est attribué, épargne disponible et soutien familial si tu en as un.</p>" +
+        "<p>Fais un scénario prudent où l’aide est versée après ton arrivée ou où le montant est inférieur au plafond. Si le budget ne tient que grâce à une bourse non confirmée, demande à ton établissement quand la décision sera connue et quelles autres solutions existent. Le guide <a href='/guides/gratification-de-stage'>sur la gratification</a> aide à estimer le revenu du stage, et le guide <a href='/guides/logement-stage-a-l-etranger'>sur le logement</a> détaille les frais d’entrée.</p>" +
+        "<p>Conserve les devis, billets et justificatifs demandés par l’établissement. Certains programmes exigent une preuve de mobilité ou un compte rendu après le séjour pour solder le financement.</p>"],
+      ["Prépare un dossier simple et complet", "<ol><li>Un descriptif de stage avec les missions, le pays et les dates.</li><li>Une attestation d’inscription et la validation pédagogique du stage.</li><li>La convention ou un document provisoire si le dossier peut être déposé avant la signature.</li><li>Les justificatifs de bourse ou de situation demandés pour l’aide visée.</li><li>Un budget estimatif et les informations de paiement requises par l’établissement.</li></ol>" +
+        "<p>Les pièces exactes sont fixées par ton école et le programme. N’envoie pas de documents financiers ou d’identité à une adresse inconnue ; passe par les outils officiels de l’établissement. Tiens un tableau des dates limites, des personnes contactées, des réponses et des pièces manquantes.</p>"],
+      ["Après l’accord : vérifie le versement et les obligations", "<p>Quand l’aide est accordée, conserve la décision qui indique le montant, la durée et les conditions. Vérifie si le versement arrive avant le départ ou par mensualités, et s’il faut signaler un changement de dates, d’adresse ou de stage.</p>" +
+        "<p>Une mobilité peut demander une attestation d’arrivée, un relevé de présence, une évaluation ou un rapport. Lis les obligations avant de partir, puis garde les documents nécessaires jusqu’à la clôture du dossier. Si ton stage est raccourci ou interrompu, préviens rapidement ton école : l’aide peut être recalculée.</p>" +
+        "<p>Pour partir dans le cadre d’Erasmus+, l’Agence conseille d’anticiper la mobilité plusieurs mois à l’avance. Pour les règles précises et les dates de ton établissement, ton coordinateur reste la source à suivre (" + srcErasmusMobility + ").</p>"]
+,
+      ["Un calendrier pour ne pas rater les aides", "<p>L’Agence Erasmus+ conseille d’anticiper la mobilité plusieurs mois à l’avance, souvent entre six mois et un an selon le projet. Ce repère sert à démarrer les démarches ; la date limite réelle est celle de ton établissement (" + srcErasmusMobility + ").</p>" +
+        "<ol><li><b>Dès que tu envisages le départ</b> : contacte le service des relations internationales, demande les programmes disponibles et récupère le calendrier de l’année.</li><li><b>Quand tu as une piste de stage</b> : vérifie que la mission, le pays et les dates entrent dans le dispositif visé. Demande si une convention provisoire suffit pour déposer le dossier.</li><li><b>Avant d’engager de gros frais</b> : dépose le dossier complet, demande quand la décision sera connue et vérifie si le versement peut arriver avant le départ.</li><li><b>Après la décision</b> : conserve le document qui fixe le montant, les dates et les pièces à remettre pendant ou après la mobilité.</li><li><b>Au retour</b> : transmets les attestations demandées et signale tout changement qui a modifié la durée réelle du stage.</li></ol>" +
+        "<p>Les dates et pièces peuvent différer d’une année à l’autre. Mets un rappel pour vérifier le calendrier de la prochaine année universitaire, surtout si tu prépares ton stage très tôt. Si tu as déjà utilisé une partie de tes mois Erasmus+ ou de ton AMI, demande à l’établissement combien il t’en reste avant de construire ton budget.</p>"],
+,
+      ["Compare les aides sur les mêmes critères", "<p>Si plusieurs dispositifs semblent possibles, fais un tableau avec le programme, l’année de référence, la durée couverte, les critères sociaux ou pédagogiques, le montant réellement attribué, la date de décision et la date de paiement. Deux aides qui affichent un montant mensuel peuvent couvrir des périodes différentes ou avoir des conditions de cumul différentes.</p>" +
+        "<p>Demande à ton établissement de confirmer par écrit si l’AMI et une bourse Erasmus+ peuvent se cumuler dans ton dossier et si une autre aide réduit l’une des mensualités. Ne renonce pas à une demande tant que tu n’as pas compris les règles, mais ne compte pas deux financements ensemble avant d’avoir reçu les décisions.</p>" +
+        "<p>Si une aide arrive après ton départ, prévois comment avancer le dépôt de logement et le transport. Le calendrier de versement compte autant que le montant annoncé.</p>"],
+    ],
+    after: cta,
+    faq: [
+      ["Combien donne l’aide à la mobilité internationale en 2026-2027 ?", "Service-Public indique 400 € par mois pour 2026-2027, de 1 à 10 mensualités selon la sélection de l’établissement. Vérifie ton montant attribué et la date de versement auprès de ton service des relations internationales."],
+      ["Puis-je demander l’AMI pour un stage à l’étranger ?", "Oui, un stage international inscrit dans ton cursus peut être concerné. Les conditions portent notamment sur ta situation de bourse ou d’aide spécifique, le diplôme préparé et la durée du séjour. L’établissement examine la demande et décide du nombre de mensualités."],
+      ["Erasmus+ paie-t-il automatiquement le stage ?", "Non. Ton établissement doit participer au programme, et il organise la candidature et attribue le financement selon les règles de l’appel et les fonds disponibles. Demande le montant confirmé avant de l’intégrer à ton budget."],
+      ["Combien de temps avant faut-il demander une bourse Erasmus+ ?", "Les échéances dépendent de l’établissement. L’Agence Erasmus+ conseille d’anticiper plusieurs mois, parfois 6 à 12 mois avant le séjour. Contacte le coordinateur dès que tu envisages le stage."],
+      ["Puis-je cumuler l’AMI avec Erasmus+ ou une aide régionale ?", "Les règles de cumul dépendent des dispositifs et de ton dossier. Demande une réponse écrite à chaque organisme qui finance ton départ avant de considérer les aides comme cumulables."],
+      ["Où trouver les aides de ma région ou de mon école ?", "Demande à ton service des relations internationales, au service des bourses et à la région de ton établissement. Précise le pays, la durée, le statut de ton stage et ton cursus afin d’obtenir une réponse adaptée."]
+    ]
+  };
+
+  return [g1, g2, g3, g4, g5, g6];
 }
