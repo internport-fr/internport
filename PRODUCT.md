@@ -14,12 +14,13 @@ Les fondateurs, deux étudiants de KEDGE, ont cherché six mois de stage à l'é
 ## Promesse et ton
 - Humain, direct, tutoiement. Des faits, pas d'enthousiasme forcé.
 - Chaque chiffre vient de la base ; rien n'est inventé.
-- Gratuit, sans compte, toutes écoles.
+- Gratuit à lire et à partager sans compte, toutes écoles. Un compte facultatif sert aux alertes et à retrouver les témoignages aimés.
 
 ## Données (Supabase)
 - `experiences` : company, city, country, lat, lon, type, role, duration, rating (top | bien | moyen | eviter), pay, channel, missions, recruitment, advice, offer, author_display, contact, school, status, source, created_at, + `details` (jsonb, questionnaire v2, voir `supabase/`).
 - `offers` : offres de stage collectées (Indeed, sites carrières…), avec zone et domaine.
 - `reports` : signalements de témoignages.
+- `experience_likes` : cœur privé d'un compte sur un avis publié ; le total public sert au tri des avis les plus utiles, sans agrégation ni classement d'entreprises.
 - Lecture publique des témoignages validés ; insertion en `status = pending`, relue avant publication.
 
 ## Surfaces et modes

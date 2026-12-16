@@ -132,6 +132,7 @@ export const rpc = (fn, args = {}) => api(`/rest/v1/rpc/${fn}`, { method: "POST"
 
 export async function logout() {
   try { await api("/auth/v1/logout", { method: "POST" }); } catch {}
+  clearQueuedReviewLike();
   save(null);
 }
 
@@ -145,6 +146,26 @@ export async function changeEmail(email) {
 export const claimsList = () => { try { return JSON.parse(localStorage.getItem(CLAIMS) || "[]"); } catch { return []; } };
 export function addClaim(c) { try { localStorage.setItem(CLAIMS, JSON.stringify([...claimsList(), c].slice(-10))); } catch {} }
 export function dropClaim(c) { try { localStorage.setItem(CLAIMS, JSON.stringify(claimsList().filter((x) => x !== c))); } catch {} }
+
+const LIKE_RETURN = "stagavis:likeAfterLogin";
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+export function queueReviewLike(id, returnTo, liked = true) {
+  try {
+    const target = new URL(returnTo, location.origin);
+    if (!UUID.test(String(id)) || target.origin !== location.origin || target.pathname === "/compte") return;
+    localStorage.setItem(LIKE_RETURN, JSON.stringify({ id: String(id), liked: !!liked, returnTo: target.pathname + target.search + target.hash, at: Date.now() }));
+  } catch {}
+}
+export function queuedReviewLike() {
+  try {
+    const q = JSON.parse(localStorage.getItem(LIKE_RETURN) || "null");
+    if (!q || !UUID.test(String(q.id)) || Date.now() - q.at > 30 * 60 * 1000) { clearQueuedReviewLike(); return null; }
+    const target = new URL(q.returnTo, location.origin);
+    if (target.origin !== location.origin || target.pathname === "/compte") { clearQueuedReviewLike(); return null; }
+    return { id: q.id, liked: q.liked !== false, returnTo: target.pathname + target.search + target.hash };
+  } catch { clearQueuedReviewLike(); return null; }
+}
+export function clearQueuedReviewLike() { try { localStorage.removeItem(LIKE_RETURN); } catch {} }
 
 // Critères d'alertes : la même règle que la fonction d'envoi des e-mails (supabase/functions/alerts).
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();

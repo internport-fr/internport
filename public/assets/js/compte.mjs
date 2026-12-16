@@ -1,8 +1,9 @@
 // « Mon compte » : connexion par code, nouveautés selon les critères, alertes, avis (photos, prénom), profil.
 // Toutes les écritures passent par les fonctions Supabase my_* (supabase/2026-12-14_comptes.sql).
-import { SUPA, OFIELDS, esc, frDate, reviewPath, track } from "./shared.mjs";
-import { toJpeg } from "./api.mjs";
-import { signedIn, me, sendCode, verifyCode, fromLink, rpc, api, headers, logout, changeEmail, claimsList, dropClaim, matchOffer, matchReview, ALL } from "./auth.mjs";
+import { SUPA, OFIELDS, esc, frDate, reviewPath, ticket, track } from "./shared.mjs";
+import { toJpeg, experiences } from "./api.mjs";
+import { signedIn, me, sendCode, verifyCode, fromLink, rpc, api, headers, logout, changeEmail, claimsList, dropClaim, matchOffer, matchReview, ALL, queuedReviewLike, clearQueuedReviewLike } from "./auth.mjs";
+import { paintReviewLikes } from "./likes.mjs";
 import { toast } from "./app.mjs";
 
 const root = document.querySelector("[data-acc]");
@@ -67,6 +68,13 @@ $("[data-other]").addEventListener("click", () => { codeForm.hidden = true; emai
 $("[data-logout]").addEventListener("click", async () => { await logout(); location.href = "/compte"; });
 
 async function afterLogin() {
+  const pendingLike = queuedReviewLike();
+  if (pendingLike) {
+    await rpc("my_set_review_like", { p_id: pendingLike.id, p_liked: pendingLike.liked });
+    clearQueuedReviewLike();
+    const back = new URL(pendingLike.returnTo, location.origin);
+    if (back.origin === location.origin && back.pathname !== "/compte") { location.href = back.pathname + back.search + back.hash; return; }
+  }
   const n = safeNext();
   if (n && n !== "/compte") { location.href = n; return; }
   await open();
@@ -84,14 +92,14 @@ async function open() {
   for (const c of claimsList()) { try { if (await rpc("my_review_claim", { p_claim: c })) claimed++; } catch {} dropClaim(c); }
   app.hidden = false;
   $("[data-acc-title]", document).textContent = ACC.first_name ? `Salut ${ACC.first_name}` : "Ton espace Stagavis";
-  $("[data-acc-lead]", document).textContent = "Tes nouveautés, tes alertes, tes avis et ton profil.";
+  $("[data-acc-lead]", document).textContent = "Tes nouveautés, tes alertes, tes avis aimés et ton profil.";
   head();
   fillPrefs();
   fillProfile();
   if (claimed) say(`<p class="lbl">C'est fait</p><h2 class="h3">${claimed > 1 ? `${claimed} avis rattachés` : "Ton avis est rattaché"} à ton espace</h2><p>Tu verras ici quand ${claimed > 1 ? "ils seront publiés" : "il sera publié"}, et tu peux déjà ajouter des photos.</p>`, "ok");
   else if (q.get("email") === "ok") say(`<h2 class="h3">Adresse e-mail mise à jour</h2><p>Tu te connectes maintenant avec <b>${esc(ACC.email)}</b>.</p>`, "ok");
   const first = (location.hash || "").slice(1);
-  tab(["nouveautes", "alertes", "avis", "profil"].includes(first) ? first : claimed ? "avis" : "nouveautes");
+  tab(["nouveautes", "alertes", "avis", "likes", "profil"].includes(first) ? first : claimed ? "avis" : "nouveautes");
 }
 function head() {
   const av = ACC.avatar ? `<img src="${PUB(ACC.avatar)}" alt="">` : esc((ACC.first_name || ACC.email || "?")[0].toUpperCase());
@@ -105,6 +113,7 @@ function showLogin(m = "") {
   app.hidden = true; login.hidden = false; codeForm.hidden = true; emailForm.hidden = false;
   if (q.get("suivre")) $("[data-acc-lead]", document).textContent = "Crée ton espace en 30 secondes pour suivre l'avis que tu viens d'envoyer : tu sauras quand il est publié et tu pourras y ajouter des photos.";
   if (q.get("next") === "/alertes") $("[data-acc-lead]", document).textContent = "Connecte-toi pour retrouver et modifier tes alertes.";
+  if (queuedReviewLike()) $("[data-acc-lead]", document).textContent = "Connecte-toi pour ajouter ce témoignage à tes avis utiles et le retrouver dans ton espace.";
   if (m) fail(emailForm, m);
 }
 
@@ -116,10 +125,11 @@ function tab(k) {
   history.replaceState(null, "", `${location.pathname}${location.search}#${k}`);
   if (k === "nouveautes") news();
   if (k === "avis" && !loaded.has("avis")) reviews();
+  if (k === "likes" && !loaded.has("likes")) likedReviews();
 }
 $("[data-tabs]").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) tab(b.dataset.tab); });
 // Liens du menu de l'en-tête (/compte#alertes…) quand on est déjà sur cette page.
-addEventListener("hashchange", () => { const k = location.hash.slice(1); if (!app.hidden && ["nouveautes", "alertes", "avis", "profil"].includes(k)) { tab(k); scrollTo({ top: 0, behavior: "smooth" }); } });
+addEventListener("hashchange", () => { const k = location.hash.slice(1); if (!app.hidden && ["nouveautes", "alertes", "avis", "likes", "profil"].includes(k)) { tab(k); scrollTo({ top: 0, behavior: "smooth" }); } });
 root.addEventListener("click", (e) => { const g = e.target.closest("[data-go]"); if (g) { msg.hidden = true; tab(g.dataset.go); } });
 
 /* ---------- nouveautés ---------- */
@@ -221,6 +231,30 @@ async function reviews() {
   }).join("");
   for (const img of $$("img[data-pend]", pane)) { const s = await pendingSrc(img.dataset.pend); if (s) img.src = s; else img.closest(".acc-ph").classList.add("is-missing"); }
 }
+
+/* ---------- avis aimés ---------- */
+const emptyLikes = () => `<div class="card acc-card acc-card--hint"><h2 class="h3">Aucun avis aimé pour l'instant</h2><p>Quand un récit t'aide, ajoute un cœur pour le garder ici. Le cœur dit que le témoignage est utile ; il ne note pas l'entreprise.</p><a class="btn btn--ink btn--s" href="/experiences">Explorer les avis</a></div>`;
+async function likedReviews() {
+  const pane = $('[data-pane="likes"]');
+  try {
+    const [ids, result] = await Promise.all([rpc("my_liked_review_ids"), experiences()]);
+    const byId = new Map(result.data.map((x) => [String(x.id), x]));
+    const L = ids.map((id) => byId.get(String(id))).filter(Boolean);
+    loaded.add("likes");
+    if (!L.length) { pane.innerHTML = emptyLikes(); return; }
+    pane.innerHTML = `<p class="acc-small">${L.length} avis aimé${L.length > 1 ? "s" : ""}. Les cœurs signalent l'utilité des récits, pas une note attribuée aux entreprises.</p><div class="tickets tickets--account" data-liked-list>${L.map((x) => ticket(x)).join("")}</div>`;
+    paintReviewLikes(pane);
+  } catch (er) {
+    pane.innerHTML = `<p class="acc-empty">Tes avis aimés n'ont pas pu être chargés. Réessaie dans un instant. <span class="sr">${esc(er.message)}</span></p>`;
+  }
+}
+document.addEventListener("stagavis:review-like", (e) => {
+  if (e.detail.liked) return;
+  const pane = $('[data-pane="likes"]');
+  [...pane.querySelectorAll(".ticket")].filter((card) => card.dataset.id === String(e.detail.id)).forEach((card) => card.remove());
+  if (!pane.querySelector(".ticket") && loaded.has("likes")) pane.innerHTML = emptyLikes();
+});
+
 const avisPane = $('[data-pane="avis"]');
 avisPane.addEventListener("change", async (e) => {
   const card = e.target.closest("[data-rv]");
@@ -322,7 +356,7 @@ emailChange.addEventListener("submit", async (e) => {
   });
 });
 $("[data-delete]").addEventListener("click", async (e) => {
-  if (!confirm("Supprimer ton compte ? Ton adresse, ton profil et tes alertes seront effacés tout de suite. Tes avis restent en ligne, en anonyme.")) return;
+  if (!confirm("Supprimer ton compte ? Ton adresse, ton profil, tes alertes et tes avis aimés seront effacés tout de suite. Tes avis restent en ligne, en anonyme.")) return;
   e.target.disabled = true;
   try { await rpc("my_account_delete"); await logout(); app.hidden = true; say(`<p class="lbl">Compte supprimé</p><h2 class="h3">C'est fait</h2><p>Ton adresse et ton profil ont été effacés. Tu peux recréer un espace quand tu veux.</p>`, "ok"); }
   catch (er) { e.target.disabled = false; toast(`Suppression impossible : ${er.message}`); }

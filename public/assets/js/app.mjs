@@ -1,4 +1,8 @@
 // Commun à toutes les pages : menu, en-tête, copie de lien, notifications.
+import { initReviewLikes } from "./likes.mjs";
+
+initReviewLikes();
+
 const top = document.querySelector("[data-top]");
 const onScroll = () => top && top.classList.toggle("is-scrolled", window.scrollY > 8);
 onScroll();
