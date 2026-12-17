@@ -7,6 +7,10 @@ import { page, photo, crumbs, crumbsLd, faq, faqLd, abs, GUIDE_CATS, IC } from "
 import { SITE, PHOTOS, photoUrl, photoSrcset } from "./config.mjs";
 import { guides } from "./content/guides.mjs";
 import { COMPANIES, PLACES, CITY_SCORES } from "./data/context.mjs";
+import { VISAS, VISA_CHECKED, ACCIDENT_NOTE } from "./data/visas.mjs";
+// Vidéos de présentation des pays (public/assets/img/video), nom daté pour le cache long.
+const DEST_VIDEOS = { irlande: "20261217", "pays-bas": "20261217", canada: "20261217" };
+const VISA_BY = Object.fromEntries(Object.entries(VISAS).map(([k, v]) => [norm(k), v]));
 
 
 /* ---------- petits outils ---------- */
@@ -623,7 +627,8 @@ export function destinationPage(D, ct) {
   const P0 = destHref(ct.slug);
   const cr = isFr ? [["/", "Accueil"], ["/france", "Stage en France"]] : [["/", "Accueil"], ["/destinations", "Stage à l'étranger"], [P0, ct.name]];
   const fr = isFr ? D.france : null;
-  const notes = ct.slug === "france" ? ZONE_NOTES.fr : [...(ZONE_NOTES[ct.meta.zone] || ZONE_NOTES.monde), ...ALWAYS_ABROAD];
+  const fiche = isFr ? null : VISA_BY[norm(ct.name)] || null;
+  const notes = isFr ? ZONE_NOTES.fr : fiche ? [["Visa", fiche.visa], ...fiche.notes, ...(fiche.french ? [] : [ACCIDENT_NOTE, ...ALWAYS_ABROAD])] : [...(ZONE_NOTES[ct.meta.zone] || ZONE_NOTES.monde), ...ALWAYS_ABROAD];
   const lifeTips = ct.items.filter((x) => x.details && (x.details.housing || x.details.visa || x.details.settle_tip));
   const payList = [...countBy(ct.items, (x) => x.pay)].sort((a, b) => b[1] - a[1]).map(([k, v]) => (n > 1 ? `${lower1(k)} (${v})` : lower1(k)));
   const summary = `${plural(n, "étudiant raconte", "étudiants racontent")} ${n > 1 ? "leur" : "son"} expérience ${esc(inC)} sur Stagavis, chez ${plural(cos.length, "entreprise", "entreprises")}${ct.cities.length ? ` (${esc(list(ct.cities))})` : ""}.${payList.length ? ` Gratification déclarée : ${esc(list(payList))}.` : ""}${chans.length ? ` Canal le plus cité pour trouver sa place : ${esc(lower1(chans[0][0]))}.` : ""}`;
@@ -631,7 +636,7 @@ export function destinationPage(D, ct) {
     [`Comment trouver un stage ${inC} ?`, `${chans.length ? `D'après ${plural(n, "témoignage", "témoignages")} : ${esc(list(chans.map(([k, v]) => `${lower1(k)} (${v})`)))}.` : ""} ${ct.items.filter((x) => clean(x.advice)).slice(0, 2).map((x) => `${adviceBy(x)} : « ${esc(x.advice)} »`).join(" ")}`.trim()],
     [`Un stage ${inC} est-il payé ?`, `Sur ${plural(n, "témoignage", "témoignages")}, ${paid} ${paid > 1 ? "déclarent" : "déclare"} une gratification. Détail : ${esc(list([...countBy(ct.items, (x) => x.pay)].map(([k, v]) => `${lower1(k)} (${v})`)))}.`],
     [`Dans quelles entreprises faire un stage ${inC} ?`, `Les étudiants de Stagavis ont fait leur stage ${esc(inC)} chez ${esc(list(cos.map((c) => `${c.name}${c.places.length ? ` (${c.places.slice(0, 2).join(", ")})` : ""}`)))}. Chaque fiche entreprise détaille leurs missions, la gratification et la façon dont ils ont été recrutés.`],
-    ...(ct.slug !== "france" ? [[`Faut-il un visa pour un stage ${inC} ?`, (ZONE_NOTES[ct.meta.zone] || ZONE_NOTES.monde).find((z) => z[0] === "Visa")?.[1] || ""]] : []),
+    ...(ct.slug !== "france" ? [[`Faut-il un visa pour un stage ${inC} ?`, fiche ? `${esc(fiche.visa)} Règles vérifiées le ${frDate(VISA_CHECKED)} sur les sites officiels.` : (ZONE_NOTES[ct.meta.zone] || ZONE_NOTES.monde).find((z) => z[0] === "Visa")?.[1] || ""]] : []),
   ].filter((q) => q[1]);
   const heroKey = ct.meta.photo;
   const place = PLACES[norm(ct.name)];
@@ -670,6 +675,14 @@ export function destinationPage(D, ct) {
 </div></section>
 
 ${fr ? frRegionsSection(fr) : ""}
+${DEST_VIDEOS[ct.slug] ? `<section class="section section--tight dvid-sec" aria-labelledby="vid-h"><div class="wrap dvid">
+  <video class="dvid__v" controls muted playsinline preload="none" poster="/assets/img/video/destination-${ct.slug}-${DEST_VIDEOS[ct.slug]}.jpg" aria-describedby="vid-d"><source src="/assets/img/video/destination-${ct.slug}-${DEST_VIDEOS[ct.slug]}.mp4" type="video/mp4"></video>
+  <div class="dvid__t">
+    <p class="lbl">La vidéo</p>
+    <h2 class="h2 h2--s" id="vid-h">Le stage ${esc(inC)} en vidéo</h2>
+    <p id="vid-d">Les entreprises où sont allés les étudiants, le visa, leurs conseils et quelques idées pour le week-end. Les chiffres viennent des témoignages publiés, le visa de la fiche vérifiée plus bas.</p>
+  </div>
+</div></section>` : ""}
 <section class="section section--tight dsec" id="temoignages" aria-labelledby="tem-h"><div class="wrap">
   <div class="dgrid">
     <div>
@@ -694,8 +707,9 @@ ${!fr && cityCards.length ? `<section class="section section--tight dsec dcities
 <section class="section section--white dsec" id="essentiel" aria-labelledby="go-h"><div class="wrap dess">
   <div class="dess__head">
     <h2 class="h2" id="go-h">${ct.slug === "france" ? "Le cadre d'un stage en France" : `Partir en stage ${esc(inC)} : l'essentiel`}</h2>
-    <p>Les règles générales à connaître avant de signer. Elles évoluent : vérifie toujours sur les sites officiels.</p>
+    <p>${fiche ? `Visa, démarches et santé ${esc(inC)}, vérifiés le ${frDate(VISA_CHECKED)} sur les sites officiels. Les règles évoluent : relis les sources avant de signer.` : "Les règles générales à connaître avant de signer. Elles évoluent : vérifie toujours sur les sites officiels."}</p>
     ${ct.meta.diplo ? `<p class="official">Sources officielles : <a href="https://www.diplomatie.gouv.fr/fr/information-par-pays/${ct.meta.diplo}/" target="_blank" rel="noopener">fiche ${esc(ct.name.split(" / ")[0])} de France Diplomatie</a> · <a href="https://pastel.diplomatie.gouv.fr/fildariane/" target="_blank" rel="noopener">inscription Ariane</a></p>` : ct.slug === "france" ? `<p class="official">Source officielle : <a href="https://entreprendre.service-public.gouv.fr/vosdroits/F32131" target="_blank" rel="noopener">gratification minimale d'un stagiaire, Service-Public</a></p>` : ""}
+    ${fiche ? `<details class="dsrc"><summary>Les ${fiche.sources.length} sources de cette fiche</summary><ul>${fiche.sources.map(([l, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a></li>`).join("")}</ul></details>` : ""}
     <a class="dess__guide" href="${guide[0]}"><span class="lbl">Le guide</span><b>${guide[1]}</b><span aria-hidden="true">→</span></a>
   </div>
   <dl class="dess__list">${notes.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join("")}</dl>
