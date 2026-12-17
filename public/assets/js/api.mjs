@@ -1,5 +1,5 @@
 // Accès à Supabase par son API REST (pas de bibliothèque à charger).
-import { SUPA, FIELDS, OFIELDS, LOGOS } from "./shared.mjs";
+import { SUPA, FIELDS, OFIELDS, LOGOS, tidy } from "./shared.mjs";
 
 const H = { apikey: SUPA.key, Authorization: `Bearer ${SUPA.key}` };
 const withTimeout = (p, ms = 8000) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error("délai dépassé")), ms))]);
@@ -50,13 +50,13 @@ export async function experiences() {
     if (m.has_details !== false) {
       // Nouvel essai sans `details` seulement si la base refuse la colonne (400) ;
       // après un délai dépassé, on passe directement à la copie du site (sinon 16 s d'attente).
-      try { return { data: await get("experiences", FIELDS + ",details", "created_at.desc", "status=eq.published"), live: true }; }
+      try { return { data: (await get("experiences", FIELDS + ",details", "created_at.desc", "status=eq.published")).map(tidy), live: true }; }
       catch (e) { if (e.status !== 400) throw e; }
     }
-    return { data: await get("experiences", FIELDS, "created_at.desc", "status=eq.published"), live: true };
+    return { data: (await get("experiences", FIELDS, "created_at.desc", "status=eq.published")).map(tidy), live: true };
   } catch (e) {
     console.warn("Stagavis : base injoignable, copie du site utilisée.", e);
-    return { data: (await snapshot()).experiences, live: false };
+    return { data: (await snapshot()).experiences.map(tidy), live: false };
   }
 }
 

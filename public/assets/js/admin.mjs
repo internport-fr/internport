@@ -55,7 +55,8 @@ async function start() {
   if (!signedIn()) return show("login");
   try {
     const mine = await api(`/rest/v1/admins?select=email`);
-    if (!mine.length) { toast("Ce compte n'a pas les droits d'administration."); await logout(); return show("login"); }
+    // Compte étudiant sans droits : on ne le déconnecte pas (il garde sa session sur le reste du site).
+    if (!mine.length) { toast("Ce compte n'a pas les droits d'administration : connecte-toi avec l'adresse de l'équipe.", 5000); return show("login"); }
   } catch (er) {
     if (er.status === 404 || /admins/.test(er.body || "")) return show("setup");
     if (er.status === 401) { await logout(); return show("login"); }

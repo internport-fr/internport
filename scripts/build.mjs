@@ -19,7 +19,21 @@ async function write(p, html) {
   const file = p === "/" ? "index.html" : p.replace(/^\//, "") + ".html";
   const out = path.join(DIST, file);
   await fs.mkdir(path.dirname(out), { recursive: true });
-  await fs.writeFile(out, html);
+  await fs.writeFile(out, typo(html));
+}
+
+// Typographie française : espace insécable avant « : ; ? ! » et à l'intérieur des guillemets,
+// pour qu'un deux-points ne passe jamais seul à la ligne. Seulement dans le texte visible
+// (jamais dans les balises, les scripts, les styles ni les champs).
+const NB = "\u00A0";
+function typo(html) {
+  return html.split(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<textarea[\s\S]*?<\/textarea>|<pre[\s\S]*?<\/pre>|<code[\s\S]*?<\/code>|<[^>]*>)/).map((part, i) => {
+    if (i % 2 === 1 || !part.trim()) return part;
+    return part
+      .replace(/ +([:;?!»])/g, `${NB}$1`)
+      .replace(/« +/g, `«${NB}`)
+      .replace(/(\d) (€|%|h\b|min\b|mois\b|ans?\b|jours?\b|semaines?\b)/g, `$1${NB}$2`);
+  }).join("");
 }
 
 // Logos des nouvelles entreprises : favicon haute définition, sinon monogramme.

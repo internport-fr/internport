@@ -130,8 +130,10 @@ export async function api(path, opts = {}) {
 }
 export const rpc = (fn, args = {}) => api(`/rest/v1/rpc/${fn}`, { method: "POST", json: args });
 
+// Déconnexion de cet appareil seulement (scope=local) : sans ce paramètre, Supabase ferme la session
+// sur tous les appareils, et l'étudiant se retrouvait déconnecté de son téléphone en sortant de son ordinateur.
 export async function logout() {
-  try { await api("/auth/v1/logout", { method: "POST" }); } catch {}
+  try { await api("/auth/v1/logout?scope=local", { method: "POST" }); } catch {}
   clearQueuedReviewLike();
   save(null);
 }

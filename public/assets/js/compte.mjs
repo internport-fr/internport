@@ -45,7 +45,7 @@ emailForm.addEventListener("submit", async (e) => {
     try {
       await sendCode(mail, safeNext() || "/compte");
       MAIL = mail; KEEP = emailForm.remember ? emailForm.remember.checked : true;
-      $("[data-code-to]").innerHTML = `Code envoyé à <b>${esc(mail)}</b>. Il est valable une heure (regarde aussi dans les spams). Tu peux aussi cliquer sur le bouton de l'e-mail.`;
+      $("[data-code-to]").innerHTML = `On a envoyé un code à <b>${esc(mail)}</b> (regarde aussi dans les spams). Tape-le ici : c'est le plus sûr pour rester connecté sur ce navigateur, car le bouton de l'e-mail peut s'ouvrir dans une autre application.`;
       emailForm.hidden = true; codeForm.hidden = false; codeForm.code.value = ""; codeForm.code.focus();
     } catch (er) { fail(emailForm, er.message); }
   });

@@ -2,7 +2,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { FR_REGIONS, FR_CITY_PAGES, PLACES } from "../data/context.mjs";
-import { SUPA, FIELDS, OFIELDS, norm, slug, clean, countryMeta, domainOf, PAY, isPaid, schoolOf, abroad } from "../../public/assets/js/shared.mjs";
+import { SUPA, FIELDS, OFIELDS, norm, slug, clean, countryMeta, domainOf, PAY, isPaid, schoolOf, abroad, tidy } from "../../public/assets/js/shared.mjs";
 
 const timeout = (ms) => new Promise((_, r) => setTimeout(() => r(new Error("délai dépassé")), ms));
 
@@ -44,7 +44,7 @@ export function shape({ experiences, offers }) {
   const X = experiences
     .filter((x) => clean(x.company) && clean(x.country))
     .map((x) => ({
-      ...x,
+      ...tidy(x),
       company: x.company.trim(),
       country: x.country.trim(),
       details: x.details && typeof x.details === "object" ? x.details : {},

@@ -19,37 +19,45 @@ export function accountPage(D) {
 <section class="pagehead pagehead--tight acc-head"><div class="wrap">
   ${crumbs(cr)}
   <h1 class="h1" data-acc-title>Ton espace Stagavis</h1>
-  <p class="lead" data-acc-lead>Tes alertes, tes avis aimés et tes photos au même endroit. Pas de mot de passe : un code reçu par e-mail suffit.</p>
+  <p class="lead" data-acc-lead>Tes avis aimés, tes alertes et tes témoignages au même endroit.</p>
 </div></section>
 <section class="section section--flush"><div class="wrap acc" data-acc>
   <div class="acc-msg card" data-msg hidden role="status" tabindex="-1"></div>
 
   <div class="acc-login" data-login hidden>
-    <div class="card acc-login__card">
-      <form data-email-form novalidate>
-        <h2 class="h3">Connexion ou création de compte</h2>
-        <p class="acc-small">Entre ton adresse : on t'envoie un code à 6 chiffres. C'est tout.</p>
-        <label class="field"><span>Adresse e-mail</span><input name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required placeholder="toi@exemple.fr"></label>
-        <label class="acc-consent"><input type="checkbox" name="consent" required><span>J'accepte que Stagavis conserve mon adresse et les informations nécessaires à mon espace, dont mes alertes et les avis que j'aime. Mon adresse n'est jamais affichée ni partagée, et je peux supprimer mon compte quand je veux (<a href="/confidentialite#compte">confidentialité</a>).</span></label>
-        <label class="acc-check acc-remember"><input type="checkbox" name="remember" checked><span><b>Rester connecté</b><small>Décoche sur un ordinateur partagé : tu seras déconnecté en fermant l'onglet.</small></span></label>
-        <p class="err" data-err role="alert" hidden></p>
-        <button class="btn btn--signal btn--block" type="submit">Recevoir mon code</button>
-      </form>
-      <form data-code-form novalidate hidden>
-        <h2 class="h3">Entre ton code</h2>
-        <p class="acc-small" data-code-to></p>
-        <label class="field"><span>Code à 6 chiffres</span><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="123456"></label>
-        <p class="err" data-err role="alert" hidden></p>
-        <button class="btn btn--signal btn--block" type="submit">Me connecter</button>
-        <p class="acc-small acc-login__alt"><button class="linkbtn" type="button" data-resend>Renvoyer un code</button><button class="linkbtn" type="button" data-other>Changer d'adresse</button></p>
-      </form>
+    <div class="pass">
+      <div class="pass__main">
+        <ol class="pass__steps" aria-label="Étapes de connexion"><li><span>1</span>Ton e-mail</li><li><span>2</span>Le code reçu</li><li><span>3</span>C'est fait</li></ol>
+        <form data-email-form novalidate>
+          <h2 class="pass__h">Connexion ou création, <em>en 30 secondes</em></h2>
+          <p class="acc-small">Pas de mot de passe : entre ton adresse, on t'envoie un code à 6 chiffres. Si tu n'as pas encore d'espace, il est créé à ce moment-là.</p>
+          <label class="field pass__mail"><span>Adresse e-mail</span><input name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required placeholder="toi@exemple.fr"></label>
+          <label class="acc-check acc-remember"><input type="checkbox" name="remember" checked><span><b>Rester connecté sur cet appareil</b><small>Même après avoir fermé le navigateur. Décoche sur un ordinateur partagé.</small></span></label>
+          <label class="acc-consent"><input type="checkbox" name="consent" required><span>J'accepte que Stagavis conserve mon adresse et les informations de mon espace (alertes, avis aimés). Elle n'est jamais affichée ni partagée, et je peux supprimer mon compte quand je veux (<a href="/confidentialite#compte">confidentialité</a>).</span></label>
+          <p class="err" data-err role="alert" hidden></p>
+          <button class="btn btn--signal btn--block" type="submit">Recevoir mon code</button>
+        </form>
+        <form data-code-form novalidate hidden>
+          <h2 class="pass__h">Regarde tes e-mails</h2>
+          <p class="acc-small" data-code-to></p>
+          <label class="field pass__code"><span>Code à 6 chiffres</span><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="••••••"></label>
+          <p class="err" data-err role="alert" hidden></p>
+          <button class="btn btn--signal btn--block" type="submit">Me connecter</button>
+          <p class="acc-small acc-login__alt"><button class="linkbtn" type="button" data-resend>Renvoyer un code</button><button class="linkbtn" type="button" data-other>Changer d'adresse</button></p>
+        </form>
+      </div>
+      <aside class="pass__stub grain" aria-label="Ce que tu retrouves dans ton espace">
+        <p class="lbl">Dans ton espace</p>
+        <dl class="pass__f">
+          <div><dt>Avis aimés</dt><dd>Les récits qui t'ont aidé, en un clic sur le cœur.</dd></div>
+          <div><dt>Alertes</dt><dd>Pays, région, domaine : les nouvelles offres et les nouveaux témoignages.</dd></div>
+          <div><dt>Tes avis</dt><dd>Leur publication, tes photos, ton prénom affiché ou non.</dd></div>
+          <div><dt>Profil</dt><dd>Prénom et photo, mis à jour sur tous tes avis.</dd></div>
+        </dl>
+        <p class="pass__free mono">Gratuit · sans publicité · supprimable en un clic</p>
+        <span class="pass__code-bar" aria-hidden="true"></span>
+      </aside>
     </div>
-    <ul class="acc-why">
-      <li><b>Des alertes à ta mesure</b><span>Pays, région, domaine : les offres et les témoignages qui te correspondent, dans ton espace et par e-mail.</span></li>
-      <li><b>Tes avis</b><span>Suis leur publication, ajoute des photos et décide si ton prénom s'affiche.</span></li>
-      <li><b>Tes avis aimés</b><span>Retrouve les récits qui t'ont été utiles.</span></li>
-      <li><b>Ton profil</b><span>Prénom et photo, mis à jour sur tous tes avis.</span></li>
-    </ul>
   </div>
 
   <div class="acc-app" data-app hidden>

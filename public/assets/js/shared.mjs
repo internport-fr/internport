@@ -9,6 +9,22 @@ export const FIELDS = "id,created_at,company,city,country,lat,lon,type,role,dura
 export const OFIELDS = "id,title,company,city,country,zone,domain,posted_at,pay,source,url,checked_at";
 
 /* ---------- texte ---------- */
+// Mise au propre des textes libres d'un témoignage, à l'affichage seulement (la base n'est pas modifiée) :
+// majuscule au début, « Etre » → « Être », points doublés et espaces en trop. Aucun mot n'est changé.
+const FREE = ["role", "advice", "missions", "recruitment", "pros", "cons"];
+const tidy1 = (v) => {
+  if (typeof v !== "string") return v;
+  let t = v.replace(/[ \t]{2,}/g, " ").replace(/([^.])\.\.(?!\.)/g, "$1.").trim();
+  t = t.replace(/^Etre\b/, "Être").replace(/^etre\b/, "Être");
+  return t ? t[0].toLocaleUpperCase("fr") + t.slice(1) : t;
+};
+export const tidy = (x) => {
+  if (!x || typeof x !== "object") return x;
+  const y = { ...x };
+  for (const k of FREE) if (k in y) y[k] = tidy1(y[k]);
+  return y;
+};
+
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const norm = (s) => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
 // Mesure d'audience (Umami, sans cookie) : ne fait rien tant que le script n'est pas chargé, ni pendant le build.
@@ -266,7 +282,9 @@ export function keyFacts(x, { place: withPlace = false } = {}) {
   return `<ul class="kf">${pay}${dur}${loc}${note}</ul>`;
 }
 
-export const reviewLikeButton = (id) => `<button class="review-like" type="button" data-review-like="${esc(id)}" aria-label="Cet avis m'a été utile" aria-pressed="false" title="Un cœur indique que ce récit t'a été utile, pas une note de l'entreprise."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/></svg><span data-like-count>–</span></button>`;
+// Cœur d'un témoignage. Sur les cartes, il vit dans la souche (sous la ville) ; sur la page d'un avis, il porte
+// le mot « Utile ». Le nombre n'apparaît qu'à partir d'un cœur (likes.mjs).
+export const reviewLikeButton = (id, { label = false } = {}) => `<button class="review-like${label ? " review-like--label" : ""}" type="button" data-review-like="${esc(id)}" aria-label="Cet avis m'a été utile" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/></svg>${label ? '<span class="review-like__t">Utile</span>' : ""}<span class="review-like__n" data-like-count></span></button>`;
 
 /**
  * Carte d'un témoignage, façon carte d'embarquement.
@@ -322,14 +340,14 @@ export function ticket(x, opts = {}) {
   const by = `<p class="ticket__by">${esc(author(x))}${sch ? ` · ${esc(sch)}` : ""}${full ? "" : `<span class="sr"> · ${esc(place(x))}${clean(x.city) ? ", " + esc(meta.name) : ""}</span>`}${x.created_at && full ? ` · publié en ${frDate(x.created_at, false)}` : ""}</p>`;
   const like = reviewLikeButton(x.id);
   const contact = full && safeUrl(d.linkedin) && d.linkedin_ok ? `<a class="btn btn--quiet btn--s" href="${esc(safeUrl(d.linkedin))}" target="_blank" rel="noopener nofollow ugc">Écrire à ${esc(author(x))} sur LinkedIn ↗</a>` : "";
-  const foot = full ? `<div class="ticket__foot">${by}${like}${contact}<a class="tlink" href="${reviewPath(x)}">Lire l'avis en détail</a></div>` : `<div class="ticket__byline">${by}${like}</div>`;
+  const foot = full ? `<div class="ticket__foot">${by}${contact}<a class="tlink" href="${reviewPath(x)}">Lire l'avis en détail</a></div>` : `<div class="ticket__byline">${by}</div>`;
 
   return `<article class="ticket${full ? " ticket--full" : ""}" id="${full ? "t-" + esc(x.id) : ""}" data-id="${esc(x.id)}">
   <div class="ticket__main">
     <div class="ticket__head">${logo(x.company, "m", logos)}<div><h${h} class="ticket__h"><span class="ticket__co">${title}</span>${clean(x.role) ? `<span class="sr"> : </span><span class="ticket__role">${esc(x.role)}</span>` : ""}</h${h}></div></div>
     ${keyFacts(x)}${body}${foot}
   </div>
-  <div class="ticket__stub" aria-hidden="true"><span class="ticket__iso">${esc(meta.iso)}</span><span class="ticket__city">${esc(place(x))}</span><span class="ticket__type">${esc(x.type || "")}</span></div>
+  <div class="ticket__stub"><span class="ticket__iso" aria-hidden="true">${esc(meta.iso)}</span><span class="ticket__city" aria-hidden="true">${esc(place(x))}</span>${like}<span class="ticket__type" aria-hidden="true">${esc(x.type || "")}</span></div>
 </article>`.replace(/ id=""/, "");
 }
 

@@ -29,6 +29,7 @@ if (feed) {
     date: recent,
     score: (a, b) => num(b, "s") - num(a, "s") || recent(a, b),
     likes: (a, b) => num(b, "likes") - num(a, "likes") || recent(a, b),
+    unliked: (a, b) => num(a, "likes") - num(b, "likes") || recent(a, b),
     pay: (a, b) => num(b, "pi") - num(a, "pi") || recent(a, b),
   };
   const isAll = () => !st.zone && !st.type && !st.paid && !st.dom;
@@ -85,7 +86,7 @@ if (feed) {
   loadReviewLikes().then(() => { paintReviewLikes(list); apply(); });
   document.addEventListener("stagavis:review-like", () => {
     paintReviewLikes(list);
-    if (st.sort === "likes") apply();
+    if (st.sort === "likes" || st.sort === "unliked") apply();
   });
 }
 

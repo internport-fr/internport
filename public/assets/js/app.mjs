@@ -1,5 +1,6 @@
 // Commun à toutes les pages : menu, en-tête, copie de lien, notifications.
 import { initReviewLikes } from "./likes.mjs";
+import "./select.mjs";
 
 initReviewLikes();
 
@@ -59,6 +60,12 @@ document.addEventListener("click", async (e) => {
   try { await navigator.clipboard.writeText(url); toast("Lien copié."); }
   catch { toast("Copie impossible : copie l'adresse depuis la barre du navigateur."); }
 });
+
+// Retour par le lien de l'e-mail de connexion sur une autre page que /compte (Supabase renvoie vers l'adresse
+// du site si celle demandée n'est pas autorisée) : on garde la session quand même.
+if (/access_token=/.test(location.hash) && !/^\/(compte|admin)\b/.test(location.pathname)) {
+  import("./auth.mjs").then((a) => { try { a.fromLink(); } catch {} }).catch(() => {});
+}
 
 // Compte : menu du petit personnage (photo, nouveautés, accès à l'espace), chargé seulement si l'étudiant est
 // connecté sur cet appareil, ou dès qu'il se connecte sur la page.

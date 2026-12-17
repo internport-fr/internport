@@ -55,6 +55,7 @@ const SORT = {
   new: (a, b) => String(b.created_at).localeCompare(String(a.created_at)),
   top: (a, b) => richness(b) - richness(a) || String(b.created_at).localeCompare(String(a.created_at)),
   likes: (a, b) => reviewLikeCount(b.id) - reviewLikeCount(a.id) || String(b.created_at).localeCompare(String(a.created_at)),
+  unliked: (a, b) => reviewLikeCount(a.id) - reviewLikeCount(b.id) || String(b.created_at).localeCompare(String(a.created_at)),
   pay: (a, b) => PAY.indexOf(b.pay) - PAY.indexOf(a.pay),
   az: (a, b) => a.company.localeCompare(b.company, "fr"),
 };
@@ -208,7 +209,7 @@ form.addEventListener("input", (e) => {
 });
 form.addEventListener("submit", (e) => e.preventDefault());
 form.sort.addEventListener("change", () => { st.sort = form.sort.value; rerender(); });
-document.addEventListener("stagavis:review-like", () => { if (st.sort === "likes") rerender(); });
+document.addEventListener("stagavis:review-like", () => { if (st.sort === "likes" || st.sort === "unliked") rerender(); });
 form.addEventListener("click", (e) => {
   const b = e.target.closest(".chip--btn");
   if (!b) return;
