@@ -9,7 +9,38 @@ import { guides } from "./content/guides.mjs";
 import { COMPANIES, PLACES, CITY_SCORES } from "./data/context.mjs";
 import { VISAS, VISA_CHECKED, ACCIDENT_NOTE } from "./data/visas.mjs";
 // Vidéos de présentation des pays (public/assets/img/video), nom daté pour le cache long.
-const DEST_VIDEOS = { irlande: "20261217", "pays-bas": "20261217", canada: "20261217" };
+// Chapitres : mêmes textes que la vidéo (scènes de 5,5 / 6,5 / 7 / 6,5 / 6 / 5 s).
+const DEST_VIDEOS = {
+  irlande: { v: "20261217", visa: "Pas de visa : ta carte d'identité suffit. Pour être payé, il te faut un PPS number.", quote: ["Se renseigner sur les horaires de travail avant de partir.", "Serveur, Hotel Minella"], weekend: ["Les falaises de Moher", "Galway et le Connemara", "Dublin en train depuis Cork"] },
+  "pays-bas": { v: "20261217", visa: "Pas de visa : ta carte d'identité suffit. Plus de 4 mois : inscription à la commune et BSN.", quote: ["Appeler directement, deux ou trois jours après un premier mail.", "Evan, Cool Classic Club"], weekend: ["Rotterdam et son architecture", "La Haye et la plage de Scheveningen", "Les champs de tulipes au printemps"] },
+  canada: { v: "20261217", visa: "Un permis Stage coop d'Expérience internationale Canada, de 18 à 35 ans, jusqu'à 12 mois.", quote: ["Anticiper les frais sur place et les démarches de visa et de permis de travail.", "Noémie, Posa SDM"], weekend: ["Les chutes du Niagara, près de Toronto", "Montréal et Québec, en français", "Les grands parcs nationaux"] },
+};
+const VIDEO_CHAPTERS = [0, 5.5, 12, 19, 25.5];
+const mmss = (t) => `0:${String(Math.floor(t)).padStart(2, "0")}`;
+function videoSection(ct, inC, n, cos, chans) {
+  const V = DEST_VIDEOS[ct.slug];
+  if (!V) return "";
+  const src = `/assets/img/video/destination-${ct.slug}-${V.v}`;
+  const names = cos.map((c) => c.name);
+  const chapters = [
+    ["L'essentiel", `${n > 1 ? `${n} témoignages d'étudiants` : "1 témoignage d'étudiant"}, ${plural(cos.length, "entreprise", "entreprises")}${ct.cities.length ? `, de ${list(ct.cities.slice(0, 3))}` : ""}`],
+    ["Les entreprises", `${list(names.slice(0, 3))}${names.length > 3 ? "…" : ""}`],
+    ["Le visa", V.visa],
+    [n > 1 ? "Leurs conseils" : "Son conseil", `« ${V.quote[0]} » ${V.quote[1]}`],
+    ["Le week-end", V.weekend.join(" · ")],
+  ];
+  return `<section class="section section--tight dvid-sec" aria-labelledby="vid-h"><div class="wrap dvid">
+  <div class="dvid__frame"><video class="dvid__v" id="dvid-v" controls muted playsinline preload="metadata" poster="${src}.jpg" aria-describedby="vid-d"><source src="${src}.mp4" type="video/mp4"></video></div>
+  <div class="dvid__t">
+    <p class="lbl">La vidéo · 36 secondes</p>
+    <h2 class="h2 h2--s" id="vid-h">Le stage ${esc(inC)} en <em>bref</em></h2>
+    <p class="dvid__intro" id="vid-d">Tout ce que racontent les étudiants passés par là, en cinq étapes. Clique sur une étape pour y aller directement.</p>
+    <ol class="dchap">${chapters.map(([t, d], i) => `<li><button type="button" class="dchap__b" data-t="${VIDEO_CHAPTERS[i]}"><span class="dchap__time mono">${mmss(VIDEO_CHAPTERS[i])}</span><span class="dchap__txt"><b>${esc(t)}</b><span>${esc(d)}</span></span></button></li>`).join("")}</ol>
+    <div class="dvid__cta"><a class="btn btn--ink btn--s" href="#temoignages">${n > 1 ? `Lire les ${n} témoignages` : "Lire le témoignage"}</a><a class="btn btn--ghost btn--s" href="#essentiel">La fiche visa</a></div>
+    <p class="dvid__src">Les chiffres viennent des témoignages publiés, le visa de la fiche vérifiée plus bas.${chans.length ? ` Canal le plus cité pour trouver son stage : ${esc(lower1(chans[0][0]))}.` : ""}</p>
+  </div>
+</div></section>`;
+}
 const VISA_BY = Object.fromEntries(Object.entries(VISAS).map(([k, v]) => [norm(k), v]));
 
 
@@ -675,14 +706,7 @@ export function destinationPage(D, ct) {
 </div></section>
 
 ${fr ? frRegionsSection(fr) : ""}
-${DEST_VIDEOS[ct.slug] ? `<section class="section section--tight dvid-sec" aria-labelledby="vid-h"><div class="wrap dvid">
-  <video class="dvid__v" controls muted playsinline preload="none" poster="/assets/img/video/destination-${ct.slug}-${DEST_VIDEOS[ct.slug]}.jpg" aria-describedby="vid-d"><source src="/assets/img/video/destination-${ct.slug}-${DEST_VIDEOS[ct.slug]}.mp4" type="video/mp4"></video>
-  <div class="dvid__t">
-    <p class="lbl">La vidéo</p>
-    <h2 class="h2 h2--s" id="vid-h">Le stage ${esc(inC)} en vidéo</h2>
-    <p id="vid-d">Les entreprises où sont allés les étudiants, le visa, leurs conseils et quelques idées pour le week-end. Les chiffres viennent des témoignages publiés, le visa de la fiche vérifiée plus bas.</p>
-  </div>
-</div></section>` : ""}
+${videoSection(ct, inC, n, cos, chans)}
 <section class="section section--tight dsec" id="temoignages" aria-labelledby="tem-h"><div class="wrap">
   <div class="dgrid">
     <div>
@@ -734,6 +758,7 @@ ${ct.offers.length ? `<section class="section section--tight dsec" id="offres" a
       ogImage: `/assets/og/destination-${ct.slug}.png`,
       preload: heroKey ? `<link rel="preload" as="image" href="${photoUrl(heroKey, 1800)}" imagesrcset="${photoSrcset(heroKey)}" imagesizes="100vw">` : "",
       bodyClass: heroKey ? "has-dhero" : "",
+      scripts: DEST_VIDEOS[ct.slug] ? ["/assets/js/dvid.mjs"] : [],
     }),
   };
 }
