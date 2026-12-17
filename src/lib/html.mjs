@@ -2,7 +2,7 @@
 import { esc } from "../../public/assets/js/shared.mjs";
 import { SITE, PHOTOS, photoUrl, photoSrcset } from "../config.mjs";
 
-export const abs = (p) => SITE.url + (p === "/" ? "" : p);
+export const abs = (p) => /^https?:\/\//i.test(String(p)) ? String(p) : SITE.url + (p === "/" ? "" : p);
 export const VERSION = Date.now().toString(36);
 // Styles et scripts servis depuis un dossier propre à chaque mise en ligne (/assets/v/<version>/…).
 // Un « ?v= » ne suffit pas : le cache de Vercel ignore ce paramètre et pouvait renvoyer l'ancien fichier
@@ -30,6 +30,7 @@ export const IC = {
 export const GUIDE_CATS = [
   { id: "partir-a-l-etranger", label: "Partir à l'étranger", desc: "Trouver, signer, s'installer", icon: "plane" },
   { id: "candidater", label: "Candidater", desc: "Candidature spontanée, relance, entretien", icon: "mail" },
+  { id: "organiser-son-stage", label: "Organiser son stage", desc: "Convention et démarches", icon: "case" },
   { id: "gratification-et-budget", label: "Gratification et budget", desc: "Ce que la loi prévoit, ce que touchent les étudiants", icon: "coins" },
 ];
 let RUB = null;

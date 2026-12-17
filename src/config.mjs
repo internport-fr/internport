@@ -32,9 +32,9 @@ export const SITE = {
 
 // Photos (Unsplash, licence Unsplash), dimensions de l'original, auteur, description.
 // Adresse d'une photo à une largeur donnée (640, 1200 ou 1800).
-export function photoUrl(key, w) {
+export function photoUrl(key, w, height) {
   const p = PHOTOS[key];
-  if (p && p.remote) return `${p.remote}?auto=format&fit=crop&q=72&w=${w}&h=${Math.round((w * p.h) / p.w)}`;
+  if (p && p.remote) return `${p.remote}?auto=format&fit=crop&q=72&w=${w}&h=${height || Math.round((w * p.h) / p.w)}`;
   return `/assets/img/photos/${key}-${w}.webp`;
 }
 export const photoSrcset = (key) => [640, 1200, 1800].map((w) => `${photoUrl(key, w)} ${w}w`).join(", ");
@@ -67,4 +67,10 @@ export const PHOTOS = {
   "australie": { w: 2000, h: 1333, by: "Irham Setyaki", alt: "Un tramway passe devant un bâtiment ancien du centre de Melbourne", remote: "https://images.unsplash.com/photo-1756024723836-e3c5c13d2a45" },
   "emirats-arabes-unis": { w: 2000, h: 1333, by: "Nejc Soklič", alt: "Les tours de Dubai Marina au coucher du soleil", remote: "https://images.unsplash.com/photo-1768069794857-b4690ab163a3" },
   "nouvelle-caledonie": { w: 2000, h: 1333, by: "Nathan Feyssat", alt: "Le phare Amédée et son lagon turquoise, au large de Nouméa", remote: "https://images.unsplash.com/photo-1727811205978-51e658ba467e" },
+  "guide-logement": { w: 2000, h: 1333, by: "Irena Oze", alt: "Studio de 35 m² lumineux avec salon, cuisine et balcon", remote: "https://images.unsplash.com/photo-1781249144484-f5969c55e54e", creditUrl: "https://unsplash.com/photos/sunny-modern-apartment-living-room-with-balcony-and-kitchen-counter-eDKrWCFn8is" },
+  "guide-assurance": { w: 2000, h: 1333, by: "My Spain Visa", alt: "Valise avec passeport et billet avant un départ à l’étranger", remote: "https://images.unsplash.com/photo-1741795850743-798cdf152542", creditUrl: "https://unsplash.com/photos/passport-and-ticket-ready-for-a-trip-Z0qtgIl25ow" },
+  "guide-aides": { w: 2000, h: 1333, by: "Numbers On Your Tip", alt: "Calculatrice, pièces et carnet pour préparer un budget", remote: "https://images.unsplash.com/photo-1789551479810-96e50efdeebb", creditUrl: "https://unsplash.com/photos/calculator-and-notebook-on-beige-surface--tb6j_YMNmg" },
+  "guide-cv": { w: 2000, h: 1333, by: "Julio Lopez", alt: "Étudiante qui prépare sa candidature à un bureau", remote: "https://images.unsplash.com/photo-1759984782211-3a02ca78e6ac", creditUrl: "https://unsplash.com/photos/a-young-woman-studying-and-writing-notes-at-a-desk-Juj-Mi2b0DA" },
+  "guide-entretien": { w: 2000, h: 1333, by: "Mina Rad", alt: "Deux personnes échangent autour d’un bureau lors d’un entretien", remote: "https://images.unsplash.com/photo-1686771416317-b964cc4e0002", creditUrl: "https://unsplash.com/photos/a-man-sitting-at-a-desk-talking-to-a-woman-FAWfiEh096E" },
+  "guide-convention": { w: 2000, h: 1333, by: "Stefan Vibes", alt: "Main qui signe un document avec un stylo noir", remote: "https://images.unsplash.com/photo-1790009335466-e22d0aaea94c", creditUrl: "https://unsplash.com/photos/person-signing-document-on-table-S4Dv5FWxan8" },
 };

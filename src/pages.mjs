@@ -1131,7 +1131,7 @@ export function guidesPages(D) {
 </div></section>
 <section class="section section--tight gdx" data-guides><div class="wrap">
   <div class="gdx__bar" data-gbar hidden>
-    <label class="gdx__search">${IC.search}<span class="sr">Chercher un guide</span><input type="search" placeholder="Visa, gratification, relance…" autocomplete="off" enterkeyhint="search" data-gsearch></label>
+    <label class="gdx__search">${IC.search}<span class="sr">Chercher un guide</span><input type="search" placeholder="CV, entretien, convention, visa…" autocomplete="off" enterkeyhint="search" data-gsearch></label>
     <div class="gdx__themes" role="group" aria-label="Filtrer par thème">
       <button class="gchip" type="button" data-theme="" aria-pressed="true">${IC.all}Tous<b>${G.length}</b></button>
       ${cats.map((c) => `<button class="gchip" type="button" data-theme="${c.id}" aria-pressed="false">${IC[c.icon]}${esc(c.label)}<b>${G.filter((g) => g.cat === c.id).length}</b></button>`).join("")}
@@ -1157,11 +1157,11 @@ export function guidesPages(D) {
         title: g.title,
         description: g.description,
         type: "article",
-        ogImage: `/assets/og/guide-${g.slug}.png`,
+        ogImage: photoUrl(g.photo, 1200, 630),
         ogImageAlt: g.h1,
-        published: "2026-12-06",
-        modified: (D.stats.lastUpdate || "2026-12-06").slice(0, 10),
-        jsonld: [crumbsLd(cr), { "@context": "https://schema.org", "@type": "Article", headline: g.h1, description: g.description, inLanguage: "fr-FR", datePublished: "2026-12-06", dateModified: (D.stats.lastUpdate || "2026-12-06").slice(0, 10), author: founderOf(g.author && g.author.name) ? personLd(founderOf(g.author.name)) : g.author ? { "@type": "Person", name: g.author.name, jobTitle: g.author.role, worksFor: ORG_REF, url: abs("/a-propos") } : ORG_REF, publisher: ORG_REF, image: abs(`/assets/img/photos/${g.photo}-1200.webp`), mainEntityOfPage: abs(`/guides/${g.slug}`) }, g.faq.length ? faqLd(g.faq) : null],
+        published: g.published || "2026-12-06",
+        modified: g.modified || (D.stats.lastUpdate || "2026-12-06").slice(0, 10),
+        jsonld: [crumbsLd(cr), { "@context": "https://schema.org", "@type": "Article", headline: g.h1, description: g.description, inLanguage: "fr-FR", datePublished: g.published || "2026-12-06", dateModified: g.modified || (D.stats.lastUpdate || "2026-12-06").slice(0, 10), author: founderOf(g.author && g.author.name) ? personLd(founderOf(g.author.name)) : g.author ? { "@type": "Person", name: g.author.name, jobTitle: g.author.role, worksFor: ORG_REF, url: abs("/a-propos") } : ORG_REF, publisher: ORG_REF, image: abs(photoUrl(g.photo, 1200, 630)), mainEntityOfPage: abs(`/guides/${g.slug}`) }, g.faq.length ? faqLd(g.faq) : null],
         body: `
 <article class="guide">
   <header class="ghead"><div class="wrap ghead__grid">
@@ -1382,7 +1382,7 @@ export function privacyPage() {
 <h2>Tes droits</h2>
 <p>Tu peux accéder à tes données, les corriger ou les faire supprimer. Pour cela, ${contact}utilise le bouton « Signaler » sur ton témoignage avec le motif « Donnée personnelle visible » ou « Autre », en précisant ta demande : nous le traitons rapidement. Tu peux aussi saisir la CNIL (cnil.fr).</p>
 <h2>Les cartes et les liens</h2>
-<p>La carte des témoignages charge ses fonds de carte depuis les serveurs d'OpenStreetMap, et quelques photos de destination viennent des serveurs d'Unsplash : comme tout serveur web, ils reçoivent ton adresse IP. Les liens vers les offres et les sites des entreprises t'emmènent sur des sites tiers, avec leurs propres règles.</p>
+<p>La carte des témoignages charge ses fonds de carte depuis les serveurs d'OpenStreetMap, et certaines photos d'illustration des guides et destinations viennent des serveurs d'Unsplash : comme tout serveur web, ils reçoivent ton adresse IP. Les liens vers les offres et les sites des entreprises t'emmènent sur des sites tiers, avec leurs propres règles.</p>
 </div></div></section>`;
   return { path: "/confidentialite", html: page({ path: "/confidentialite", title: "Confidentialité | Stagavis", description: "Les données collectées par Stagavis, pourquoi, combien de temps, et comment exercer tes droits.", body, jsonld: [crumbsLd(cr)], close: false }) };
 }
@@ -1401,7 +1401,7 @@ export function legalPage() {
 <h2>Signaler un contenu, droit de réponse</h2>
 <p>Chaque avis porte un bouton « Signaler ».${SITE.contactEmail ? ` Tu peux aussi écrire à <a href="mailto:${esc(SITE.contactEmail)}">${esc(SITE.contactEmail)}</a> pour signaler un contenu que tu estimes illicite ou, si ton entreprise ou toi êtes cités, pour exercer ton droit de réponse.` : ""} Voir aussi la page <a href="/contact">Contact</a>.</p>
 <h2>Photographies</h2>
-<ul>${Object.entries(PHOTOS).map(([k, p]) => `<li>${esc(p.alt)} : ${esc(p.by)}, Unsplash (licence Unsplash).</li>`).join("")}</ul>
+<ul>${Object.entries(PHOTOS).map(([k, p]) => `<li>${esc(p.alt)} : ${p.creditUrl ? `<a href="${esc(p.creditUrl)}" target="_blank" rel="noopener">${esc(p.by)}</a>` : esc(p.by)}, <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> (licence Unsplash).</li>`).join("")}</ul>
 <p>Ces photos illustrent les destinations et la vie étudiante ; les personnes photographiées ne sont pas des contributeurs de Stagavis.</p>
 <h2>Polices et carte</h2>
 <p>Schibsted Grotesk et IBM Plex Mono (SIL Open Font License), Yellowtail (licence Apache 2.0). Carte : Leaflet, © les contributeurs OpenStreetMap.</p>
