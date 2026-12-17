@@ -36,6 +36,11 @@ export function guides(D, { bars, inCountry }) {
   const srcErasmusMobility = ext("https://agence.erasmusplus.fr/profils/vous-souhaitez-partir-a-letranger/", "Agence Erasmus+ France, mobilités d’études et de stage");
   const srcErasmusGrant = ext("https://agence.erasmusplus.fr/aide-a-la-mobilite-erasmus/bourse-erasmus-enseignement-superieur/", "Agence Erasmus+ France, règles et estimation de la bourse");
   const srcFranceTravail = ext("https://www.francetravail.fr/candidat/vos-recherches/preparer-votre-candidature/accompagne-dans-sa-recherche/reussir-sa-candidature-spontanee.html", "France Travail, réussir sa candidature spontanée");
+  const srcCV = ext("https://www.francetravail.fr/candidat/vos-recherches/preparer-votre-candidature/cv-lettre-de-motivation-e-mail/comment-rediger-un-cv-efficace-e.html", "France Travail, rédiger un CV efficace");
+  const srcCVTraining = ext("https://www.francetravail.fr/candidat/vos-recherches/preparer-votre-candidature/cv-lettre-de-motivation-e-mail/cv--des-exemples-pour-present-2.html", "France Travail, présenter sa formation quand on débute");
+  const srcInterview = ext("https://www.francetravail.fr/candidat/vos-recherches/preparer-votre-candidature/entretien/entretien-embauche-pose-question.html", "France Travail, préparer les questions à poser en entretien");
+  const srcStageGuide = ext("https://www.enseignementsup-recherche.gouv.fr/fr/guide-du-stage-etudiant-100419", "Ministère de l’Enseignement supérieur, guide du stage étudiant");
+  const srcConventionLaw = ext("https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000029814152/2026-05-12", "Code de l’éducation, article D. 124-4");
   const g1 = {
     slug: "stage-a-l-etranger",
     cat: "partir-a-l-etranger",
@@ -377,7 +382,9 @@ ${spAb.length ? "<p>Dans les témoignages publiés, " + spAb.length + " candidat
     slug: "logement-stage-a-l-etranger",
     cat: "partir-a-l-etranger",
     short: "Logement à l’étranger",
-    photo: "sac-a-dos",
+    photo: "guide-logement",
+    published: "2026-12-16",
+    modified: "2026-12-17",
     author: { name: "Iban Saint Pierre", role: "cofondateur de Stagavis" },
     title: "Logement de stage à l’étranger : budget et arnaques | Stagavis",
     h1: "Trouver un logement pour ton stage à l’étranger : méthode, budget, arnaques",
@@ -427,7 +434,9 @@ ${spAb.length ? "<p>Dans les témoignages publiés, " + spAb.length + " candidat
     slug: "assurance-stage-a-l-etranger",
     cat: "partir-a-l-etranger",
     short: "Assurance à l’étranger",
-    photo: "equipe-table",
+    photo: "guide-assurance",
+    published: "2026-12-16",
+    modified: "2026-12-17",
     author: { name: "Iban Saint Pierre", role: "cofondateur de Stagavis" },
     title: "Assurance pour un stage à l’étranger : quoi vérifier | Stagavis",
     h1: "Quelle assurance prévoir pour un stage à l’étranger ? Santé, accidents, responsabilité civile",
@@ -477,7 +486,9 @@ ${spAb.length ? "<p>Dans les témoignages publiés, " + spAb.length + " candidat
     slug: "aides-financieres-stage-etranger",
     cat: "gratification-et-budget",
     short: "Aides pour partir",
-    photo: "cafe-recit",
+    photo: "guide-aides",
+    published: "2026-12-16",
+    modified: "2026-12-17",
     author: { name: "Iban Saint Pierre", role: "cofondateur de Stagavis" },
     title: "Aides pour un stage à l’étranger : Erasmus+, AMI, école | Stagavis",
     h1: "Financer un stage à l’étranger : Erasmus+, AMI et aides de ton école",
@@ -525,5 +536,119 @@ ${spAb.length ? "<p>Dans les témoignages publiés, " + spAb.length + " candidat
     ]
   };
 
-  return [g1, g2, g3, g4, g5, g6];
+  const g7 = {
+    slug: "cv-stage-etudiant",
+    cat: "candidater",
+    short: "CV pour un stage",
+    photo: "guide-cv",
+    published: "2026-12-17",
+    modified: "2026-12-17",
+    author: { name: "Yohanin Thirion", role: "cofondateur de Stagavis" },
+    title: "CV pour un stage : exemple et conseils | Stagavis",
+    h1: "CV pour un stage : quoi écrire quand tu as peu d’expérience",
+    description: "Rubriques, projets, compétences et ordre des informations : une méthode pour créer un CV étudiant clair, même sans expérience professionnelle.",
+    lead: "Pour un premier stage, ton CV n’a pas à remplir la page. Il doit aider la personne qui le lit à voir ce que tu apprends, ce que tu sais déjà faire et ce que tu veux pratiquer.",
+    brief: "Pars de l’offre, choisis les preuves qui répondent aux missions et place ta formation près du haut si c’est ton point fort. Un projet de cours, un job étudiant ou un engagement peuvent montrer une compétence, à condition de dire précisément ce que tu as fait. Reste exact et adapte chaque version au stage visé.",
+    sections: [
+      ["Commence par l’offre, pas par le modèle", "<p>Relis l’offre et souligne les missions, les outils et les connaissances qui reviennent. Choisis ensuite trois ou quatre éléments que tu peux illustrer avec une expérience réelle. Tu ne coches pas toutes les cases ? Ce n’est pas un problème si tu montres ce que tu as déjà appris et ce que tu veux approfondir.</p>" +
+        `<p>France Travail conseille de cibler le CV sur le poste, de rester clair et de faire ressortir les compétences pertinentes (${srcCV}). Ton CV n’est donc pas une autobiographie : c’est une sélection lisible pour cette candidature.</p>`],
+      ["Mets les rubriques dans l’ordre qui t’aide", "<p>En haut, indique ton nom, un moyen de contact fiable, ta ville et un intitulé précis, par exemple « Stage assistant marketing — 4 à 6 mois, dès avril ». Si tu es encore en formation et que tu as peu d’expérience, tu peux présenter le cursus avant les emplois ; France Travail le recommande pour les profils débutants (${srcCVTraining}).</p>" +
+        "<ul><li><b>Formation</b> : diplôme préparé, établissement, dates et matières utiles au stage.</li><li><b>Projets et expériences</b> : stages précédents, projets de cours, jobs, bénévolat ou responsabilités associatives.</li><li><b>Compétences</b> : outils, langues et méthodes que tu as réellement utilisés.</li><li><b>Centres d’intérêt</b> : seulement s’ils apportent un exemple utile ou donnent matière à échanger.</li></ul>" +
+        "<p>Si tu as déjà une expérience directement liée au poste, fais-la remonter. L’ordre sert le lecteur : la rubrique la plus pertinente vient d’abord.</p>"],
+      ["Peu d’expérience ? Donne des preuves concrètes", "<p>Un projet de groupe peut montrer l’analyse, l’organisation ou la présentation ; un job peut montrer la relation client, la ponctualité ou la gestion d’un imprévu. Explique le contexte et ta part à toi, sans attribuer au groupe un résultat que tu n’as pas produit.</p>" +
+        "<p><b>Exemple fictif à adapter à une expérience réelle :</b> « Projet de cours en marketing : analysé 60 réponses à un questionnaire et présenté trois recommandations au groupe. » Cette phrase donne plus d’informations que « dynamique et motivé ». Remplace les chiffres et les actions par les tiens, ou n’en mets pas si tu ne peux pas les vérifier.</p>" +
+        "<p>Une formation en ligne, une association, un projet personnel ou une activité sportive peuvent aussi compter si tu précises la compétence mobilisée. N’invente pas de responsabilités et ne gonfle pas ton niveau sur un logiciel ou une langue.</p>"],
+      ["Écris des lignes faciles à parcourir", "<p>Pour chaque expérience, indique la période, le rôle et deux ou trois actions. Commence par un verbe précis : organiser, comparer, accueillir, rédiger, tester, mettre à jour. Si tu as un résultat vérifiable, ajoute-le ; sinon, décris simplement ce que tu as réalisé.</p>" +
+        "<p>Évite les longues phrases, les jauges de compétences difficiles à interpréter et les listes de qualités sans exemple. Un CV d’une page suffit souvent pour une première recherche : garde une taille de texte lisible plutôt que de tout faire tenir à tout prix.</p>"],
+      ["Vérifie le CV avant de l’envoyer", "<ol><li>Relis l’offre et vérifie que les missions principales apparaissent au bon endroit.</li><li>Contrôle les dates, les coordonnées, l’orthographe et les noms des outils.</li><li>Demande à quelqu’un de le lire sur téléphone et sur ordinateur.</li><li>Enregistre un PDF avec un nom clair, par exemple <code>CV-Prenom-Nom-stage-marketing.pdf</code>.</li><li>Vérifie que le fichier s’ouvre et que les liens fonctionnent.</li></ol><p>Pour une candidature spontanée, adapte aussi le mail et précise tes dates : le <a href='/guides/candidature-spontanee'>guide de la candidature spontanée</a> propose une méthode et des exemples.</p>"]
+    ],
+    after: cta,
+    faq: [
+      ["Que mettre sur un CV étudiant sans expérience ?", "Mets ta formation en avant, puis ajoute des projets de cours, jobs, activités associatives, bénévolat ou projets personnels qui montrent des compétences utiles. Décris ton action concrète et ne prétends pas avoir une expérience professionnelle que tu n’as pas."],
+      ["La formation doit-elle venir avant les expériences ?", "Si tu es en début de parcours et que ta formation correspond au stage, la placer avant les expériences peut aider. Si tu as déjà une expérience directement liée aux missions, tu peux la faire apparaître en premier. Choisis l’ordre qui répond le mieux à l’offre."],
+      ["Quelle longueur pour un CV de stage ?", "Une page lisible suffit souvent pour une première recherche. La pertinence des informations compte davantage que le fait de remplir la page. N’utilise pas une police minuscule pour ajouter des éléments secondaires."],
+      ["Faut-il adapter son CV à chaque stage ?", "Oui. Garde une base avec tes expériences, puis remonte les projets et compétences les plus proches des missions de chaque offre. Ne modifie jamais les faits pour correspondre à une annonce."],
+      ["Comment présenter un projet de cours ?", "Indique le contexte, ta contribution personnelle, les outils utilisés et le résultat si tu peux le confirmer. Un exemple précis permet au recruteur de comprendre ce que tu sais faire."]
+    ]
+  };
+
+  const g8 = {
+    slug: "preparer-entretien-stage",
+    cat: "candidater",
+    short: "Entretien de stage",
+    photo: "guide-entretien",
+    published: "2026-12-17",
+    modified: "2026-12-17",
+    author: { name: "Iban Saint Pierre", role: "cofondateur de Stagavis" },
+    title: "Entretien de stage : questions et préparation | Stagavis",
+    h1: "Entretien de stage : comment te préparer et quelles questions poser",
+    description: "Prépare ton entretien de stage : recherche sur l’entreprise, présentation, exemples à donner, questions à poser et suivi après l’échange.",
+    lead: "Un entretien de stage sert à parler de tes compétences, mais aussi à comprendre les missions et l’encadrement proposés. Une préparation courte et ciblée t’aide à faire les deux.",
+    brief: "Relis l’offre, renseigne-toi sur l’activité de l’entreprise et prépare deux exemples concrets tirés de tes études ou expériences. Prévois aussi quelques questions sur les missions, l’équipe, le tutorat et les prochaines étapes. L’entretien est un échange : tu peux vérifier que le stage correspond à ton cursus et à tes attentes.",
+    sections: [
+      ["Comprends le stage avant de préparer tes réponses", "<p>Relis l’offre et note les missions, les dates, les compétences demandées et ce qui n’est pas précisé. Consulte le site de l’entreprise et repère une activité ou un projet que tu peux mentionner sans réciter toute sa page « À propos ».</p>" +
+        "<p>Prépare une feuille avec trois colonnes : ce que le stage demande, un exemple qui le prouve chez toi, la question que tu veux poser. Cette préparation fait apparaître les sujets à éclaircir et t’évite d’improviser toute la rencontre.</p>"],
+      ["Présente ton parcours en quelques phrases", "<p>Tu peux structurer ta présentation ainsi : ta formation, le type de stage que tu cherches, une expérience ou un projet pertinent, puis ce que tu voudrais apprendre. Vise une minute environ et garde un ton naturel. Il ne s’agit pas de réciter ton CV, mais d’ouvrir la discussion.</p>" +
+        "<p>Si tu n’as pas encore travaillé dans ce domaine, parle d’un cours, d’un projet, d’un job ou d’une activité où tu as utilisé une compétence liée aux missions. Explique ta contribution personnelle et ce que tu en as appris. France Travail recommande de préparer des exemples concrets plutôt que des affirmations générales.</p>"],
+      ["Prépare des réponses avec un exemple réel", "<p>On peut te demander pourquoi tu as choisi cette formation, ce qui t’intéresse dans l’entreprise, comment tu t’organises en équipe ou comment tu réagis face à un problème. Prépare deux ou trois situations réelles : le contexte, ce que tu as fait, le résultat ou la leçon retenue.</p>" +
+        "<p>Si tu ne connais pas une réponse, dis-le simplement et explique comment tu chercherais. N’invente pas une compétence ou un niveau de langue : les questions de suivi rendent vite une réponse fragile.</p>"],
+      ["Pose tes questions pendant l’échange", "<p>Prépare des questions qui t’aident à comprendre le stage. France Travail recommande notamment de demander quelles seront les responsabilités, comment l’équipe s’organise et quelles sont les prochaines étapes du recrutement (${srcInterview}).</p>" +
+        "<ul><li>Quelles seront mes missions principales pendant les premières semaines ?</li><li>Qui sera mon tuteur et à quelle fréquence ferons-nous le point ?</li><li>Avec quelle équipe et quels outils vais-je travailler ?</li><li>Quel livrable ou résultat attendez-vous à la fin du stage ?</li><li>Quels sont les horaires, le lieu de travail et les modalités de gratification indiqués pour ce stage ?</li><li>Quelles sont les prochaines étapes et quand puis-je espérer une réponse ?</li></ul>" +
+        "<p>Tu n’as pas besoin de toutes les poser. Choisis celles auxquelles l’offre et l’échange n’ont pas déjà répondu. Les questions pratiques font partie de ta décision ; tu peux les poser avec simplicité.</p>"],
+      ["Prépare le format et la logistique", "<p>Pour un entretien en présentiel, vérifie l’adresse, le trajet et le nom de la personne à demander. Pour une visio, teste le lien, le son et la caméra, puis choisis un endroit calme avec une connexion stable. Garde l’offre, ton CV et tes notes à portée de main.</p>" +
+        "<p>Connecte-toi quelques minutes avant, mais pas très longtemps à l’avance si tu es dans une salle d’attente virtuelle. Si un imprévu t’empêche d’être présent, préviens dès que possible et propose un autre créneau.</p>"],
+      ["Après l’entretien : note les suites", "<p>Juste après, écris les missions évoquées, les réponses à tes questions, les points à vérifier avec ton école et la date annoncée pour un retour. Si tu en as envie, envoie un message de remerciement court qui rappelle un sujet concret de l’échange.</p>" +
+        "<p>Si tu n’as pas de nouvelles à la date prévue, relance poliment en rappelant la date de l’entretien et le stage concerné. La méthode de relance est détaillée dans le <a href='/guides/candidature-spontanee'>guide de candidature spontanée</a>. Pour l’entretien comme pour le CV, pars d’éléments vrais et précis.</p>"]
+    ],
+    after: cta,
+    faq: [
+      ["Comment se présenter en entretien pour un stage ?", "Présente ta formation, le stage recherché, une expérience ou un projet utile aux missions, puis ce que tu veux apprendre. Une minute de présentation claire suffit pour démarrer la discussion."],
+      ["Quelles questions poser à la fin d’un entretien de stage ?", "Demande ce que tu feras concrètement, qui sera ton tuteur, comment l’équipe s’organise et quelles sont les prochaines étapes. Tu peux aussi clarifier les dates, horaires et conditions pratiques qui ne figurent pas dans l’offre."],
+      ["Que répondre si l’on n’a aucune expérience ?", "Choisis un exemple réel de tes études, d’un job, d’une association ou d’un projet personnel. Décris le contexte, ta contribution et ce que tu as appris. Ne prétends pas avoir déjà fait une mission que tu n’as pas réalisée."],
+      ["Faut-il envoyer un message après l’entretien ?", "Ce n’est pas obligatoire. Un remerciement bref peut rappeler ton intérêt et un point concret discuté. Si le recruteur a annoncé une date de réponse, attends ce délai avant de relancer."],
+      ["Comment préparer un entretien de stage en visio ?", "Teste le lien, le son et la caméra, choisis un endroit calme et garde l’offre ainsi que tes notes à portée de main. Prévois un numéro de téléphone à utiliser si la connexion coupe."]
+    ]
+  };
+
+  const g9 = {
+    slug: "convention-de-stage",
+    cat: "organiser-son-stage",
+    short: "Convention de stage",
+    photo: "guide-convention",
+    published: "2026-12-17",
+    modified: "2026-12-17",
+    author: { name: "Yohanin Thirion", role: "cofondateur de Stagavis" },
+    title: "Convention de stage : démarches et points à vérifier | Stagavis",
+    h1: "Convention de stage : démarches, signatures et points à vérifier",
+    description: "Qui prépare la convention de stage, quelles informations réunir, qui doit la signer et quels points contrôler avant le premier jour.",
+    lead: "Tu as reçu un accord pour ton stage ? La convention vient ensuite. Elle fixe les missions, les dates et les conditions du stage : lance les démarches tôt et garde une version complète signée avant de commencer.",
+    brief: "Demande le modèle à ton établissement dès que l’entreprise confirme son accord. Réunis les coordonnées des signataires, les missions, les dates, les horaires, la gratification et les assurances à déclarer. En France, le stage ne commence pas avant la signature de la convention par les parties concernées. Pour l’étranger, vérifie aussi les règles du pays d’accueil avec ton école.",
+    sections: [
+      ["Demande le modèle dès que le stage est confirmé", "<p>La convention est le document qui encadre le stage entre toi, l’organisme d’accueil et ton établissement de formation. Ton école fournit le modèle et la procédure à suivre ; demande-les dès que tu as un accord, même si toutes les informations ne sont pas encore réunies.</p>" +
+        `<p>Service-Public rappelle que la convention est obligatoire et qu’elle doit être signée avant le début du stage. Le ${srcStageGuide} précise aussi que l’établissement fournit le document et que l’étudiant le fait compléter par l’organisme d’accueil.</p>` +
+        "<p>Ne réserve pas le dernier jour pour la faire signer : les validations pédagogiques, les informations de l’entreprise et les signatures peuvent prendre du temps. Si l’entreprise utilise son propre modèle, demande à ton école de vérifier qu’il convient avant de le remplir.</p>"],
+      ["Réunis les informations avant de remplir le dossier", "<p>Demande à l’entreprise les informations administratives et le nom du tuteur. Prépare aussi ton propre calendrier, les missions proposées et les coordonnées de l’enseignant référent si ton établissement te les a communiquées.</p>" +
+        "<ul><li>Identité et coordonnées de l’organisme d’accueil ;</li><li>nom du représentant de l’organisme et de la personne qui sera ton tuteur ;</li><li>dates, durée hebdomadaire et lieu du stage ;</li><li>missions confiées et compétences que tu dois acquérir ;</li><li>montant et modalités de gratification, ainsi que les avantages prévus ;</li><li>protection sociale, assurances et modalités d’encadrement.</li></ul>" +
+        `<p>Le Code de l’éducation détaille les mentions à faire figurer dans la convention, notamment les missions, les dates, les horaires, la gratification, l’encadrement et les avantages éventuels (${srcConventionLaw}). La liste dépend de ta situation : suis le modèle et les consignes de ton établissement.</p>`],
+      ["Vérifie les missions, les dates et les conditions", "<p>Avant de signer, compare la convention avec ce qui a été convenu à l’entretien. Le titre du stage ne suffit pas : lis la description des missions, les dates et les horaires. Demande une correction si la convention indique un autre lieu, un autre tuteur ou une autre durée.</p>" +
+        "<ul><li><b>Missions</b> : comprends ce que tu feras et les compétences visées.</li><li><b>Calendrier</b> : vérifie les dates de début et de fin, les horaires et les éventuelles périodes de fermeture.</li><li><b>Encadrement</b> : identifie le tuteur dans l’organisme et l’enseignant référent.</li><li><b>Gratification et avantages</b> : compare les montants et modalités avec l’accord reçu ; pour les règles applicables en France, lis aussi le <a href='/guides/gratification-de-stage'>guide sur la gratification</a>.</li><li><b>Assurance</b> : demande à ton établissement et à ton assureur ce qui doit être déclaré ; le <a href='/guides/assurance-stage-a-l-etranger'>guide assurance à l’étranger</a> détaille les vérifications pour un départ.</li></ul>"],
+      ["Attends les signatures avant le premier jour", "<p>En France, toutes les signatures demandées doivent être réunies avant le début du stage. Le circuit peut varier selon les écoles : certaines valident d’abord les missions, d’autres utilisent une plateforme pour faire circuler le document. Demande au service des stages quel ordre suivre et comment tu recevras la version finale.</p>" +
+        "<p>Conserve le PDF signé et vérifie qu’il s’ouvre. Garde-le accessible pendant le stage : tu pourras y retrouver les coordonnées des référents, les dates et les conditions convenues. Si la date de début approche sans convention complète, écris à ton école et à l’entreprise plutôt que de commencer sans validation.</p>"],
+      ["Si quelque chose change, contacte ton école", "<p>Un report de dates, un changement de missions, de lieu ou de durée peut nécessiter un avenant ou une nouvelle validation. Préviens ton enseignant référent et le service des stages avant d’appliquer le changement. Le Code de l’éducation prévoit que la convention peut faire l’objet d’avenants dans certaines situations ; suis la procédure de ton établissement (${srcConventionLaw}).</p>" +
+        "<p>Si tu rencontres une difficulté pendant le stage, contacte ton tuteur et ton enseignant référent. Le guide du ministère rappelle leur rôle dans le suivi et le bon déroulement du stage (${srcStageGuide}).</p>"],
+      ["Pour un stage à l’étranger, vérifie le cadre local", "<p>Une convention française ne décrit pas à elle seule toutes les règles d’un stage dans un autre pays. Demande à ton établissement quelles exigences locales et quelles démarches de séjour s’appliquent, et vérifie que l’organisme d’accueil accepte le modèle proposé. Le ministère indique qu’une fiche sur les droits et devoirs du stagiaire dans le pays d’accueil doit être jointe à la convention pour un stage à l’étranger (${srcStageGuide}).</p>" +
+        "<p>Les règles de gratification, d’assurance et de visa varient selon le pays et le statut de la structure. Pour préparer le départ, retrouve aussi les <a href='/guides/stage-a-l-etranger'>repères sur le stage à l’étranger</a>, le <a href='/guides/logement-stage-a-l-etranger'>logement</a> et les <a href='/guides/aides-financieres-stage-etranger'>aides financières</a>.</p>"]
+    ],
+    after: cta,
+    faq: [
+      ["La convention de stage est-elle obligatoire ?", "Pour un stage étudiant en France, oui : la convention encadre les engagements du stagiaire, de l’établissement et de l’organisme d’accueil. Pour un stage à l’étranger, demande à ton établissement quelle convention et quelles annexes s’appliquent."],
+      ["Peut-on commencer un stage avant d’avoir la convention signée ?", "Non pour un stage étudiant régi par le cadre français : la convention doit être signée avant le début. Si les signatures tardent, contacte l’établissement et l’entreprise pour convenir d’une date compatible."],
+      ["Qui fournit la convention de stage ?", "Ton établissement de formation fournit le modèle et t’indique le circuit de validation. Tu le fais compléter avec l’organisme d’accueil, puis les personnes désignées le valident et le signent selon la procédure de l’école."],
+      ["Que faut-il vérifier dans la convention ?", "Vérifie les missions, les compétences visées, les dates, les horaires, le lieu, les référents, la gratification et les avantages, ainsi que les informations d’assurance et d’encadrement demandées par ton établissement."],
+      ["Que faire si les dates ou les missions changent ?", "Préviens ton enseignant référent, le service des stages et l’organisme d’accueil avant le changement. Ton école te dira s’il faut un avenant ou une nouvelle validation."],
+      ["Une convention française suffit-elle pour un stage à l’étranger ?", "Pas toujours. L’organisme d’accueil peut demander un modèle adapté et les règles locales s’appliquent. Ton établissement doit t’indiquer les annexes, les démarches de séjour et les validations nécessaires avant le départ."]
+    ]
+  };
+
+  return [g1, g2, g3, g4, g5, g6, g7, g8, g9];
 }
