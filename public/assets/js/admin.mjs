@@ -14,7 +14,7 @@ const tabsEl = root.querySelector("[data-tabs]");
 const deployBtn = root.querySelector("[data-deploy]");
 const PUBLIC = (p) => `${SUPA.url}/storage/v1/object/public/photos/${p}`;
 
-let X = [], R = [], P = [], SETTINGS = {}, tab = "pending";
+let X = [], R = [], P = [], O = [], offersOk = true, SETTINGS = {}, tab = "pending";
 const blobs = new Map(); // aperçus des photos en attente
 
 /* ---------- connexion (code reçu par e-mail) ---------- */
@@ -73,6 +73,8 @@ async function load() {
   try { X = await api(`/rest/v1/experiences?select=*&order=created_at.desc`); } catch (er) { listEl.innerHTML = `<p class="err">Lecture des avis impossible : ${esc(er.message)}</p>`; return; }
   try { R = await api(`/rest/v1/reports?select=*&order=created_at.desc`); } catch { R = []; }
   try { P = await api(`/rest/v1/profiles?select=id,first_name,avatar,avatar_pending,updated_at&avatar_pending=not.is.null&order=updated_at.desc`); } catch { P = []; }
+  // Offres proposées par les visiteurs (règle d'accès : supabase/2026-12-18_offres_admin.sql).
+  try { O = await api(`/rest/v1/offers?select=id,title,company,city,country,zone,domain,pay,url,note,posted_at,created_at&proposed=eq.true&active=eq.false&order=created_at.desc`); offersOk = true; } catch { O = []; offersOk = false; }
   try { SETTINGS = Object.fromEntries((await api(`/rest/v1/admin_settings?select=*`)).map((s) => [s.key, s.value])); } catch { SETTINGS = {}; }
   deployBtn.hidden = !SETTINGS.deploy_hook;
   render();
@@ -83,10 +85,11 @@ const photosWaiting = () => X.filter((x) => x.status === "published" && ((x.deta
 const openReports = () => R.filter((r) => !r.resolved);
 
 function render() {
-  const T = [["pending", "À valider", by("pending").length + photosWaiting().length], ["avatars", "Photos de profil", P.length], ["published", "Publiés", by("published").length], ["rejected", "Refusés", by("rejected").length], ["reports", "Signalements", openReports().length], ["settings", "Réglages", null]];
+  const T = [["pending", "À valider", by("pending").length + photosWaiting().length], ["avatars", "Photos de profil", P.length], ["published", "Publiés", by("published").length], ["rejected", "Refusés", by("rejected").length], ["offers", "Offres proposées", O.length], ["reports", "Signalements", openReports().length], ["settings", "Réglages", null]];
   tabsEl.innerHTML = T.map(([k, l, n]) => `<button class="chip chip--btn" role="tab" type="button" data-tab="${k}" aria-selected="${tab === k}" aria-pressed="${tab === k}">${l}${n != null ? ` <b>${n}</b>` : ""}</button>`).join("");
   if (tab === "reports") return renderReports();
   if (tab === "avatars") return renderAvatars();
+  if (tab === "offers") return renderOffers();
   if (tab === "settings") return renderSettings();
   const L = tab === "pending" ? [...by("pending"), ...photosWaiting()] : by(tab);
   listEl.innerHTML = L.length ? L.map((x) => card(x)).join("") : `<p class="rv-empty">${tab === "pending" ? "Aucun avis en attente. Bravo !" : "Rien ici pour l'instant."}</p>`;
@@ -289,6 +292,44 @@ listEl.addEventListener("click", async (e) => {
     }
     await removeFiles("photos-pending", [p.avatar_pending]).catch(() => {});
     await load(); tab = "avatars"; render();
+  } catch (er) { toast(er.message.length < 140 ? er.message : "L'action a échoué."); b.disabled = false; }
+});
+
+/* ---------- offres proposées par les visiteurs (/partager-une-offre) ---------- */
+const ZONES_ADM = ["Pays basque & Landes", "Béarn & Bigorre", "Bordeaux & Nouvelle-Aquitaine", "Étranger"];
+function renderOffers() {
+  if (!offersOk) { listEl.innerHTML = `<p class="rv-empty">Les offres proposées ne sont pas lisibles : lance une fois <code>supabase/2026-12-18_offres_admin.sql</code> dans Supabase (SQL Editor).</p>`; return; }
+  listEl.innerHTML = O.length ? O.map((o) => `<article class="card adm-card" data-offer="${esc(o.id)}">
+    <p class="adm-card__co">${esc(o.title)}</p>
+    <p class="adm-card__m">${esc(o.company)} · ${esc([o.city, o.country].filter(Boolean).join(", "))} · proposée le ${frDate(o.created_at)}</p>
+    <p><a class="tlink" href="${esc(/^https?:\/\//.test(o.url || "") ? o.url : "#")}" target="_blank" rel="noopener nofollow">Ouvrir l'annonce ↗</a> <small class="acc-small">Vérifie qu'elle est encore ouverte avant de publier.</small></p>
+    ${o.note ? `<p class="acc-small">Mot de la personne : « ${esc(o.note)} »</p>` : ""}
+    <div class="adm-cols">
+      <label class="field"><span>Zone</span><select name="zone">${ZONES_ADM.map((z) => `<option${z === o.zone ? " selected" : ""}>${esc(z)}</option>`).join("")}</select></label>
+      <label class="field"><span>Ville</span><input name="city" value="${esc(o.city || "")}"></label>
+      <label class="field"><span>Domaine</span><input name="domain" value="${esc(o.domain || "")}"></label>
+      <label class="field"><span>Gratification</span><input name="pay" value="${esc(o.pay || "")}"></label>
+    </div>
+    <div class="adm-acts"><button class="btn btn--ghost btn--s" type="button" data-off-no>Refuser</button><button class="btn btn--signal btn--s" type="button" data-off-ok>Publier</button></div>
+  </article>`).join("") : `<p class="rv-empty">Aucune offre proposée en attente.</p>`;
+}
+listEl.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-off-ok], [data-off-no]");
+  if (!b) return;
+  const c = b.closest("[data-offer]");
+  const id = encodeURIComponent(c.dataset.offer);
+  if (b.hasAttribute("data-off-no") && !confirm("Refuser et supprimer cette offre proposée ?")) return;
+  b.disabled = true;
+  try {
+    if (b.hasAttribute("data-off-ok")) {
+      const v = (n) => (c.querySelector(`[name="${n}"]`)?.value || "").trim() || null;
+      await api(`/rest/v1/offers?id=eq.${id}`, { method: "PATCH", json: { active: true, zone: v("zone"), city: v("city"), domain: v("domain"), pay: v("pay"), checked_at: new Date().toISOString() }, headers: { Prefer: "return=minimal" } });
+      toast(SETTINGS.deploy_hook ? "Offre publiée. Clique sur « Mettre le site à jour » pour la voir en ligne." : "Offre publiée : elle sera en ligne après la mise à jour de la nuit.", 4500);
+    } else {
+      await api(`/rest/v1/offers?id=eq.${id}`, { method: "DELETE", headers: { Prefer: "return=minimal" } });
+      toast("Offre refusée.");
+    }
+    await load(); tab = "offers"; render();
   } catch (er) { toast(er.message.length < 140 ? er.message : "L'action a échoué."); b.disabled = false; }
 });
 
