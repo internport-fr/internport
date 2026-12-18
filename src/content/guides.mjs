@@ -990,5 +990,7 @@ ${fig("guide-rapport", "Une ligne de notes par jour de stage, et ton rapport s�
   addTo(g8, "Prépare le format et la logistique", story("yohanin", "Yohanin", `<p>« Mon entretien pour Bangkok s’est fait en visio, depuis la France, après un premier échange sur WhatsApp. »</p>`));
   addTo(g8, "Après l’entretien : note les suites", `<p>Sans nouvelles après la date annoncée, relance : <a href="/guides/relancer-candidature-stage">quand et comment relancer après un entretien</a>.</p>`);
 
+  // Guides enrichis le 18/12/2026 (récits, simulateur, liens vers la relance).
+  for (const g of [g1, g2, g3, g8]) g.modified = "2026-12-18";
   return [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12];
 }

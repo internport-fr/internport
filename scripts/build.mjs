@@ -139,7 +139,9 @@ async function main() {
   };
   const urls = pages.filter((p) => p.path !== "/404" && p.path !== "/admin" && !p.noindex).map((p) => {
     const c = D.companies.find((c) => p.path === `/entreprises/${c.slug}`);
-    const lm = c && c.updated ? c.updated.slice(0, 10) : reviewDate.get(p.path) || lastmod;
+    // Guides : leur propre date de mise à jour (article:modified_time), pas celle des données.
+    const art = (p.html.match(/<meta property="article:modified_time" content="(\d{4}-\d{2}-\d{2})/) || [])[1];
+    const lm = c && c.updated ? c.updated.slice(0, 10) : reviewDate.get(p.path) || art || lastmod;
     const pr = p.path === "/" ? "1.0" : /^\/(experiences|entreprises|destinations|france|offres|guides)$/.test(p.path) ? "0.9" : /^\/(entreprises|destinations|france)\//.test(p.path) ? "0.8" : /^\/(guides|avis)\//.test(p.path) ? "0.7" : "0.5";
     const img = imagesOf(p).map((u) => `<image:image><image:loc>${xmlEsc(u)}</image:loc></image:image>`).join("");
     return `<url><loc>${xmlEsc(SITE.url + (p.path === "/" ? "/" : p.path))}</loc><lastmod>${lm}</lastmod><priority>${pr}</priority>${img}</url>`;
