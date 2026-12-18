@@ -137,7 +137,7 @@ function footer({ close = true } = {}) {
   return `${close ? `<section class="close grain" aria-labelledby="close-h"><div class="wrap close__in">
   <h2 class="close__t" id="close-h">Ton stage peut éviter une galère à quelqu'un.</h2>
   <div class="close__side"><p>Trois minutes, ton prénom si tu veux, et ton récit aide la promo suivante à choisir. Chaque témoignage est relu avant d'être publié.</p>
-  <div class="close__btns"><a class="btn btn--signal" href="/partager">Partager mon stage</a><a class="btn btn--ghost" href="/partager-une-offre">Partager une offre</a></div></div>
+  <div class="close__btns"><a class="btn btn--signal" href="/partager">Partager mon stage</a><a class="btn btn--ghost" href="/partager-une-offre">Publier une offre</a></div></div>
 </div></section>` : ""}
 <footer class="foot dust">
   <div class="wrap">
@@ -146,7 +146,7 @@ function footer({ close = true } = {}) {
         <p>Les stages racontés par ceux qui y sont passés, pour toutes les écoles.</p></div>
       ${rubriques().map((r) => `<nav aria-label="${r.label}"><p class="foot__h">${r.label}</p><ul>${r.items.map(([u, l]) => `<li><a href="${u}">${esc(l)}</a></li>`).join("")}</ul></nav>`).join("")}
       <nav aria-label="Stagavis"><p class="foot__h">Stagavis</p><ul>
-        <li><a href="/partager">Partager mon stage</a></li><li><a href="/partager-une-offre">Partager une offre</a></li><li><a href="/a-propos">Notre histoire</a></li><li><a href="/comment-ca-marche">Comment ça marche</a></li><li><a href="/confidentialite">Confidentialité</a></li><li><a href="/mentions-legales">Mentions légales</a></li><li><a href="/contact">Contact</a></li>${SITE.linkedin ? `<li><a href="${SITE.linkedin}" target="_blank" rel="noopener me">LinkedIn</a></li>` : ""}</ul></nav>
+        <li><a href="/partager">Partager mon stage</a></li><li><a href="/a-propos">Notre histoire</a></li><li><a href="/comment-ca-marche">Comment ça marche</a></li><li><a href="/confidentialite">Confidentialité</a></li><li><a href="/mentions-legales">Mentions légales</a></li><li><a href="/contact">Contact</a></li>${SITE.linkedin ? `<li><a href="${SITE.linkedin}" target="_blank" rel="noopener me">LinkedIn</a></li>` : ""}</ul></nav>
     </div>
     <p class="foot__fine">Stagavis est indépendant des écoles et des entreprises citées. Chaque témoignage est l'avis personnel de son auteur. Photos : ${credits.map(esc).join(", ")} sur <a href="https://unsplash.com" rel="noopener">Unsplash</a>. Logos : propriété de leurs entreprises.</p>
   </div>

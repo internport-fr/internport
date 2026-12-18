@@ -286,7 +286,7 @@ export function home(D) {
   </div>
 </section>
 
-<section class="section section--white" aria-labelledby="share-h">
+<section class="section section--white home-share" aria-labelledby="share-h">
   <div class="wrap sharesplit">
     <div class="sharesplit__img">${photo("cafe-recit", { sizes: "(min-width: 900px) 46vw, 100vw" })}</div>
     <div class="sharesplit__txt">
@@ -502,6 +502,11 @@ export function companyPage(D, c) {
     <div class="cohead__stamp">${stamp(4, c.slug, "l", n > 1 ? `${n} avis relus` : "1 avis relu")}</div>
   </div>
   <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+  <div class="coacts">
+    ${links.length ? (() => { const go = links.find((l) => /candidatures|carrières/i.test(l[1])) || links[0]; return `<a class="btn btn--ink" href="${esc(go[0])}" target="_blank" rel="noopener nofollow">${/candidatures|carrières/i.test(go[1]) ? "Postuler sur" : "Contacter via"} ${esc(host(go[0]))} ↗</a>`; })() : ""}
+    <a class="btn btn--ghost" href="#temoignages">${n > 1 ? `Lire les ${n} avis` : "Lire l'avis"}</a>
+    ${c.offers.length ? `<a class="tlink" href="#offres">${plural(c.offers.length, "offre en cours", "offres en cours")}</a>` : ""}
+  </div>
   <div class="cobrief">
     <div class="brief brief--plain"><p class="lbl">Ce que fait l'entreprise${companyInfo(c.name, c.items).sector ? ` · ${esc(companyInfo(c.name, c.items).sector)}` : ""}</p><p>${esc(companyInfo(c.name, c.items).about)}</p></div>
     <div class="brief"><p class="lbl">En bref</p><p>${companySummary(c)}</p></div>
@@ -509,7 +514,7 @@ export function companyPage(D, c) {
 </div></section>
 
 <section class="section section--tight"><div class="wrap cobody">
-  <div class="cobody__main">
+  <div class="cobody__main" id="temoignages">
     <h2 class="h2 h2--s">${n > 1 ? `Les ${n} témoignages` : "Le témoignage"}</h2>
     <div class="tickets tickets--one">${best.map((x) => ticket(x, { full: true, link: false, h: 3 })).join("")}</div>
   </div>

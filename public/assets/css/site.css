@@ -1979,3 +1979,10 @@ html.cpop-lock, html.cpop-lock body { overflow: hidden; }
 .prose .gtool { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: var(--s-4) 0; padding: 16px 18px; background: var(--card); border-radius: var(--r-m); box-shadow: 0 0 0 1px var(--line); }
 .prose .gtool a.btn { text-decoration: none; color: var(--ink); }
 .prose .gtool span { color: var(--ink-2); font-size: .95rem; }
+/* Accueil sur téléphone : la bande orange de fin de page suffit pour inviter à raconter son stage. */
+@media (max-width: 680px) { .home-share { display: none; } }
+/* Fiche entreprise : contact et avis accessibles dès le haut de la page */
+.coacts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: var(--s-5); }
+.coacts:empty { display: none; }
+#temoignages { scroll-margin-top: calc(var(--header) + 16px); }
+@media (max-width: 680px) { .coacts .btn { flex: 1 1 100%; text-align: center; white-space: normal; } }
