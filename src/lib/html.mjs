@@ -56,7 +56,7 @@ export function setNavData(D, guideList = []) {
     { id: "offres", label: "Offres", href: "/offres", match: ["/offres", "/partager-une-offre"], items: [
       ["/offres", "Toutes les offres", `${offers.length} offres du moment`],
       ...["Pays basque & Landes", "Bordeaux & Nouvelle-Aquitaine", "Béarn & Bigorre", "Étranger"].map((z) => [`/offres?zone=${encodeURIComponent(z)}`, z, `${zone(z)} offre${zone(z) > 1 ? "s" : ""}`]),
-      ["/partager-une-offre", "Partager une offre", "Tu connais une offre ? Indique-la"],
+      ["/partager-une-offre", "Publier une offre", "Gratuit, vérifiée avant publication"],
     ] },
     { id: "guides", label: "Guides", href: "/guides", match: ["/guides", "/simulateur-gratification-stage"], items: [
       ["/guides", "Tous les guides", "Des méthodes tirées des témoignages", "book"],

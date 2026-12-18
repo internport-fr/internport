@@ -22,6 +22,8 @@ export const tidy = (x) => {
   if (!x || typeof x !== "object") return x;
   const y = { ...x };
   for (const k of FREE) if (k in y) y[k] = tidy1(y[k]);
+  // « Via l'école » → « L'école » : le site écrit déjà « trouvée via … ».
+  if (typeof y.channel === "string") y.channel = tidy1(y.channel.replace(/^\s*via\s+/i, ""));
   return y;
 };
 

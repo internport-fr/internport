@@ -1113,6 +1113,14 @@ ${faq(FAQ)}`;
   };
 }
 
+// Questions des entreprises et des étudiants qui veulent publier une offre (Search Console : « publier une offre de stage gratuitement »).
+const OFFER_FAQ = [
+  ["Où publier gratuitement une offre de stage ?", "Sur Stagavis, la publication est gratuite et prend une minute : indique l'intitulé du poste, l'entreprise et le lien vers l'annonce (site carrières, LinkedIn, Indeed, Welcome to the Jungle…). L'équipe vérifie que le lien fonctionne et que l'offre est ouverte, puis la publie avec les autres offres du moment."],
+  ["Faut-il créer un compte pour publier une offre de stage ?", "Non. Aucun compte, aucun nom ni adresse e-mail n'est demandé. L'offre renvoie vers ton annonce d'origine : c'est là que les étudiants postulent, Stagavis ne reçoit pas les candidatures."],
+  ["Qui peut publier une offre sur Stagavis ?", "Une entreprise qui recrute un stagiaire, un salarié qui voit passer une offre dans son équipe, ou un étudiant qui en a repéré une. Chaque offre est relue avant publication, et elle s'affiche à côté des témoignages publiés sur la même entreprise ou le même métier."],
+  ["Quelles offres sont acceptées ?", "Les offres de stage, d'alternance et de job étudiant encore ouvertes, avec un lien public vers l'annonce. Pour l'instant, Stagavis relaie surtout les offres du Pays basque, des Landes, du Béarn, de Bigorre, de Nouvelle-Aquitaine et de l'étranger."],
+  ["Mon entreprise a des avis sur Stagavis : peut-on y répondre ?", "Oui. Les entreprises citées ont un droit de réponse : écris à l'adresse indiquée sur la page Contact avec le lien de l'avis. Les témoignages sont relus avant publication, et un contenu faux ou illicite peut être signalé avec le bouton « Signaler »."],
+];
 export function offerSharePage(D) {
   const cr = [["/", "Accueil"], ["/offres", "Offres de stage"], ["/partager-une-offre", "Partager une offre"]];
   const doms = [...new Set(D.offers.map((o) => o.domain).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
@@ -1122,9 +1130,9 @@ export function offerSharePage(D) {
 <section class="ahead"><div class="wrap ahead__grid">
   <div>
     ${crumbs(cr)}
-    <p class="lbl ahead__k">Partager une offre</p>
-    <h1 class="h1">Tu connais une offre de stage ? Fais-la tourner</h1>
-    <p class="lead">Une offre vue dans ton entreprise, sur un site carrières ou passée par ta promo : indique-la ici. On la vérifie, puis elle rejoint les offres de Stagavis avec l'avis des étudiants passés par la même entreprise.</p>
+    <p class="lbl ahead__k">Publier ou partager une offre</p>
+    <h1 class="h1">Publie une offre de stage, gratuitement</h1>
+    <p class="lead">Tu recrutes un stagiaire, ou tu as vu passer une offre dans ton entreprise ou ta promo ? Indique-la ici en une minute. On la vérifie, puis elle rejoint les offres de Stagavis, à côté des avis des étudiants passés par la même entreprise.</p>
   </div>
   <ul class="ahead__pts">
     <li><b>Une minute</b><span>Le poste, l'entreprise, le lien vers l'annonce. Le reste est facultatif.</span></li>
@@ -1181,10 +1189,10 @@ export function offerSharePage(D) {
     path: "/partager-une-offre",
     html: page({
       path: "/partager-une-offre",
-      title: "Partager une offre de stage | Stagavis",
-      description: "Tu connais une offre de stage ? Indique-la en une minute : on la vérifie, puis elle rejoint les offres de Stagavis avec l'avis des étudiants de l'entreprise.",
-      body,
-      jsonld: [crumbsLd(cr)],
+      title: "Publier une offre de stage gratuitement | Stagavis",
+      description: "Publie gratuitement une offre de stage en une minute, que tu recrutes ou que tu l'aies vue passer. On la vérifie, puis elle rejoint les offres de Stagavis.",
+      body: body + faq(OFFER_FAQ, { cls: "section--white" }),
+      jsonld: [crumbsLd(cr), faqLd(OFFER_FAQ)],
       scripts: ["/assets/js/propose.mjs"],
       close: false,
     }),
@@ -1226,7 +1234,7 @@ export function guidesPages(D) {
   const index = page({
     path: "/guides",
     title: "Guides pour trouver un stage | Stagavis",
-    description: "Stage à l'étranger, gratification, candidature spontanée : des guides pratiques nourris par les témoignages des étudiants.",
+    description: "CV, candidature spontanée, relance, entretien, convention, gratification, stage à l'étranger : des guides pratiques nourris par les témoignages des étudiants.",
     jsonld: [crumbsLd(cr0), { "@context": "https://schema.org", "@type": "CollectionPage", name: "Les guides Stagavis", url: abs("/guides"), inLanguage: "fr-FR", isPartOf: { "@type": "WebSite", "@id": abs("/") + "#site", name: "Stagavis", url: abs("/") }, publisher: ORG_REF, mainEntity: { "@type": "ItemList", numberOfItems: G.length, itemListElement: G.map((g, i) => ({ "@type": "ListItem", position: i + 1, url: abs(`/guides/${g.slug}`), name: g.h1 })) } }],
     body: `
 <section class="pagehead pagehead--tight"><div class="wrap">
