@@ -58,10 +58,11 @@ export function setNavData(D, guideList = []) {
       ...["Pays basque & Landes", "Bordeaux & Nouvelle-Aquitaine", "Béarn & Bigorre", "Étranger"].map((z) => [`/offres?zone=${encodeURIComponent(z)}`, z, `${zone(z)} offre${zone(z) > 1 ? "s" : ""}`]),
       ["/partager-une-offre", "Partager une offre", "Tu connais une offre ? Indique-la"],
     ] },
-    { id: "guides", label: "Guides", href: "/guides", match: ["/guides"], items: [
+    { id: "guides", label: "Guides", href: "/guides", match: ["/guides", "/simulateur-gratification-stage"], items: [
       ["/guides", "Tous les guides", "Des méthodes tirées des témoignages", "book"],
       ...GUIDE_CATS.map((c) => [catHref(c), c.label, c.desc, c.icon]),
       ["/guides#par-pays", "Guides par pays", "Visa, convention, logement", "globe"],
+      ["/simulateur-gratification-stage", "Simulateur de gratification", "Ton montant mois par mois", "coins"],
     ] },
   ];
 }

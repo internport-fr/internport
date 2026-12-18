@@ -1041,6 +1041,78 @@ export function sharePage(D) {
 /* ============================================================
    PARTAGER UNE OFFRE (/partager-une-offre)
    ============================================================ */
+/* ============================================================
+   SIMULATEUR DE GRATIFICATION (/simulateur-gratification-stage)
+   ============================================================ */
+// Même taux que le guide gratification : 4,50 € par heure de présence en 2026 et en 2027
+// (15 % du plafond horaire de la Sécurité sociale, 30 €). Obligatoire à partir de la 309e heure ; 924 heures au plus.
+export const GRAT_H = 4.5;
+export function simulatorPage(D) {
+  const cr = [["/", "Accueil"], ["/guides", "Guides"], ["/simulateur-gratification-stage", "Simulateur de gratification"]];
+  const eur = (v) => `${v.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+  const { stats } = D;
+  const FAQ = [
+    ["Comment calculer la gratification d'un stage ?", `Multiplie le nombre d'heures de présence du mois par le taux horaire : au minimum 4,50 € de l'heure en 2026 et en 2027. À 7 heures par jour, 21 jours de présence donnent 147 heures, soit ${eur(147 * GRAT_H)}. Le montant change d'un mois à l'autre, sauf si l'entreprise lisse le total.`],
+    ["À partir de quand la gratification est-elle obligatoire ?", "Quand le stage dure plus de deux mois dans le même organisme, au cours d'une même année scolaire ou universitaire : c'est-à-dire à partir de la 309e heure de présence, continue ou non. Elle est alors due dès le premier jour, pas seulement après deux mois."],
+    ["Combien touche un stagiaire à temps plein par mois ?", `Au minimum légal, entre ${eur(140 * GRAT_H)} (20 jours de 7 heures) et ${eur(154 * GRAT_H)} (22 jours) selon le mois, sans cotisations ni impôt à payer. L'entreprise peut verser plus : au-delà de 4,50 € de l'heure, la part en plus est soumise aux cotisations.`],
+    ["Les jours fériés comptent-ils dans la gratification ?", "La gratification se calcule sur les heures de présence réelles. Un jour férié où l'entreprise est fermée n'est pas une heure de présence : retire-le du calcul. Les congés et absences prévus par ta convention suivent les règles de celle-ci."],
+    ["Le simulateur de Stagavis remplace-t-il le simulateur officiel ?", "Non : il donne une estimation simple à partir de tes dates et de tes horaires. Pour un cas particulier (temps partiel variable, absences, stage à cheval sur deux années), vérifie avec le simulateur officiel de Service-Public et ta convention de stage."],
+  ];
+  const body = `
+<section class="pagehead pagehead--tight"><div class="wrap">
+  ${crumbs(cr)}
+  <p class="kicker gkicker"><a href="/guides#gratification-et-budget">${IC.coins}Gratification et budget</a></p>
+  <h1 class="h1">Simulateur de gratification de stage</h1>
+  <p class="lead">Entre tes dates et tes horaires : tu sais tout de suite si la gratification est obligatoire, combien tu toucheras chaque mois et au total, au minimum légal de 4,50 € de l'heure (2026 et 2027).</p>
+</div></section>
+<section class="section section--flush"><div class="wrap simu" data-simu>
+  <form class="simu__form card" data-simu-form novalidate>
+    <p class="lbl">Ton stage</p>
+    <div class="simu__row">
+      <label class="field"><span>Début</span><input type="date" name="start" required></label>
+      <label class="field"><span>Fin</span><input type="date" name="end" required></label>
+    </div>
+    <div class="simu__row">
+      <label class="field"><span>Heures par jour</span><input type="number" name="hours" min="1" max="12" step="0.5" value="7" inputmode="decimal"></label>
+      <label class="field"><span>Jours par semaine</span><select name="days"><option value="5" selected>5 jours (lundi à vendredi)</option><option value="4">4 jours</option><option value="3">3 jours</option><option value="2">2 jours</option><option value="6">6 jours</option></select></label>
+    </div>
+    <label class="field"><span>Taux horaire <small>(4,50 € minimum légal)</small></span><input type="number" name="rate" min="4.5" step="0.05" value="4.50" inputmode="decimal"></label>
+    <p class="acc-small">Les jours fériés ne sont pas retirés automatiquement : si ton entreprise ferme ces jours-là, le montant réel sera un peu plus bas.</p>
+  </form>
+  <div class="simu__out" data-simu-out aria-live="polite">
+    <div class="payslip">
+      <p class="payslip__k mono">Exemple · temps plein, 6 mois</p>
+      <p class="payslip__total"><b>${eur(924 * GRAT_H)}</b><span>au total</span></p>
+      <p class="payslip__verdict payslip__verdict--ok">Gratification obligatoire : le stage dépasse 308 heures.</p>
+      <p class="acc-small">Active JavaScript pour calculer ton cas, ou multiplie tes heures de présence du mois par 4,50 €.</p>
+    </div>
+  </div>
+</div></section>
+<section class="section section--tight"><div class="wrap prose simu__how">
+  <h2>Comment le calcul est fait</h2>
+  <ol>
+    <li><b>Heures de présence</b> : on compte tes jours de présence entre le début et la fin (du lundi au nombre de jours choisi), multipliés par tes heures par jour.</li>
+    <li><b>Obligation</b> : au-delà de deux mois de présence dans le même organisme, soit à partir de la 309e heure, la gratification est obligatoire, dès le premier jour.</li>
+    <li><b>Montant</b> : heures de présence du mois × taux horaire. Au minimum 4,50 € de l'heure en 2026 et en 2027 (15 % du plafond horaire de la Sécurité sociale, 30 €).</li>
+    <li><b>Durée maximale</b> : un stage ne peut pas dépasser six mois par organisme et par année d'enseignement, soit 924 heures de présence.</li>
+  </ol>
+  <p>Sources : <a href="https://code.travail.gouv.fr/fiche-ministere-travail/les-stages-etudiants-en-milieu-professionnel" target="_blank" rel="noopener">Code du travail numérique, les stages étudiants</a> ; <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F16734" target="_blank" rel="noopener">Service-Public, stage d'un étudiant</a> ; pour un cas particulier, <a href="https://entreprendre.service-public.gouv.fr/simulateur/calcul/gratification-stagiaire" target="_blank" rel="noopener">le simulateur officiel de Service-Public</a>.</p>
+  <p>Tout le détail (brut et net, impôts, stage à l'étranger, ce que déclarent les ${stats.n} étudiants de Stagavis) est dans <a href="/guides/gratification-de-stage">le guide de la gratification de stage</a>. Et pour savoir ce que paient vraiment les entreprises, lis <a href="/experiences">les témoignages</a> : chacun indique la gratification reçue.</p>
+</div></section>
+${faq(FAQ)}`;
+  return {
+    path: "/simulateur-gratification-stage",
+    html: page({
+      path: "/simulateur-gratification-stage",
+      title: "Simulateur de gratification de stage 2027 | Stagavis",
+      description: "Calcule ta gratification de stage mois par mois : obligatoire ou non, montant mensuel et total au minimum légal de 4,50 € de l'heure. Gratuit, sans inscription.",
+      body,
+      scripts: ["/assets/js/simu.mjs"],
+      jsonld: [crumbsLd(cr), { "@context": "https://schema.org", "@type": "WebApplication", name: "Simulateur de gratification de stage", url: abs("/simulateur-gratification-stage"), applicationCategory: "FinanceApplication", operatingSystem: "Tous", inLanguage: "fr-FR", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" }, publisher: ORG_REF }, faqLd(FAQ)],
+    }),
+  };
+}
+
 export function offerSharePage(D) {
   const cr = [["/", "Accueil"], ["/offres", "Offres de stage"], ["/partager-une-offre", "Partager une offre"]];
   const doms = [...new Set(D.offers.map((o) => o.domain).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));

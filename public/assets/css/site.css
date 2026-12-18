@@ -1951,3 +1951,31 @@ html.cpop-lock, html.cpop-lock body { overflow: hidden; }
   .gstory { grid-template-columns: 44px minmax(0, 1fr); gap: 12px; padding: 16px; }
   .gstory img { width: 44px; height: 44px; }
 }
+
+/* ---------- Simulateur de gratification : formulaire + « bulletin » ---------- */
+.simu { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(20px, 3vw, 36px); align-items: start; padding-bottom: var(--s-6); }
+.simu__form { display: grid; gap: var(--s-4); padding: clamp(20px, 3vw, 32px); }
+.simu__form .lbl { margin: 0; }
+.simu__row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.simu__out { position: sticky; top: calc(var(--header) + 16px); }
+.payslip { position: relative; display: grid; gap: 12px; padding: clamp(20px, 3vw, 30px); background: #FFFDF8; border-radius: var(--r-m); box-shadow: 0 0 0 1px var(--line), var(--shadow-up); background-image: repeating-linear-gradient(180deg, transparent 0 31px, rgba(22, 24, 28, .035) 31px 32px); }
+.payslip::before { content: ""; position: absolute; left: 0; right: 0; top: -6px; height: 12px; background: radial-gradient(circle at 6px 0, var(--paper) 5px, transparent 5.5px) 0 0 / 12px 12px repeat-x; }
+.payslip__k { margin: 0; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.payslip__total { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+.payslip__total b { font-family: var(--f-display); font-weight: 800; font-size: clamp(2.2rem, 3vw + 1rem, 3.2rem); letter-spacing: -0.03em; line-height: 1; }
+.payslip__total span { color: var(--ink-2); font-weight: 600; }
+.payslip__verdict { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--paper); font-size: .95rem; font-weight: 600; }
+.payslip__verdict--ok { background: color-mix(in srgb, var(--c-top, #0E7A53) 9%, #fff); color: #0B5E40; }
+.payslip__verdict--warn { background: var(--signal-soft, #FFE9DF); color: var(--signal-ink); }
+.payslip__t { width: 100%; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
+.payslip__t th, .payslip__t td { padding: 8px 6px; border-bottom: 1px dashed var(--line-2); text-align: right; }
+.payslip__t th:first-child { text-align: left; font-weight: 600; }
+.payslip__t tbody th { text-transform: capitalize; }
+.payslip__t thead th { font: 500 .66rem/1.2 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.payslip__t td:last-child { font-weight: 700; }
+.simu__how { max-width: 760px; }
+@media (max-width: 860px) { .simu { grid-template-columns: minmax(0, 1fr); } .simu__out { position: static; } }
+@media (max-width: 420px) { .simu__row { grid-template-columns: minmax(0, 1fr); } .payslip__t { font-size: .84rem; } .payslip__t th, .payslip__t td { padding: 7px 3px; } }
+.prose .gtool { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: var(--s-4) 0; padding: 16px 18px; background: var(--card); border-radius: var(--r-m); box-shadow: 0 0 0 1px var(--line); }
+.prose .gtool a.btn { text-decoration: none; color: var(--ink); }
+.prose .gtool span { color: var(--ink-2); font-size: .95rem; }

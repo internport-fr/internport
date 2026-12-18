@@ -794,6 +794,7 @@ ${story("yohanin", "Yohanin", `<p>« Mon stage, je voulais le faire en Thaïland
   addTo(g1, "Où partent les étudiants en stage à l'étranger ?", fig("thailande", "Bangkok, où Yohanin a fait son stage de six mois dans une start-up française. Photo : Mentozs Sys, Unsplash."));
   addTo(g1, "Où trouver un stage à l'étranger", yoSpont);
   addTo(g1, "Candidater dans la langue du pays, et relancer", `${story("iban", "Iban", `<p>« En Irlande, j’ai trouvé ma place dans un hôtel familial de Clonmel par le bouche-à-oreille, puis à force de relancer. Quelques mails de relance, et ça a marché. »</p>`)}<p>Délais, canal et modèles : tout est dans <a href="/guides/relancer-candidature-stage">le guide pour relancer une candidature de stage</a>.</p>`);
+  addTo(g2, "Comment calculer ta gratification mois par mois", `<p class="gtool"><a class="btn btn--signal" href="/simulateur-gratification-stage">Calculer ma gratification</a><span>Tes dates et tes horaires, et tu as le montant mois par mois.</span></p>`);
   addTo(g3, "Mail, LinkedIn, téléphone ou sur place ?", yoSpont);
   addTo(g3, "Relancer ta candidature spontanée", `<p>Pour aller plus loin (combien de fois relancer, après un entretien, à l’étranger), lis <a href="/guides/relancer-candidature-stage">le guide complet de la relance</a>.</p>`);
   addTo(g8, "Prépare le format et la logistique", story("yohanin", "Yohanin", `<p>« Mon entretien pour Bangkok s’est fait en visio, depuis la France, après un premier échange sur WhatsApp. »</p>`));

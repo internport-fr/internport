@@ -90,6 +90,7 @@ async function main() {
     P.alertsPage(D),
     accountPage(D),
     ...P.guidesPages(D),
+    P.simulatorPage(D),
     P.aboutPage(D),
     P.privacyPage(D),
     P.methodPage(D),
