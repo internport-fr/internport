@@ -451,6 +451,9 @@ function companyFaq(c) {
   const mis = c.items.filter((x) => clean(x.missions));
   if (mis.length) Q.push([`Que fait-on en ${noun} chez ${c.name} ?`, mis.map((x) => `${esc(x.role)} : ${esc(x.missions)}`).join(" ")]);
   Q.push([`Où se trouvent les postes chez ${c.name} ?`, `Les témoignages concernent : ${esc(c.places.join(" ; "))}.`]);
+  // Recherches « rapport de stage <entreprise> » (Search Console) : comment présenter l'entreprise, à partir de sources fiables.
+  const info = companyInfo(c.name, c.items);
+  if (info.source) Q.push([`Comment présenter ${c.name} dans un rapport de stage ?`, `Commence par présenter l'entreprise en une ou deux phrases, par exemple : « ${esc(info.about.replace(/\.$/, ""))}. » Décris ensuite ton service, tes missions et ce que tu as appris, avec des exemples précis. Pour les chiffres de l'entreprise (effectif, chiffre d'affaires, implantations), appuie-toi sur son site officiel ou son rapport annuel, et cite tes sources.${mis.length ? ` Les missions racontées par ${mis.length > 1 ? "les étudiants passés" : "l'étudiant passé"} chez ${esc(c.name)}, plus haut, donnent des exemples de ce qu'on y fait.` : ""}`]);
   return Q;
 }
 
@@ -1246,6 +1249,7 @@ export function guidesPages(D) {
   ${crumbs(cr0)}
   <h1 class="h1">Les guides</h1>
   <p class="lead">Des méthodes concrètes, appuyées sur ce que racontent les étudiants qui ont décroché leur place. Choisis un thème ou cherche un mot.</p>
+  <a class="toolband" href="/simulateur-gratification-stage">${IC.coins}<span><b>Simulateur de gratification</b><small>Tes dates et tes horaires : ton montant mois par mois, au minimum légal.</small></span><span class="toolband__go" aria-hidden="true">→</span></a>
 </div></section>
 <section class="section section--tight gdx" data-guides><div class="wrap">
   <div class="gdx__bar" data-gbar hidden>

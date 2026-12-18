@@ -1986,3 +1986,10 @@ html.cpop-lock, html.cpop-lock body { overflow: hidden; }
 .coacts:empty { display: none; }
 #temoignages { scroll-margin-top: calc(var(--header) + 16px); }
 @media (max-width: 680px) { .coacts .btn { flex: 1 1 100%; text-align: center; white-space: normal; } }
+.toolband { display: inline-flex; align-items: center; gap: 14px; margin-top: var(--s-5); padding: 14px 18px; max-width: 560px; background: var(--card); border-radius: var(--r-m); box-shadow: 0 0 0 1px var(--line); color: var(--ink); text-decoration: none; transition: transform .2s var(--ease), box-shadow .2s; }
+.toolband:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px var(--line-2), var(--shadow-up); }
+.toolband > svg { flex: none; width: 26px; height: 26px; color: var(--signal-ink); }
+.toolband span { display: grid; gap: 2px; }
+.toolband b { font-weight: 700; }
+.toolband small { color: var(--ink-2); font-size: .88rem; line-height: 1.4; }
+.toolband .toolband__go { margin-left: auto; font-size: 1.2rem; color: var(--signal-ink); }
