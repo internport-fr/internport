@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { loadData, shape } from "../src/lib/data.mjs";
 import * as P from "../src/pages.mjs";
 import { accountPage } from "../src/account.mjs";
+import { guides } from "../src/content/guides.mjs";
 import { SITE } from "../src/config.mjs";
 import { setNavData, VERSION } from "../src/lib/html.mjs";
 import { LOGOS, SITES, slug, norm, host, clean, highlightsOf, frDate, author, schoolOf, webUrl, reviewPath } from "../public/assets/js/shared.mjs";
@@ -208,9 +209,7 @@ Stagavis est un projet étudiant indépendant, en ligne depuis décembre 2026, c
 - Gratuit à consulter et à partager sans compte, sans publicité. Un compte facultatif permet les alertes et les témoignages aimés. Indépendant des écoles et des entreprises citées.
 
 ## Guides
-- [Trouver un stage à l'étranger](${SITE.url}/guides/stage-a-l-etranger)
-- [Gratification de stage](${SITE.url}/guides/gratification-de-stage)
-- [Candidature spontanée](${SITE.url}/guides/candidature-spontanee)
+${guides(D, { bars: () => "", inCountry: (n) => n }).map((g) => `- [${g.h1}](${SITE.url}/guides/${g.slug}) : ${g.description}`).join("\n")}
 
 ## Entreprises
 ${D.companies.map((c) => `- [${c.name}](${SITE.url}/entreprises/${c.slug}) : ${c.items.length} témoignage${c.items.length > 1 ? "s" : ""}, ${c.places.join(" ; ")}`).join("\n")}

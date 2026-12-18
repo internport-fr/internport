@@ -1,9 +1,9 @@
 // Guides : texte éditorial + chiffres calculés à partir des témoignages publiés.
-import { esc, PAY, isPaid, abroad, plural } from "../../public/assets/js/shared.mjs";
+import { esc, PAY, isPaid, abroad, plural, slug } from "../../public/assets/js/shared.mjs";
 
 const cta = `<div class="wrap"><div class="card card--signal invite"><div><h2 class="h3">Tu es déjà passé par là ?</h2><p>Ton témoignage rendra ce guide plus juste pour la promo suivante.</p></div><a class="btn btn--ink" href="/partager">Partager mon stage</a></div></div>`;
 
-export function guides(D, { bars, inCountry }) {
+export function guides(D, { bars, inCountry, photo = () => "" }) {
   const { X, stats } = D;
   const A = X.filter(abroad);
   const nA = A.length;
@@ -13,6 +13,12 @@ export function guides(D, { bars, inCountry }) {
   const pct = stats.pct;
   const byType = (t) => X.filter((x) => x.type === t);
   const payBars = (arr) => bars(PAY.map((p) => [p, arr.filter((x) => x.pay === p).length]), arr.length);
+  // Conseil publié d'un étudiant, avec un lien vers la fiche de l'entreprise.
+  const quote = (x) => `<figure class="gquote"><blockquote><p>${esc(x.advice)}</p></blockquote><figcaption>${x.author_display ? esc(x.author_display) : "Un étudiant"}, ${x.type === "Alternance" ? "en alternance" : x.type === "Job étudiant" ? "en job étudiant" : "en stage"} chez <a href="/entreprises/${slug(x.company)}">${esc(x.company)}</a>${x.city ? ` (${esc(x.city)})` : ""}</figcaption></figure>`;
+  // Encadré « notre expérience » : photo ronde du fondateur et son récit à la première personne.
+  const story = (id, first, html) => `<aside class="gstory"><img src="/assets/img/team/${id}-192.webp" alt="${first}, cofondateur de Stagavis" width="56" height="56" loading="lazy" decoding="async"><div><p class="gstory__k">Notre expérience · ${first}</p>${html}</div></aside>`;
+  // Photo dans le corps d'un guide, avec sa légende.
+  const fig = (key, caption) => `<figure class="gfig">${photo(key, { sizes: "(min-width: 1000px) 720px, 100vw" })}<figcaption>${caption}</figcaption></figure>`;
 
   // Stage à l'étranger : chiffres calculés à partir des témoignages publiés.
   const stA1 = A.filter((x) => x.type === "Stage");
@@ -650,5 +656,148 @@ ${spAb.length ? "<p>Dans les témoignages publiés, " + spAb.length + " candidat
     ]
   };
 
-  return [g1, g2, g3, g4, g5, g6, g7, g8, g9];
+
+  // ---------- Relancer une candidature de stage ----------
+  const relQ = X.filter((x) => /relan|insist|appeler directement/i.test(x.advice || ""));
+  const relN = X.filter((x) => /relan|insist|appeler directement/i.test(`${x.advice || ""} ${x.recruitment || ""}`)).length;
+  const ibanAvis = X.find((x) => x.author_display === "Iban" && /minella/i.test(x.company || ""));
+  const srcFTRelance = ext("https://www.francetravail.fr/candidat/vos-recherches/bien-vous-organiser/relancer-recherche-emploi.html", "France Travail, relancer sa recherche d’emploi (page consultée le 18 décembre 2026)");
+  const srcFTApres = ext("https://www.francetravail.fr/candidat/vos-recherches/preparer-votre-candidature/entretien/comment-bien-gerer-lapres-entret.html", "France Travail, bien gérer l’après-entretien (page consultée le 18 décembre 2026)");
+  const srcLBB = ext("https://labonneboite.francetravail.fr/public/questions-frequentes/les-etapes-de-la-candidature-spontanee", "La Bonne Boîte de France Travail, les étapes de la candidature spontanée (page consultée le 18 décembre 2026)");
+
+  const g10 = {
+    slug: "relancer-candidature-stage",
+    cat: "candidater",
+    short: "Relancer une candidature",
+    photo: "guide-relance",
+    author: { name: "Iban Saint Pierre", role: "cofondateur de Stagavis" },
+    published: "2026-12-18",
+    modified: "2026-12-18",
+    title: "Relancer une candidature de stage : délais et modèles | Stagavis",
+    h1: "Relancer une candidature de stage : quand le faire, et quoi écrire",
+    description: "Pas de réponse à ta candidature de stage ? Quand relancer, par mail ou par téléphone, et 4 modèles à adapter, avec les conseils d'étudiants passés par là.",
+    lead: `Mon stage en Irlande, je l’ai décroché à force de relancer : quelques mails, et ça a marché. Une candidature sans réponse n’est pas un non. Voici quand relancer, par quel canal, et quoi écrire.`,
+    brief: `Relance une candidature de stage restée sans réponse au bout de 8 à 10 jours, par un mail court envoyé à la suite du premier : c’est le délai conseillé par France Travail, qui recommande même un peu plus pour un stage. Après un entretien, remercie sous 2 ou 3 jours, puis relance une dizaine de jours plus tard si aucune date n’a été donnée. Deux relances suffisent : au-delà, passe à la suite.${relN ? ` Sur Stagavis, ${plural(relN, "témoignage cite", "témoignages citent")} la relance ou l’insistance dans le récit du recrutement ou le conseil laissé.` : ""}`,
+    sections: [
+      ["Faut-il relancer une candidature de stage ?", `<p>Oui. Un silence est rarement un refus : ton mail a pu arriver un jour chargé, partir dans les indésirables ou attendre la personne qui décide. Une relance polie remet ta candidature sous ses yeux et montre que ce stage compte pour toi.</p>
+${story("iban", "Iban", `<p>« En Irlande, j’ai trouvé ma place dans un hôtel familial de Clonmel${ibanAvis ? `, où j’étais ${esc(String(ibanAvis.role || "serveur").toLowerCase())}` : ""}. D’abord par le bouche-à-oreille, puis à force de relancer. Dans <a href="/entreprises/hotel-minella">mon avis sur l’Hotel Minella</a>, j’ai tout résumé en une phrase : quelques mails de relance, et ça a marché. »</p>`)}
+${relQ.length ? `<p>On n’est pas les seuls à le dire. Dans les témoignages publiés sur Stagavis, plusieurs étudiants conseillent de relancer ou d’insister :</p>
+${relQ.slice(0, 4).map(quote).join("")}` : ""}`],
+      ["Quand relancer : les bons délais", `<p>Compte 8 à 10 jours après l’envoi avant la première relance. France Travail conseille ce délai, sauf urgence signalée par le recruteur, et un délai un peu plus long pour un stage ou une alternance (${srcFTRelance}).</p>
+<ol class="gtime">
+<li><b>Le jour de l’envoi</b><span>Note l’entreprise, la personne, la date et le lien de l’annonce dans ton tableau de suivi.</span></li>
+<li><b>8 à 10 jours après</b><span>Première relance, par un mail court envoyé en réponse au premier, pour garder l’historique.</span></li>
+<li><b>Candidature spontanée</b><span>Après huit jours sans réponse, tu peux aussi appeler : La Bonne Boîte de France Travail le suggère, sans être trop insistant (${srcLBB}).</span></li>
+<li><b>Une semaine après la relance</b><span>Deuxième et dernière relance, par mail ou par téléphone.</span></li>
+<li><b>Ensuite</b><span>Passe à la suite, et note de réécrire dans quelques mois avec de nouvelles dates.</span></li>
+</ol>
+<p>Si l’annonce donne une date limite ou un délai de réponse, attends cette date, puis laisse passer deux ou trois jours. Envoie ta relance un matin de semaine : elle a plus de chances d’être lue dans la journée.</p>`],
+      ["Combien de fois relancer une entreprise ?", `<p>Deux fois, pas plus. Une première relance après 8 à 10 jours, une seconde une semaine plus tard. Au-delà, tu risques de lasser la personne que tu veux convaincre.</p>
+<p>Pour ne rien oublier quand tu envoies tes candidatures par vagues, tiens un tableau simple, sur papier ou dans un tableur :</p>
+<ul>
+<li><b>Entreprise et personne</b> : le nom, le poste, l’adresse ou le profil LinkedIn.</li>
+<li><b>Dates</b> : envoi, première relance, seconde relance.</li>
+<li><b>Réponse</b> : oui, non, entretien, ou silence.</li>
+<li><b>Prochaine étape</b> : la date de la prochaine action, pour savoir chaque matin qui relancer.</li>
+</ul>
+${fig("guide-relance-suivi", "Un carnet ou un tableur suffit : une ligne par entreprise, et la date de la prochaine relance.")}`],
+      ["Relancer par mail, par téléphone, sur LinkedIn ou sur place ?", `<p>Le mail reste le bon réflexe : France Travail le juge le plus adapté dans la majorité des cas, et conseille le téléphone si tu as déjà parlé à la personne ou si le recrutement est urgent (${srcFTRelance}).</p>
+<ul>
+<li><b>Le mail</b> : réponds à ton premier envoi, pour que la personne retrouve ton CV en un clic.</li>
+<li><b>Le téléphone</b> : demande la personne à qui tu as écrit, présente-toi en une phrase et demande où en est ta candidature. Prépare deux lignes avant d’appeler.</li>
+<li><b>LinkedIn</b> : un message court à la personne qui recrute, si tu n’as pas d’adresse mail. Évite ses réseaux personnels (Instagram, Facebook).</li>
+<li><b>Sur place</b> : dans le commerce et l’hôtellerie, se présenter avec son CV est apprécié, d’après La Bonne Boîte (${srcLBB}).</li>
+</ul>
+${relQ.filter((x) => /appel/i.test(x.advice)).slice(0, 1).map(quote).join("")}`],
+      ["Que dire dans un mail de relance de stage", `<p>Un mail de relance tient en cinq à huit lignes : un rappel de ta candidature, un élément nouveau et une question facile à laquelle répondre.</p>
+<ol>
+<li><b>L’objet</b> : garde « Re : » et l’objet de ton premier mail. Sinon : « Candidature stage [domaine] – [dates] – [Prénom Nom] ».</li>
+<li><b>Le rappel</b> : le stage visé, tes dates et le jour de ton premier envoi, en une phrase.</li>
+<li><b>L’élément nouveau</b> : un projet terminé, une date de début plus souple, une idée sur leur actualité. C’est ce qui fait qu’une relance ne ressemble pas à la précédente.</li>
+<li><b>La question</b> : « Ma candidature est-elle toujours à l’étude ? » ou une proposition d’échange de dix minutes.</li>
+<li><b>La pièce jointe</b> : remets ton CV, avec un nom de fichier clair (voir <a href="/guides/cv-stage-etudiant">le guide du CV de stage</a>).</li>
+</ol>
+<p>Relis le prénom de la personne et le nom de l’entreprise. Une erreur sur l’un des deux suffit à faire passer ta relance pour un copier-coller.</p>`],
+      ["4 modèles de mail de relance pour un stage", `<p>Ces modèles sont des bases : remplace chaque [crochet] et ajoute une phrase qui ne vaut que pour cette entreprise.</p>
+<p><b>1. Après une candidature à une offre de stage</b></p>
+<div class="template"><p><b>Objet :</b> Re : Candidature au stage [intitulé de l’offre]</p>
+<p>Bonjour [Prénom],</p>
+<p>Je me permets de revenir vers vous au sujet de ma candidature au stage [intitulé], envoyée le [date]. Je suis disponible du [date] au [date], et ce poste correspond exactement à ce que je veux apprendre en [domaine].</p>
+<p>Depuis mon envoi, [élément nouveau : projet terminé, nouvelle compétence…]. Ma candidature est-elle toujours à l’étude ?</p>
+<p>Bonne journée,</p>
+<p>[Prénom Nom] · [téléphone]</p></div>
+<p><b>2. Après une candidature spontanée</b> (voir aussi <a href="/guides/candidature-spontanee">le guide de la candidature spontanée</a>)</p>
+<div class="template"><p><b>Objet :</b> Re : Stage [domaine] de [durée] à partir de [mois]</p>
+<p>Bonjour [Prénom],</p>
+<p>Je reviens vers vous au sujet de ma proposition de stage de [durée] à partir de [mois], envoyée le [date]. [Une phrase sur leur actualité ou un projet de l’entreprise] m’a donné encore plus envie de rejoindre votre équipe.</p>
+<p>Auriez-vous dix minutes cette semaine ou la suivante pour en parler ?</p>
+<p>Bonne journée,</p>
+<p>[Prénom Nom] · [téléphone]</p></div>
+<p><b>3. Après un entretien</b> : France Travail conseille un message de remerciement 2 ou 3 jours après l’entretien, puis, si aucune date n’a été donnée, d’attendre une dizaine de jours avant de relancer (${srcFTApres}).</p>
+<div class="template"><p><b>Objet :</b> Merci pour notre échange – stage [intitulé]</p>
+<p>Bonjour [Prénom],</p>
+<p>Merci pour notre entretien de [jour]. Ce que vous m’avez dit sur [mission ou projet évoqué] me conforte dans mon envie de faire ce stage chez [entreprise].</p>
+<p>Je reste disponible si vous avez besoin d’un document ou d’une précision.</p>
+<p>Bonne journée,</p>
+<p>[Prénom Nom]</p></div>
+<p><b>4. La dernière relance</b>, qui laisse la porte ouverte :</p>
+<div class="template"><p><b>Objet :</b> Re : Candidature stage [domaine] – [dates]</p>
+<p>Bonjour [Prénom],</p>
+<p>Je me permets une dernière relance au sujet de ma candidature pour un stage à partir de [mois]. Si le moment n’est pas le bon, je comprends tout à fait : je serais heureux de vous réécrire pour une prochaine période.</p>
+<p>Belle journée,</p>
+<p>[Prénom Nom]</p></div>
+<p><b>Au téléphone</b>, deux phrases suffisent :</p>
+<div class="template"><p>« Bonjour, je suis [Prénom Nom]. Je vous ai envoyé le [date] ma candidature pour un stage de [durée] en [domaine] : je voulais savoir si elle était toujours à l’étude, et si je pouvais vous apporter une précision. »</p></div>`],
+      ["Relancer une candidature de stage à l’étranger", `<p>La méthode est la même, avec trois réflexes en plus : la langue, l’heure et le délai.</p>
+${story("yohanin", "Yohanin", `<p>« Mon stage, je voulais le faire en Thaïlande, et le chercher depuis la France a été bien plus dur que prévu, avec le décalage horaire en plus. J’ai envoyé beaucoup de CV, un peu à tâtons, et la plupart ne m’ont jamais répondu. Ma place, je l’ai eue en candidature spontanée dans une start-up française de Bangkok : un premier échange sur WhatsApp, puis un entretien en visio. »</p>`)}
+<ul>
+<li><b>Relance dans la langue de l’entreprise</b>, celle de ta première candidature.</li>
+<li><b>Programme l’envoi</b> pour le début de leur journée de travail : la plupart des messageries permettent de choisir l’heure d’envoi.</li>
+<li><b>Reste sur le canal que l’entreprise utilise</b> : si elle t’a répondu sur WhatsApp ou sur LinkedIn, continue là.</li>
+<li><b>Relance plus tôt dans ta recherche</b> : hors de France, il faut ajouter le temps de la convention et parfois du visa. Le <a href="/guides/stage-a-l-etranger">guide du stage à l’étranger</a> détaille ce calendrier.</li>
+</ul>
+<p>Pour savoir comment les étudiants ont été recrutés dans un pays, lis les témoignages de <a href="/destinations/irlande">stage en Irlande</a>, de <a href="/destinations/thailande">stage en Thaïlande</a> ou des <a href="/destinations">autres destinations</a>.</p>`],
+      ["Les erreurs qui font perdre une place", `<p>Une relance doit donner envie de te répondre. Ces erreurs produisent l’effet inverse :</p>
+<ul>
+<li><b>Le reproche</b> : « Je n’ai toujours pas eu de réponse » met la personne en faute. Préfère « Je reviens vers vous ».</li>
+<li><b>Le même mail pour tout le monde</b> : sans un mot sur l’entreprise, ta relance ressemble à un envoi en masse.</li>
+<li><b>Trop de relances</b> : une par semaine au maximum, et deux en tout.</li>
+<li><b>La mauvaise personne</b> : une adresse générale lue par personne. Cherche un nom (voir <a href="/guides/candidature-spontanee">comment trouver la bonne personne</a>).</li>
+<li><b>Un nouveau fil de discussion</b> : ton premier mail et ton CV ne sont plus sous les yeux de la personne.</li>
+<li><b>La pièce jointe oubliée</b> ou un fichier nommé « CV_final_v3.pdf ».</li>
+</ul>`],
+      ["Après un refus ou sans réponse : la suite", `<p>Réponds toujours à un refus, en trois lignes : remercie, demande un retour en une phrase, et propose de rester en contact. Une entreprise qui t’a dit non pour mars peut te dire oui pour septembre, ou pour une alternance.</p>
+<p>Sans réponse après deux relances, passe à la suite sans regret, et continue d’envoyer tes candidatures par vagues. Pour trouver de nouvelles pistes :</p>
+<ul>
+<li><a href="/entreprises">l’annuaire des entreprises qui prennent des stagiaires</a>, avec le site ou la page carrières de chacune ;</li>
+<li><a href="/offres">les offres de stage du moment</a>, avec les conseils des anciens sous chaque offre ;</li>
+<li><a href="/guides/preparer-entretien-stage">le guide pour préparer ton entretien de stage</a>, pour le jour où la relance marche.</li>
+</ul>
+<p>Et quand tu auras décroché ta place, <a href="/partager">raconte ton stage</a> : ta façon d’avoir été recruté aidera la promo suivante.</p>`],
+    ],
+    after: cta,
+    faq: [
+      ["Au bout de combien de temps relancer une candidature de stage ?", "Compte 8 à 10 jours après l’envoi. France Travail conseille ce délai, sauf urgence signalée par le recruteur, et même un peu plus pour un stage ou une alternance. Si l’annonce donne une date de réponse, attends cette date puis deux ou trois jours. Pour une candidature spontanée, un appel est possible après huit jours sans réponse."],
+      ["Combien de fois peut-on relancer une entreprise pour un stage ?", "Deux fois : une première relance 8 à 10 jours après ta candidature, puis une seconde une semaine plus tard, par mail ou par téléphone. Au-delà, tu risques de lasser la personne. Sans réponse après deux relances, passe à la suite et note de réécrire dans quelques mois avec de nouvelles dates."],
+      ["Faut-il relancer par mail ou par téléphone ?", "Par mail dans la plupart des cas, en réponse à ton premier envoi pour garder ton CV dans le fil. Le téléphone est utile si tu as déjà parlé à la personne, si le recrutement est urgent ou pour une candidature spontanée restée sans réponse. Dans le commerce et l’hôtellerie, passer avec ton CV est aussi apprécié."],
+      ["Comment relancer après un entretien de stage ?", "Envoie un mail de remerciement 2 ou 3 jours après l’entretien, en citant un point précis de l’échange. Si une date de réponse a été donnée, attends-la puis deux ou trois jours. Sinon, relance une dizaine de jours après l’entretien, avec un mail court qui redit ton intérêt et ta disponibilité."],
+      ["Que mettre en objet d’un mail de relance ?", "Garde l’objet de ton premier mail précédé de « Re : », pour que la personne retrouve ta candidature et ton CV. Si tu écris un nouveau mail, indique le stage, tes dates et ton nom : par exemple « Candidature stage marketing – avril à septembre – Léa Martin »."],
+      ["Une absence de réponse veut-elle dire non ?", "Pas forcément. Le mail a pu arriver un jour chargé, partir dans les indésirables ou attendre la personne qui décide. C’est pour ça qu’une relance polie est utile. Après deux relances sans réponse, considère que ce n’est pas le moment, et réessaie plus tard avec d’autres dates."],
+      ["Comment relancer sans paraître lourd ?", "Reste court, poli et utile : rappelle ta candidature en une phrase, apporte un élément nouveau (un projet, une disponibilité, une idée sur leur actualité) et pose une question simple. Pas de reproche, une relance par semaine au maximum, deux en tout, et toujours à la bonne personne."],
+    ],
+  };
+
+  // Nos propres expériences (Iban en Irlande, Yohanin en Thaïlande) et des photos dans le corps des guides,
+  // ajoutées là où elles éclairent une section. Seulement ce que les fondateurs ont raconté (page Notre histoire).
+  const addTo = (g, title, html) => { const sec = g.sections.find((x) => x[0] === title); if (sec) sec[1] += html; };
+  const yoSpont = story("yohanin", "Yohanin", `<p>« Pour mon stage en Thaïlande, j’ai envoyé beaucoup de CV depuis la France, un peu à tâtons, et la plupart ne m’ont jamais répondu. Ma place, je l’ai eue en candidature spontanée dans une start-up française de Bangkok : un premier échange sur WhatsApp, puis un entretien en visio. »</p>`);
+  addTo(g1, "Où partent les étudiants en stage à l'étranger ?", fig("thailande", "Bangkok, où Yohanin a fait son stage de six mois dans une start-up française. Photo : Mentozs Sys, Unsplash."));
+  addTo(g1, "Où trouver un stage à l'étranger", yoSpont);
+  addTo(g1, "Candidater dans la langue du pays, et relancer", `${story("iban", "Iban", `<p>« En Irlande, j’ai trouvé ma place dans un hôtel familial de Clonmel par le bouche-à-oreille, puis à force de relancer. Quelques mails de relance, et ça a marché. »</p>`)}<p>Délais, canal et modèles : tout est dans <a href="/guides/relancer-candidature-stage">le guide pour relancer une candidature de stage</a>.</p>`);
+  addTo(g3, "Mail, LinkedIn, téléphone ou sur place ?", yoSpont);
+  addTo(g3, "Relancer ta candidature spontanée", `<p>Pour aller plus loin (combien de fois relancer, après un entretien, à l’étranger), lis <a href="/guides/relancer-candidature-stage">le guide complet de la relance</a>.</p>`);
+  addTo(g8, "Prépare le format et la logistique", story("yohanin", "Yohanin", `<p>« Mon entretien pour Bangkok s’est fait en visio, depuis la France, après un premier échange sur WhatsApp. »</p>`));
+  addTo(g8, "Après l’entretien : note les suites", `<p>Sans nouvelles après la date annoncée, relance : <a href="/guides/relancer-candidature-stage">quand et comment relancer après un entretien</a>.</p>`);
+
+  return [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10];
 }

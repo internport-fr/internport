@@ -75,3 +75,20 @@ if (/access_token=/.test(location.hash) && !/^\/(compte|admin)\b/.test(location.
   try { if (localStorage.getItem("stagavis:session") || sessionStorage.getItem("stagavis:session")) loadMe(); } catch {}
   addEventListener("stagavis:session", (e) => { if (e.detail) loadMe(); });
 }
+
+// Rangées qui défilent (« À lire ensuite » des guides) : flèches précédent / suivant, grisées aux extrémités.
+document.querySelectorAll("[data-rail]").forEach((rail) => {
+  const box = rail.closest("section") || document;
+  const prev = box.querySelector("[data-rail-prev]");
+  const next = box.querySelector("[data-rail-next]");
+  const step = () => Math.max(rail.clientWidth * 0.9, 240);
+  const sync = () => {
+    if (prev) prev.disabled = rail.scrollLeft < 4;
+    if (next) next.disabled = rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 4;
+  };
+  prev?.addEventListener("click", () => rail.scrollBy({ left: -step() }));
+  next?.addEventListener("click", () => rail.scrollBy({ left: step() }));
+  rail.addEventListener("scroll", sync, { passive: true });
+  addEventListener("resize", sync);
+  sync();
+});

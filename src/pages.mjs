@@ -1138,6 +1138,18 @@ export const guideIndex = (D) => guides(D, { tickets, bars, photo, inCountry }).
 export function guidesPages(D) {
   const G = guides(D, { tickets, bars, photo, inCountry });
   const cats = GUIDE_CATS.filter((c) => G.some((g) => g.cat === c.id));
+  // « À lire ensuite » en fin de guide : les autres guides du même thème d'abord, en cartes photo qui défilent.
+  const moreGuides = (g) => {
+    const others = G.filter((o) => o.slug !== g.slug);
+    const L = [...others.filter((o) => o.cat === g.cat), ...others.filter((o) => o.cat !== g.cat)].slice(0, 8);
+    if (!L.length) return "";
+    return `<section class="section gmore" aria-labelledby="gmore-h"><div class="wrap">
+  <div class="gmore__head"><div><p class="lbl">À lire ensuite</p><h2 class="h2 h2--s" id="gmore-h">Les autres guides</h2></div>
+  <div class="gmore__nav"><button class="gmore__b" type="button" data-rail-prev aria-label="Guides précédents" disabled>←</button><button class="gmore__b" type="button" data-rail-next aria-label="Guides suivants">→</button></div></div>
+  <div class="gmore__rail" data-rail tabindex="-1">${L.map(guideCard).join("")}</div>
+  <p class="gmore__all"><a class="tlink" href="/guides">Tous les guides</a></p>
+</div></section>`;
+  };
   const cr0 = [["/", "Accueil"], ["/guides", "Guides"]];
   const index = page({
     path: "/guides",
@@ -1189,7 +1201,7 @@ export function guidesPages(D) {
     <div>${crumbs(cr)}
       <p class="kicker gkicker"><a href="/guides#${catOf(g).id}">${IC[catOf(g).icon] || ""}${esc(catOf(g).label)}</a></p>
       <h1 class="h1">${esc(g.h1)}</h1>
-      ${g.author ? byline(g.author, `mis à jour le ${frDate(D.stats.lastUpdate)} · ${readMin(g)} min de lecture`) : `<p class="gby">Mis à jour le ${frDate(D.stats.lastUpdate)} · ${readMin(g)} min de lecture</p>`}
+      ${g.author ? byline(g.author, `mis à jour le ${frDate(g.modified || D.stats.lastUpdate)} · ${readMin(g)} min de lecture`) : `<p class="gby">Mis à jour le ${frDate(g.modified || D.stats.lastUpdate)} · ${readMin(g)} min de lecture</p>`}
       <p class="lead">${g.lead}</p></div>
     <div class="ghead__img">${photo(g.photo, { eager: true, sizes: "(min-width: 900px) 420px, 100vw" })}</div>
   </div></header>
@@ -1202,7 +1214,8 @@ export function guidesPages(D) {
   </div>
   ${g.after || ""}
 </article>
-${faq(g.faq)}`,
+${faq(g.faq)}
+${moreGuides(g)}`,
       }),
     };
   });
