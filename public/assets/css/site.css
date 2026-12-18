@@ -2073,3 +2073,19 @@ html.cpop-lock, html.cpop-lock body { overflow: hidden; }
   .msg { max-width: 92%; }
   .rv-write { width: 100%; justify-content: center; }
 }
+
+/* ---------- Guides : liste à cocher (checklist de départ) ---------- */
+.prose .gcheck { margin: var(--s-4) 0; padding: 18px 20px 14px; background: var(--card); border-radius: var(--r-m); box-shadow: 0 0 0 1px var(--line); scroll-margin-top: 90px; }
+.prose .gcheck h3 { margin: 18px 0 6px; font: 500 .72rem/1.2 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--signal-ink); }
+.prose .gcheck ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.prose .gcheck li { margin: 0; padding: 0; }
+.prose .gcheck li::before { display: none; }
+.gcheck label { display: flex; gap: 12px; align-items: flex-start; padding: 8px 6px; border-radius: 8px; cursor: pointer; line-height: 1.45; transition: background-color .15s; }
+.gcheck label:hover { background: var(--paper); }
+.gcheck input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--signal); }
+.gcheck input:checked + span { color: var(--ink-2); text-decoration: line-through; text-decoration-color: var(--signal); text-decoration-thickness: 2px; }
+.gcheck__bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0; padding-bottom: 10px; border-bottom: 1px dashed var(--line-2); font: 600 .8rem/1.2 var(--f-mono); }
+.gcheck__bar .linkbtn { font-family: var(--f-ui); min-height: 32px; }
+.gcheck.is-done .gcheck__bar [data-check-count] { color: var(--signal-ink); }
+.prose .gcheck .gcheck__note { margin: 12px 0 0; font-size: .82rem; color: var(--ink-2); }
+@media print { .gcheck__bar .linkbtn { display: none; } }

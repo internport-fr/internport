@@ -979,6 +979,108 @@ ${fig("guide-rapport", "Une ligne de notes par jour de stage, et ton rapport s�
 
   // Nos propres expériences (Iban en Irlande, Yohanin en Thaïlande) et des photos dans le corps des guides,
   // ajoutées là où elles éclairent une section. Seulement ce que les fondateurs ont raconté (page Notre histoire).
+  // Guide 13 : checklist de départ en stage à l'étranger (calendrier, règles officielles, liste à cocher).
+  const srcRegistre = ext("https://www.service-public.gouv.fr/particuliers/vosdroits/F33307", "Service-Public, inscription au registre des Français établis hors de France (fiche vérifiée le 29 septembre 2025)");
+  const srcThai = ext("https://www.diplomatie.gouv.fr/fr/information-par-pays/thailande/conseils-aux-voyageurs-entree-sejour", "la fiche Thaïlande de France Diplomatie, rubrique Entrée / séjour, mise à jour le 7 octobre 2026");
+  const srcThaiSante = ext("https://www.diplomatie.gouv.fr/fr/information-par-pays/thailande/conseils-aux-voyageurs-sante", "la rubrique Santé de la même fiche");
+  const departQ = A.filter((x) => x.advice && /visa|permis|logement|frais|anticip|papiers|démarche/i.test(x.advice)).slice(0, 2);
+  const CHECK = [
+    ["6 mois avant", [["ecole", "Accord de l’école, dates et pays validés"], ["fiche", "Fiche pays lue : sécurité, entrée, santé"], ["passeport", "Passeport ou carte valable selon la règle du pays"], ["candid", "Candidatures envoyées, relances notées"], ["aides-dates", "Dates limites des aides repérées"]]],
+    ["3 mois avant", [["convention", "Modèle de convention envoyé à l’entreprise"], ["visa", "Visa ou permis demandé (hors Union européenne)"], ["aides", "Dossiers d’aides déposés"], ["logement-recherche", "Recherche de logement lancée"]]],
+    ["2 mois avant", [["sante", "CEAM commandée (Europe) ou assurance santé et rapatriement (ailleurs)"], ["accident", "Accident et responsabilité civile vérifiés"], ["vaccins", "Vaccins et traitement vus avec ton médecin"]]],
+    ["1 mois avant", [["logement", "Logement réservé et confirmé par écrit"], ["budget", "Budget calculé, gratification et aides comprises"], ["banque", "Banque prévenue, deux moyens de paiement"], ["telephone", "Forfait vérifié ou carte locale prévue"]]],
+    ["La semaine du départ", [["signee", "Convention signée par toi, l’école et l’entreprise"], ["originaux", "Originaux dans le bagage cabine"], ["copies", "Copies sur le téléphone et en ligne"], ["contacts", "Contacts d’urgence enregistrés"], ["ariane", "Fil d’Ariane (moins de 6 mois) ou registre consulaire"]]],
+    ["Sur place et au retour", [["adresse", "Adresse envoyée à l’école et à l’assureur"], ["local", "Démarches locales faites"], ["attestation", "Attestation de stage récupérée"], ["temoignage", "Témoignage partagé pour les suivants"]]],
+  ];
+  const nCheck = CHECK.reduce((n, [, L]) => n + L.length, 0);
+  const g13 = {
+    slug: "checklist-depart-stage-etranger",
+    cat: "partir-a-l-etranger",
+    short: "Checklist de départ",
+    photo: "guide-checklist",
+    author: { name: "Yohanin Thirion", role: "cofondateur de Stagavis" },
+    published: "2026-12-18",
+    modified: "2026-12-18",
+    title: "Checklist pour partir en stage à l’étranger | Stagavis",
+    h1: "Partir en stage à l’étranger : la checklist, de six mois avant au retour",
+    description: "Checklist pour partir en stage à l’étranger : le calendrier de 6 mois avant au retour, papiers, CEAM, assurance, logement, banque, avec une liste à cocher.",
+    lead: "On est partis tous les deux six mois en stage à l’étranger, Iban en Irlande et moi en Thaïlande. Voici, dans l’ordre, tout ce qu’il faut régler avant, pendant et après le départ, avec les règles officielles à jour et une liste à cocher.",
+    brief: `Pour partir en stage à l’étranger, commence environ six mois avant : accord de ton école, fiche pays de France Diplomatie et passeport, puis convention, visa et aides. Deux mois avant, règle la santé : la carte européenne d’assurance maladie (valable 2 ans) en Europe, une assurance santé et rapatriement ailleurs. Avant de partir, inscris-toi sur Fil d’Ariane pour un séjour de moins de six mois, ou au registre des Français établis hors de France au-delà. Sur Stagavis, ${nA} étudiants racontent leur stage hors de France, dans ${abCountries.length} pays.`,
+    sections: [
+      ["Le calendrier du départ en stage à l’étranger", `<p>Les démarches longues passent en premier : l’accord de l’école, le visa, la convention et les aides dépendent de plusieurs personnes et prennent chacune plusieurs semaines. Le reste se règle dans le dernier mois.</p>
+<ol class="gtime">
+<li><b>6 mois avant</b><span>Accord de ton école, fiche pays, passeport, candidatures et dates limites des aides.</span></li>
+<li><b>3 mois avant</b><span>Convention, visa si le pays l’exige, dossiers d’aides, recherche de logement.</span></li>
+<li><b>2 mois avant</b><span>Santé : CEAM en Europe, assurance santé et rapatriement ailleurs, vaccins.</span></li>
+<li><b>1 mois avant</b><span>Logement réservé, budget, banque et téléphone.</span></li>
+<li><b>La semaine du départ</b><span>Papiers en double, contacts d’urgence, Fil d’Ariane ou registre consulaire.</span></li>
+<li><b>À l’arrivée</b><span>Démarches locales, adresse transmise, premiers jours dans l’entreprise.</span></li>
+<li><b>Au retour</b><span>Attestation de stage, rapport, documents des aides, ton témoignage.</span></li>
+</ol>
+<p>Tu t’y prends plus tard ? Garde le même ordre et resserre les délais : un visa ou une convention en retard bloque tout le reste. La liste à cocher est <a href="#ta-checklist">en bas de cette page</a>.</p>`],
+      ["Six mois avant : l’accord de ton école et la fiche pays", `<p>Tout commence par ton école. Avant de candidater, demande au service des stages ou des relations internationales les dates possibles, les pays acceptés, les documents à fournir et le délai de signature de la convention. Certaines écoles demandent un accord avant tout départ à l’étranger : mieux vaut le savoir avant de dire oui à une entreprise.</p>
+<p>Lis ensuite la fiche de ton pays dans ${srcConseils}. Chaque fiche a une rubrique Sécurité, une rubrique Entrée / séjour (passeport, visa) et une rubrique Santé. Exemple avec la Thaïlande : le passeport doit être valable au moins six mois après l’entrée dans le pays, et l’entrée sans visa est limitée à 30 jours de tourisme, selon ${srcThai}. Pour un stage de plusieurs mois, il faut donc passer par l’ambassade.</p>
+<ul>
+<li><b>Passeport ou carte d’identité</b> : compare sa date de fin avec la règle du pays, et renouvelle-le tout de suite si besoin, plutôt qu’à quelques semaines du départ.</li>
+<li><b>Candidatures</b> : ${spA ? `sur Stagavis, ${spA} des ${nA} étudiants partis à l’étranger ont décroché leur place par candidature spontanée. ` : ""}La méthode est dans <a href="/guides/stage-a-l-etranger">notre guide du stage à l’étranger</a>, et <a href="/guides/relancer-candidature-stage">la relance</a> compte autant que le premier mail.</li>
+<li><b>Aides</b> : Erasmus+ et l’aide à la mobilité internationale passent par ton établissement, avec ses propres dates limites. Note-les maintenant (<a href="/guides/aides-financieres-stage-etranger">les aides pour un stage à l’étranger</a>).</li>
+</ul>`],
+      ["Trois mois avant : convention, visa et aides", `<p>Dès que l’entreprise a dit oui, quatre dossiers avancent en même temps.</p>
+<ol>
+<li><b>La convention de stage</b> : elle doit être signée par toi, ton école et l’entreprise avant ton premier jour. À l’étranger, l’entreprise ne connaît pas toujours ce document : envoie-lui le modèle tôt et explique-lui à quoi il sert (<a href="/guides/convention-de-stage">notre guide de la convention</a>).</li>
+<li><b>Le visa ou le permis</b> : dans l’Union européenne, un citoyen européen n’en a pas besoin (${srcUE}). Ailleurs, c’est souvent le dossier le plus long : liste des pièces, rendez-vous, frais. Renseigne-toi auprès de l’ambassade du pays dès que tes dates sont fixées.</li>
+<li><b>Les aides</b> : dépose les dossiers dès que la convention est en route. Certaines demandent la convention ou une attestation de l’entreprise.</li>
+<li><b>Le logement</b> : commence à chercher dès que les dates sont sûres. Ne verse rien avant d’avoir vérifié l’annonce et le bailleur : les signaux d’arnaque sont dans <a href="/guides/logement-stage-a-l-etranger">le guide du logement à l’étranger</a>.</li>
+</ol>
+${departQ.map(quote).join("")}`],
+      ["Deux mois avant : santé et assurance", `<p>Deux mois avant, lance les démarches de santé : certaines prennent plusieurs semaines, et tu ne pourras plus les faire une fois parti.</p>
+<ul>
+<li><b>En Europe</b> : commande ta carte européenne d’assurance maladie (CEAM) depuis ton compte ameli ou l’application (${srcCeam}). Elle vaut dans l’Union européenne, l’Espace économique européen, en Suisse et au Royaume-Uni. Elle est valable 2 ans ; si tu pars avant de la recevoir, un certificat provisoire de remplacement, valable 3 mois, peut t’être délivré (${srcCleiss}). Une carte demandée trop tard peut ne pas arriver à temps.</li>
+<li><b>Hors d’Europe</b> : la CEAM ne s’applique pas. Prends une assurance santé et rapatriement pour toute la durée du stage, et vérifie qui couvre un accident pendant le stage : tout est dans <a href="/guides/assurance-stage-a-l-etranger">le guide de l’assurance</a>.</li>
+<li><b>Vaccins et traitement</b> : la rubrique Santé de la fiche pays liste les vaccins conseillés. Pour la Thaïlande, elle rappelle que les vaccins recommandés en France sont aussi indispensables à l’étranger (${srcThaiSante}). Si tu suis un traitement, vois ton médecin avant de partir.</li>
+<li><b>Responsabilité civile</b> : demande à ton école ou à ton assureur si elle te couvre pendant le stage, dans ce pays.</li>
+</ul>`],
+      ["Un mois avant : logement, argent et téléphone", `<ul>
+<li><b>Logement</b> : réserve, et garde par écrit les dates, le loyer, le dépôt et l’adresse exacte. Prévois où dormir les premières nuits si l’entrée dans les lieux est décalée.</li>
+<li><b>Budget</b> : additionne le loyer, le dépôt, le transport, la nourriture et les frais de visa, puis compare avec ta gratification et tes aides. À l’étranger, le minimum français ne s’applique pas automatiquement : regarde ce que prévoit ta convention (<a href="/guides/gratification-de-stage">le guide de la gratification</a>).</li>
+<li><b>Banque</b> : préviens ta banque de ton départ, regarde les frais de paiement et de retrait dans le pays, et pars avec deux moyens de paiement.</li>
+<li><b>Téléphone</b> : vérifie ce que ton forfait inclut dans le pays du stage, ou prévois une carte locale. Garde ton numéro français actif si ta banque t’envoie des codes par SMS.</li>
+</ul>`],
+      ["La semaine du départ : papiers, copies et inscription", `<ul>
+<li><b>Les originaux dans le bagage cabine</b> : passeport ou carte d’identité, visa, convention signée, CEAM ou attestation d’assurance, contrat de logement.</li>
+<li><b>Une copie de chaque document</b> sur ton téléphone et dans un espace en ligne, pour pouvoir les retrouver en cas de perte ou de vol.</li>
+<li><b>Les contacts d’urgence</b> : ton tuteur, le service des stages, ton assureur, l’adresse du logement et l’ambassade de France dans le pays.</li>
+<li><b>Fil d’Ariane ou registre consulaire</b> : pour un séjour de moins de six mois, inscris-toi sur ${srcAriane}, le service gratuit qui t’envoie des alertes de sécurité pendant ton séjour. Au-delà de six mois, l’inscription au registre des Français établis hors de France est vivement conseillée : elle n’est pas obligatoire, elle est gratuite, se fait en ligne et vaut 5 ans (${srcRegistre}).</li>
+</ul>`],
+      ["À l’arrivée dans le pays du stage", `<ul>
+<li><b>Les démarches locales</b> : dans l’Union européenne, tu peux rester jusqu’à 3 mois sans t’enregistrer ; au-delà, une déclaration peut être demandée selon le pays (${srcUE}). Hors d’Europe, respecte les conditions de ton visa.</li>
+<li><b>Ton adresse</b> : envoie-la à ton école et à ton assureur.</li>
+<li><b>Les premiers jours</b> : demande qui est ton tuteur, comment se passent les horaires, et qui prévenir en cas d’absence ou d’accident.</li>
+<li><b>La ville</b> : les pages destination de Stagavis rassemblent ce que les étudiants ont trouvé sur place (<a href="/destinations">toutes les destinations</a>).</li>
+</ul>`],
+      ["Au retour du stage à l’étranger", `<ul>
+<li><b>L’attestation de stage</b> : l’entreprise te la remet à la fin. Vérifie les dates avant de partir.</li>
+<li><b>Le rapport</b> : prends des notes pendant le stage, c’est plus simple que de tout reconstituer au retour (<a href="/guides/rapport-de-stage">le guide du rapport de stage</a>).</li>
+<li><b>Les aides</b> : envoie les documents demandés à la fin de la mobilité (attestation, rapport, évaluation) : ils servent à clôturer ton dossier.</li>
+<li><b>Ton témoignage</b> : <a href="/partager">raconte ton stage sur Stagavis</a>. C’est exactement ce qui aide le suivant à préparer son départ.</li>
+</ul>`],
+      ["Ta checklist de départ à cocher", `<div class="gcheck" id="ta-checklist" data-checklist="depart-etranger">
+<p class="gcheck__bar"><span data-check-count>${nCheck} étapes</span><button class="linkbtn" type="button" data-check-reset>Tout décocher</button></p>
+${CHECK.map(([t, L]) => `<h3>${t}</h3><ul>${L.map(([k, l]) => `<li><label><input type="checkbox" value="${k}"><span>${l}</span></label></li>`).join("")}</ul>`).join("")}
+<p class="gcheck__note">Tes cases restent cochées sur cet appareil, rien n’est envoyé.</p>
+</div>`],
+    ],
+    after: cta,
+    faq: [
+      ["Combien de temps avant faut-il préparer un stage à l’étranger ?", "Compte environ six mois. L’accord de l’école, le visa, la convention et les dossiers d’aide prennent chacun plusieurs semaines et passent par plusieurs personnes : ton école, l’entreprise, l’ambassade. Dans l’Union européenne, sans visa à demander, le calendrier est plus court, mais la convention et l’assurance santé restent à régler avant le départ."],
+      ["Quels papiers emporter pour un stage à l’étranger ?", "Ton passeport ou ta carte d’identité, valable selon la règle du pays, ton visa si le pays l’exige, la convention signée par toi, ton école et l’entreprise, ta CEAM ou ton attestation d’assurance santé et rapatriement, et le contrat de ton logement. Garde les originaux dans ton bagage cabine et une copie de chaque document sur ton téléphone et en ligne."],
+      ["Combien de temps la carte européenne d’assurance maladie est-elle valable ?", "La CEAM délivrée en France est valable 2 ans, selon le Cleiss. Si tu pars avant de la recevoir, un certificat provisoire de remplacement, valable 3 mois, peut t’être délivré. Elle donne accès aux soins dans l’Union européenne, l’Espace économique européen, en Suisse et au Royaume-Uni, mais ne couvre pas le rapatriement : vérifie ton assurance à part."],
+      ["Faut-il s’inscrire au consulat pour un stage à l’étranger ?", "Pour un séjour de moins de six mois, inscris-toi sur Fil d’Ariane, le service gratuit de France Diplomatie qui envoie des alertes de sécurité. Au-delà de six mois, l’inscription au registre des Français établis hors de France n’est pas obligatoire mais vivement conseillée : elle est gratuite, se fait en ligne et vaut 5 ans."],
+      ["Que faire en arrivant dans le pays de son stage ?", "Fais les démarches locales : dans l’Union européenne, une déclaration peut être demandée au-delà de 3 mois selon le pays ; ailleurs, respecte les conditions de ton visa. Envoie ton adresse à ton école et à ton assureur, puis demande dès le premier jour qui est ton tuteur et qui prévenir en cas d’absence ou d’accident."],
+      ["Que faire au retour d’un stage à l’étranger ?", "Récupère ton attestation de stage et vérifie les dates, termine ton rapport si ton école en demande un, et envoie les documents de fin de mobilité pour clôturer tes aides. Raconte aussi ton stage sur Stagavis : les missions, la gratification et la vie sur place aident directement les étudiants qui préparent le même départ."],
+    ],
+  };
+
   const addTo = (g, title, html) => { const sec = g.sections.find((x) => x[0] === title); if (sec) sec[1] += html; };
   const yoSpont = story("yohanin", "Yohanin", `<p>« Pour mon stage en Thaïlande, j’ai envoyé beaucoup de CV depuis la France, un peu à tâtons, et la plupart ne m’ont jamais répondu. Ma place, je l’ai eue en candidature spontanée dans une start-up française de Bangkok : un premier échange sur WhatsApp, puis un entretien en visio. »</p>`);
   addTo(g1, "Où partent les étudiants en stage à l'étranger ?", fig("thailande", "Bangkok, où Yohanin a fait son stage de six mois dans une start-up française. Photo : Mentozs Sys, Unsplash."));
@@ -992,5 +1094,6 @@ ${fig("guide-rapport", "Une ligne de notes par jour de stage, et ton rapport s�
 
   // Guides enrichis le 18/12/2026 (récits, simulateur, liens vers la relance).
   for (const g of [g1, g2, g3, g8]) g.modified = "2026-12-18";
-  return [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12];
+  addTo(g1, "Santé, assurance et sécurité", `<p>Tout ce qu’il faut régler avant le départ, mois par mois, avec une liste à cocher : <a href="/guides/checklist-depart-stage-etranger">la checklist pour partir en stage à l’étranger</a>.</p>`);
+  return [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13];
 }

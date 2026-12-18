@@ -779,6 +779,8 @@ function frRegionsSection(fr) {
 }
 
 // Page d'une région (kind = "region") ou d'une ville (kind = "city") de France.
+// Libellé « dans la zone » des offres, pour les liens des pages France.
+const ZONE_IN = { "Pays basque & Landes": "au Pays basque et dans les Landes", "Béarn & Bigorre": "en Béarn et Bigorre", "Bordeaux & Nouvelle-Aquitaine": "à Bordeaux et en Nouvelle-Aquitaine", "Étranger": "à l'étranger" };
 export function franceAreaPage(D, a, kind) {
   const { companies, france } = D;
   const isCity = kind === "city";
@@ -803,6 +805,9 @@ export function franceAreaPage(D, a, kind) {
     ...(n ? [["Témoignages", String(n), n > 1 ? "relus avant publication" : "relu avant publication"], ["Payés", `${paid}<small>/${n}</small>`, paid ? `${paid > 1 ? "déclarent" : "déclare"} une gratification` : n > 1 ? "aucun ne déclare de gratification" : "stage non rémunéré"], ["Entreprises", String(cos.length), ""]] : [["Témoignages", "0", "sois le premier"]]),
     ["Offres", String(no), no ? "en ce moment" : "aucune pour l'instant"],
   ];
+  // Zone des offres la plus représentée (les offres sont classées par zone sur /offres).
+  const zone = [...countBy(a.offers, (o) => o.zone)].sort((p, q) => q[1] - p[1])[0]?.[0] || "";
+  const zoneHref = zone ? `/offres?zone=${encodeURIComponent(zone)}` : "/offres";
   const subCities = isCity ? [] : a.cities.filter((c) => c.items.length || c.offers.length);
   const siblings = isCity && region ? region.cities.filter((c) => c.path && c.slug !== a.slug) : france.regions.filter((r) => r.slug !== a.slug);
   const FAQ = n ? [
@@ -856,9 +861,9 @@ ${subCities.length ? `<section class="section section--tight dsec" id="villes" a
 </div></section>` : ""}
 
 ${no ? `<section class="section section--tight dsec" id="offres" aria-labelledby="aoff-h"><div class="wrap">
-  <div class="shead"><h2 class="h2 h2--s" id="aoff-h">Offres de stage ${esc(inA)}</h2><a class="tlink" href="/offres">Toutes les offres</a></div>
+  <div class="shead"><h2 class="h2 h2--s" id="aoff-h">Offres de stage ${esc(inA)}</h2><a class="tlink" href="${zoneHref}">${zone ? `Toutes les offres ${esc(ZONE_IN[zone] || "")}`.trim() : "Toutes les offres"}</a></div>
   <div class="offers">${a.offers.slice(0, 12).map((o) => offerRow(o, D.X)).join("")}</div>
-  ${no > 12 ? `<p style="margin-top:var(--s-4)"><a class="btn btn--ghost" href="/offres">Voir les ${no - 12} autres offres</a></p>` : ""}
+  ${no > 12 ? `<details class="dmore"><summary class="btn btn--ghost">${no - 12 > 1 ? `Voir les ${no - 12} autres offres` : "Voir l'autre offre"}</summary><div class="offers">${a.offers.slice(12).map((o) => offerRow(o, D.X)).join("")}</div></details>` : ""}
 </div></section>` : ""}
 ${FAQ.length ? `<div id="questions" class="dsec">${faq(FAQ, { title: `Questions sur le stage ${esc(inA)}` })}</div>` : ""}
 <section class="section section--tight section--white" aria-labelledby="near-h"><div class="wrap">

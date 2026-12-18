@@ -94,13 +94,13 @@ export function faq(items, { h = 2, title = "Questions fréquentes", id = "faq",
   return `<section class="section faq${cls ? " " + cls : ""}" id="${id}" aria-labelledby="${id}-h"><div class="wrap faq__grid">
   <div><h${h} class="h2" id="${id}-h">${title}</h${h}></div>
   <div class="faq__list">${items
-    .map(([q, a]) => `<details class="qa"><summary><span>${esc(q)}</span><span class="qa__i" aria-hidden="true"></span></summary><div class="qa__a"><p>${a}</p></div></details>`)
+    .map(([q, a]) => `<details class="qa"><summary><span>${esc(q)}</span><span class="qa__i" aria-hidden="true"></span></summary><div class="qa__a"><p>${a.replace(/\s{2,}/g, " ").trim()}</p></div></details>`)
     .join("")}</div></div></section>`;
 }
 export const faqLd = (items) => ({
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: items.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a.replace(/<[^>]+>/g, "") } })),
+  mainEntity: items.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a.replace(/<[^>]+>/g, "").replace(/\s{2,}/g, " ").trim() } })),
 });
 
 function header(path) {

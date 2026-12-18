@@ -79,6 +79,25 @@ if (/access_token=/.test(location.hash) && !/^\/(compte|admin)\b/.test(location.
 // Messagerie : bouton « Écrire à l'auteur » des pages d'avis qui acceptent les messages.
 if (document.querySelector("[data-msg-to]")) import("./messages.mjs").catch(() => {});
 
+// Listes à cocher des guides (checklist de départ) : cases gardées sur cet appareil, rien n'est envoyé.
+document.querySelectorAll("[data-checklist]").forEach((box) => {
+  const key = `stagavis:check:${box.dataset.checklist}`;
+  const inputs = [...box.querySelectorAll('input[type="checkbox"]')];
+  const count = box.querySelector("[data-check-count]");
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem(key) || "[]"); } catch {}
+  inputs.forEach((i) => { i.checked = saved.includes(i.value); });
+  const paint = () => {
+    const n = inputs.filter((i) => i.checked).length;
+    if (count) count.textContent = n ? `${n} sur ${inputs.length} cochée${n > 1 ? "s" : ""}` : `${inputs.length} étapes`;
+    box.classList.toggle("is-done", n === inputs.length);
+  };
+  const save = () => { try { localStorage.setItem(key, JSON.stringify(inputs.filter((i) => i.checked).map((i) => i.value))); } catch {} paint(); };
+  box.addEventListener("change", save);
+  box.querySelector("[data-check-reset]")?.addEventListener("click", () => { inputs.forEach((i) => { i.checked = false; }); save(); });
+  paint();
+});
+
 // Rangées qui défilent (« À lire ensuite » des guides) : flèches précédent / suivant, grisées aux extrémités.
 document.querySelectorAll("[data-rail]").forEach((rail) => {
   const box = rail.closest("section") || document;
