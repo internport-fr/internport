@@ -1505,7 +1505,7 @@ export function privacyPage() {
 <h2>Tes droits</h2>
 <p>Tu peux accéder à tes données, les corriger ou les faire supprimer. Pour cela, ${contact}utilise le bouton « Signaler » sur ton témoignage avec le motif « Donnée personnelle visible » ou « Autre », en précisant ta demande : nous le traitons rapidement. Tu peux aussi saisir la CNIL (cnil.fr).</p>
 <h2>Les cartes et les liens</h2>
-<p>La carte des témoignages charge ses fonds de carte depuis les serveurs d'OpenStreetMap, et certaines photos d'illustration des guides et destinations viennent des serveurs d'Unsplash : comme tout serveur web, ils reçoivent ton adresse IP. Les liens vers les offres et les sites des entreprises t'emmènent sur des sites tiers, avec leurs propres règles.</p>
+<p>La carte des témoignages charge ses fonds de carte depuis les serveurs d'OpenStreetMap : comme tout serveur web, ils reçoivent ton adresse IP. Les photos d'illustration (Unsplash) sont hébergées sur Stagavis : aucune n'est chargée depuis un autre site. Les liens vers les offres et les sites des entreprises t'emmènent sur des sites tiers, avec leurs propres règles.</p>
 </div></div></section>`;
   return { path: "/confidentialite", html: page({ path: "/confidentialite", title: "Confidentialité | Stagavis", description: "Les données collectées par Stagavis, pourquoi, combien de temps, et comment exercer tes droits.", body, jsonld: [crumbsLd(cr)], close: false }) };
 }
