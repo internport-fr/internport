@@ -16,14 +16,12 @@ Inspiration : la collection Envato « Authentic Dusty Textures » (photo d'avent
 6. **Détails à la demande** : la carte résume, la fiche entreprise détaille (missions, recrutement, vie sur place).
 
 ## Notation
-Note sur 5 avec une mention, comme « 8,7 Superbe » sur Booking : le chiffre se compare et se moyenne, le mot se comprend tout de suite.
-5 Incroyable · 4 Bien · 3 Correct · 2 Décevant · 1 À éviter. Les anciens avis (4 mentions) sont convertis : Incroyable = 5, Bien = 4, Moyen = 2 (affiché « Décevant »), À éviter = 1.
-Fiches entreprise : moyenne à une décimale (« 3,5/5 ») et nombre d'avis.
+Plus de note sur 5 (retirée en décembre 2026). On montre des faits et jusqu'à 3 points forts. Les **cœurs** disent qu'un témoignage a été utile à un lecteur : jamais une note de l'entreprise, jamais agrégés.
 
 ## Page d'un avis (/avis/…)
 Une seule fiche, sans cartes ni colonne latérale : l'étudiant doit avoir la note, le contact et l'essentiel en quelques secondes.
-1. En haut : logo, poste et entreprise, lieu et date, la note en grand (chiffre + mention + jauge).
-2. Juste dessous, les actions : « Contacter via {site} » (ou « Postuler sur {page carrières} ») et la fiche entreprise avec sa moyenne.
+1. En haut : logo, poste et entreprise, lieu et date, puis les points forts en pastilles sous le titre.
+2. Juste dessous, les actions : « Contacter via {site} » (ou « Postuler sur {page carrières} »), la fiche entreprise, puis le cœur « Utile ».
 3. Une bande de faits séparés par des filets (durée, gratification, type, trouvé via, année, après le stage).
 4. Le conseil de l'étudiant en citation, puis des rangées titre à gauche / texte à droite : missions (une ligne saisie = une puce), journée type, recrutement, bilan (+ / –), notes détaillées, photos, vie sur place, l'entreprise (seulement si sa présentation vient de son site), la ville ou le pays.
 5. Pied de fiche : auteur, copier le lien, WhatsApp, signaler. Puis les autres avis sur l'entreprise et dans le même pays.
@@ -64,14 +62,18 @@ Jamais de texte blanc sur l'orange (3,1:1) : le bouton principal est orange avec
 
 ## Composants
 - **Billet du dernier avis** (`.hticket`, accueil) : billet de train en papier crème, encoches en V aux bords, perforation pointillée, talon orange « Avis relu » écrit à la verticale et numéro tiré de l'adresse de l'avis. Champs encadrés (note, durée, gratification, destination, date), conseil sur deux lignes. Légère inclinaison qui se redresse au survol.
-- **Fil de témoignages** (`.feed`, accueil, juste après la photo) : puces de filtre avec icône et nombre (Tous, En France, À l'étranger, Stage, Alternance, Job étudiant, Payés), menus Domaine et Trier (plus récents, les plus détaillés, mieux payés), 6 cartes (4 sur téléphone) puis « Afficher N témoignages de plus ». Toutes les cartes sont dans la page pour Google ; le script `home.mjs` filtre et trie dans le navigateur. Même principe sur /experiences (lots de 10, 6 sur téléphone ; la carte montre toujours tous les avis trouvés).
+- **Fil de témoignages** (`.feed`, accueil, juste après la photo) : puces de filtre avec icône et nombre (Tous, En France, À l'étranger, Stage, Alternance, Job étudiant, Payés), menus Domaine et Trier (plus récents, les plus aimés, les moins aimés, les plus détaillés, mieux payés) ; mêmes puces sur /experiences, 6 cartes (4 sur téléphone) puis « Afficher N témoignages de plus ». Toutes les cartes sont dans la page pour Google ; le script `home.mjs` filtre et trie dans le navigateur. Même principe sur /experiences (lots de 10, 6 sur téléphone ; la carte montre toujours tous les avis trouvés).
 - **Tableau des départs** (`.board`, accueil, après le fil) : « Par où tu continues ? », remplace les trois rubriques. Lignes « Je veux… / Tu y trouves » avec une icône au trait, le chiffre réel en orange (qui bascule au survol) et une flèche. Sur téléphone : l'intitulé et le chiffre seulement.
 - **Guides par pays** (`.dminis`) : petites photos carrées au grain léger (code pays, nom, nombre de témoignages), 3 par ligne sur téléphone.
 - **Icônes au trait** (`IC` dans `src/lib/html.mjs`) : 24 × 24, trait 1,7, couleur du texte. Une par thème de guide (`GUIDE_CATS.icon`), reprises dans le menu Guides, les filtres et les cartes.
 - **Signature d'un guide** (`.byline`) : sous le titre, photo ronde de l'auteur, « Rédigé par {nom} » (lien vers son LinkedIn, petite icône « in » qui s'affirme au survol), puis rôle, date de mise à jour et temps de lecture. Auteurs déclarés dans `founders` de `src/config.mjs`, reliés aux guides par `author.name`.
 - **Notre histoire** (`/a-propos`) : récit en quatre temps (le point de départ, Yohanin en Thaïlande, Iban en Irlande, pourquoi Stagavis), portraits des fondateurs au grain léger, conseil de chacun cité depuis son avis publié. Aucune école citée.
 - **Carte de guide** (`.gcard`) : photo 16:10 au grain, thème avec son icône et temps de lecture, titre, deux lignes de résumé. La page /guides se filtre par thème et par mot, sans rechargement.
-- **Carte témoignage** (`.ticket`) : en-tête (logo, entreprise, poste), puis la ligne d'essentiel `.kf` (gratification, durée, « On lui a proposé de rester »), puis les points forts en pastilles vertes, le conseil en deux lignes, l'auteur. Souche de 96 px (code pays, ville, type) séparée par une perforation. Variante `--full` sur les fiches entreprise.
+- **Cœur** (`.review-like`, `likes.mjs`) : dans la souche de la carte, sous la ville (sur téléphone, à droite de la bande du haut). Le nombre n'apparaît qu'à partir d'un cœur. Il change tout de suite au clic, avec un petit rebond. Pas connecté : petite fenêtre « Garde cet avis dans ton espace » avant d'aller à /compte. Tri « Les plus aimés » / « Les moins aimés ».
+- **Menus déroulants** (`select.mjs`, `.csel` / `.cpop`) : jamais le menu natif du navigateur. Bouton dans le cadre du champ, panneau blanc arrondi comme le menu de l'en-tête, titre en capitales mono, ligne choisie en gras avec une coche orange, petite description possible (`data-desc` sur l'option). Sur téléphone, le panneau monte du bas de l'écran. Plus de 12 choix : un champ pour filtrer. Le `<select>` reste caché dans la page (formulaires et scripts inchangés) ; `data-native` pour garder le menu natif.
+- **Connexion** (`/compte`, `.pass`) : une carte d'embarquement. À gauche, les étapes (e-mail, code, c'est fait), le titre avec un accent manuscrit, les champs ; à droite, une souche sombre au grain sur la photo « sac à dos », avec ce que contient l'espace et un code-barres. Sur téléphone, la souche passe dessous, sans photo.
+- **Guides, en plus du texte** : encadré « Notre expérience » (`.gstory`, photo ronde du fondateur et récit à la première personne, seulement ce qu'il a raconté), citations d'étudiants (`.gquote`, conseil publié + lien vers l'entreprise), photo dans le corps (`.gfig`), frise des délais (`.gtime`), et en fin de guide « À lire ensuite » (`.gmore`) : cartes photo qui défilent, flèches sur ordinateur.
+- **Carte témoignage** (`.ticket`) : en-tête (logo, entreprise, poste), puis la ligne d'essentiel `.kf` (gratification, durée, « On lui a proposé de rester »), puis les points forts en pastilles vertes, le conseil en deux lignes, l'auteur. Souche de 96 px (code pays, ville, cœur, type) séparée par une perforation. Variante `--full` sur les fiches entreprise.
 - **Tampon** (`.stamp`) : nombre d'avis relus en tête de fiche entreprise, et écrans de confirmation (« Merci »). Jamais de note.
 - **Logo entreprise** : favicon haute résolution dans un carré blanc filé ; sinon monogramme.
 - **Carte destination** : photo 4:5 avec grain, dégradé bas, code pays orange, nom en Schibsted 750.
