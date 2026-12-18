@@ -888,6 +888,95 @@ ${motivQ.length ? `<p>Plusieurs étudiants le disent dans leurs conseils : montr
     ],
   };
 
+  // ---------- Rapport de stage ----------
+  const srcAnnuaire = ext("https://annuaire-entreprises.data.gouv.fr/", "l’Annuaire des Entreprises de l’État");
+  const nMis = X.filter((x) => (x.missions || "").trim().length > 40).length;
+  const g12 = {
+    slug: "rapport-de-stage",
+    cat: "organiser-son-stage",
+    short: "Rapport de stage",
+    photo: "guide-rapport",
+    author: { name: "Iban Saint Pierre", role: "cofondateur de Stagavis" },
+    published: "2026-12-18",
+    modified: "2026-12-18",
+    title: "Rapport de stage : plan, exemple et conseils | Stagavis",
+    h1: "Rapport de stage : le plan, les exemples et les conseils pour le réussir",
+    description: "Rapport de stage : le plan type, comment présenter l’entreprise et tes missions, modèles d’introduction et de conclusion, annexes, soutenance et erreurs à éviter.",
+    lead: "Ton rapport raconte ce que tu as fait, appris et compris pendant ton stage. Voici le plan qui convient à la plupart des écoles, et comment remplir chaque partie avec du concret plutôt qu’avec des généralités.",
+    brief: `Un rapport de stage suit en général ce plan : page de garde, remerciements, sommaire, introduction, présentation de l’entreprise, missions et réalisations, analyse, conclusion, annexes. Le plan exact, la longueur et la date de remise dépendent de ton école : sa consigne passe avant tout modèle. Ce qui fait la différence pour le jury, c’est l’analyse : ce que tu as compris de l’entreprise et de ton métier, pas seulement la liste de tes tâches.`,
+    sections: [
+      ["À quoi sert un rapport de stage ?", `<p>Il montre à ton école ce que tu as fait pendant le stage, et surtout ce que tu en as tiré. Dans beaucoup de formations, il compte dans la validation du stage, parfois avec une soutenance à l’oral.</p>
+<p>Il te sert aussi après : bien écrit, il devient une réserve d’exemples précis pour ton CV, tes lettres et tes entretiens. Une mission décrite avec son contexte et son résultat se réutilise telle quelle.</p>`],
+      ["Avant d’écrire : la consigne de ton école et tes notes", `<p>Commence par la consigne de ton établissement : plan imposé ou libre, nombre de pages, format, date de remise, soutenance. C’est elle qui fait foi, pas un modèle trouvé en ligne.</p>
+<ul>
+<li><b>Prends des notes pendant le stage</b> : une ligne par jour suffit (ce que tu as fait, avec qui, le résultat). Au moment d’écrire, tu auras des faits au lieu de souvenirs flous.</li>
+<li><b>Garde des traces</b> : documents que tu as produits, chiffres, captures d’écran, si l’entreprise l’autorise.</li>
+<li><b>Demande ce qui est confidentiel</b> : chiffres internes, noms de clients, documents. Fais valider par ton tuteur ce que tu comptes montrer, et relis ce que prévoit <a href="/guides/convention-de-stage">ta convention de stage</a>.</li>
+</ul>
+${fig("guide-rapport", "Une ligne de notes par jour de stage, et ton rapport s’écrit presque tout seul. Photo : Mengkol Smile, Unsplash.")}`],
+      ["Le plan type d’un rapport de stage", `<p>Si ton école n’impose pas de plan, celui-ci convient à la plupart des stages :</p>
+<ol>
+<li><b>Page de garde</b> : titre, ton nom, ta formation, l’entreprise, les dates du stage, ton tuteur et ton enseignant référent, l’année.</li>
+<li><b>Remerciements</b> : quelques lignes, nominatives, pour ton tuteur, l’équipe et ceux qui t’ont aidé.</li>
+<li><b>Sommaire</b> : les mêmes titres que dans le texte, avec les numéros de page.</li>
+<li><b>Introduction</b> : le contexte, l’entreprise en une phrase, les dates, ton poste, tes objectifs, l’annonce du plan.</li>
+<li><b>L’entreprise</b> : son activité, son marché, son organisation, et la place de ton service.</li>
+<li><b>Tes missions</b> : ce que tu as fait, comment, et avec quel résultat.</li>
+<li><b>L’analyse</b> : ce que tu as compris, les difficultés, ce que tu ferais autrement, le lien avec ta formation.</li>
+<li><b>Conclusion</b> : le bilan du stage et la suite de ton projet.</li>
+<li><b>Annexes</b> : les documents utiles, numérotés et cités dans le texte.</li>
+</ol>`],
+      ["Présenter l’entreprise sans recopier son site", `<p>Une à deux pages suffisent, et elles doivent mener à ton service : le lecteur doit comprendre où tu étais et pourquoi ton poste existait.</p>
+<ul>
+<li><b>L’essentiel</b> : ce qu’elle fait, pour qui, où, depuis quand, sa taille.</li>
+<li><b>Son marché</b> : ses concurrents, ses enjeux du moment.</li>
+<li><b>Son organisation</b> : un organigramme simple, avec ton service mis en évidence.</li>
+</ul>
+<p>Pour les données légales (date de création, activité, tranche d’effectif), ${srcAnnuaire} donne les informations publiques de chaque entreprise française. Pour le reste, appuie-toi sur son site, son rapport annuel ou la presse, et cite tes sources. Si ton entreprise a <a href="/entreprises">une fiche sur Stagavis</a>, tu y verras aussi ce que d’autres stagiaires y ont fait.</p>`],
+      ["Décrire tes missions : du concret, des résultats", `<p>C’est le cœur du rapport. Pour chaque mission importante, donne le contexte, ce que tu as fait et le résultat. Des verbes d’action, des chiffres quand tu as le droit de les donner, et ce que tu as appris.</p>
+<div class="template"><p><b>Exemple fictif à adapter :</b> « L’équipe voulait savoir pourquoi les clients ne revenaient pas après leur premier achat. J’ai analysé 400 avis et appelé 15 clients, puis j’ai présenté trois pistes à l’équipe. Deux ont été testées pendant mon stage. J’ai appris à préparer un entretien client et à présenter des résultats à des personnes plus expérimentées. »</p></div>
+<p>Regroupe tes tâches par mission plutôt que de suivre l’ordre des semaines. ${nMis ? `Sur Stagavis, ${nMis} étudiants décrivent leurs missions dans leur témoignage : <a href="/experiences">lis ceux de ton secteur</a> pour voir comment d’autres racontent un stage proche du tien.` : ""}</p>`],
+      ["L’analyse : la partie qui fait la note", `<p>Décrire ne suffit pas : le jury attend que tu prennes du recul. Quelques questions pour t’y aider :</p>
+<ul>
+<li>Qu’est-ce qui t’a surpris par rapport à ce que tu imaginais du métier ?</li>
+<li>Quelles notions de tes cours as-tu utilisées, et lesquelles ne collaient pas à la réalité ?</li>
+<li>Quelle difficulté as-tu rencontrée, et comment l’as-tu gérée ?</li>
+<li>Que changerais-tu si tu refaisais le stage, ou si tu étais à la place de ton tuteur ?</li>
+</ul>
+<p>Si ton école demande une problématique, choisis une vraie question posée par ton stage (« Comment fidéliser des clients après un premier achat en ligne ? »), et réponds-y avec ce que tu as observé.</p>`],
+      ["Exemples d’introduction et de conclusion", `<p><b>Introduction</b> : contexte, entreprise, poste, objectifs, plan.</p>
+<div class="template"><p>Dans le cadre de [formation] à [école], j’ai effectué un stage de [durée], du [date] au [date], chez [entreprise], [activité en une phrase]. J’y ai occupé le poste de [poste] au sein du service [service]. Ce stage avait pour objectif de [objectif lié à ta formation ou à ton projet]. Après avoir présenté [entreprise] et son environnement, je décrirai mes missions, puis j’analyserai [problématique ou ce que tu as appris].</p></div>
+<p><b>Conclusion</b> : le bilan, puis la suite.</p>
+<div class="template"><p>Ce stage chez [entreprise] m’a permis de [compétence 1] et de [compétence 2], en particulier lors de [mission marquante]. J’ai aussi mesuré [difficulté ou réalité du métier]. Cette expérience me conforte dans [projet] / m’amène à [nouvelle orientation], et je souhaite désormais [prochaine étape : stage, alternance, spécialisation].</p></div>`],
+      ["Annexes, mise en page et relecture", `<ul>
+<li><b>Annexes</b> : seulement ce qui est utile (un document produit, un organigramme, un tableau), numérotées et citées dans le texte (« voir annexe 2 »).</li>
+<li><b>Mise en page</b> : une police lisible, des titres numérotés identiques au sommaire, des pages numérotées.</li>
+<li><b>Relecture</b> : relis à voix haute, puis fais relire par quelqu’un d’autre. Vérifie le nom de l’entreprise et de ton tuteur.</li>
+<li><b>Format</b> : rends un PDF, sauf consigne contraire de ton école.</li>
+<li><b>Intelligence artificielle</b> : elle peut t’aider à reformuler, pas à écrire à ta place. Ton rapport doit raconter ton stage, avec tes faits ; vérifie aussi ce que ton école autorise.</li>
+</ul>`],
+      ["La soutenance : présenter ton rapport à l’oral", `<p>Si ton école prévoit une soutenance, prépare-la comme un résumé vivant de ton rapport, dans le temps imposé.</p>
+<ol>
+<li><b>Une phrase d’accroche</b> : ce que tu as fait, où, et ce que ça t’a appris.</li>
+<li><b>Deux ou trois missions</b>, avec un exemple concret et un résultat.</li>
+<li><b>Ton analyse</b> et ce que tu en retiens pour la suite.</li>
+</ol>
+<p>Des diapositives sobres, peu de texte, des visuels de ce que tu as produit. Entraîne-toi à voix haute en te chronométrant, et prépare les questions probables : pourquoi cette entreprise, ce qui a été difficile, ce que tu ferais autrement. Les réflexes sont proches de ceux d’<a href="/guides/preparer-entretien-stage">un entretien de stage</a>.</p>`],
+      ["Après le rapport : attestation, CV et témoignage", `<p>À la fin du stage, l’organisme d’accueil te remet une attestation de stage, qui indique notamment la durée du stage et, s’il y en a une, le montant de la gratification (${srcStage}). Garde-la : elle sert pour tes candidatures et, dans certains cas, pour tes droits. Pour vérifier le montant reçu, utilise <a href="/simulateur-gratification-stage">le simulateur de gratification</a>.</p>
+<p>Reprends ensuite tes meilleures missions pour <a href="/guides/cv-stage-etudiant">ton CV</a>, et pense à <a href="/partager">raconter ton stage sur Stagavis</a> : en trois minutes, tu aides la promo suivante à choisir.</p>`],
+    ],
+    after: cta,
+    faq: [
+      ["Combien de pages doit faire un rapport de stage ?", "Ça dépend de ton école et de ton niveau : regarde d’abord sa consigne, qui fixe souvent un nombre de pages hors annexes. Sans consigne, vise un rapport court et dense, où chaque partie apporte un fait ou une analyse : mieux vaut moins de pages bien remplies qu’un rapport délayé."],
+      ["Quel est le plan d’un rapport de stage ?", "Page de garde, remerciements, sommaire, introduction, présentation de l’entreprise, missions et réalisations, analyse, conclusion et annexes. C’est le plan le plus courant quand l’école n’en impose pas. Si ton établissement donne un plan, suis-le exactement, avec les mêmes titres."],
+      ["Comment présenter l’entreprise dans un rapport de stage ?", "En une à deux pages : ce qu’elle fait, pour qui, où, sa taille, son marché et son organisation, jusqu’à ton service. Utilise des sources fiables (son site, son rapport annuel, l’Annuaire des Entreprises de l’État pour les données légales) et cite-les. Évite de recopier sa page « Qui sommes-nous »."],
+      ["Que mettre dans l’introduction d’un rapport de stage ?", "Le cadre du stage (ta formation, les dates), l’entreprise en une phrase, ton poste et ton service, tes objectifs, puis l’annonce du plan. Une dizaine de lignes suffisent. Écris-la à la fin : tu sauras exactement ce que contient ton rapport."],
+      ["Comment parler de ses missions dans un rapport de stage ?", "Regroupe tes tâches par mission. Pour chacune : le contexte, ce que tu as fait (avec des verbes d’action), le résultat et ce que tu as appris. Ajoute des chiffres seulement si l’entreprise t’autorise à les donner, et mets les documents utiles en annexe."],
+      ["Peut-on utiliser ChatGPT pour son rapport de stage ?", "Pour reformuler ou vérifier l’orthographe, oui, mais pas pour l’écrire à ta place : ton rapport doit raconter ton stage, avec tes faits, et le jury le voit vite. Vérifie aussi la règle de ton école sur l’intelligence artificielle, et ne donne jamais de document confidentiel de l’entreprise à un outil en ligne."],
+      ["Mon entreprise refuse que je montre certains chiffres : que faire ?", "Demande à ton tuteur ce que tu peux montrer, et remplace les données sensibles par des ordres de grandeur ou des pourcentages qu’il valide. Certaines écoles prévoient une clause de confidentialité pour le rapport : renseigne-toi auprès de ton enseignant référent."],
+    ],
+  };
+
   // Nos propres expériences (Iban en Irlande, Yohanin en Thaïlande) et des photos dans le corps des guides,
   // ajoutées là où elles éclairent une section. Seulement ce que les fondateurs ont raconté (page Notre histoire).
   const addTo = (g, title, html) => { const sec = g.sections.find((x) => x[0] === title); if (sec) sec[1] += html; };
@@ -901,5 +990,5 @@ ${motivQ.length ? `<p>Plusieurs étudiants le disent dans leurs conseils : montr
   addTo(g8, "Prépare le format et la logistique", story("yohanin", "Yohanin", `<p>« Mon entretien pour Bangkok s’est fait en visio, depuis la France, après un premier échange sur WhatsApp. »</p>`));
   addTo(g8, "Après l’entretien : note les suites", `<p>Sans nouvelles après la date annoncée, relance : <a href="/guides/relancer-candidature-stage">quand et comment relancer après un entretien</a>.</p>`);
 
-  return [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11];
+  return [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12];
 }

@@ -453,7 +453,7 @@ function companyFaq(c) {
   Q.push([`Où se trouvent les postes chez ${c.name} ?`, `Les témoignages concernent : ${esc(c.places.join(" ; "))}.`]);
   // Recherches « rapport de stage <entreprise> » (Search Console) : comment présenter l'entreprise, à partir de sources fiables.
   const info = companyInfo(c.name, c.items);
-  if (info.source) Q.push([`Comment présenter ${c.name} dans un rapport de stage ?`, `Commence par présenter l'entreprise en une ou deux phrases, par exemple : « ${esc(info.about.replace(/\.$/, ""))}. » Décris ensuite ton service, tes missions et ce que tu as appris, avec des exemples précis. Pour les chiffres de l'entreprise (effectif, chiffre d'affaires, implantations), appuie-toi sur son site officiel ou son rapport annuel, et cite tes sources.${mis.length ? ` Les missions racontées par ${mis.length > 1 ? "les étudiants passés" : "l'étudiant passé"} chez ${esc(c.name)}, plus haut, donnent des exemples de ce qu'on y fait.` : ""}`]);
+  if (info.source) Q.push([`Comment présenter ${c.name} dans un rapport de stage ?`, `Commence par présenter l'entreprise en une ou deux phrases, par exemple : « ${esc(info.about.replace(/\.$/, ""))}. » Décris ensuite ton service, tes missions et ce que tu as appris, avec des exemples précis. Pour les chiffres de l'entreprise (effectif, chiffre d'affaires, implantations), appuie-toi sur son site officiel ou son rapport annuel, et cite tes sources.${mis.length ? ` Les missions racontées par ${mis.length > 1 ? "les étudiants passés" : "l'étudiant passé"} chez ${esc(c.name)}, plus haut, donnent des exemples de ce qu'on y fait.` : ""} Le plan complet est dans <a href="/guides/rapport-de-stage">le guide du rapport de stage</a>.`]);
   return Q;
 }
 
