@@ -787,6 +787,107 @@ ${story("yohanin", "Yohanin", `<p>« Mon stage, je voulais le faire en Thaïland
     ],
   };
 
+  // ---------- Lettre de motivation de stage ----------
+  const srcFTLettre = ext("https://www.francetravail.fr/candidat/vos-recherches/preparer-votre-candidature/cv-lettre-de-motivation-e-mail/10-astuces-pour-ecrire-votre-let.html", "France Travail, 10 astuces pour écrire ta lettre de motivation (page consultée le 18 décembre 2026)");
+  const srcFTMail = ext("https://www.francetravail.fr/candidat/vos-recherches/preparer-votre-candidature/cv-lettre-de-motivation-e-mail/5-astuces-pour-ecrire-un-e-mail.html", "France Travail, écrire un e-mail de motivation (page consultée le 18 décembre 2026)");
+  const srcFTIA = ext("https://www.francetravail.fr/candidat/vos-recherches/preparer-votre-candidature/cv-lettre-de-motivation-e-mail/et-si-votre-lettre-de-motivation.html", "France Travail, la lettre de motivation écrite par une IA (page consultée le 18 décembre 2026)");
+  const motivQ = X.filter((x) => /valeurs|montrer|motiv/i.test(x.advice || "") && (x.advice || "").length > 40);
+  const g11 = {
+    slug: "lettre-de-motivation-stage",
+    cat: "candidater",
+    short: "Lettre de motivation",
+    photo: "guide-lettre",
+    author: { name: "Yohanin Thirion", role: "cofondateur de Stagavis" },
+    published: "2026-12-18",
+    modified: "2026-12-18",
+    title: "Lettre de motivation de stage : méthode et exemples | Stagavis",
+    h1: "Lettre de motivation de stage : la méthode pour en écrire une qui donne envie de te rencontrer",
+    description: "Écrire une lettre de motivation de stage en une page : structure vous, moi, nous, exemples à adapter, mail d'accompagnement et erreurs à éviter, même sans expérience.",
+    lead: `Quand je cherchais mon stage en Thaïlande, j’envoyais beaucoup de candidatures un peu à tâtons, et la plupart sont restées sans réponse. Une lettre qui pourrait partir chez n’importe qui ne donne envie à personne. Voici comment en écrire une qui parle vraiment de l’entreprise, et de toi.`,
+    brief: `Une lettre de motivation de stage tient sur une page et suit trois temps : ce que tu as compris de l’entreprise (vous), ce que tu sais déjà faire (moi), ce que tu feras avec eux pendant le stage (nous). France Travail conseille d’en écrire une nouvelle pour chaque candidature, sans conditionnel ni copie du CV, et de la faire relire. Par mail, le message d’accompagnement tient en dix lignes, avec la lettre et le CV en PDF.${stats.n ? ` Sur Stagavis, ${pct(stats.spontaneous)} % des ${stats.n} témoignages citent une candidature spontanée : là, un mail court remplace souvent la lettre.` : ""}`,
+    sections: [
+      ["Faut-il encore une lettre de motivation pour un stage ?", `<p>Oui, quand l’offre la demande, et c’est encore souvent le cas pour un stage : elle montre que tu as compris le poste et que tu as choisi cette entreprise. Pour une <a href="/guides/candidature-spontanee">candidature spontanée</a>, un mail court bien écrit suffit souvent ; garde alors la lettre en pièce jointe pour ceux qui la lisent.</p>
+${story("yohanin", "Yohanin", `<p>« Pour la Thaïlande, j’ai commencé par envoyer beaucoup de CV, un peu à tâtons, sans savoir quelles entreprises cherchaient vraiment quelqu’un. La plupart ne m’ont jamais répondu. Ma place, je l’ai eue dans une start-up française de Bangkok, en candidature spontanée : un premier échange sur WhatsApp, puis un entretien en visio. »</p>`)}
+<p>Ce que j’en retiens : moins de lettres, mais chacune écrite pour une entreprise précise.</p>`],
+      ["La structure d’une lettre de motivation de stage : vous, moi, nous", `<p>Une page, trois paragraphes. France Travail résume la structure en « vous, moi et nous », et rappelle que la lettre doit tenir sur une seule page (${srcFTLettre}).</p>
+<ol>
+<li><b>Vous : l’entreprise.</b> Ce qui t’attire chez elle, avec un fait précis : un produit, un projet, une actualité, une valeur. C’est la partie que la plupart des candidats oublient.</li>
+<li><b>Moi : ce que tu sais déjà faire.</b> Deux ou trois preuves tirées de tes cours, de tes projets, d’un job ou d’une association, avec des verbes d’action (j’ai organisé, j’ai réalisé, j’ai géré).</li>
+<li><b>Nous : ce que tu feras avec eux.</b> Les missions que tu veux prendre en charge pendant le stage, ce que tu veux apprendre, et ta proposition d’échange.</li>
+</ol>
+<p>Avant ces trois paragraphes : tes coordonnées, celles de l’entreprise, la date et un objet clair. Après : une formule de politesse courte et ta signature.</p>
+${fig("guide-lettre", "Avant d’écrire, note sur une feuille trois faits sur l’entreprise et trois preuves de ce que tu sais faire. Photo : Yen Vu, Unsplash.")}`],
+      ["Avant d’écrire : ce qu’il faut savoir sur l’entreprise", `<p>Dix minutes de recherche suffisent pour que ton premier paragraphe ne ressemble à aucun autre.</p>
+<ul>
+<li><b>Son site et ses réseaux</b> : ce qu’elle vend, à qui, ses dernières actualités.</li>
+<li><b>L’offre</b> : les missions et les mots qui reviennent. Reprends-les quand ils te correspondent vraiment.</li>
+<li><b>Les avis des anciens stagiaires</b> : sur Stagavis, chaque <a href="/entreprises">fiche entreprise</a> raconte les missions, la façon dont les étudiants ont été recrutés et leurs conseils. De quoi parler du stage avec des faits, pas des suppositions.</li>
+</ul>
+${motivQ.length ? `<p>Plusieurs étudiants le disent dans leurs conseils : montre que tu as compris l’entreprise et que tu veux apprendre avec elle.</p>${motivQ.slice(0, 2).map(quote).join("")}` : ""}`],
+      ["Lettre de motivation de stage sans expérience", `<p>Tu n’as jamais fait de stage ? Tu as quand même des preuves. Cherche ce que tu as fait, pas ce que tu as été.</p>
+<ul>
+<li><b>Un projet de cours</b> : ton rôle exact, ce que ton groupe a rendu, ce que tu as appris.</li>
+<li><b>Un job étudiant</b> : la relation client, la ponctualité, le rush à gérer.</li>
+<li><b>Une association, un sport, un bénévolat</b> : une responsabilité, une organisation, un résultat.</li>
+<li><b>Une compétence apprise seul</b> : un outil, une langue, un site, une chaîne, avec un exemple concret.</li>
+</ul>
+<p>Une phrase comme « J’ai organisé le tournoi de mon association : 12 équipes, un budget de 800 € » en dit plus que « Je suis organisé et dynamique ». N’invente rien : on te posera la question en entretien. Pour présenter ces expériences sur ton CV, lis <a href="/guides/cv-stage-etudiant">le guide du CV de stage</a>.</p>`],
+      ["Exemple de lettre de motivation pour un stage", `<p>Un exemple pour une offre de stage en marketing, à adapter. Remplace chaque [crochet], et change le premier paragraphe à chaque entreprise.</p>
+<div class="template"><p>[Prénom Nom] · [Ville] · [téléphone] · [e-mail]</p>
+<p>[Entreprise] · à l’attention de [Prénom Nom, fonction]</p>
+<p><b>Objet :</b> Candidature au stage [intitulé de l’offre], [durée] à partir de [mois]</p>
+<p>Madame, Monsieur,</p>
+<p>[Fait précis sur l’entreprise : un lancement, un projet, une valeur.] C’est ce qui me donne envie de rejoindre votre équipe [nom de l’équipe] pour le stage de [intitulé], de [mois] à [mois].</p>
+<p>En [formation] à [école], j’ai [preuve 1 : projet, résultat]. Pendant [job, association], j’ai aussi [preuve 2], ce qui m’a appris à [compétence utile pour le poste].</p>
+<p>Pendant ce stage, je souhaite prendre en charge [mission de l’offre] et progresser en [compétence]. Je serais heureux d’en parler avec vous lors d’un entretien, à la date qui vous convient.</p>
+<p>Je vous prie d’agréer, Madame, Monsieur, mes salutations distinguées.</p>
+<p>[Prénom Nom]</p></div>
+<p><b>Pour une candidature spontanée</b>, remplace l’intitulé de l’offre par ce que tu proposes : « un stage de [durée] en [domaine] à partir de [mois] », et propose une ou deux missions précises que tu pourrais prendre en charge.</p>
+<p><b>Pour un stage à l’étranger</b>, écris dans la langue de l’entreprise et précise que ton école fournit la convention de stage. Le <a href="/guides/stage-a-l-etranger">guide du stage à l’étranger</a> détaille le reste.</p>`],
+      ["Le mail qui accompagne ta lettre", `<p>Le mail est lu avant la lettre : il doit donner envie de l’ouvrir. France Travail conseille de ne pas dépasser dix lignes, de ne pas copier ta lettre dans le mail, et de joindre CV et lettre en PDF avec des noms de fichier clairs (${srcFTMail}).</p>
+<div class="template"><p><b>Objet :</b> Candidature stage [domaine] – [dates] – [Prénom Nom]</p>
+<p>Bonjour [Prénom],</p>
+<p>Je vous adresse ma candidature pour le stage [intitulé], de [mois] à [mois]. [Une phrase sur ce qui t’attire chez eux.]</p>
+<p>Vous trouverez ma lettre de motivation et mon CV en pièces jointes. Je suis disponible pour en parler quand vous le souhaitez.</p>
+<p>Bonne journée,</p>
+<p>[Prénom Nom] · [téléphone]</p></div>
+<p>Pas de réponse au bout de 8 à 10 jours ? Relance avec <a href="/guides/relancer-candidature-stage">la méthode et les modèles du guide de la relance</a>.</p>`],
+      ["Les erreurs qui font écarter une lettre", `<ul>
+<li><b>La lettre passe-partout</b> : si le nom de l’entreprise peut être changé sans rien d’autre, la lettre ne parle pas d’elle. France Travail conseille de repartir d’une page blanche à chaque candidature (${srcFTLettre}).</li>
+<li><b>Le CV recopié</b> : la lettre explique pourquoi ton parcours colle à ce stage, elle ne le raconte pas une deuxième fois.</li>
+<li><b>Le conditionnel</b> : « je souhaite » plutôt que « je souhaiterais » ; France Travail le déconseille aussi.</li>
+<li><b>Les qualités sans preuve</b> : « motivé, dynamique, rigoureux » ne disent rien sans un exemple.</li>
+<li><b>Les fautes</b> : relis plusieurs fois et fais relire par quelqu’un d’autre ; le correcteur automatique ne suffit pas.</li>
+<li><b>Trop long</b> : au-delà d’une page, la fin n’est pas lue.</li>
+</ul>`],
+      ["Écrire sa lettre avec une IA : oui, mais", `<p>Une IA peut t’aider à démarrer ou à reformuler, pas à écrire à ta place. France Travail rappelle que les recruteurs, inondés de candidatures, repèrent vite les lettres génériques, et conseille des consignes précises et personnelles (${srcFTIA}).</p>
+<ul>
+<li>Donne-lui tes vraies preuves (projets, résultats) et ce que tu sais de l’entreprise.</li>
+<li>Réécris le résultat avec tes mots : une phrase que tu ne dirais pas à l’oral n’a rien à faire dans ta lettre.</li>
+<li>Vérifie chaque fait : une IA peut inventer une actualité de l’entreprise.</li>
+</ul>`],
+      ["Avant d’envoyer : la liste de contrôle", `<ol>
+<li>Le nom de l’entreprise et de la personne sont justes, partout.</li>
+<li>Le premier paragraphe parle de cette entreprise, avec un fait précis.</li>
+<li>Deux ou trois preuves concrètes, aucune invention.</li>
+<li>Tes dates et la durée du stage sont indiquées.</li>
+<li>Une page, sans conditionnel, relue par quelqu’un d’autre.</li>
+<li>Lettre et CV en PDF, avec des noms clairs (Lettre-Prenom-Nom.pdf).</li>
+</ol>
+<p>Ensuite, prépare la suite : <a href="/guides/preparer-entretien-stage">le guide de l’entretien de stage</a>, et <a href="/offres">les offres du moment</a> pour trouver où envoyer ta prochaine lettre.</p>`],
+    ],
+    after: cta,
+    faq: [
+      ["Comment faire une lettre de motivation pour un stage ?", "Écris une page en trois paragraphes : ce qui t’attire dans l’entreprise, avec un fait précis ; deux ou trois preuves de ce que tu sais faire, tirées de tes cours, projets ou jobs ; ce que tu veux faire et apprendre pendant le stage, avec une proposition d’entretien. Indique tes dates, évite le conditionnel et fais-la relire."],
+      ["Quelle longueur pour une lettre de motivation de stage ?", "Une page au maximum, en trois paragraphes courts. France Travail conseille de tenir sur une seule page. Le mail qui l’accompagne est encore plus court : une dizaine de lignes, avec la lettre et le CV en pièces jointes au format PDF."],
+      ["Que mettre dans une lettre de motivation quand on n’a pas d’expérience ?", "Des preuves tirées de ce que tu as fait : un projet de cours, un job étudiant, une association, un sport, une compétence apprise seul. Donne ton rôle exact et un résultat (« j’ai organisé un tournoi de 12 équipes ») plutôt qu’une liste de qualités. N’invente rien : tout peut être vérifié en entretien."],
+      ["Faut-il une lettre de motivation pour une candidature spontanée ?", "Pas toujours. Un mail court et précis suffit souvent : ta formation, tes dates, ce que tu peux apporter à cette entreprise et ton CV en pièce jointe. Tu peux joindre aussi une lettre, adaptée à l’entreprise, pour ceux qui la lisent. Le guide de la candidature spontanée donne des modèles."],
+      ["Lettre de motivation dans le mail ou en pièce jointe ?", "En pièce jointe, au format PDF, avec ton CV. Le corps du mail sert à présenter ta candidature en quelques lignes et à donner envie d’ouvrir les pièces jointes : France Travail conseille de ne pas y copier ta lettre et de ne pas dépasser dix lignes."],
+      ["Peut-on écrire sa lettre de motivation avec ChatGPT ?", "Pour démarrer ou reformuler, oui, mais pas pour écrire à ta place. Les recruteurs repèrent vite les lettres génériques. Donne à l’outil tes vraies expériences et ce que tu sais de l’entreprise, puis réécris le texte avec tes mots et vérifie chaque fait."],
+      ["Quelle formule de politesse pour une lettre de motivation de stage ?", "Une formule courte et classique suffit : « Je vous prie d’agréer, Madame, Monsieur, mes salutations distinguées. » Si tu connais le nom de la personne, commence par « Madame » ou « Monsieur » suivi de son nom. Dans le mail d’accompagnement, « Bonne journée » ou « Cordialement » convient."],
+    ],
+  };
+
   // Nos propres expériences (Iban en Irlande, Yohanin en Thaïlande) et des photos dans le corps des guides,
   // ajoutées là où elles éclairent une section. Seulement ce que les fondateurs ont raconté (page Notre histoire).
   const addTo = (g, title, html) => { const sec = g.sections.find((x) => x[0] === title); if (sec) sec[1] += html; };
@@ -800,5 +901,5 @@ ${story("yohanin", "Yohanin", `<p>« Mon stage, je voulais le faire en Thaïland
   addTo(g8, "Prépare le format et la logistique", story("yohanin", "Yohanin", `<p>« Mon entretien pour Bangkok s’est fait en visio, depuis la France, après un premier échange sur WhatsApp. »</p>`));
   addTo(g8, "Après l’entretien : note les suites", `<p>Sans nouvelles après la date annoncée, relance : <a href="/guides/relancer-candidature-stage">quand et comment relancer après un entretien</a>.</p>`);
 
-  return [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10];
+  return [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11];
 }
