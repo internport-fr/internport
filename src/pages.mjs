@@ -1556,8 +1556,13 @@ export function notFound(D) {
 <section class="pagehead nf"><div class="wrap nf__in">
   <div class="nf__ticket">${stamp(1, "404", "l", "Vol annulé")}</div>
   <h1 class="h1">Cette page n'existe pas (ou plus).</h1>
-  <p class="lead">Le lien est peut-être ancien. Tu trouveras sûrement ce que tu cherches par ici :</p>
-  <p class="nf__links"><a class="btn btn--signal" href="/experiences">Lire les témoignages</a><a class="btn btn--ghost" href="/entreprises">Ouvrir l'annuaire</a></p>
+  <p class="lead">Le lien est peut-être ancien. Cherche une entreprise, un métier ou une ville :</p>
+  <form class="search nf__search" action="/experiences" method="get" role="search" aria-label="Chercher un témoignage">
+    <label class="search__f"><span class="lbl">Quoi</span><input name="q" placeholder="Stage, entreprise…" autocomplete="off" enterkeyhint="search"></label>
+    <label class="search__f"><span class="lbl">Où</span><input name="ou" placeholder="Pays ou ville" autocomplete="off" enterkeyhint="search"></label>
+    <button class="btn btn--signal" type="submit">Rechercher</button>
+  </form>
+  <p class="nf__links"><a class="btn btn--ghost" href="/experiences">Tous les témoignages</a><a class="btn btn--ghost" href="/entreprises">L'annuaire des entreprises</a><a class="btn btn--ghost" href="/guides">Les guides</a></p>
 </div></section>`;
   return { path: "/404", html: page({ path: "/404", title: "Page introuvable | Stagavis", description: "Cette page n'existe pas.", body, noindex: true, close: false }) };
 }
