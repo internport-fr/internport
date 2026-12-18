@@ -1994,3 +1994,13 @@ html.cpop-lock, html.cpop-lock body { overflow: hidden; }
 .toolband small { color: var(--ink-2); font-size: .88rem; line-height: 1.4; }
 .toolband .toolband__go { margin-left: auto; font-size: 1.2rem; color: var(--signal-ink); }
 .nf__search { width: min(100%, 720px); margin-top: 6px; }
+/* /experiences : mêmes puces que le fil de l'accueil (icône orange, nombre) et, sur téléphone, une seule rangée qui glisse */
+.filters .chips .chip--btn { gap: 7px; }
+.filters .chips .chip--btn .ic2 { width: 18px; height: 18px; color: var(--signal-ink); }
+.filters .chips .chip--btn[aria-pressed="true"] .ic2 { color: var(--signal); }
+@media (max-width: 680px) {
+  .filters, .filters__row { min-width: 0; }
+  .filters .chips { flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scrollbar-width: none; }
+  .filters .chips::-webkit-scrollbar { display: none; }
+  .filters .chips .chip--btn { flex: none; }
+}
