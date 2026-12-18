@@ -14,7 +14,7 @@ const tabsEl = root.querySelector("[data-tabs]");
 const deployBtn = root.querySelector("[data-deploy]");
 const PUBLIC = (p) => `${SUPA.url}/storage/v1/object/public/photos/${p}`;
 
-let X = [], R = [], P = [], O = [], offersOk = true, SETTINGS = {}, tab = "pending";
+let X = [], R = [], P = [], O = [], C = [], offersOk = true, convOk = true, SETTINGS = {}, tab = "pending";
 const blobs = new Map(); // aperçus des photos en attente
 
 /* ---------- connexion (code reçu par e-mail) ---------- */
@@ -75,6 +75,8 @@ async function load() {
   try { P = await api(`/rest/v1/profiles?select=id,first_name,avatar,avatar_pending,updated_at&avatar_pending=not.is.null&order=updated_at.desc`); } catch { P = []; }
   // Offres proposées par les visiteurs (règle d'accès : supabase/2026-12-18_offres_admin.sql).
   try { O = await api(`/rest/v1/offers?select=id,title,company,city,country,zone,domain,pay,url,note,posted_at,created_at&proposed=eq.true&active=eq.false&order=created_at.desc`); offersOk = true; } catch { O = []; offersOk = false; }
+  // Conversations signalées de la messagerie (supabase/2026-12-18_messagerie.sql) : seules celles-ci sont lisibles par l'équipe.
+  try { C = await rpc("admin_reported_conversations"); convOk = true; } catch { C = []; convOk = false; }
   try { SETTINGS = Object.fromEntries((await api(`/rest/v1/admin_settings?select=*`)).map((s) => [s.key, s.value])); } catch { SETTINGS = {}; }
   deployBtn.hidden = !SETTINGS.deploy_hook;
   render();
@@ -85,11 +87,12 @@ const photosWaiting = () => X.filter((x) => x.status === "published" && ((x.deta
 const openReports = () => R.filter((r) => !r.resolved);
 
 function render() {
-  const T = [["pending", "À valider", by("pending").length + photosWaiting().length], ["avatars", "Photos de profil", P.length], ["published", "Publiés", by("published").length], ["rejected", "Refusés", by("rejected").length], ["offers", "Offres proposées", O.length], ["reports", "Signalements", openReports().length], ["settings", "Réglages", null]];
+  const T = [["pending", "À valider", by("pending").length + photosWaiting().length], ["avatars", "Photos de profil", P.length], ["published", "Publiés", by("published").length], ["rejected", "Refusés", by("rejected").length], ["offers", "Offres proposées", O.length], ["reports", "Signalements", openReports().length], ["convs", "Messages signalés", C.length], ["settings", "Réglages", null]];
   tabsEl.innerHTML = T.map(([k, l, n]) => `<button class="chip chip--btn" role="tab" type="button" data-tab="${k}" aria-selected="${tab === k}" aria-pressed="${tab === k}">${l}${n != null ? ` <b>${n}</b>` : ""}</button>`).join("");
   if (tab === "reports") return renderReports();
   if (tab === "avatars") return renderAvatars();
   if (tab === "offers") return renderOffers();
+  if (tab === "convs") return renderConvs();
   if (tab === "settings") return renderSettings();
   const L = tab === "pending" ? [...by("pending"), ...photosWaiting()] : by(tab);
   listEl.innerHTML = L.length ? L.map((x) => card(x)).join("") : `<p class="rv-empty">${tab === "pending" ? "Aucun avis en attente. Bravo !" : "Rien ici pour l'instant."}</p>`;
@@ -128,7 +131,7 @@ function card(x) {
       <div class="adm-cols">${F("Entreprise", "company", x.company)}${F("Poste", "role", x.role)}${F("Ville", "city", x.city)}${F("Pays", "country", x.country)}${F(many ? "Prénom affiché ⚠ garder le prénom seul" : "Prénom affiché", "author_display", x.author_display)}${F("École", "school", x.school)}</div>
       ${F("Missions", "missions", x.missions, true)}${F("Journée type", "d.typical_day", d.typical_day, true)}${F("Recrutement", "recruitment", x.recruitment, true)}${F("Conseil", "advice", x.advice, true)}${d.visa ? F("Visa et démarches", "d.visa", d.visa, true) : ""}
     </form>
-    <dl class="adm-ro">${RO("Gratification", x.pay)}${RO("Trouvé via", x.channel)}${RO("Embauche proposée", x.offer)}${RO("Points forts", highlightsOf(x))}${RO("Notes détaillées (anciennes)", d.scores)}${RO("Journée", tasks)}${RO("Notes de la ville", d.city_scores)}${RO("Logement", d.housing)}${RO("Loyer", d.rent)}${RO("Langue", d.language)}${RO("Niveau", d.level)}${RO("Année", d.year)}${RO("LinkedIn", d.linkedin_ok ? d.linkedin : "")}${RO("Site de l'entreprise", x.contact)}</dl>
+    <dl class="adm-ro">${RO("Gratification", x.pay)}${RO("Trouvé via", x.channel)}${RO("Embauche proposée", x.offer)}${RO("Points forts", highlightsOf(x))}${RO("Notes détaillées (anciennes)", d.scores)}${RO("Journée", tasks)}${RO("Notes de la ville", d.city_scores)}${RO("Logement", d.housing)}${RO("Loyer", d.rent)}${RO("Langue", d.language)}${RO("Niveau", d.level)}${RO("Année", d.year)}${RO("Messages", d.messages_ok === true ? "L'auteur accepte les messages" : "")}${RO("LinkedIn", d.linkedin_ok ? d.linkedin : "")}${RO("Site de l'entreprise", x.contact)}</dl>
     <div class="adm-acts">
       ${x.status === "published" && pending.length ? `<button class="btn btn--ghost btn--s" type="button" data-act="photos-reject">Refuser ces photos</button><button class="btn btn--signal btn--s" type="button" data-act="photos">Publier les photos cochées</button>` : ""}
       ${x.status === "published" ? `<a class="tlink" href="${reviewPath(x)}" target="_blank">Voir la page</a><button class="btn btn--ghost btn--s" type="button" data-act="save">Enregistrer les modifications</button><button class="btn btn--ghost btn--s" type="button" data-act="unpublish">Dépublier</button>`
@@ -355,6 +358,33 @@ listEl.addEventListener("click", async (e) => {
     if (c.dataset.reportId) await api(`/rest/v1/reports?id=eq.${encodeURIComponent(c.dataset.reportId)}`, { method: "PATCH", json: { resolved: true }, headers: { Prefer: "return=minimal" } });
     toast(b.dataset.rep === "hide" ? "Avis retiré et signalement traité." : "Signalement traité.");
     await load();
+  } catch (er) { toast("L'action a échoué."); b.disabled = false; }
+});
+
+/* ---------- messages signalés ---------- */
+// L'équipe ne voit une conversation que si l'une des deux personnes l'a signalée ; elle voit alors les deux adresses.
+function renderConvs() {
+  if (!convOk) { listEl.innerHTML = `<p class="rv-empty">La messagerie n'est pas encore installée : lance une fois <code>supabase/2026-12-18_messagerie.sql</code> dans Supabase (SQL Editor).</p>`; return; }
+  const who = (c, k) => (k === "reader" ? `${c.reader_name || "Lecteur anonyme"} (${c.reader_email || "compte supprimé"})` : `${c.author_name || "Auteur anonyme"} (${c.author_email || "compte supprimé"})`);
+  listEl.innerHTML = C.length ? C.map((c) => `<article class="card adm-card" data-cv="${esc(c.id)}">
+    <header class="adm-card__h"><div><p class="adm-card__co">${c.review ? `${esc(c.review.company)} <span>· ${esc(c.review.role || c.review.type || "")}</span>` : "Avis retiré"}</p>
+    <p class="adm-card__m">Signalée le ${frDate(c.reported_at)} par ${c.reported_by === "reader" ? "le lecteur" : "l'auteur de l'avis"}${c.blocked ? " · conversation bloquée" : ""}</p></div></header>
+    ${c.reason ? `<p class="rv-text">« ${esc(c.reason)} »</p>` : ""}
+    <dl class="adm-ro"><div><dt>Lecteur</dt><dd>${esc(who(c, "reader"))}</dd></div><div><dt>Auteur de l'avis</dt><dd>${esc(who(c, "author"))}</dd></div></dl>
+    <ol class="msg-list adm-msgs">${(c.messages || []).map((m) => `<li class="msg${m.from === "author" ? " msg--me" : ""}"><p>${esc(m.body)}</p><time>${m.from === "author" ? "Auteur" : "Lecteur"} · ${frDate(m.created_at)}</time></li>`).join("")}</ol>
+    <div class="adm-acts">${c.review ? `<a class="tlink" href="${reviewPath(c.review)}" target="_blank">Voir l'avis</a>` : ""}<button class="btn btn--ghost btn--s" type="button" data-cv-act="delete">Supprimer la conversation</button><button class="btn btn--ink btn--s" type="button" data-cv-act="done">Marquer comme traité</button></div>
+  </article>`).join("") : `<p class="rv-empty">Aucune conversation signalée.</p>`;
+}
+listEl.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-cv-act]");
+  if (!b) return;
+  const del = b.dataset.cvAct === "delete";
+  if (del && !confirm("Supprimer cette conversation et tous ses messages ? C'est définitif.")) return;
+  b.disabled = true;
+  try {
+    await rpc("admin_conversation_close", { p_conv: b.closest("[data-cv]").dataset.cv, p_delete: del });
+    toast(del ? "Conversation supprimée." : "Signalement traité.");
+    await load(); tab = "convs"; render();
   } catch (er) { toast("L'action a échoué."); b.disabled = false; }
 });
 

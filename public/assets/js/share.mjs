@@ -64,13 +64,15 @@ const Q = [
   { id: "avatar", sec: "Toi", title: "Une photo de profil ?", hint: "Facultatif. Elle apparaîtra à côté de ton prénom, après vérification.", type: "avatar", when: () => A.show_name === "Oui, mon prénom" },
   { id: "school", sec: "Toi", title: "Ton école ?", type: "text", ph: "ex. KEDGE Bayonne", sugg: () => DATA.schools },
   { id: "level", sec: "Toi", title: "Ton niveau d'études pendant le stage ?", type: "choice", opts: () => ["Bac+1", "Bac+2", "Bac+3", "Bac+4", "Bac+5 et plus"] },
-  { id: "contact_ok", sec: "Toi", title: "Les étudiants peuvent te contacter sur LinkedIn ?", type: "choice", opts: () => ["Oui", "Non"] },
-  { id: "linkedin", sec: "Toi", title: "Ton profil LinkedIn ?", type: "text", req: true, ph: "linkedin.com/in/ton-profil", when: () => A.contact_ok === "Oui", check: (v) => (/linkedin\.com\//i.test(v) ? "" : "L'adresse doit ressembler à linkedin.com/in/ton-profil.") },
+  { id: "messages_ok", sec: "Toi", title: "Les étudiants peuvent t'écrire ?", hint: "Par la messagerie de Stagavis : ils ne voient ni ton nom ni ton adresse e-mail, seulement le prénom que tu affiches (ou « anonyme »). Tu lis leurs messages dans ton espace Stagavis et tu réponds si tu veux.", type: "choice", opts: () => ["Oui, par message", "Non"] },
+  // LinkedIn : seulement pour qui affiche son prénom (un lien LinkedIn sur un avis anonyme dévoilerait l'auteur).
+  { id: "contact_ok", sec: "Toi", title: "Tu veux aussi montrer ton LinkedIn ?", type: "choice", when: () => A.show_name === "Oui, mon prénom", opts: () => ["Oui", "Non"] },
+  { id: "linkedin", sec: "Toi", title: "Ton profil LinkedIn ?", type: "text", req: true, ph: "linkedin.com/in/ton-profil", when: () => A.show_name === "Oui, mon prénom" && A.contact_ok === "Oui", check: (v) => (/linkedin\.com\//i.test(v) ? "" : "L'adresse doit ressembler à linkedin.com/in/ton-profil.") },
 
   { id: "recap", sec: "Vérifie", title: "Tout est bon ?", type: "recap" },
 ];
 const byId = Object.fromEntries(Q.map((q) => [q.id, q]));
-const RK = { photos: "Photos", avatar: "Photo de profil", company: "Entreprise", contact: "Site", country: "Pays", city: "Ville", type: "Type", role: "Poste", duration: "Durée", year: "Début", highlights: "Points forts", pay: "Gratification", recommend: "Recommande (pas affiché)", missions: "Missions", tasks: "Journée", typical_day: "Journée type", channel: "Trouvé via", recruitment: "Recrutement", advice: "Conseil", offer: "Embauche proposée", city_scores: "Notes de la ville", housing: "Logement", rent: "Loyer", language: "Langue", visa: "Démarches", show_name: "Prénom affiché", author_display: "Prénom", school: "École", level: "Niveau", contact_ok: "Contact LinkedIn", linkedin: "LinkedIn" };
+const RK = { photos: "Photos", avatar: "Photo de profil", company: "Entreprise", contact: "Site", country: "Pays", city: "Ville", type: "Type", role: "Poste", duration: "Durée", year: "Début", highlights: "Points forts", pay: "Gratification", recommend: "Recommande (pas affiché)", missions: "Missions", tasks: "Journée", typical_day: "Journée type", channel: "Trouvé via", recruitment: "Recrutement", advice: "Conseil", offer: "Embauche proposée", city_scores: "Notes de la ville", housing: "Logement", rent: "Loyer", language: "Langue", visa: "Démarches", show_name: "Prénom affiché", author_display: "Prénom", school: "École", level: "Niveau", messages_ok: "Messages des étudiants", contact_ok: "LinkedIn affiché", linkedin: "LinkedIn" };
 const active = () => Q.filter((q) => !q.when || q.when());
 const T = (v) => (typeof v === "function" ? v() : v);
 
@@ -396,6 +398,7 @@ async function send() {
   const pay = PAY.includes(A.pay) ? A.pay : null;
   const year = /^\d{4}$/.test(A.year || "") ? +A.year : null;
   const ab = abroad();
+  const named = A.show_name === "Oui, mon prénom";
   const details = Object.fromEntries(Object.entries({
     form: "v4",
     year,
@@ -407,8 +410,9 @@ async function send() {
     housing: ab ? v("housing") : null, rent: ab ? v("rent") : null, language: ab ? v("language") : null, visa: ab ? v("visa") : null,
     show_name: A.show_name === "Oui, mon prénom",
     level: v("level"),
-    linkedin: A.contact_ok === "Oui" && v("linkedin") ? (/^https?:\/\//.test(A.linkedin) ? A.linkedin : "https://" + A.linkedin) : null,
-    linkedin_ok: A.contact_ok === "Oui",
+    messages_ok: A.messages_ok === "Oui, par message",
+    linkedin: named && A.contact_ok === "Oui" && v("linkedin") ? (/^https?:\/\//.test(A.linkedin) ? A.linkedin : "https://" + A.linkedin) : null,
+    linkedin_ok: named && A.contact_ok === "Oui",
   }).filter(([, x]) => x !== null && x !== "" && !(Array.isArray(x) && !x.length)));
   const row = {
     company: v("company"), city: v("city"), country: v("country"), type: v("type"), role: v("role"), duration: v("duration"),
@@ -460,9 +464,12 @@ function finish(note = "") {
   const n = done.querySelector("[data-photo-note]");
   if (n) { n.textContent = note; n.hidden = !note; }
   const f = done.querySelector("[data-follow]");
+  const msg = A.messages_ok === "Oui, par message";
   if (f) f.innerHTML = signedIn()
-    ? `<p>Ton avis est rattaché à ton compte (${esc(me().email)}) : tu verras dans ton espace quand il sera publié.</p><a class="btn btn--ink" href="/compte#avis">Voir mon espace</a>`
-    : `<p><b>Suis ton avis.</b> Crée ton espace en 30 secondes, sans mot de passe : tu sauras quand il est publié, tu pourras ajouter des photos et recevoir les offres qui te correspondent.</p><a class="btn btn--ink" href="/compte?suivre=1">Créer mon espace</a>`;
+    ? `<p>Ton avis est rattaché à ton compte (${esc(me().email)}) : tu verras dans ton espace quand il sera publié${msg ? ", et tu y liras les messages des étudiants qui t'écrivent (on te prévient par e-mail)" : ""}.</p><a class="btn btn--ink" href="/compte#avis">Voir mon espace</a>`
+    : msg
+      ? `<p><b>Dernière étape pour recevoir les messages.</b> Crée ton espace en 30 secondes, sans mot de passe : c'est là que les étudiants t'écriront, sans voir ton adresse. Tu sauras aussi quand ton avis est publié.</p><a class="btn btn--signal" href="/compte?suivre=1">Créer mon espace</a>`
+      : `<p><b>Suis ton avis.</b> Crée ton espace en 30 secondes, sans mot de passe : tu sauras quand il est publié, tu pourras ajouter des photos et recevoir les offres qui te correspondent.</p><a class="btn btn--ink" href="/compte?suivre=1">Créer mon espace</a>`;
   root.hidden = true; done.hidden = false; done.focus();
   done.scrollIntoView({ block: "start" });
 }

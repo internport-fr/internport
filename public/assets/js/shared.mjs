@@ -341,7 +341,7 @@ export function ticket(x, opts = {}) {
 
   const by = `<p class="ticket__by">${esc(author(x))}${sch ? ` · ${esc(sch)}` : ""}${full ? "" : `<span class="sr"> · ${esc(place(x))}${clean(x.city) ? ", " + esc(meta.name) : ""}</span>`}${x.created_at && full ? ` · publié en ${frDate(x.created_at, false)}` : ""}</p>`;
   const like = reviewLikeButton(x.id);
-  const contact = full && safeUrl(d.linkedin) && d.linkedin_ok ? `<a class="btn btn--quiet btn--s" href="${esc(safeUrl(d.linkedin))}" target="_blank" rel="noopener nofollow ugc">Écrire à ${esc(author(x))} sur LinkedIn ↗</a>` : "";
+  const contact = full && safeUrl(d.linkedin) && d.linkedin_ok && clean(x.author_display) ? `<a class="btn btn--quiet btn--s" href="${esc(safeUrl(d.linkedin))}" target="_blank" rel="noopener nofollow ugc">Écrire à ${esc(author(x))} sur LinkedIn ↗</a>` : "";
   const foot = full ? `<div class="ticket__foot">${by}${contact}<a class="tlink" href="${reviewPath(x)}">Lire l'avis en détail</a></div>` : `<div class="ticket__byline">${by}</div>`;
 
   return `<article class="ticket${full ? " ticket--full" : ""}" id="${full ? "t-" + esc(x.id) : ""}" data-id="${esc(x.id)}">

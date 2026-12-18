@@ -18,6 +18,7 @@ const q = new URLSearchParams(location.search);
 const PUB = (p) => `${SUPA.url}/storage/v1/object/public/photos/${String(p).split("/").map(encodeURIComponent).join("/")}`;
 const STATUS = { pending: ["En relecture", "pending"], published: ["Publié", "ok"], rejected: ["Non publié", "no"] };
 const blobs = new Map();
+const TABS = ["nouveautes", "messages", "alertes", "avis", "likes", "profil"];
 let ACC = null, MAIL = "", KEEP = true;
 
 function say(html, kind = "") {
@@ -92,14 +93,16 @@ async function open() {
   for (const c of claimsList()) { try { if (await rpc("my_review_claim", { p_claim: c })) claimed++; } catch {} dropClaim(c); }
   app.hidden = false;
   $("[data-acc-title]", document).textContent = ACC.first_name ? `Salut ${ACC.first_name}` : "Ton espace Stagavis";
-  $("[data-acc-lead]", document).textContent = "Tes nouveautés, tes alertes, tes avis aimés et ton profil.";
+  $("[data-acc-lead]", document).textContent = "Tes messages, tes nouveautés, tes alertes, tes avis aimés et ton profil.";
   head();
   fillPrefs();
   fillProfile();
   if (claimed) say(`<p class="lbl">C'est fait</p><h2 class="h3">${claimed > 1 ? `${claimed} avis rattachés` : "Ton avis est rattaché"} à ton espace</h2><p>Tu verras ici quand ${claimed > 1 ? "ils seront publiés" : "il sera publié"}, et tu peux déjà ajouter des photos.</p>`, "ok");
   else if (q.get("email") === "ok") say(`<h2 class="h3">Adresse e-mail mise à jour</h2><p>Tu te connectes maintenant avec <b>${esc(ACC.email)}</b>.</p>`, "ok");
   const first = (location.hash || "").slice(1);
-  tab(["nouveautes", "alertes", "avis", "likes", "profil"].includes(first) ? first : claimed ? "avis" : "nouveautes");
+  if (q.get("c")) openConv = q.get("c");
+  tab(TABS.includes(first) ? first : openConv ? "messages" : claimed ? "avis" : "nouveautes");
+  if (first !== "messages") unread();
 }
 function head() {
   const av = ACC.avatar ? `<img src="${PUB(ACC.avatar)}" alt="">` : esc((ACC.first_name || ACC.email || "?")[0].toUpperCase());
@@ -126,10 +129,11 @@ function tab(k) {
   if (k === "nouveautes") news();
   if (k === "avis" && !loaded.has("avis")) reviews();
   if (k === "likes" && !loaded.has("likes")) likedReviews();
+  if (k === "messages") conversations(); else stopPoll();
 }
 $("[data-tabs]").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) tab(b.dataset.tab); });
 // Liens du menu de l'en-tête (/compte#alertes…) quand on est déjà sur cette page.
-addEventListener("hashchange", () => { const k = location.hash.slice(1); if (!app.hidden && ["nouveautes", "alertes", "avis", "likes", "profil"].includes(k)) { tab(k); scrollTo({ top: 0, behavior: "smooth" }); } });
+addEventListener("hashchange", () => { const k = location.hash.slice(1); if (!app.hidden && TABS.includes(k)) { tab(k); scrollTo({ top: 0, behavior: "smooth" }); } });
 root.addEventListener("click", (e) => { const g = e.target.closest("[data-go]"); if (g) { msg.hidden = true; tab(g.dataset.go); } });
 
 /* ---------- nouveautés ---------- */
@@ -165,6 +169,172 @@ async function news() {
     rpc("my_seen").then((t) => { ACC.last_seen_at = t; try { sessionStorage.removeItem("stagavis:notif"); } catch {} document.querySelectorAll("[data-acc-badge]").forEach((b) => { b.hidden = true; }); }).catch(() => {});
   }
 }
+
+/* ---------- messages ---------- */
+// Conversations avec les auteurs d'avis (ou les lecteurs qui t'écrivent). Fonctions my_* de supabase/2026-12-18_messagerie.sql.
+// Personne ne voit l'adresse de l'autre : seulement le prénom choisi, ou « anonyme ».
+const mPane = $('[data-pane="messages"]');
+const nb = (s) => s.replace(/ ([:;?!])(?=[\s<"]|$)/g, "\u00a0$1").replace(/« /g, "«\u00a0").replace(/ »/g, "\u00a0»");
+let CONVS = [], openConv = null, pollT = null;
+const nameOf = (c) => c.other_name || (c.role === "reader" ? "Auteur anonyme" : "Étudiant anonyme");
+const aboutOf = (c) => (c.review ? `${c.review.role || c.review.type || "Stage"} chez ${c.review.company}` : "Avis retiré du site");
+const when = (t) => {
+  const d = new Date(t), now = new Date();
+  const same = d.toDateString() === now.toDateString();
+  return same ? d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", ...(d.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}) });
+};
+const whenFull = (t) => new Date(t).toLocaleString("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+function setUnread(n) {
+  const b = $("[data-mbadge]"); b.textContent = n > 9 ? "9+" : String(n); b.hidden = !n;
+  try { sessionStorage.removeItem("stagavis:notif"); } catch {}
+  dispatchEvent(new CustomEvent("stagavis:unread", { detail: n }));
+}
+async function unread() { try { setUnread(Number(await rpc("my_unread_messages")) || 0); } catch {} }
+function stopPoll() { clearInterval(pollT); pollT = null; }
+
+async function conversations() {
+  try { CONVS = await rpc("my_conversations"); loaded.add("messages"); }
+  // 404 : messagerie pas encore installée dans la base (supabase/2026-12-18_messagerie.sql) → liste vide.
+  catch (er) { if (er.status === 404) { CONVS = []; list(); return; } mPane.innerHTML = nb(`<p class="acc-empty">Tes messages n'ont pas pu être chargés. Réessaie dans un instant.</p>`); return; }
+  setUnread(CONVS.reduce((a, c) => a + (c.blocked_by_me ? 0 : Number(c.unread) || 0), 0));
+  if (openConv && CONVS.some((c) => c.id === openConv)) return thread(openConv);
+  openConv = null;
+  list();
+}
+function list() {
+  stopPoll();
+  if (!CONVS.length) {
+    mPane.innerHTML = nb(`<div class="card acc-card acc-card--hint"><h2 class="h3">Aucun message pour l'instant</h2>
+      <p>Sur les avis dont l'auteur accepte les messages, un bouton « Écrire à… » te permet de lui poser tes questions sans montrer ton adresse. Tu choisis de signer avec ton prénom ou en anonyme.</p>
+      <p>Tu as publié un avis ? Coche « Accepter les messages des lecteurs » dans <button class="linkbtn" type="button" data-go="avis">Mes avis</button> pour que d'autres étudiants puissent t'écrire.</p>
+      <a class="btn btn--ink btn--s" href="/experiences">Explorer les avis</a></div>`);
+    return;
+  }
+  mPane.innerHTML = nb(`<p class="acc-small">Personne ne voit ton adresse e-mail : seulement ton prénom si tu l'as choisi, sinon « anonyme ». Tu es prévenu par e-mail à chaque nouveau message.</p>
+  <div class="msg-items">${CONVS.map((c) => {
+    const n = c.blocked_by_me ? 0 : Number(c.unread) || 0;
+    const last = c.last ? `${c.last.mine ? "Toi : " : ""}${c.last.body}` : "";
+    return `<button class="msg-item${n ? " is-unread" : ""}" type="button" data-conv="${esc(c.id)}">
+      <span class="msg-item__av" aria-hidden="true">${esc(nameOf(c)[0].toUpperCase())}</span>
+      <span class="msg-item__main">
+        <span class="msg-item__top"><b>${esc(nameOf(c))}</b><time datetime="${esc(c.last_message_at)}">${esc(when(c.last_message_at))}</time></span>
+        <span class="msg-item__about">${c.role === "author" ? "Sur ton avis" : "Avis"} · ${esc(aboutOf(c))}</span>
+        <span class="msg-item__last">${c.blocked ? "Conversation fermée" : esc(last)}</span>
+      </span>
+      ${n ? `<b class="acc-badge" aria-label="${n} non lu${n > 1 ? "s" : ""}">${n > 9 ? "9+" : n}</b>` : ""}
+    </button>`;
+  }).join("")}</div>`);
+}
+async function thread(id, keepScroll = false) {
+  const c = CONVS.find((x) => x.id === id);
+  if (!c) return list();
+  openConv = id;
+  let M;
+  try { M = await rpc("my_messages", { p_conv: id }); }
+  catch (er) { mPane.innerHTML = nb(`<p class="acc-empty">Cette conversation n'a pas pu être chargée. <button class="linkbtn" type="button" data-msg-back>Retour</button></p>`); return; }
+  if (c.unread) { c.unread = 0; setUnread(CONVS.reduce((a, x) => a + (x.blocked_by_me ? 0 : Number(x.unread) || 0), 0)); }
+  const listEl = mPane.querySelector(".msg-list");
+  const typed = mPane.querySelector("[data-msg-reply] textarea")?.value || "";
+  if (keepScroll && listEl && listEl.dataset.conv === id && listEl.children.length === M.length) return;
+  const sig = c.my_name || "anonyme";
+  const href = c.review && c.review.published ? reviewPath(c.review) : "";
+  mPane.innerHTML = nb(`<div class="msg-thread">
+    <header class="msg-thread__h">
+      <button class="linkbtn msg-back" type="button" data-msg-back>← Toutes les conversations</button>
+      <p class="msg-thread__n">${esc(nameOf(c))}</p>
+      <p class="acc-small">${c.role === "author" ? "Sur ton avis" : "À propos de l'avis"} ${href ? `<a href="${href}">${esc(aboutOf(c))}</a>` : esc(aboutOf(c))}</p>
+    </header>
+    <ol class="msg-list" data-conv="${esc(id)}">${M.map((m) => `<li class="msg${m.mine ? " msg--me" : ""}"><p>${esc(m.body)}</p><time datetime="${esc(m.created_at)}">${m.mine ? "Toi" : esc(nameOf(c))} · ${esc(whenFull(m.created_at))}</time></li>`).join("")}</ol>
+    ${c.blocked
+      ? `<p class="msg-closed">${c.blocked_by_me ? `Tu as bloqué cette conversation : personne ne peut plus y écrire. <button class="linkbtn" type="button" data-msg-unblock>Débloquer</button>` : "Cette conversation est fermée : tu ne peux plus y écrire."}</p>`
+      : `<form class="msg-reply" data-msg-reply novalidate>
+          <label class="field"><span class="sr">Ta réponse</span><textarea name="body" rows="3" maxlength="2000" placeholder="Ta réponse…"></textarea></label>
+          <p class="err" data-err role="alert" hidden></p>
+          <div class="msg-reply__row"><small class="acc-small">Tu signes : <b>${esc(sig)}</b></small><button class="btn btn--signal btn--s" type="submit">Envoyer</button></div>
+        </form>`}
+    <div class="msg-tools">
+      ${c.blocked ? "" : `<button class="linkbtn" type="button" data-msg-block>Bloquer</button>`}
+      ${c.reported ? `<span class="acc-small">Signalée à l'équipe</span>` : `<button class="linkbtn" type="button" data-msg-report>Signaler à l'équipe</button>`}
+    </div>
+    <form class="card msg-report" data-msg-report-form hidden novalidate>
+      <h2 class="h3">Signaler cette conversation</h2>
+      <p class="acc-small">L'équipe Stagavis pourra lire cette conversation et voir quels comptes l'ont écrite. Elle ne la lit jamais sans signalement.</p>
+      <label class="field"><span>Ce qui pose problème <small>(facultatif)</small></span><textarea name="reason" rows="3" maxlength="500" placeholder="ex. Messages insistants, propos déplacés, une entreprise qui cherche à savoir qui je suis…"></textarea></label>
+      <label class="acc-check acc-check--inline"><input type="checkbox" name="block" checked><span>Bloquer aussi la conversation</span></label>
+      <div class="sheet__acts"><button class="btn btn--ghost btn--s" type="button" data-msg-report-cancel>Annuler</button><button class="btn btn--ink btn--s" type="submit">Envoyer le signalement</button></div>
+    </form>
+  </div>`);
+  const ta = mPane.querySelector("[data-msg-reply] textarea");
+  if (ta && typed) ta.value = typed;
+  const L = mPane.querySelector(".msg-list");
+  L.scrollTop = L.scrollHeight;
+  if (!pollT) pollT = setInterval(() => { if (!document.hidden && openConv && !mPane.hidden) refreshThread(); }, 20000);
+}
+async function refreshThread() {
+  try { CONVS = await rpc("my_conversations"); } catch { return; }
+  if (openConv) thread(openConv, true);
+}
+mPane.addEventListener("click", async (e) => {
+  const item = e.target.closest("[data-conv]");
+  if (item && item.classList.contains("msg-item")) {
+    history.replaceState(null, "", `/compte?c=${encodeURIComponent(item.dataset.conv)}#messages`);
+    thread(item.dataset.conv); scrollTo({ top: 0, behavior: "smooth" }); return;
+  }
+  if (e.target.closest("[data-msg-back]")) {
+    openConv = null; history.replaceState(null, "", "/compte#messages");
+    loaded.delete("messages"); conversations(); return;
+  }
+  const c = CONVS.find((x) => x.id === openConv);
+  if (!c) return;
+  if (e.target.closest("[data-msg-block]")) {
+    if (!confirm(`Bloquer cette conversation ? ${nameOf(c)} ne pourra plus t'écrire, ni ouvrir une nouvelle conversation avec toi.`)) return;
+    try { await rpc("my_conversation_block", { p_conv: c.id, p_block: true }); c.blocked = true; c.blocked_by_me = true; toast("Conversation bloquée."); thread(c.id); } catch (er) { toast(er.message); }
+    return;
+  }
+  if (e.target.closest("[data-msg-unblock]")) {
+    try { await rpc("my_conversation_block", { p_conv: c.id, p_block: false }); c.blocked = false; c.blocked_by_me = false; toast("Conversation débloquée."); thread(c.id); } catch (er) { toast(er.message); }
+    return;
+  }
+  if (e.target.closest("[data-msg-report]")) { const f = mPane.querySelector("[data-msg-report-form]"); f.hidden = false; f.reason.focus(); return; }
+  if (e.target.closest("[data-msg-report-cancel]")) { mPane.querySelector("[data-msg-report-form]").hidden = true; }
+});
+mPane.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const c = CONVS.find((x) => x.id === openConv);
+  if (!c) return;
+  const f = e.target;
+  if (f.matches("[data-msg-reply]")) {
+    const body = f.body.value.trim();
+    fail(f, "");
+    if (body.length < 2) { f.body.focus(); return; }
+    await busy(f.querySelector("[type=submit]"), "Envoi…", async () => {
+      try {
+        const m = await rpc("my_message_send", { p_conv: c.id, p_body: body });
+        f.body.value = "";
+        c.last = { body: body.slice(0, 140), mine: true }; c.last_message_at = m.created_at;
+        const L = mPane.querySelector(".msg-list");
+        L.insertAdjacentHTML("beforeend", `<li class="msg msg--me"><p>${esc(m.body)}</p><time datetime="${esc(m.created_at)}">Toi · ${esc(whenFull(m.created_at))}</time></li>`);
+        L.scrollTop = L.scrollHeight;
+      } catch (er) { fail(f, er.message); }
+    });
+    return;
+  }
+  if (f.matches("[data-msg-report-form]")) {
+    await busy(f.querySelector("[type=submit]"), "Envoi…", async () => {
+      try {
+        await rpc("my_conversation_report", { p_conv: c.id, p_reason: f.reason.value });
+        c.reported = true;
+        if (f.block.checked && !c.blocked) { await rpc("my_conversation_block", { p_conv: c.id, p_block: true }); c.blocked = true; c.blocked_by_me = true; }
+        toast("Merci : l'équipe va regarder cette conversation.", 4000);
+        thread(c.id);
+      } catch (er) { toast(er.message); }
+    });
+  }
+});
+mPane.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && e.target.matches("[data-msg-reply] textarea")) e.target.form.requestSubmit();
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !mPane.hidden && openConv) refreshThread(); });
 
 /* ---------- alertes ---------- */
 const prefs = $("[data-prefs]");
@@ -225,6 +395,7 @@ async function reviews() {
       <header class="acc-rv__h"><div><p class="acc-rv__co">${esc(x.company)}</p><p class="acc-small">${esc([x.role, x.type, [x.city, x.country].filter(Boolean).join(", ")].filter(Boolean).join(" · "))}${x.created_at ? ` · envoyé le ${frDate(x.created_at)}` : ""}</p></div><span class="acc-st acc-st--${cls}">${st}</span></header>
       ${x.status === "published" ? `<p><a class="tlink" href="${reviewPath(x)}">Voir mon avis en ligne</a></p>` : x.status === "pending" ? `<p class="acc-small">L'équipe relit chaque avis avant publication, en général sous quelques jours.</p>` : `<p class="acc-small">Cet avis n'a pas été publié. Une question ? <a href="/contact">Écris-nous</a>.</p>`}
       <label class="acc-check acc-check--inline"><input type="checkbox" data-showname ${x.show_name ? "checked" : ""}><span>Afficher mon prénom${ACC.avatar ? " et ma photo" : ""} sur cet avis</span></label>
+      <label class="acc-check acc-check--inline"><input type="checkbox" data-msgok ${x.messages_ok ? "checked" : ""}><span>Accepter les messages des lecteurs <small class="acc-hint">Ils t'écrivent depuis l'avis sans voir ton adresse, et tu es prévenu par e-mail.</small></span></label>
       <div class="acc-phs">${photos.join("")}${room > 0 ? `<label class="acc-ph acc-ph--add"><input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple data-add hidden><span aria-hidden="true">+</span><span>Ajouter des photos</span></label>` : ""}</div>
       <p class="acc-small">${photos.length ? "Une courte description de chaque photo aide les lecteurs et Google. " : ""}Les nouvelles photos sont relues par l'équipe avant publication.</p>
     </article>`;
@@ -267,6 +438,11 @@ avisPane.addEventListener("change", async (e) => {
   if (e.target.matches("[data-showname]")) {
     try { await rpc("my_review_set_name", { p_id: id, p_show: e.target.checked }); toast(e.target.checked ? "Ton prénom s'affichera sur cet avis." : "Cet avis s'affichera en anonyme."); }
     catch (er) { e.target.checked = !e.target.checked; toast(er.message); if (/prénom/.test(er.message)) tab("profil"); }
+    return;
+  }
+  if (e.target.matches("[data-msgok]")) {
+    try { await rpc("my_review_set_messages", { p_id: id, p_ok: e.target.checked }); toast(e.target.checked ? "Les lecteurs peuvent t'écrire depuis cet avis (visible après la prochaine mise à jour du site)." : "Plus personne ne peut ouvrir de conversation depuis cet avis.", 4500); }
+    catch (er) { e.target.checked = !e.target.checked; toast(er.message); }
     return;
   }
   if (e.target.matches("[data-add]")) {
@@ -356,7 +532,7 @@ emailChange.addEventListener("submit", async (e) => {
   });
 });
 $("[data-delete]").addEventListener("click", async (e) => {
-  if (!confirm("Supprimer ton compte ? Ton adresse, ton profil, tes alertes et tes avis aimés seront effacés tout de suite. Tes avis restent en ligne, en anonyme.")) return;
+  if (!confirm("Supprimer ton compte ? Ton adresse, ton profil, tes alertes, tes avis aimés et tes conversations seront effacés tout de suite. Tes avis restent en ligne, en anonyme.")) return;
   e.target.disabled = true;
   try { await rpc("my_account_delete"); await logout(); app.hidden = true; say(`<p class="lbl">Compte supprimé</p><h2 class="h3">C'est fait</h2><p>Ton adresse et ton profil ont été effacés. Tu peux recréer un espace quand tu veux.</p>`, "ok"); }
   catch (er) { e.target.disabled = false; toast(`Suppression impossible : ${er.message}`); }

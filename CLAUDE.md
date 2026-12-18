@@ -24,6 +24,7 @@ Site statique de témoignages de stage (français, tutoiement). Dépôt : github
 - Styles : `public/assets/css/site.css`. Système de design : `DESIGN.md`. Produit : `PRODUCT.md`.
 - Menus déroulants : `public/assets/js/select.mjs` (chargé par `app.mjs`) habille tous les `<select>` aux couleurs du site ; le `<select>` reste la source de vérité. `data-native` pour garder le menu du navigateur.
 - Cœurs : `public/assets/js/likes.mjs` (bouton `reviewLikeButton` de `shared.mjs`, dans la souche des cartes).
+- Messagerie : `public/assets/js/messages.mjs` (bouton « Écrire à… » des pages d'avis), onglet « Messages » de `compte.mjs`, onglet « Messages signalés » de `admin.mjs`. Voir la section « Messagerie » plus bas.
 - Typographie : `scripts/build.mjs` (`typo`) met une espace insécable avant « : ; ? ! » dans le texte des pages. Les textes libres des témoignages passent par `tidy` (`shared.mjs`) à l'affichage : majuscule, « Etre » → « Être », points doublés.
 - Questionnaire : `public/assets/js/share.mjs`. Espace de validation : `public/assets/js/admin.mjs`.
 - Réglages (adresse du site, email de contact, fondateurs) : `src/config.mjs`.
@@ -63,6 +64,14 @@ Site statique de témoignages de stage (français, tutoiement). Dépôt : github
 - « Rester connecté » (coché par défaut) : session gardée dans le navigateur et renouvelée toute seule. La déconnexion ne vaut que pour l'appareil (`/auth/v1/logout?scope=local`) ; ne jamais revenir à une déconnexion globale. Un lien de connexion qui arrive sur une autre page que /compte est aussi accepté (`app.mjs`). Décoché : gardée dans l'onglet seulement. Une panne passagère ne déconnecte pas ; deux onglets partagent la même session (`auth.mjs`).
 - Admin : connexion par code e-mail, adresses autorisées dans la table `admins`.
 - Envoi quotidien : `supabase/2026-12-14_alertes_quotidiennes.sql` (pg_cron + pg_net, secret généré dans Vault). Il ne faut qu'un secret dans Supabase > Edge Functions > Secrets : `RESEND_API_KEY`.
+
+## Messagerie (lecteurs et auteurs d'avis)
+- Base : `supabase/2026-12-18_messagerie.sql` (tables privées `conversations` et `messages`, fonctions `review_contact`, `my_message_*`, `my_conversation*`, `my_unread_messages`, `my_review_set_messages`, `admin_*`). Le navigateur ne lit jamais les tables directement.
+- Un avis accepte les messages si `details.messages_ok = true` (question « Les étudiants peuvent t'écrire ? » du questionnaire, puis case dans « Mes avis ») et s'il est rattaché à un compte. Le bouton est écrit dans la page au build quand `messages_ok` est vrai, puis affiché seulement si `review_contact` le confirme.
+- Personne ne voit l'adresse de l'autre : seulement le prénom choisi (prénom de l'avis pour l'auteur, prénom ou anonyme choisi à l'envoi pour le lecteur). Limites : 5 nouvelles conversations par jour et par compte, 30 messages par heure, 2 000 caractères.
+- L'équipe ne lit une conversation que si quelqu'un la signale (/admin, « Messages signalés », avec les deux adresses). Ne jamais ajouter de lecture de toutes les conversations.
+- E-mail « nouveau message » : la base appelle la fonction `alerts` (action `message`, même secret que l'envoi quotidien), qui écrit au destinataire sans le contenu, une fois tant qu'il n'a pas lu.
+- LinkedIn : demandé et affiché seulement sur les avis signés d'un prénom (sur un avis anonyme, il dévoilerait l'auteur).
 
 ## Offres proposées par les visiteurs (/partager-une-offre)
 - Publication depuis /admin, onglet « Offres proposées » (Publier / Refuser), après la règle d'accès `supabase/2026-12-18_offres_admin.sql`.

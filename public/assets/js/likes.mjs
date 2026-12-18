@@ -87,7 +87,7 @@ function loginGate(id, liked = true, from) {
     gate.innerHTML = `<div class="sheet__in card likegate__in" role="dialog" aria-modal="true" aria-labelledby="lg-t">
       <span class="likegate__heart" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/></svg></span>
       <h2 class="h3" id="lg-t">Garde cet avis dans ton espace</h2>
-      <p>Connecte-toi avec ton adresse e-mail : on t'envoie un code à 6 chiffres, sans mot de passe. Ton cœur est ajouté juste après, et tu retrouves tous tes avis aimés dans ton espace.</p>
+      <p>Connecte-toi avec ton adresse e-mail : on t'envoie un code à 6 chiffres, sans mot de passe. Ton cœur est ajouté juste après, et tu retrouves tous tes avis aimés dans ton espace.</p>
       <p class="likegate__small">Tu restes connecté sur cet appareil, même après avoir fermé le navigateur.</p>
       <div class="sheet__acts"><button class="btn btn--ghost" type="button" data-lg-close>Plus tard</button><a class="btn btn--signal" data-lg-go href="/compte">Me connecter</a></div>
     </div>`;

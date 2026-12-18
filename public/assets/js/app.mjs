@@ -76,6 +76,9 @@ if (/access_token=/.test(location.hash) && !/^\/(compte|admin)\b/.test(location.
   addEventListener("stagavis:session", (e) => { if (e.detail) loadMe(); });
 }
 
+// Messagerie : bouton « Écrire à l'auteur » des pages d'avis qui acceptent les messages.
+if (document.querySelector("[data-msg-to]")) import("./messages.mjs").catch(() => {});
+
 // Rangées qui défilent (« À lire ensuite » des guides) : flèches précédent / suivant, grisées aux extrémités.
 document.querySelectorAll("[data-rail]").forEach((rail) => {
   const box = rail.closest("section") || document;

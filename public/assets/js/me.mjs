@@ -14,6 +14,7 @@ const ICONS = {
   nouveautes: I('<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>'),
   alertes: I('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
   avis: I('<path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>'),
+  messages: I('<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/>'),
   profil: I('<circle cx="12" cy="8.6" r="3.7"/><path d="M4.9 20a7.1 7.1 0 0 1 14.2 0"/>'),
   partager: I('<path d="M12 5v14M5 12h14"/>'),
   sortir: I('<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M9.5 16.5 5 12l4.5-4.5M5 12h10"/>'),
@@ -45,8 +46,9 @@ async function count(a) {
   return O.filter((o) => matchOffer(o, a.alerts)).length + R.filter((x) => matchReview(x, a.alerts)).length;
 }
 async function load() {
-  const a = await rpc("my_account");
-  info = { t: Date.now(), email: (a && a.email) || (me() || {}).email || "", first_name: (a && a.first_name) || "", avatar: (a && a.avatar) || "", n: await count(a) };
+  // Messages non lus : 0 si la messagerie n'est pas encore installée dans la base.
+  const [a, m] = await Promise.all([rpc("my_account"), rpc("my_unread_messages").then((v) => Number(v) || 0).catch(() => 0)]);
+  info = { t: Date.now(), email: (a && a.email) || (me() || {}).email || "", first_name: (a && a.first_name) || "", avatar: (a && a.avatar) || "", n: await count(a), m };
   keep();
   render();
 }
@@ -59,17 +61,20 @@ function render() {
   if (!box) return;
   if (!signedIn()) { reset(); return; }
   if (!info) info = { t: 0, email: (me() || {}).email || "", first_name: "", avatar: "", n: 0 };
-  const n = info.n || 0;
-  const badge = n ? `<b class="top__badge me__badge" title="${n} nouveauté${n > 1 ? "s" : ""}">${n > 9 ? "9+" : n}</b>` : "";
+  const m = info.m || 0;
+  const n = (info.n || 0) + m;
+  const what = [info.n ? `${info.n} nouveauté${info.n > 1 ? "s" : ""}` : "", m ? `${m} message${m > 1 ? "s" : ""} non lu${m > 1 ? "s" : ""}` : ""].filter(Boolean).join(", ");
+  const badge = n ? `<b class="top__badge me__badge" title="${what}">${n > 9 ? "9+" : n}</b>` : "";
   const name = info.first_name || "Mon espace";
   const item = (k, href, label, extra = "") => `<li><a href="${href}" data-me-go>${ICONS[k]}<span>${label}</span>${extra}</a></li>`;
   box.classList.add("is-in");
   box.innerHTML = `<button class="me__btn" type="button" aria-expanded="${open}" aria-controls="me-menu" title="Mon compte" data-me-btn>
-      <span class="me__av">${face()}</span><span class="sr">Mon compte${n ? `, ${n} nouveauté${n > 1 ? "s" : ""}` : ""}</span>${badge}</button>
+      <span class="me__av">${face()}</span><span class="sr">Mon compte${what ? `, ${what}` : ""}</span>${badge}</button>
     <div class="me__menu" id="me-menu"${open ? "" : " hidden"}>
       <div class="me__head"><span class="me__av me__av--l">${face()}</span><div><b>${esc(name)}</b><small>${esc(info.email)}</small></div></div>
       <ul>
-        ${item("nouveautes", "/compte#nouveautes", "Nouveautés", n ? `<b class="top__badge">${n > 9 ? "9+" : n}</b>` : "")}
+        ${item("nouveautes", "/compte#nouveautes", "Nouveautés", info.n ? `<b class="top__badge">${info.n > 9 ? "9+" : info.n}</b>` : "")}
+        ${item("messages", "/compte#messages", "Messages", m ? `<b class="top__badge">${m > 9 ? "9+" : m}</b>` : "")}
         ${item("alertes", "/compte#alertes", "Mes alertes")}
         ${item("avis", "/compte#avis", "Mes avis et mes photos")}
         ${item("avis", "/compte#likes", "Mes avis aimés")}
@@ -118,6 +123,12 @@ if (box) {
   addEventListener("stagavis:profile", (e) => {
     const d = e.detail || {};
     info = { ...(info || {}), t: Date.now(), email: d.email || (info && info.email) || "", first_name: d.first_name || "", avatar: d.avatar || "", n: location.pathname === "/compte" ? 0 : (info && info.n) || 0 };
+    keep(); render();
+  });
+  // L'onglet « Messages » de l'espace donne le nombre de messages non lus à jour.
+  addEventListener("stagavis:unread", (e) => {
+    if (!info) return;
+    info = { ...info, m: Number(e.detail) || 0 };
     keep(); render();
   });
   addEventListener("stagavis:session", (e) => {

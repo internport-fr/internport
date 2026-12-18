@@ -5,6 +5,9 @@
 //     - nouveaux témoignages publiés dans les pays de l'étudiant (tous s'il n'en a choisi aucun) ;
 //     - nouvelles offres actives selon ses pays, régions et domaines (vide = pas de filtre) ;
 //     puis supprime les photos en attente jamais validées depuis plus de 90 jours.
+//  POST { action: "message", conversation } + en-tête x-cron-secret → prévient par e-mail le destinataire du dernier
+//     message d'une conversation (messagerie, supabase/2026-12-18_messagerie.sql), sans le contenu du message, et
+//     une seule fois tant qu'il n'a pas lu les messages précédents. Appelé par la base à chaque nouveau message.
 //  L'appel quotidien vient de la base (pg_cron, voir supabase/2026-12-14_alertes_quotidiennes.sql) :
 //  le secret x-cron-secret est vérifié par la fonction SQL alerts_cron_ok (coffre Vault), ou par CRON_SECRET s'il est défini.
 //
@@ -44,24 +47,24 @@ const ALL = "*";
 const manage = (a: any) => (a && a.user_id ? `${SITE}/compte#alertes` : `${SITE}/alertes?t=${a && a.token ? a.token : a}`);
 const stop = (a: any) => (a && a.user_id ? `${SITE}/compte#alertes` : `${SITE}/alertes?t=${a && a.token ? a.token : a}&stop=1`);
 
-async function send(to: string, subject: string, html: string, token: any) {
+async function send(to: string, subject: string, html: string, token: any, unsub?: string) {
   if (!RESEND) return { skipped: true };
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${RESEND}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: FROM, to: [to], subject, html, headers: { "List-Unsubscribe": `<${stop(token)}>` } }),
+    body: JSON.stringify({ from: FROM, to: [to], subject, html, headers: { "List-Unsubscribe": `<${unsub || stop(token)}>` } }),
   });
   if (!r.ok) throw new Error(`Resend ${r.status} ${await r.text()}`);
   return r.json();
 }
 
-const shell = (title: string, inner: string, token: any) => `<!doctype html><html lang="fr"><body style="margin:0;background:#F6F5F1;font-family:Helvetica,Arial,sans-serif;color:#16181C">
+const shell = (title: string, inner: string, token: any, foot?: string) => `<!doctype html><html lang="fr"><body style="margin:0;background:#F6F5F1;font-family:Helvetica,Arial,sans-serif;color:#16181C">
 <div style="max-width:560px;margin:0 auto;padding:28px 20px">
 <p style="margin:0 0 20px;font-weight:800;font-size:20px;letter-spacing:-.02em"><span style="display:inline-block;width:14px;height:14px;background:#FF5B22;border-radius:3px;margin-right:8px;vertical-align:-1px"></span>stagavis</p>
 <div style="background:#fff;border-radius:14px;padding:24px;border:1px solid #E3E1DA">
 <h1 style="margin:0 0 12px;font-size:22px;line-height:1.25">${title}</h1>${inner}</div>
-<p style="font-size:12px;color:#565B63;line-height:1.5;margin:18px 4px 0">Tu reçois ce mail parce que tu as activé des alertes sur Stagavis.<br>
-<a href="${manage(token)}" style="color:#C23D0B">Modifier mes critères</a> · <a href="${stop(token)}" style="color:#C23D0B">Ne plus recevoir ces mails</a></p>
+<p style="font-size:12px;color:#565B63;line-height:1.5;margin:18px 4px 0">${foot || `Tu reçois ce mail parce que tu as activé des alertes sur Stagavis.<br>
+<a href="${manage(token)}" style="color:#C23D0B">Modifier mes critères</a> · <a href="${stop(token)}" style="color:#C23D0B">Ne plus recevoir ces mails</a>`}</p>
 </div></body></html>`;
 
 const btn = (href: string, label: string) => `<p style="margin:20px 0 4px"><a href="${href}" style="display:inline-block;background:#FF5B22;color:#16181C;font-weight:700;text-decoration:none;padding:12px 20px;border-radius:999px">${label}</a></p>`;
@@ -159,6 +162,44 @@ async function cleanup() {
   return old.length + orphans.length;
 }
 
+// Messagerie : un e-mail au destinataire du dernier message, sans le message (il le lit dans son espace).
+// Pas d'e-mail si la conversation est bloquée, ou s'il a déjà été prévenu et n'a rien lu depuis.
+async function messageMail(id: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(id || "")) return { error: "conversation invalide" };
+  if (!RESEND) return { ok: false, reason: "envoi non configuré" };
+  const [c] = await db(`conversations?id=eq.${id}&select=id,experience_id,reader_id,author_id,reader_name,reader_read_at,author_read_at,reader_notified_at,author_notified_at,blocked_by`);
+  if (!c || c.blocked_by) return { ok: true, skipped: "fermée" };
+  const [m] = await db(`messages?conversation_id=eq.${id}&select=sender_id,created_at&order=created_at.desc,id.desc&limit=1`);
+  if (!m) return { ok: true, skipped: "vide" };
+  const toAuthor = m.sender_id === c.reader_id;
+  const to = toAuthor ? c.author_id : c.reader_id;
+  const readAt = toAuthor ? c.author_read_at : c.reader_read_at;
+  const notifiedAt = toAuthor ? c.author_notified_at : c.reader_notified_at;
+  if (readAt && Date.parse(readAt) >= Date.parse(m.created_at)) return { ok: true, skipped: "déjà lu" };
+  if (notifiedAt && (!readAt || Date.parse(notifiedAt) > Date.parse(readAt))) return { ok: true, skipped: "déjà prévenu" };
+  const u = await fetch(`${SB}/auth/v1/admin/users/${to}`, { headers: H });
+  if (!u.ok) return { ok: false, reason: `compte ${u.status}` };
+  const email = (await u.json()).email;
+  if (!email) return { ok: false, reason: "sans adresse" };
+  const [x] = c.experience_id ? await db(`experiences?id=eq.${c.experience_id}&select=company,role,type,author_display`) : [];
+  const [p] = await db(`profiles?id=eq.${to}&select=first_name`);
+  const about = x ? `${x.role || x.type || "stage"} chez ${x.company}` : "un témoignage de stage";
+  const from = toAuthor ? (c.reader_name || "Un étudiant") : (x && x.author_display ? x.author_display : "L'auteur du témoignage");
+  const hi = p && p.first_name ? `Salut ${esc(p.first_name)},` : "Salut,";
+  const what = toAuthor
+    ? `${esc(from)} t'a écrit sur Stagavis à propos de ton témoignage <b>${esc(about)}</b>.`
+    : `${esc(from)} t'a répondu sur Stagavis, à propos du témoignage <b>${esc(about)}</b>.`;
+  const inner = `<p style="line-height:1.6;margin:0">${hi} ${what}</p>
+<p style="line-height:1.6;margin:12px 0 0;color:#565B63;font-size:14px">Pour lire le message et répondre, ouvre ta messagerie. Ton adresse e-mail n'est jamais montrée à l'autre personne.</p>${btn(`${SITE}/compte?c=${c.id}#messages`, "Lire le message")}`;
+  const foot = toAuthor
+    ? `Tu reçois ce mail parce que tu acceptes les messages sur ton avis.<br><a href="${SITE}/compte#avis" style="color:#C23D0B">Ne plus recevoir de messages sur cet avis</a> · <a href="${SITE}/compte#messages" style="color:#C23D0B">Mes messages</a>`
+    : `Tu reçois ce mail parce que tu as écrit à l'auteur d'un avis sur Stagavis.<br><a href="${SITE}/compte#messages" style="color:#C23D0B">Mes messages</a>`;
+  const subject = toAuthor ? `${from} t'a écrit à propos de ton stage chez ${x ? x.company : "ton entreprise"}` : `${from} t'a répondu sur Stagavis`;
+  await send(email, subject, shell(toAuthor ? "Un nouveau message" : "Tu as une réponse", inner, null, foot), null, `${SITE}/compte#messages`);
+  await db(`conversations?id=eq.${c.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ [toAuthor ? "author_notified_at" : "reader_notified_at"]: new Date().toISOString() }) });
+  return { ok: true, sent: 1 };
+}
+
 async function cronOk(secret: string | null) {
   if (!secret) return false;
   if (CRON && secret === CRON) return true;
@@ -172,6 +213,10 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return json({ error: "JSON attendu" }, 400); }
   try {
     if (body.action === "confirm") return await confirm(String(body.token || ""));
+    if (body.action === "message") {
+      if (!(await cronOk(req.headers.get("x-cron-secret")))) return json({ error: "non autorisé" }, 401);
+      return json(await messageMail(String(body.conversation || "")));
+    }
     if (body.action === "digest") {
       if (!(await cronOk(req.headers.get("x-cron-secret")))) return json({ error: "non autorisé" }, 401);
       const out: any = await digest();

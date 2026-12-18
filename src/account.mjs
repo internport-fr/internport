@@ -19,7 +19,7 @@ export function accountPage(D) {
 <section class="pagehead pagehead--tight acc-head"><div class="wrap">
   ${crumbs(cr)}
   <h1 class="h1" data-acc-title>Ton espace Stagavis</h1>
-  <p class="lead" data-acc-lead>Tes avis aimés, tes alertes et tes témoignages au même endroit.</p>
+  <p class="lead" data-acc-lead>Tes messages, tes avis aimés, tes alertes et tes témoignages au même endroit.</p>
 </div></section>
 <section class="section section--flush"><div class="wrap acc" data-acc>
   <div class="acc-msg card" data-msg hidden role="status" tabindex="-1"></div>
@@ -49,10 +49,10 @@ export function accountPage(D) {
       <aside class="pass__stub grain" aria-label="Ce que tu retrouves dans ton espace">
         <p class="lbl">Dans ton espace</p>
         <dl class="pass__f">
+          <div><dt>Messages</dt><dd>Écris aux auteurs d'avis sans montrer ton adresse, et réponds à ceux qui t'écrivent.</dd></div>
           <div><dt>Avis aimés</dt><dd>Les récits qui t'ont aidé, en un clic sur le cœur.</dd></div>
           <div><dt>Alertes</dt><dd>Pays, région, domaine : les nouvelles offres et les nouveaux témoignages.</dd></div>
           <div><dt>Tes avis</dt><dd>Leur publication, tes photos, ton prénom affiché ou non.</dd></div>
-          <div><dt>Profil</dt><dd>Prénom et photo, mis à jour sur tous tes avis.</dd></div>
         </dl>
         <p class="pass__free mono">Gratuit · sans publicité · supprimable en un clic</p>
         <span class="pass__code-bar" aria-hidden="true"></span>
@@ -67,6 +67,7 @@ export function accountPage(D) {
     </div>
     <div class="acc-tabs" role="tablist" aria-label="Mon compte" data-tabs>
       <button class="chip chip--btn" role="tab" type="button" data-tab="nouveautes" aria-selected="true" aria-pressed="true">Nouveautés <b class="acc-badge" data-badge hidden></b></button>
+      <button class="chip chip--btn" role="tab" type="button" data-tab="messages" aria-selected="false" aria-pressed="false">Messages <b class="acc-badge" data-mbadge hidden></b></button>
       <button class="chip chip--btn" role="tab" type="button" data-tab="alertes" aria-selected="false" aria-pressed="false">Mes alertes</button>
       <button class="chip chip--btn" role="tab" type="button" data-tab="avis" aria-selected="false" aria-pressed="false">Mes avis</button>
       <button class="chip chip--btn" role="tab" type="button" data-tab="likes" aria-selected="false" aria-pressed="false">Avis aimés</button>
@@ -74,6 +75,8 @@ export function accountPage(D) {
     </div>
 
     <div class="acc-pane" role="tabpanel" data-pane="nouveautes"><p class="acc-empty">Chargement…</p></div>
+
+    <div class="acc-pane" role="tabpanel" data-pane="messages" hidden><p class="acc-empty">Chargement…</p></div>
 
     <div class="acc-pane" role="tabpanel" data-pane="alertes" hidden>
       <form class="acc-prefs" data-prefs novalidate>
@@ -114,7 +117,7 @@ export function accountPage(D) {
       <form class="card acc-card" data-profile novalidate>
         <h2 class="h3">Ce qui s'affiche sur tes avis</h2>
         <label class="field"><span>Prénom <small>(jamais ton nom de famille)</small></span><input name="first_name" autocomplete="given-name" maxlength="40" placeholder="Léa"></label>
-        <label class="field"><span>Profil LinkedIn <small>(facultatif, montré seulement sur les avis où tu l'as accepté)</small></span><input name="linkedin" inputmode="url" maxlength="200" placeholder="linkedin.com/in/ton-profil"></label>
+        <label class="field"><span>Profil LinkedIn <small>(facultatif, montré seulement sur les avis signés de ton prénom où tu l'as accepté)</small></span><input name="linkedin" inputmode="url" maxlength="200" placeholder="linkedin.com/in/ton-profil"></label>
         <p class="acc-small">Le changement apparaît sur tes avis signés à la prochaine mise à jour du site (chaque nuit).</p>
         <p class="err" data-err role="alert" hidden></p>
         <button class="btn btn--ink" type="submit">Enregistrer</button>
@@ -128,7 +131,7 @@ export function accountPage(D) {
       </form>
       <div class="card acc-card acc-card--danger">
         <h2 class="h3">Supprimer mon compte</h2>
-        <p class="acc-small">Ton adresse, ton profil et tes alertes sont effacés tout de suite. Tes avis publiés restent en ligne, sans ton prénom ni ta photo. Pour retirer un avis, <a href="/contact">écris-nous</a>.</p>
+        <p class="acc-small">Ton adresse, ton profil, tes alertes et tes conversations sont effacés tout de suite. Tes avis publiés restent en ligne, sans ton prénom ni ta photo. Pour retirer un avis, <a href="/contact">écris-nous</a>.</p>
         <button class="btn btn--ghost btn--s" type="button" data-delete>Supprimer mon compte</button>
       </div>
     </div>
