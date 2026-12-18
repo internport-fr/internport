@@ -15,7 +15,8 @@ Site statique de témoignages de stage (français, tutoiement). Dépôt : github
 
 ## Où modifier quoi
 - Pages et textes : `src/pages.mjs` (accueil, témoignages, fiches entreprise, destinations, écoles, offres, questionnaire, page de chaque avis, admin, pages légales).
-- Guides : `src/content/guides.mjs`.
+- Guides : `src/content/guides.mjs` (12 guides ; aides `quote`, `story` pour les récits des fondateurs, `fig` pour une photo, `addTo` pour enrichir une section). Simulateur de gratification : `simulatorPage` dans `src/pages.mjs` et `public/assets/js/simu.mjs` (taux 4,50 €/h, à mettre à jour avec le guide gratification).
+- Photos : toutes hébergées dans `public/assets/img/photos/` (640, 1200, 1800 px, script `.claude/skills/redaction-article-stagavis/scripts/photo.py`). Ne plus utiliser `remote` dans `PHOTOS`.
 - Présentation des entreprises et repères des villes : `src/data/context.mjs` (ne rien inventer : s'appuyer sur le site de l'entreprise, sources générales pour les villes).
 - En-tête, menu, pied de page, balises SEO : `src/lib/html.mjs`.
 - Données : `src/lib/data.mjs` (lecture Supabase au moment du build, sinon `src/data/snapshot.json`).
