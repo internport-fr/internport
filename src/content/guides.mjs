@@ -1764,5 +1764,93 @@ ${intQ.slice(0, 2).map(quote).join("")}
       ["Quel niveau d’anglais faut-il pour un stage à l’étranger ?", "Cela dépend du poste et du pays. Un recruteur cherche surtout quelqu’un qui comprend et se fait comprendre au travail. Indique ton niveau honnêtement sur ton CV, avec l’échelle européenne de A1 à C2, et prépare tes réponses à voix haute : un entretien bien préparé compense souvent un niveau moyen."],
     ],
   };
-  return [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13, g14, g15, g16, g17, g18, g19];
+
+  // ---------- Embauche après un stage (19/12/2026) ----------
+  const srcEssaiStage = ext("https://code.travail.gouv.fr/fiche-service-public/embauche-a-la-fin-dun-stage-quelles-consequences-sur-la-periode-dessai", "Code du travail numérique, embauche à la fin d’un stage et période d’essai (mis à jour le 20 février 2026)");
+  const srcAncStage = ext("https://www.service-public.gouv.fr/particuliers/vosdroits/F34857", "Service-Public, embauche à la fin d’un stage et ancienneté (fiche vérifiée le 20 février 2026)");
+  const srcF1643 = ext("https://www.service-public.gouv.fr/particuliers/vosdroits/F1643", "Service-Public, période d’essai d’un CDI (fiche vérifiée le 12 août 2026)");
+  const offAns = X.filter((x) => x.offer === "Oui" || x.offer === "Non");
+  const offYes = offAns.filter((x) => x.offer === "Oui");
+  const offStg = offAns.filter((x) => x.type === "Stage");
+  const offStgYes = offStg.filter((x) => x.offer === "Oui");
+  const essaiTable = `<div class="gtable"><table><caption>Exemple : période d’essai de 4 mois (cadre), stage de 3 mois, embauche dans les 3 mois</caption><thead><tr><th scope="col">Poste proposé</th><th scope="col">Déduction</th><th scope="col">Période d’essai restante</th></tr></thead><tbody>
+<tr><th scope="row">Même activité que pendant le stage</th><td>Toute la durée du stage</td><td><b>1 mois</b></td></tr>
+<tr><th scope="row">Autre poste</th><td>Dans la limite de la moitié de la période d’essai</td><td><b>2 mois</b></td></tr>
+<tr><th scope="row">Embauche plus de 3 mois après le stage</th><td>Aucune (sauf convention plus favorable)</td><td><b>4 mois</b></td></tr>
+</tbody></table></div>`;
+  const g20 = {
+    slug: "embauche-apres-stage",
+    cat: "organiser-son-stage",
+    short: "Embauche après un stage",
+    photo: "guide-embauche",
+    author: { name: "Yohanin Thirion", role: "cofondateur de Stagavis" },
+    published: "2026-12-19",
+    modified: "2026-12-19",
+    title: "Embauche après un stage : période d’essai, ancienneté | Stagavis",
+    h1: "Être embauché après son stage : période d’essai, ancienneté et comment le provoquer",
+    description: "Embauche après un stage : durée du stage déduite de la période d’essai, ancienneté, et comment transformer ton stage de fin d’études en premier emploi.",
+    lead: "Pour beaucoup d’étudiants, le stage de fin d’études est la porte d’entrée vers le premier emploi. La loi prévoit même des avantages si l’entreprise t’embauche juste après : une période d’essai plus courte et une ancienneté qui compte ton stage. Voici les règles, et comment mettre toutes les chances de ton côté.",
+    brief: `Si tu es embauché dans les 3 mois qui suivent un stage fait en dernière année d’études, la durée du stage est déduite de ta période d’essai : en totalité si le poste correspond à tes missions de stage, dans la limite de la moitié sinon. Un stage d’au moins deux mois compte aussi pour ton ancienneté dans l’entreprise. ${offAns.length ? `Sur Stagavis, ${offYes.length} des ${offAns.length} étudiants qui ont répondu à la question disent qu’on leur a proposé une embauche ou une prolongation à la fin de leur stage, de leur alternance ou de leur job.` : ""}`,
+    sections: [
+      ["Peut-on être embauché à la fin de son stage ?", `<p>Oui : rien n’empêche l’entreprise de t’embaucher à la fin de ton stage, en CDI ou en CDD. Le stage sert alors de période d’observation pour les deux côtés, et la loi en tient compte dans ta période d’essai et ton ancienneté (${srcF16734}).</p>
+<p>Ces avantages concernent un stage fait <b>pendant ta dernière année d’études</b>, suivi d’une embauche dans la même entreprise (${srcAncStage}). C’est pour ça que le stage de fin d’études compte autant : c’est souvent là que se décide le premier emploi.</p>`],
+      ["Ce que disent les étudiants sur Stagavis", `${offAns.length ? `<p>Le questionnaire de Stagavis demande à chaque étudiant si une embauche ou une prolongation lui a été proposée à la fin. Sur ${offAns.length} réponses, ${offYes.length} disent oui.${offStg.length ? ` Pour les stages seuls, c’est ${offStgYes.length} sur ${offStg.length}.` : ""}</p>
+${bars([["Embauche ou prolongation proposée", offYes.length], ["Pas de proposition", offAns.length - offYes.length]], offAns.length)}
+<p>Ces réponses viennent des témoignages publiés, en France et à l’étranger, pas d’une enquête représentative. Elles mélangent stages courts et stages de fin d’études : pour un stage de quelques semaines, une embauche est rarement en jeu.</p>
+${offYes.length ? `<p>Quelques étudiants à qui une suite a été proposée :</p>${tickets(offYes.slice(0, 4))}` : ""}` : `<p>Les témoignages publiés sur Stagavis indiquent, quand l’étudiant a répondu, si une embauche ou une prolongation lui a été proposée.</p>`}
+<p>Sur chaque <a href="/entreprises">fiche entreprise</a>, tu vois si les anciens stagiaires se sont vu proposer une suite.</p>`],
+      ["Période d’essai après un stage : la durée du stage est déduite", `<p>Si tu es embauché dans les 3 mois suivant la fin d’un stage fait en dernière année d’études, la durée de ton stage est retirée de ta période d’essai (${srcEssaiStage}) :</p>
+<ul>
+<li><b>Le poste correspond à tes missions de stage</b> : toute la durée du stage est déduite.</li>
+<li><b>Le poste est différent</b> : la déduction est limitée à la moitié de la période d’essai.</li>
+<li><b>L’embauche arrive plus de 3 mois après la fin du stage</b> : rien n’est déduit, sauf si la convention collective prévoit mieux.</li>
+</ul>
+${essaiTable}
+<p>Pour rappel, la période d’essai initiale d’un CDI dure au plus 2 mois pour un employé ou un ouvrier, 3 mois pour un agent de maîtrise ou un technicien et 4 mois pour un cadre, renouvelable une fois sous conditions (${srcF1643}).</p>`],
+      ["Ancienneté : ton stage compte", `<p>Un stage d’au moins deux mois, fait en dernière année d’études et suivi d’une embauche dans la même entreprise, compte pour l’ouverture et le calcul de tes droits liés à l’ancienneté. Un stage plus court ne compte pas, sauf convention plus favorable (${srcAncStage}).</p>
+<p>Concrètement, tu commences ton contrat avec quelques mois d’ancienneté au lieu de zéro. Garde ton <b>attestation de stage</b> : elle indique la durée exacte du stage, et c’est elle qui le prouve.</p>`],
+      ["Comment transformer ton stage en embauche", `<p>Une embauche se prépare pendant le stage, pas le dernier jour. Ce que tu peux faire :</p>
+<ol>
+<li><b>Dis-le tôt</b> : dès le premier mois, dis à ton tuteur que tu aimerais rester si l’occasion se présente. Une entreprise ne propose pas un poste à quelqu’un dont elle ignore l’envie.</li>
+<li><b>Demande un point à mi-stage</b> : ce qui va bien, ce que tu peux améliorer, et si un recrutement est envisagé dans l’équipe.</li>
+<li><b>Note tes résultats</b> : chaque projet terminé, avec un chiffre quand c’est possible. Ils serviront pour ton bilan et ta négociation.</li>
+<li><b>Élargis ton cercle</b> : déjeune avec d’autres équipes, demande à rencontrer les personnes qui recrutent. Un poste peut s’ouvrir ailleurs dans l’entreprise.</li>
+<li><b>Demande le calendrier</b> : à quel moment l’entreprise décide-t-elle de ses recrutements de jeunes diplômés ? Parfois bien avant la fin de ton stage.</li>
+<li><b>Prépare un bilan</b> à la fin : ce que tu as fait, ce que tu as appris, et ce que tu pourrais apporter dans un poste.</li>
+</ol>
+<p>Le choix de l’entreprise compte aussi : lis les témoignages des anciens stagiaires avant de signer, pour savoir si des embauches ont déjà été proposées (<a href="/guides/trouver-un-stage">comment trouver un stage</a>).</p>`],
+      ["Le stage de fin d’études : le bon moment pour se faire embaucher", `<p>Le stage de fin d’études est le dernier stage de ton cursus, souvent le plus long : jusqu’à 6 mois par entreprise et par année d’enseignement (${srcF16734}). C’est aussi le seul qui ouvre droit aux avantages de période d’essai et d’ancienneté, puisqu’ils concernent un stage fait en dernière année.</p>
+<ul>
+<li><b>Choisis l’entreprise pour la suite</b> : une entreprise qui recrute des jeunes diplômés, dans le secteur où tu veux travailler.</li>
+<li><b>Vérifie la durée</b> : un stage d’au moins deux mois compte pour l’ancienneté, et la gratification est obligatoire au-delà de deux mois (<a href="/guides/gratification-de-stage">le guide de la gratification</a>).</li>
+<li><b>Pense au calendrier</b> : l’embauche doit arriver dans les 3 mois après la fin du stage pour que la période d’essai soit réduite.</li>
+<li><b>À l’étranger</b> : un stage de fin d’études peut aussi déboucher sur un contrat sur place, avec les règles du pays et un visa de travail. Les <a href="/destinations">témoignages par destination</a> racontent ce qui a été proposé.</li>
+</ul>`],
+      ["Quand une embauche t’est proposée", `<p>Une proposition d’embauche se lit attentivement avant d’être acceptée. Demande-la par écrit, avec :</p>
+<ul>
+<li><b>le type de contrat</b> : CDI, CDD (et sa durée), ou une alternance si tu continues tes études (<a href="/guides/stage-ou-alternance">stage ou alternance : les différences</a>) ;</li>
+<li><b>le poste et les missions</b> : ils déterminent si toute la durée du stage est déduite de ta période d’essai ;</li>
+<li><b>la date de début</b> : dans les 3 mois après ton stage pour garder la réduction de la période d’essai ;</li>
+<li><b>le salaire</b> et la convention collective de l’entreprise, qui fixe souvent un minimum par poste ;</li>
+<li><b>la durée de la période d’essai</b> écrite dans le contrat, pour vérifier que la déduction a bien été faite.</li>
+</ul>`],
+      ["Si l’entreprise ne te propose rien", `<p>Une absence de proposition ne veut pas dire que ton stage a échoué : beaucoup d’entreprises n’ont simplement pas de poste ouvert au bon moment.</p>
+<ul>
+<li><b>Demande une recommandation</b> à ton tuteur, par écrit ou sur LinkedIn.</li>
+<li><b>Récupère ton attestation de stage</b>, et garde le contact : un poste peut s’ouvrir quelques mois plus tard.</li>
+<li><b>Demande un retour</b> : ce qui t’aurait manqué pour un poste, et qui, dans le secteur, recrute.</li>
+<li><b>Valorise ton stage</b> dans tes candidatures : résultats, missions, outils (<a href="/guides/cv-stage-etudiant">le guide du CV</a>).</li>
+</ul>
+<p>Et raconte ton stage sur <a href="/partager">Stagavis</a> en indiquant si une suite t’a été proposée : c’est une information précieuse pour ceux qui hésitent entre plusieurs entreprises.</p>`],
+    ],
+    after: cta,
+    faq: [
+      ["La durée du stage est-elle déduite de la période d’essai ?", "Oui, si tu es embauché dans les 3 mois après la fin d’un stage fait en dernière année d’études. La durée du stage est déduite entièrement si le poste correspond à tes missions de stage, et dans la limite de la moitié de la période d’essai si le poste est différent. Au-delà de 3 mois, rien n’est déduit, sauf convention collective plus favorable."],
+      ["Le stage compte-t-il dans l’ancienneté ?", "Oui, si le stage a duré au moins deux mois, qu’il a été fait pendant ta dernière année d’études et qu’il est suivi d’une embauche dans la même entreprise. Sa durée compte alors pour l’ouverture et le calcul des droits liés à l’ancienneté. Un stage plus court ne compte pas, sauf convention plus favorable."],
+      ["Combien de temps après le stage peut-on être embauché ?", "Il n’y a pas de délai pour être embauché, mais pour que la durée du stage soit déduite de ta période d’essai, l’embauche doit intervenir dans les 3 mois qui suivent la fin du stage. Au-delà, tu gardes une période d’essai complète, sauf si la convention collective de l’entreprise prévoit mieux."],
+      ["Comment demander une embauche à la fin de son stage ?", "Dis tôt à ton tuteur que tu aimerais rester, demande un point à mi-stage pour savoir si un recrutement est envisagé, et note tes résultats tout au long du stage. À la fin, prépare un bilan de ce que tu as fait et de ce que tu pourrais apporter dans un poste, et demande à quel moment l’entreprise décide de ses recrutements."],
+      ["Quelle est la durée de la période d’essai d’un CDI ?", "La période d’essai initiale d’un CDI dure au plus 2 mois pour un employé ou un ouvrier, 3 mois pour un agent de maîtrise ou un technicien et 4 mois pour un cadre. Elle peut être renouvelée une fois sous conditions. Après un stage de fin d’études, elle est réduite de la durée du stage si l’embauche a lieu dans les 3 mois."],
+    ],
+  };
+  return [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13, g14, g15, g16, g17, g18, g19, g20];
 }

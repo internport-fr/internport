@@ -83,5 +83,6 @@ export const PHOTOS = {
   "guide-cv-anglais": { w: 2000, h: 1333, by: "Resume Genius", alt: "Une recruteuse lit un CV en anglais posé devant elle, pendant un entretien", creditUrl: "https://unsplash.com/photos/9si2noVCVH8" },
   "guide-cesure": { w: 2000, h: 1333, by: "Z", alt: "Des épingles de couleur plantées sur une carte de l'Asie du Sud-Est", creditUrl: "https://unsplash.com/photos/TrhLCn1abMU" },
   "guide-entretien-anglais": { w: 2000, h: 1334, by: "LinkedIn Sales Solutions", alt: "Un recruteur mène un entretien en visio avec une jeune femme, depuis son ordinateur portable", creditUrl: "https://unsplash.com/photos/Be5aVKFv9ho" },
+  "guide-embauche": { w: 2000, h: 1333, by: "Mina Rad", alt: "Une jeune femme et un homme se serrent la main au-dessus d'un bureau, à la fin d'un entretien", creditUrl: "https://unsplash.com/photos/qFSQFSmfZkA" },
   "guide-convention": { w: 2000, h: 1334, by: "Stefan Vibes", alt: "Main qui signe un document avec un stylo noir", creditUrl: "https://unsplash.com/photos/person-signing-document-on-table-S4Dv5FWxan8" },
 };
