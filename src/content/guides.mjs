@@ -3,7 +3,7 @@ import { esc, PAY, isPaid, abroad, plural, slug } from "../../public/assets/js/s
 
 const cta = `<div class="wrap"><div class="card card--signal invite"><div><h2 class="h3">Tu es déjà passé par là ?</h2><p>Ton témoignage rendra ce guide plus juste pour la promo suivante.</p></div><a class="btn btn--ink" href="/partager">Partager mon stage</a></div></div>`;
 
-export function guides(D, { bars, inCountry, photo = () => "" }) {
+export function guides(D, { bars, inCountry, photo = () => "", tickets = () => "" }) {
   const { X, stats } = D;
   const A = X.filter(abroad);
   const nA = A.length;
@@ -1245,5 +1245,114 @@ ${abCountries.length ? `<p>Pour voir où partent les étudiants et comment ils o
       ["Combien de temps peut durer un stage ?", "Au plus 6 mois, soit 924 heures de présence, par organisme d’accueil et par année d’enseignement, selon Service-Public. Au-delà de deux mois dans le même organisme, le stage doit être gratifié. Un stage se fait toujours avec une convention signée entre l’étudiant, l’entreprise et l’établissement d’enseignement."],
     ],
   };
-  return [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13, g14];
+
+  // ---------- Stage ou alternance (19/12/2026) ----------
+  const srcApprenti = ext("https://www.service-public.gouv.fr/particuliers/vosdroits/F2918", "Service-Public, contrat d’apprentissage et rémunération de l’apprenti (fiche vérifiée le 1er décembre 2026)");
+  const srcSmic = ext("https://www.service-public.gouv.fr/particuliers/vosdroits/F2300", "Service-Public, montant du Smic (décret n° 2026-1082 du 25 novembre 2026)");
+  const srcPro = ext("https://www.service-public.gouv.fr/particuliers/vosdroits/F15478", "Service-Public, contrat de professionnalisation (fiche vérifiée le 1er décembre 2026)");
+  const srcGratCT = ext("https://code.travail.gouv.fr/fiche-ministere-travail/les-stages-etudiants-en-milieu-professionnel", "Code du travail numérique, stages étudiants");
+  const srcLBA = ext("https://labonnealternance.apprentissage.beta.gouv.fr/", "La bonne alternance");
+  const SMIC_M = 1897.35; // Smic mensuel brut, 35 h, en vigueur depuis le 1er décembre 2026 (Service-Public F2300)
+  const euro = (v) => `${(Math.round(v * 100) / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+  const APP = [["16 à 17 ans", [27, 39, 55]], ["18 à 20 ans", [43, 51, 67]], ["21 à 25 ans", [53, 61, 78]], ["26 ans et plus", [100, 100, 100]]];
+  const appTable = `<div class="gtable"><table><caption>Salaire minimum brut mensuel de l’apprenti, pour 35 heures par semaine, sur la base du Smic au 1er décembre 2026</caption><thead><tr><th scope="col">Âge</th><th scope="col">1re année</th><th scope="col">2e année</th><th scope="col">3e année</th></tr></thead><tbody>${APP.map(([age, P]) => `<tr><th scope="row">${age}</th>${P.map((p) => `<td><b>${p} %</b><span>${euro((SMIC_M * p) / 100)}</span></td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const cmpTable = `<div class="gtable"><table><caption>Stage et alternance : les différences principales</caption><thead><tr><th scope="col"></th><th scope="col">Stage</th><th scope="col">Alternance (apprentissage)</th></tr></thead><tbody>
+<tr><th scope="row">Statut</th><td>Étudiant, pas salarié</td><td>Salarié de l’entreprise et étudiant</td></tr>
+<tr><th scope="row">Document</th><td>Convention de stage (toi, l’entreprise, l’école)</td><td>Contrat de travail (CDD ou CDI)</td></tr>
+<tr><th scope="row">Durée</th><td>6 mois au plus par entreprise et par année d’enseignement</td><td>6 mois à 3 ans</td></tr>
+<tr><th scope="row">Argent</th><td>Gratification obligatoire au-delà de 2 mois : 4,50 € par heure au minimum</td><td>Salaire de 27 % à 100 % du Smic selon l’âge et l’année</td></tr>
+<tr><th scope="row">Rythme</th><td>Une période en entreprise dans l’année d’études</td><td>Allers-retours entre l’entreprise et le centre de formation, au moins 25 % du temps en formation</td></tr>
+<tr><th scope="row">Congés</th><td>Selon la convention</td><td>5 semaines de congés payés par an</td></tr>
+</tbody></table></div>`;
+  const ALT = byType("Alternance"), STG = byType("Stage");
+  const altPaid = ALT.filter(isPaid).length, stgPaid = STG.filter(isPaid).length;
+  const altCh = Object.entries(ALT.reduce((m, x) => (x.channel ? ((m[chOf(x)] = (m[chOf(x)] || 0) + 1), m) : m), {})).sort((p, q) => q[1] - p[1]);
+  const altQ = ALT.filter((x) => (x.advice || "").length > 20);
+  const g15 = {
+    slug: "stage-ou-alternance",
+    cat: "organiser-son-stage",
+    short: "Stage ou alternance",
+    photo: "guide-alternance",
+    author: { name: "Yohanin Thirion", role: "cofondateur de Stagavis" },
+    published: "2026-12-19",
+    modified: "2026-12-19",
+    title: "Stage ou alternance : différences, salaire, que choisir | Stagavis",
+    h1: "Stage ou alternance : les différences, le salaire et comment choisir",
+    description: "Stage ou alternance : statut, durée, salaire de l’apprenti selon l’âge, gratification du stagiaire, et ce que déclarent les étudiants. Le comparatif pour choisir.",
+    lead: "Stage et alternance mettent tous les deux un pied en entreprise, mais ce ne sont pas les mêmes règles : statut, durée, argent, rythme. Voici les différences, avec les montants officiels à jour et ce que racontent les étudiants passés par l’un ou l’autre.",
+    brief: `La différence entre stage et alternance est d’abord juridique : le stagiaire reste étudiant et signe une convention de stage, alors que l’alternant est salarié, avec un contrat de travail de 6 mois à 3 ans. Le stagiaire touche une gratification minimale de 4,50 € par heure, obligatoire seulement au-delà de deux mois ; l’apprenti touche un salaire de 27 % à 100 % du Smic selon son âge et son année de contrat, soit ${euro(SMIC_M * 0.53)} brut par mois en 1re année entre 21 et 25 ans (Smic au 1er décembre 2026). Sur Stagavis, ${altPaid} des ${ALT.length} alternants déclarent un salaire, contre ${stgPaid} des ${STG.length} stagiaires.`,
+    sections: [
+      ["Stage ou alternance : la différence en une phrase", `<p>En stage, tu restes étudiant et tu découvres une entreprise pendant quelques semaines ou quelques mois ; en alternance, tu deviens salarié de l’entreprise pendant toute ta formation, en alternant périodes de travail et périodes de cours.</p>
+<p>Tout le reste en découle. Le stagiaire signe une <b>convention de stage</b> avec son école et l’entreprise : il n’a pas de salaire mais une gratification, et il ne cotise pas au chômage (${srcGratCT}). L’alternant signe un <b>contrat de travail</b>, le plus souvent un contrat d’apprentissage : il a un salaire, des congés payés et les droits d’un salarié (${srcApprenti}).</p>
+<p>On parle ici surtout de l’apprentissage, le contrat d’alternance le plus courant pour les étudiants. Le contrat de professionnalisation, l’autre forme d’alternance, est expliqué plus bas.</p>`],
+      ["Tableau comparatif stage et alternance", `<p>Ce tableau résume les règles de 2026 et 2027 pour un étudiant en France. Les détails et les exceptions sont dans les sections suivantes.</p>
+${cmpTable}
+<p>Sources : ${srcF16734} ; ${srcApprenti}.</p>`],
+      ["Le statut : étudiant ou salarié", `<p>Le stagiaire n’est pas salarié : il reste étudiant, rattaché à son établissement, qui valide le stage dans son cursus. L’alternant est salarié de l’entreprise, avec un contrat de travail, et il est en même temps inscrit dans un centre de formation.</p>
+<ul>
+<li><b>En stage</b> : la convention est signée par toi, l’entreprise, ton établissement, ton enseignant référent et ton tuteur, avant le premier jour (${srcF16734}). Les missions doivent avoir un lien avec ta formation.</li>
+<li><b>En alternance</b> : le contrat d’apprentissage est un CDD de 6 mois à 3 ans, ou un CDI qui commence par une période d’apprentissage. Il est ouvert de 16 à 29 ans révolus, avec des exceptions (personnes handicapées, sportifs de haut niveau, création d’entreprise…) (${srcApprenti}).</li>
+<li><b>Le tuteur</b> : en stage, un tuteur dans l’entreprise et un enseignant référent à l’école. En apprentissage, un maître d’apprentissage dans l’entreprise.</li>
+</ul>
+<p>Le <a href="/guides/convention-de-stage">guide de la convention de stage</a> détaille qui signe quoi, et dans quels délais.</p>`],
+      ["Durée et rythme : quelques mois ou plusieurs années", `<p>Un stage dure au plus 6 mois, soit 924 heures de présence, par entreprise et par année d’enseignement (${srcF16734}). Une alternance dure en général toute la formation : de 6 mois à 3 ans pour un contrat d’apprentissage (${srcApprenti}).</p>
+<ul>
+<li><b>Le rythme de l’alternance</b> : la formation au centre représente au moins 25 % de la durée totale du contrat. Selon les écoles, le rythme est par exemple de 2 jours en cours et 3 jours en entreprise, ou d’un mois et un mois.</li>
+<li><b>Le temps de travail</b> : un apprenti travaille 35 heures par semaine, temps de formation compris, comme les autres salariés.</li>
+<li><b>Le stage</b> : une seule période en entreprise, à temps plein le plus souvent, placée dans ton année d’études.</li>
+</ul>
+<p>Concrètement : en alternance, tu suis tes cours et tu travailles toute l’année, avec moins de vacances que tes camarades en formation classique. En stage, tu as une coupure nette entre l’école et l’entreprise.</p>`],
+      ["Salaire de l’apprenti : la grille selon l’âge et l’année", `<p>Le salaire minimum d’un apprenti est un pourcentage du Smic, qui dépend de ton âge et de ton année de contrat. À partir de 21 ans, c’est le Smic ou, s’il est plus élevé, le salaire minimum prévu par la convention collective de l’entreprise qui sert de base (${srcApprenti}).</p>
+${appTable}
+<p>Les montants sont calculés sur le Smic mensuel brut de ${euro(SMIC_M)}, en vigueur depuis le 1er décembre 2026 (${srcSmic}). Ils changeront à la prochaine revalorisation du Smic : les pourcentages, eux, restent les mêmes.</p>
+<ul>
+<li><b>Ton anniversaire</b> : le passage dans la tranche d’âge suivante prend effet le 1er jour du mois qui suit.</li>
+<li><b>Un contrat qui en prolonge un autre</b> : si ton nouveau contrat dure 1 an ou moins et prépare un diplôme de même niveau, dans le prolongement direct du précédent, la rémunération est majorée de 15 points.</li>
+<li><b>Les cotisations</b> : pour un contrat commencé depuis le 1er mars 2025, ton salaire est exonéré de cotisations salariales dans la limite de 50 % du Smic. Au-delà, la part qui dépasse est soumise à cotisations : ton net est donc un peu plus bas que ton brut.</li>
+<li><b>L’impôt sur le revenu</b> : le salaire de l’apprenti est exonéré dans la limite du montant annuel du Smic.</li>
+</ul>`],
+      ["Gratification du stagiaire : combien en 2027", `<p>Un stage de plus de deux mois dans la même entreprise doit être gratifié : au minimum 4,50 € par heure de présence en 2027, comme en 2026. Un stage de deux mois ou moins peut ne pas être payé du tout.</p>
+<ul>
+<li><b>Le montant</b> : ${euro(4.5 * 7 * 22)} pour un mois de 22 jours à 7 heures, ${euro(4.5 * 7 * 20)} pour 20 jours.</li>
+<li><b>Brut ou net</b> : au minimum légal, la gratification n’est soumise ni à cotisations ni à CSG ou CRDS : tu touches le montant calculé.</li>
+<li><b>Impôt</b> : elle est exonérée dans la limite du montant annuel du Smic (${srcGratCT}).</li>
+</ul>
+<p>Pour un apprenti de 21 ans en 1re année, la comparaison est nette : ${euro(SMIC_M * 0.53)} brut par mois au minimum, contre ${euro(4.5 * 7 * 22)} pour un stagiaire payé au minimum un mois de 22 jours. Le calcul détaillé est dans <a href="/guides/gratification-de-stage">le guide de la gratification de stage</a>, et <a href="/simulateur-gratification-stage">le simulateur</a> fait le calcul mois par mois avec tes dates.</p>`],
+      ["Ce que déclarent les stagiaires et les alternants sur Stagavis", `<p>Les témoignages publiés sur Stagavis confirment l’écart d’argent entre les deux. Sur ${ALT.length} alternants, ${altPaid} déclarent un salaire ; sur ${STG.length} stagiaires, ${stgPaid} déclarent une gratification ou un salaire, les autres ont fait un stage non rémunéré ou n’ont pas répondu.</p>
+${ALT.length ? `<h3>En alternance (${ALT.length} témoignages)</h3>${payBars(ALT)}` : ""}
+${STG.length ? `<h3>En stage (${STG.length} témoignages)</h3>${payBars(STG)}` : ""}
+<p>Ces chiffres viennent des témoignages publiés, en France et à l’étranger, pas d’une enquête représentative. Ils mélangent des montants bruts et nets, déclarés par tranche.</p>
+${ALT.length ? `<p>Les alternances racontées sur le site :</p>${tickets(ALT.slice(0, 4))}<p>Toutes les autres sont sur <a href="/experiences?q=alternance">la page des témoignages d’alternance</a>.</p>` : ""}`],
+      ["Contrat d’apprentissage ou contrat de professionnalisation", `<p>L’alternance prend deux formes : le contrat d’apprentissage, qui prépare un diplôme ou un titre, et le contrat de professionnalisation, qui vise une qualification professionnelle. Pour un étudiant, l’apprentissage est le cas le plus fréquent.</p>
+<ul>
+<li><b>Contrat de professionnalisation, la durée</b> : en CDD, 6 à 12 mois au minimum, jusqu’à 24 mois si un accord de branche le prévoit, et jusqu’à 36 mois pour certains publics. La formation dure au moins 150 heures par an (${srcPro}).</li>
+<li><b>La rémunération</b> : elle dépend de l’âge et du niveau de diplôme. Avant 21 ans, c’est au moins 55 % du Smic, ou 65 % avec un bac professionnel ou un diplôme de même niveau. Elle augmente ensuite avec l’âge : la fiche Service-Public donne le détail et un simulateur.</li>
+</ul>
+<p>Avant de signer, demande à ton école quel contrat elle propose : ce n’est pas toi qui choisis seul, la formation et l’entreprise doivent être d’accord.</p>`],
+      ["Stage ou alternance : comment choisir", `<p>Choisis l’alternance si tu veux être payé toute l’année et passer longtemps dans la même entreprise ; choisis le stage si tu veux découvrir plusieurs entreprises, partir à l’étranger ou garder le rythme d’études classique.</p>
+<ul>
+<li><b>Ton budget</b> : l’alternance donne un salaire toute l’année. Un stage court peut ne rien rapporter.</li>
+<li><b>L’expérience</b> : l’alternance donne une ou plusieurs années dans une même entreprise ; les stages permettent de voir plusieurs entreprises, voire plusieurs pays.</li>
+<li><b>Le rythme</b> : l’alternance demande de tenir les cours et le travail en même temps, avec moins de vacances.</li>
+<li><b>L’étranger</b> : un stage à l’étranger se fait avec une convention${nA ? ` : sur Stagavis, ${A.filter((x) => x.type === "Stage").length} des ${nA} témoignages hors de France racontent un stage` : ""} (voir <a href="/guides/stage-a-l-etranger">le guide du stage à l’étranger</a>).</li>
+<li><b>Ta formation</b> : toutes les formations ne sont pas ouvertes en alternance. Vérifie auprès de ton école, et avant la rentrée : il faut trouver l’entreprise pour commencer.</li>
+</ul>
+${altQ.length ? `<p>Ce que conseillent les alternants qui témoignent sur le site :</p>${altQ.slice(0, 2).map(quote).join("")}` : ""}`],
+      ["Trouver une alternance ou un stage", `<p>La recherche se fait de la même façon pour les deux : candidatures spontanées, réseau, école et sites d’offres. Pour l’alternance, le site public ${srcLBA} rassemble les offres et les entreprises susceptibles de recruter des apprentis.</p>
+${altCh.length ? `<p>Les alternants qui témoignent sur Stagavis ont trouvé leur entreprise ainsi : ${lst1(altCh.map(([c, n]) => `${esc(CH_LABEL[c] || c.toLowerCase())} (${n})`))}.</p>` : ""}
+<p>Pour la méthode complète, lis <a href="/guides/trouver-un-stage">comment trouver un stage</a> et <a href="/guides/candidature-spontanee">le guide de la candidature spontanée</a> : ils valent aussi pour l’alternance. Les <a href="/entreprises">entreprises qui accueillent des stagiaires et des alternants</a> sont dans l’annuaire du site.</p>
+<p>Et quand ton contrat ou ton stage sera fini, <a href="/partager">raconte-le sur Stagavis</a> : le salaire, le rythme et l’ambiance aideront ceux qui hésitent entre les deux.</p>`],
+    ],
+    after: cta,
+    faq: [
+      ["Quelle est la différence entre un stage et une alternance ?", "Le stagiaire reste étudiant : il signe une convention de stage avec son école et l’entreprise, pour 6 mois au plus par entreprise et par année d’enseignement, et touche une gratification au-delà de deux mois. L’alternant est salarié : il signe un contrat de travail de 6 mois à 3 ans, touche un salaire calculé en pourcentage du Smic et alterne entreprise et centre de formation."],
+      ["Combien gagne un apprenti en 2027 ?", "Le minimum va de 27 % à 100 % du Smic selon l’âge et l’année de contrat. Sur la base du Smic au 1er décembre 2026 (1 897,35 € brut par mois), un apprenti de 18 à 20 ans touche au moins 815,86 € brut en 1re année, et un apprenti de 21 à 25 ans au moins 1 005,60 €. Ces montants suivent les revalorisations du Smic."],
+      ["Un stagiaire est-il payé ?", "Seulement si le stage dure plus de deux mois dans la même entreprise, au sein de la même année d’enseignement. La gratification minimale est alors de 4,50 € par heure de présence en 2027, soit 693 € pour un mois de 22 jours à 7 heures. Un stage de deux mois ou moins peut ne pas être rémunéré, et l’entreprise reste libre de payer plus."],
+      ["Le salaire d’un apprenti est-il imposable ?", "Le salaire de l’apprenti est exonéré d’impôt sur le revenu dans la limite du montant annuel du Smic. Côté cotisations, pour un contrat commencé depuis le 1er mars 2025, l’exonération de cotisations salariales est limitée à 50 % du Smic : au-delà, une partie du salaire est soumise à cotisations, et le net est un peu plus bas que le brut."],
+      ["Combien de temps dure une alternance ?", "Un contrat d’apprentissage dure de 6 mois à 3 ans en CDD, voire 4 ans dans certains cas, ou peut être un CDI qui commence par une période d’apprentissage. La formation au centre représente au moins 25 % de la durée du contrat. Un contrat de professionnalisation dure de 6 à 12 mois au minimum, jusqu’à 24 ou 36 mois selon les cas."],
+      ["Peut-on faire une alternance après 25 ans ?", "Oui. Le contrat d’apprentissage est ouvert jusqu’à 29 ans révolus, et au-delà dans certains cas : personnes handicapées, sportifs de haut niveau, projet de création d’entreprise. À partir de 26 ans, le salaire minimum de l’apprenti est de 100 % du Smic, ou du minimum de la convention collective s’il est plus élevé."],
+      ["Stage ou alternance, que choisir ?", "L’alternance convient si tu veux un salaire et une longue expérience dans une même entreprise, en acceptant un rythme chargé. Le stage convient si tu veux découvrir plusieurs entreprises, partir à l’étranger ou garder un rythme d’études classique. Vérifie d’abord que ta formation est ouverte en alternance."],
+    ],
+  };
+  return [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13, g14, g15];
 }

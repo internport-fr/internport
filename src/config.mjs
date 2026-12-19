@@ -78,5 +78,6 @@ export const PHOTOS = {
   "guide-relance-suivi": { w: 2000, h: 3035, by: "Jakub Żerdzicki", alt: "Des mains notent une liste dans un carnet, à côté d'un ordinateur portable et d'un téléphone", creditUrl: "https://unsplash.com/photos/hands-writing-in-notebook-near-laptop-and-phone-C9HUHreoPc0" },
   "guide-checklist": { w: 2000, h: 3020, by: "Marissa Grootes", alt: "Valise ouverte vue de dessus avec vêtements, appareil photo, chapeau et carnet, prête pour le départ", creditUrl: "https://unsplash.com/photos/open-suitcase-with-travel-essentials-and-hat-TVllFyGaLEA" },
   "guide-trouver-stage": { w: 2000, h: 1335, by: "Štefan Štefančík", alt: "Mains sur le clavier d'un ordinateur portable, pendant une recherche de stage", creditUrl: "https://unsplash.com/photos/5p_7M5MP2Iw" },
+  "guide-alternance": { w: 2000, h: 1125, by: "Vitaly Gariev", alt: "Une jeune femme téléphone à son bureau, devant son ordinateur portable", creditUrl: "https://unsplash.com/photos/U1FBiiBgsvw" },
   "guide-convention": { w: 2000, h: 1334, by: "Stefan Vibes", alt: "Main qui signe un document avec un stylo noir", creditUrl: "https://unsplash.com/photos/person-signing-document-on-table-S4Dv5FWxan8" },
 };

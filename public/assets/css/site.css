@@ -1921,6 +1921,15 @@ html.cpop-lock, html.cpop-lock body { overflow: hidden; }
 .gquote blockquote p::before { content: "« "; color: var(--signal-ink); }
 .gquote blockquote p::after { content: " »"; color: var(--signal-ink); }
 .gquote figcaption { margin-top: 6px; font-size: .88rem; color: var(--ink-2); }
+.gtable { margin: var(--s-5) 0; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: var(--r-m); box-shadow: 0 0 0 1px var(--line); background: var(--card); }
+.gtable table { width: 100%; border-collapse: collapse; font-size: .95rem; line-height: 1.4; }
+.gtable caption { caption-side: top; text-align: left; padding: 14px 16px 10px; font-size: .85rem; color: var(--ink-2); }
+.gtable th, .gtable td { padding: 10px 14px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
+.gtable thead th { font-family: var(--f-mono); font-size: .74rem; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); background: var(--paper); }
+.gtable tbody th { font-weight: 600; white-space: nowrap; }
+.gtable td b { display: block; font-weight: 600; }
+.gtable td span { display: block; font-family: var(--f-mono); font-size: .82rem; color: var(--ink-2); }
+@media (max-width: 560px) { .gtable th, .gtable td { padding: 9px 10px; font-size: .88rem; } .gtable tbody th { white-space: normal; } }
 .gfig { margin: var(--s-5) 0; }
 .gfig img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--r-l); filter: saturate(.9) contrast(1.05) sepia(.08); }
 .gfig figcaption { margin-top: 8px; font-size: .88rem; color: var(--ink-2); }
