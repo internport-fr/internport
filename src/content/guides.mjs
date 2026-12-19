@@ -1613,7 +1613,7 @@ ${cvLinks.length ? `<p>Pour voir comment les étudiants ont été recrutés dans
 <li><b>un projet d’entrepreneuriat</b>, avec le statut d’étudiant-entrepreneur ;</li>
 <li><b>une formation</b> dans un autre domaine que le tien.</li>
 </ul>
-<p>Le stage est la forme la plus proche de ce que racontent les étudiants sur Stagavis : ${sixM ? `${sixM} des ${STG.length} stages racontés durent 5 à 6 mois${sixMA ? `, dont ${sixMA} à l’étranger` : ""}, la durée typique d’un semestre de césure.` : "parcours les témoignages pour voir à quoi ressemblent des stages longs."} Pour trouver des idées, parcours <a href="/experiences">les témoignages de stage</a> et <a href="/destinations">les destinations</a>.</p>`],
+<p>Le stage est la forme la plus proche de ce que racontent les étudiants sur Stagavis : ${sixM ? `${sixM} des ${STG.length} stages racontés durent 5 à 6 mois${sixMA === sixM ? ", tous à l’étranger" : sixMA ? `, dont ${sixMA} à l’étranger` : ""}, la durée typique d’un semestre de césure.` : "parcours les témoignages pour voir à quoi ressemblent des stages longs."} Pour trouver des idées, parcours <a href="/experiences">les témoignages de stage</a> et <a href="/destinations">les destinations</a>.</p>`],
       ["Comment demander une année de césure", `<p>La césure se demande à ton établissement, par une lettre de motivation adressée à son président ou à son directeur. Elle est examinée par une commission, puis acceptée ou refusée par écrit (${srcCesure}).</p>
 <ol class="gtime">
 <li><b>Lis le règlement de ton établissement</b><span>Le calendrier, le dossier et les règles de validation sont fixés par chaque établissement, dans son règlement des études.</span></li>
