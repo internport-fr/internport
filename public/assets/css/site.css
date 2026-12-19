@@ -2089,3 +2089,31 @@ html.cpop-lock, html.cpop-lock body { overflow: hidden; }
 .gcheck.is-done .gcheck__bar [data-check-count] { color: var(--signal-ink); }
 .prose .gcheck .gcheck__note { margin: 12px 0 0; font-size: .82rem; color: var(--ink-2); }
 @media print { .gcheck__bar .linkbtn { display: none; } }
+
+/* ---------- Partenaires du départ (src/data/partners.mjs) : encadré signalé « Publicité », absent tant qu'aucun lien n'est rempli ---------- */
+.pbox { margin: var(--s-5) 0; padding: 16px 20px 14px; background: var(--card); border-radius: var(--r-m); box-shadow: 0 0 0 1px var(--line); }
+.pbox .pbox__k { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 0 8px; font: 500 .72rem/1.3 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--signal-ink); }
+.pbox .pbox__k span { padding: 2px 7px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--ink-2); letter-spacing: .06em; }
+.pbox .pbox__i { margin: 0 0 8px; font-size: .95rem; line-height: 1.55; color: var(--ink-2); }
+.pbox .pbox__l { list-style: none; margin: 0; padding: 0; display: block; border-top: 1px solid var(--line); }
+.pbox .pbox__l li { margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
+.pbox .pbox__l li::marker { content: none; }
+.pbox .pbox__l a { display: grid; grid-template-columns: 116px minmax(0, 1fr) auto; grid-template-areas: "n b x" "n w x"; gap: 2px 16px; align-items: center; min-height: 44px; padding: 12px 0; color: var(--ink); text-decoration: none; }
+.pbox .pbox__l a::after { content: "↗"; grid-area: x; color: var(--signal-ink); transition: transform .25s var(--ease); }
+.pbox .pbox__l a:hover b { color: var(--signal-ink); }
+.pbox .pbox__l a:hover::after { transform: translate(2px, -2px); }
+.pbox .pbox__l a:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: 4px; }
+.pbox .pbox__n { grid-area: n; font: 500 .7rem/1.3 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.pbox .pbox__l b { grid-area: b; font-weight: 700; line-height: 1.3; }
+.pbox .pbox__w { grid-area: w; font-size: .9rem; line-height: 1.45; color: var(--ink-2); }
+.pbox .pbox__m { margin: 10px 0 0; font-size: .8rem; line-height: 1.5; color: var(--ink-2); }
+.pbox .pbox__m a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+.pbox--compact { margin: var(--s-4) 0 0; }
+/* Page pays : la colonne collante deviendrait plus haute que l'écran avec l'encadré. */
+.dess__head:has(.pbox) { position: static; }
+.pbox.pbox--compact .pbox__l a { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n x" "b x" "w x"; }
+@media (max-width: 560px) {
+  .pbox { padding: 14px 16px 12px; }
+  .pbox .pbox__l a { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n x" "b x" "w x"; }
+}
+@media print { .pbox { display: none; } }

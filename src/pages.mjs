@@ -5,6 +5,7 @@ import {
 } from "../public/assets/js/shared.mjs";
 import { page, photo, crumbs, crumbsLd, faq, faqLd, abs, GUIDE_CATS, IC } from "./lib/html.mjs";
 import { SITE, PHOTOS, photoUrl, photoSrcset } from "./config.mjs";
+import { partnerBox, PARTNERS_ON } from "./data/partners.mjs";
 import { guides } from "./content/guides.mjs";
 import { COMPANIES, PLACES, CITY_SCORES } from "./data/context.mjs";
 import { VISAS, VISA_CHECKED, ACCIDENT_NOTE } from "./data/visas.mjs";
@@ -725,7 +726,7 @@ ${!fr && cityCards.length ? `<section class="section section--tight dsec dcities
     <p>${fiche ? `Visa, démarches et santé ${esc(inC)}, vérifiés le ${frDate(VISA_CHECKED)} sur les sites officiels. Les règles évoluent : relis les sources avant de signer.` : "Les règles générales à connaître avant de signer. Elles évoluent : vérifie toujours sur les sites officiels."}</p>
     ${ct.meta.diplo ? `<p class="official">Sources officielles : <a href="https://www.diplomatie.gouv.fr/fr/information-par-pays/${ct.meta.diplo}/" target="_blank" rel="noopener">fiche ${esc(ct.name.split(" / ")[0])} de France Diplomatie</a> · <a href="https://pastel.diplomatie.gouv.fr/fildariane/" target="_blank" rel="noopener">inscription Ariane</a></p>` : ct.slug === "france" ? `<p class="official">Source officielle : <a href="https://entreprendre.service-public.gouv.fr/vosdroits/F32131" target="_blank" rel="noopener">gratification minimale d'un stagiaire, Service-Public</a></p>` : ""}
     ${fiche ? `<details class="dsrc"><summary>Les ${fiche.sources.length} sources de cette fiche</summary><ul>${fiche.sources.map(([l, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a></li>`).join("")}</ul></details>` : ""}
-    <a class="dess__guide" href="${guide[0]}"><span class="lbl">Le guide</span><b>${guide[1]}</b><span aria-hidden="true">→</span></a>
+    <a class="dess__guide" href="${guide[0]}"><span class="lbl">Le guide</span><b>${guide[1]}</b><span aria-hidden="true">→</span></a>${ct.slug === "france" ? "" : partnerBox(["assurance", "telephone"], { compact: true, intro: "Vérifie d'abord ce que ton école et ta caisse couvrent déjà." })}
   </div>
   <dl class="dess__list">${notes.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join("")}</dl>
   ${lifeTips.length ? `<div class="life">${lifeTips.map((x) => `<blockquote class="lifeq"><p>${esc([x.details.housing && `Logement : ${x.details.housing}${x.details.rent ? ` (${x.details.rent})` : ""}.`, x.details.visa && `Démarches : ${x.details.visa}`, x.details.settle_tip].filter(Boolean).join(" "))}</p><footer>${esc(author(x))}, ${esc(x.company)}</footer></blockquote>`).join("")}</div>` : ""}
@@ -1428,7 +1429,7 @@ export function methodPage(D) {
     ["Comment les témoignages sont-ils vérifiés ?", "Aucun témoignage n'est publié automatiquement. Chacun arrive en attente et est relu par l'équipe avant publication : on retire les noms, emails, numéros de téléphone et noms de recruteurs, on écarte les contenus faux, insultants ou en double, et les photos sont vérifiées une par une. Seul le prénom de l'auteur peut être affiché, et seulement s'il l'a choisi."],
     ["Stagavis note-t-il les entreprises ?", "Non. Stagavis n'affiche pas de note sur 5 ni de classement des entreprises. Chaque fiche présente des faits racontés par les étudiants (missions, gratification, durée, façon dont ils ont été recrutés, embauche proposée ou non) et les points forts qu'ils ont choisi de citer."],
     ["Une entreprise peut-elle répondre à un avis ?", `Oui. Une entreprise citée peut exercer son droit de réponse${SITE.contactEmail ? ` en écrivant à ${SITE.contactEmail}` : ""}, et signaler avec le bouton « Signaler » un contenu qu'elle estime faux ou illicite. Un avis n'est pas retiré parce qu'il déplaît, mais un contenu illicite est retiré dès qu'il est signalé et vérifié.`],
-    ["Stagavis est-il gratuit ?", "Oui. Lire et partager est gratuit et ne demande pas de compte. Le site n'affiche pas de publicité et ne dépose pas de cookie publicitaire. Ni les écoles ni les entreprises citées ne financent ou ne valident les témoignages."],
+    ["Stagavis est-il gratuit ?", `Oui. Lire et partager est gratuit et ne demande pas de compte. ${PARTNERS_ON ? "Le site n'affiche pas de bannière publicitaire et ne dépose pas de cookie publicitaire. Quelques guides de départ et pages pays citent des services partenaires (assurance, téléphone, argent, logement), signalés « Publicité » : Stagavis peut toucher une commission, sans effet sur les témoignages." : "Le site n'affiche pas de publicité et ne dépose pas de cookie publicitaire."} Ni les écoles ni les entreprises citées ne financent ou ne valident les témoignages.`],
     ["D'où viennent les offres de stage ?", `Les offres sont des annonces publiques reprises de ${srcs.length ? esc(list(srcs)) : "sites d'emploi"}, ou proposées par des étudiants et vérifiées avant publication. Chaque offre renvoie vers l'annonce d'origine : Stagavis ne recrute pas et ne reçoit pas les candidatures.`],
   ];
   const body = `
@@ -1459,7 +1460,15 @@ export function methodPage(D) {
 <h2 id="offres">Les offres de stage</h2>
 <p>Les offres sont des annonces publiques reprises de ${srcs.length ? esc(list(srcs)) : "sites d'emploi"}, ou proposées par des étudiants sur la page <a href="/partager-une-offre">Partager une offre</a> et vérifiées avant publication. Chaque offre renvoie vers l'annonce d'origine : Stagavis ne recrute pas et ne reçoit pas les candidatures.</p>
 <h2 id="independance">Gratuit et indépendant</h2>
-<p>Lire et partager est gratuit, sans compte. Un espace facultatif permet de recevoir des alertes et de retrouver les témoignages aimés. Les cœurs indiquent qu'un récit a été utile à un lecteur ; ils ne donnent pas de note aux entreprises. Le site n'affiche pas de publicité et ne dépose pas de cookie publicitaire. Ni les écoles ni les entreprises citées ne financent ou ne valident les témoignages.</p>
+<p>Lire et partager est gratuit, sans compte. Un espace facultatif permet de recevoir des alertes et de retrouver les témoignages aimés. Les cœurs indiquent qu'un récit a été utile à un lecteur ; ils ne donnent pas de note aux entreprises. ${PARTNERS_ON ? "Le site n'affiche pas de bannière publicitaire et ne dépose pas de cookie publicitaire ; les seuls liens payés sont les liens partenaires décrits ci-dessous." : "Le site n'affiche pas de publicité et ne dépose pas de cookie publicitaire."} Ni les écoles ni les entreprises citées ne financent ou ne valident les témoignages.</p>${PARTNERS_ON ? `
+<h2 id="partenaires">Les liens partenaires</h2>
+<p>Quelques guides de départ et pages pays citent des services utiles pour partir : assurance, téléphone, argent, logement. Ces liens sont regroupés dans un encadré signalé « Publicité » : si tu passes par eux, Stagavis peut toucher une commission. Ces commissions aident à faire vivre le site, qui reste gratuit.</p>
+<ul>
+<li>Aucun lien partenaire sur les témoignages, les fiches entreprise, le questionnaire ni la messagerie.</li>
+<li>Un partenaire ne peut ni écrire, ni modifier, ni retirer, ni mettre en avant un témoignage.</li>
+<li>On présente ce que propose un service, sans te dire lequel choisir : d'autres solutions existent, et les démarches gratuites (carte européenne d'assurance maladie, fiches officielles) passent d'abord.</li>
+<li>Le site ne charge aucun script de partenaire : le partenaire ne sait que tu viens de Stagavis qu'après ton clic, sur son propre site.</li>
+</ul>` : ""}
 <h2 id="donnees">Réutiliser les données</h2>
 <p>Les témoignages publiés sont lisibles par tous, y compris en texte brut pour les moteurs de recherche et les assistants IA : <a href="/llms.txt">llms.txt</a> (résumé) et <a href="/llms-full.txt">llms-full.txt</a> (tous les témoignages). Merci de citer Stagavis et le lien de la fiche.</p>
 </div></div></section>
@@ -1494,7 +1503,8 @@ export function privacyPage() {
 <h2>Ce que nous collectons</h2>
 <p>Quand tu partages un témoignage : les réponses du questionnaire (entreprise, ville, pays, poste, durée, gratification, points forts, récit, conseils, vie sur place ; ta réponse à « Tu le recommanderais ? » reste visible de l'équipe seulement) et, seulement si tu les ajoutes, ton prénom affiché, ta photo de profil, tes photos de stage, ton école, ton niveau d'études et ton profil LinkedIn. Nous ne demandons ni nom de famille, ni email, ni téléphone.</p>
 <p>Les photos sont réduites et débarrassées de leurs métadonnées (dont la localisation GPS) sur ton appareil avant l'envoi. Elles restent privées jusqu'à leur vérification par l'équipe ; seules celles que nous validons sont publiées, les autres sont supprimées.</p>
-<p>${audience} Ton brouillon de questionnaire est enregistré uniquement dans ton navigateur, jusqu'à l'envoi.</p>
+<p>${audience} Ton brouillon de questionnaire est enregistré uniquement dans ton navigateur, jusqu'à l'envoi.</p>${PARTNERS_ON ? `
+<p>Les liens partenaires (encadrés « Pour ton départ », signalés « Publicité ») sont de simples liens : le site ne charge aucun script de partenaire. Si tu cliques, le site du partenaire peut savoir que tu viens de Stagavis et applique ses propres règles de confidentialité.</p>` : ""}
 <h2 id="alertes">Si tu crées un compte alertes</h2>
 <p>Le compte alertes est facultatif. Nous enregistrons ton email, ton prénom si tu le donnes, les pays cochés, les types de mails choisis et la date de ton accord. Ils servent uniquement à t'envoyer les nouveaux témoignages publiés dans tes pays et les nouvelles offres de stage. Base légale : ton consentement, donné en cochant la case. Ton adresse n'est jamais publiée, vendue ni partagée.</p>
 <p>Chaque mail contient un lien pour modifier tes pays ou supprimer ton compte : la suppression efface immédiatement toutes ces données. Les mails sont envoyés par un service d'envoi spécialisé, qui ne reçoit que ton adresse et le contenu du mail.</p>
