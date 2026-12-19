@@ -1577,5 +1577,101 @@ ${cvLinks.length ? `<p>Pour voir comment les étudiants ont été recrutés dans
       ["CV ou resume : quelle différence ?", "Les deux désignent le document qu’on envoie pour candidater. On dit plutôt « CV » au Royaume-Uni et en Irlande, et « resume » aux États-Unis et au Canada. Pour un stage, le contenu est le même : une page, sans informations personnelles, avec un profil, la formation, les expériences, les compétences et les langues."],
     ],
   };
-  return [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13, g14, g15, g16, g17];
+
+  // ---------- Année de césure (19/12/2026) ----------
+  const srcCesure = ext("https://www.etudiant.gouv.fr/fr/la-cesure-comment-ca-marche-1453", "etudiant.gouv.fr, la césure, comment ça marche (page publiée le 29 août 2022)");
+  const srcGuideStages = ext("https://www.enseignementsup-recherche.gouv.fr/sites/default/files/2025-06/guide-des-stages-2026-37111.pdf", "Ministère de l’Enseignement supérieur, guide des stages 2026, partie « Le stage sous forme de césure »");
+  const sixM = STG.filter((x) => x.duration === "5 à 6 mois").length;
+  const sixMA = STG.filter((x) => x.duration === "5 à 6 mois" && abroad(x)).length;
+  const g18 = {
+    slug: "annee-de-cesure",
+    cat: "organiser-son-stage",
+    short: "Année de césure",
+    photo: "guide-cesure",
+    author: { name: "Yohanin Thirion", role: "cofondateur de Stagavis" },
+    published: "2026-12-19",
+    modified: "2026-12-19",
+    title: "Année de césure : règles, demande et stage | Stagavis",
+    h1: "Année de césure : les règles, la demande et le stage pendant la césure",
+    description: "Année de césure : durée, demande et lettre de motivation, frais, bourse, retour en formation, et comment faire un stage pendant ta césure, en France ou à l’étranger.",
+    lead: "Une césure, c’est mettre tes études en pause pour un semestre ou une année, sans perdre ta place. Beaucoup en profitent pour faire un stage, souvent à l’étranger. Voici les règles officielles, comment la demander, et ce qui change quand ta césure prend la forme d’un stage.",
+    brief: `La césure est une suspension temporaire de tes études, d’un semestre ou d’une année au plus, une seule fois par cycle (licence, master, doctorat). Elle est facultative, se demande par une lettre de motivation au président de ton établissement, et ne peut pas être prise après la dernière année du cursus. Tu restes étudiant, avec des droits d’inscription réduits, et ta réintégration est garantie par une convention. Depuis 2021, elle peut prendre la forme d’un stage, avec une convention de stage et les mêmes règles qu’un stage classique : 6 mois au plus par entreprise et une gratification au-delà de deux mois.`,
+    sections: [
+      ["Qu’est-ce qu’une année de césure ?", `<p>La césure est une période pendant laquelle tu suspends tes études pour vivre une autre expérience : stage, emploi, volontariat, projet personnel ou formation dans un autre domaine. Elle est facultative et se fait à ton initiative (${srcCesure}).</p>
+<ul>
+<li><b>Sa durée</b> : un semestre ou une année universitaire au plus, une seule fois par cycle (licence, master, doctorat).</li>
+<li><b>Quand</b> : dès le début de ta première année, y compris avant d’entrer dans le supérieur (en le signalant sur Parcoursup), mais jamais après la dernière année de ton cursus. Après le master 2, elle n’est possible que si tu continues en doctorat.</li>
+<li><b>Pour qui</b> : les étudiants en formation initiale.</li>
+</ul>
+<p>La différence avec une année sabbatique : pendant une césure, tu restes inscrit dans ton établissement, qui t’accompagne et te garantit ta place au retour. Une année sabbatique, c’est arrêter tes études sans ce cadre.</p>`],
+      ["Que faire pendant une césure ?", `<p>La césure peut prendre plusieurs formes, en France ou à l’étranger, seules ou combinées (${srcCesure}) :</p>
+<ul>
+<li><b>Un stage</b>, en France ou à l’étranger (voir plus bas les règles propres au stage en césure) ;</li>
+<li><b>un emploi</b>, avec un contrat de travail ;</li>
+<li><b>un volontariat</b> : service civique, corps européen de solidarité, volontariat international en entreprise ou en administration (VIE, VIA), volontariat de solidarité internationale ;</li>
+<li><b>du bénévolat</b> ou un engagement associatif ;</li>
+<li><b>un projet d’entrepreneuriat</b>, avec le statut d’étudiant-entrepreneur ;</li>
+<li><b>une formation</b> dans un autre domaine que le tien.</li>
+</ul>
+<p>Le stage est la forme la plus proche de ce que racontent les étudiants sur Stagavis : ${sixM ? `${sixM} des ${STG.length} stages racontés durent 5 à 6 mois${sixMA ? `, dont ${sixMA} à l’étranger` : ""}, la durée typique d’un semestre de césure.` : "parcours les témoignages pour voir à quoi ressemblent des stages longs."} Pour trouver des idées, parcours <a href="/experiences">les témoignages de stage</a> et <a href="/destinations">les destinations</a>.</p>`],
+      ["Comment demander une année de césure", `<p>La césure se demande à ton établissement, par une lettre de motivation adressée à son président ou à son directeur. Elle est examinée par une commission, puis acceptée ou refusée par écrit (${srcCesure}).</p>
+<ol class="gtime">
+<li><b>Lis le règlement de ton établissement</b><span>Le calendrier, le dossier et les règles de validation sont fixés par chaque établissement, dans son règlement des études.</span></li>
+<li><b>Construis ton projet</b><span>Ce que tu veux faire, où, combien de temps, et ce que tu veux en retirer pour ta formation.</span></li>
+<li><b>Écris ta lettre de motivation</b><span>Elle décrit la nature, les modalités et les objectifs de ta césure. D’autres pièces peuvent être demandées.</span></li>
+<li><b>Dépose ta demande</b><span>Dans les délais de ton établissement : prépare-la plusieurs mois avant le début prévu.</span></li>
+<li><b>Signe la convention de césure</b><span>Elle fixe l’accompagnement, la validation et ta réintégration.</span></li>
+</ol>
+<p>En cas de refus, la décision doit être motivée, et tu peux faire un recours.</p>`],
+      ["La lettre de motivation de césure", `<p>Ta lettre doit convaincre que ta césure est un vrai projet, utile pour ta formation ou ton orientation. Elle tient sur une page et répond à quatre questions :</p>
+<ul>
+<li><b>Quoi</b> : le stage, l’emploi ou le volontariat prévu, avec l’organisme s’il est déjà trouvé.</li>
+<li><b>Où et quand</b> : le pays ou la ville, les dates de début et de fin, le semestre de reprise.</li>
+<li><b>Pourquoi</b> : ce que cette expérience t’apportera, en lien avec tes études ou ton projet professionnel.</li>
+<li><b>Comment</b> : ton budget, ton logement, tes démarches (visa, assurance) si tu pars à l’étranger.</li>
+</ul>
+<p>Les conseils du <a href="/guides/lettre-de-motivation-stage">guide de la lettre de motivation</a> valent aussi ici : des phrases courtes, des faits précis, pas de formules toutes faites.</p>`],
+      ["Statut, frais d’inscription, bourse : ce qui change", `<p>Pendant ta césure, tu restes étudiant : tu es inscrit dans ton établissement et tu gardes ta carte d’étudiant (${srcCesure}).</p>
+<ul>
+<li><b>Les frais d’inscription</b> : pour un diplôme national, tu paies des droits au taux réduit. La CVEC (contribution de vie étudiante et de campus) reste due, sauf exonération.</li>
+<li><b>La bourse sur critères sociaux</b> : son maintien est possible, sous conditions. Renseigne-toi auprès de ton établissement avant de déposer ta demande de césure.</li>
+<li><b>L’accompagnement</b> : ton établissement doit t’accompagner, avant, pendant et après ta césure.</li>
+<li><b>Les établissements privés</b> peuvent avoir leurs propres règles de frais : vérifie avec ton école.</li>
+</ul>`],
+      ["Faire un stage pendant sa césure : les règles", `<p>Depuis la loi du 24 décembre 2020 et le décret du 3 septembre 2021, une césure peut prendre la forme d’un stage, même sans lien avec ton cursus. Hormis ce point, toutes les règles des stages s’appliquent de la même façon (${srcGuideStages}).</p>
+<ul>
+<li><b>Une convention de stage reste obligatoire</b>, adaptée à la césure : une convention type existe en annexe du guide de la césure du ministère.</li>
+<li><b>6 mois au plus par organisme</b> et par année d’enseignement : une césure de 12 mois ne peut donc pas se faire en un seul stage dans la même entreprise. Il faut deux stages, ou un stage et une autre activité.</li>
+<li><b>La gratification</b> suit les règles habituelles : obligatoire au-delà de deux mois, au moins 4,50 € par heure en 2027 (<a href="/guides/gratification-de-stage">le guide de la gratification</a>).</li>
+<li><b>Pas de stage obligatoire en césure</b> : un stage de fin d’études obligatoire pour ton diplôme ne peut pas être fait sous forme de césure. Il doit s’agir d’un stage facultatif.</li>
+<li><b>Un référent</b> de ton établissement t’accompagne et signe la convention.</li>
+</ul>
+<p>Le ministère donne un exemple d’organisation : un stage facultatif de juin à décembre, puis la reprise de la formation au semestre de janvier.</p>`],
+      ["Validation et retour en formation", `<p>Ta réintégration est garantie par la convention de césure : tu reprends au semestre ou à l’année qui suit ceux que tu avais validés avant de partir (${srcCesure}). Si tu changes d’établissement, il faut l’accord du nouveau.</p>
+<ul>
+<li><b>Les ECTS</b> : la césure peut donner des crédits, selon les modalités de ta convention. Ils figurent alors dans le supplément au diplôme, sans remplacer les enseignements ou stages obligatoires de ta formation (${srcGuideStages}).</li>
+<li><b>Le bilan</b> : tu fais un bilan de ta césure avec ton établissement. Pour une césure en stage, la restitution de fin de stage n’est pas obligatoire.</li>
+<li><b>Attention</b> : un établissement qui ne valide les césures que par une dispense d’enseignements, et pas par des ECTS, peut refuser une césure sous forme de stage. Lis son règlement avant de te lancer.</li>
+</ul>`],
+      ["Préparer une césure à l’étranger", `<p>Une césure à l’étranger demande les mêmes démarches qu’un stage à l’étranger : visa, assurance santé, logement, budget. Compte environ six mois de préparation, en plus de la demande de césure.</p>
+<ul>
+<li><b>Le visa</b> : vérifie tôt ce que demande le pays pour un stage ou un emploi. Les pages destination de Stagavis donnent l’essentiel par pays.</li>
+<li><b>L’assurance</b> : la CEAM en Europe, une assurance santé et rapatriement ailleurs (<a href="/guides/assurance-stage-a-l-etranger">le guide de l’assurance</a>).</li>
+<li><b>Les aides</b> : certaines aides à la mobilité dépendent d’un cursus ; vérifie qu’elles s’appliquent à une césure (<a href="/guides/aides-financieres-stage-etranger">le guide des aides</a>).</li>
+<li><b>La liste complète</b> : <a href="/guides/checklist-depart-stage-etranger">la checklist de départ, de six mois avant au retour</a>.</li>
+</ul>
+${abCountries.length ? `<p>Les destinations les plus racontées sur Stagavis : ${lst1(destLinks.slice(0, 5))}.</p>` : ""}
+<p>Pour trouver ton stage de césure, suis <a href="/guides/trouver-un-stage">la méthode pour trouver un stage</a> et regarde <a href="/offres">les offres du moment</a>. Et à ton retour, <a href="/partager">raconte ton stage</a>.</p>`],
+    ],
+    after: cta,
+    faq: [
+      ["Combien de temps dure une année de césure ?", "Une césure dure au plus une année universitaire, soit deux semestres, et ne peut être prise qu’une fois par cycle (licence, master, doctorat). Elle peut durer un seul semestre. Si elle prend la forme d’un stage, celui-ci est limité à 6 mois par organisme et par année d’enseignement : une césure d’un an demande donc deux stages ou un stage et une autre activité."],
+      ["Comment faire une demande de césure ?", "Lis d’abord le règlement des études de ton établissement, qui fixe le calendrier et le dossier. Écris ensuite une lettre de motivation au président ou au directeur, qui décrit la nature, les modalités et les objectifs de ta césure. Une commission l’examine. Si elle est acceptée, tu signes une convention de césure qui garantit ton retour en formation."],
+      ["Peut-on faire un stage pendant une année de césure ?", "Oui. Depuis 2021, une césure peut prendre la forme d’un stage, même sans lien avec ton cursus. Il faut une convention de stage adaptée à la césure, le stage est limité à 6 mois par organisme, et la gratification est obligatoire au-delà de deux mois. Un stage obligatoire pour ton diplôme ne peut pas être fait en césure."],
+      ["Garde-t-on sa bourse pendant une césure ?", "La bourse sur critères sociaux peut être maintenue pendant une césure, sous conditions qui dépendent de ta situation et de ce que tu fais pendant ta césure. Renseigne-toi auprès de ton établissement avant de déposer ta demande, pour connaître les règles et les démarches à faire."],
+      ["Faut-il payer ses frais d’inscription pendant une césure ?", "Oui, mais à un taux réduit pour un diplôme national : tu restes inscrit et tu gardes ta carte d’étudiant. La CVEC reste due, sauf si tu en es exonéré. Dans un établissement privé, les règles de frais peuvent être différentes : vérifie avec ton école."],
+      ["Peut-on prendre une césure après le master 2 ?", "Non, sauf si tu poursuis en doctorat. La césure ne peut jamais être prise après la dernière année d’un cursus : elle sert à suspendre des études que tu reprendras ensuite. Pour une expérience après ton diplôme, il s’agit d’un emploi ou d’un volontariat classique, pas d’une césure."],
+    ],
+  };
+  return [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13, g14, g15, g16, g17, g18];
 }
