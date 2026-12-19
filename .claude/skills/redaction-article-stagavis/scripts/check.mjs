@@ -27,7 +27,15 @@ const desc = decode((html.match(/<meta name="description" content="([^"]*)"/) ||
 const h1 = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => strip(m[1]));
 
 const a = html.indexOf('<article class="guide">');
-const b = a >= 0 ? html.indexOf("</article>", a) : -1;
+// Fin du guide : la balise </article> qui ferme la sienne (les cartes d'avis sont aussi des <article>).
+const b = (() => {
+  if (a < 0) return -1;
+  const re = /<\/?article\b/g;
+  re.lastIndex = a + 1;
+  let depth = 1, m;
+  while ((m = re.exec(html))) { depth += m[0][1] === "/" ? -1 : 1; if (!depth) return m.index; }
+  return -1;
+})();
 const art = a >= 0 && b > a ? html.slice(a, b) : "";
 const h2 = [...art.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => strip(m[1])).filter((t) => !/déjà passé par là/i.test(t));
 const h3 = (art.match(/<h3/g) || []).length;
