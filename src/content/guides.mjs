@@ -1354,5 +1354,122 @@ ${altCh.length ? `<p>Les alternants qui témoignent sur Stagavis ont trouvé leu
       ["Stage ou alternance, que choisir ?", "L’alternance convient si tu veux un salaire et une longue expérience dans une même entreprise, en acceptant un rythme chargé. Le stage convient si tu veux découvrir plusieurs entreprises, partir à l’étranger ou garder un rythme d’études classique. Vérifie d’abord que ta formation est ouverte en alternance."],
     ],
   };
-  return [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13, g14, g15];
+
+  // ---------- Droits du stagiaire (19/12/2026) ----------
+  const srcF1911 = ext("https://www.service-public.gouv.fr/particuliers/vosdroits/F1911", "Service-Public, durée du travail d’un salarié à temps plein (fiche vérifiée le 25 septembre 2025)");
+  const srcF990 = ext("https://www.service-public.gouv.fr/particuliers/vosdroits/F990", "Service-Public, repos quotidien (fiche vérifiée le 20 septembre 2023)");
+  const srcF2327 = ext("https://www.service-public.gouv.fr/particuliers/vosdroits/F2327", "Service-Public, repos hebdomadaire (fiche vérifiée le 26 octobre 2023)");
+  const srcF19846 = ext("https://www.service-public.gouv.fr/particuliers/vosdroits/F19846", "Service-Public, remboursement des frais de transport (fiche vérifiée le 28 octobre 2026)");
+  const srcDreets = ext("https://ara.dreets.gouv.fr/sites/dreets-auv-ra/files/files-spip/pdf/duree_du_travail_des_stagiaires_v3_14.09_2023-2.pdf", "DREETS Auvergne-Rhône-Alpes (ministère du Travail), réglementation applicable aux stagiaires, 14 septembre 2023");
+  const srcCTN = ext("https://code.travail.gouv.fr/fiche-ministere-travail/les-stages-etudiants-en-milieu-professionnel", "Code du travail numérique, stages étudiants (mis à jour le 8 décembre 2026)");
+  const longSt = STG.filter((x) => ["3 à 4 mois", "5 à 6 mois"].includes(x.duration)).length;
+  const horQ = X.filter((x) => /horaire/i.test(x.advice || ""));
+  const droitsTable = `<div class="gtable"><table><caption>Les droits du stagiaire en France, en un coup d’œil</caption><thead><tr><th scope="col">Sujet</th><th scope="col">Ce que prévoit la loi</th></tr></thead><tbody>
+<tr><th scope="row">Statut</th><td>Pas salarié : étudiant, avec une convention de stage signée</td></tr>
+<tr><th scope="row">Durée</th><td>6 mois au plus (924 heures) par entreprise et par année d’enseignement</td></tr>
+<tr><th scope="row">Horaires</th><td>Mêmes maximums et mêmes repos que les salariés, pas d’heures supplémentaires</td></tr>
+<tr><th scope="row">Gratification</th><td>Obligatoire au-delà de 2 mois : 4,50 € par heure au minimum, versée chaque mois</td></tr>
+<tr><th scope="row">Congés</th><td>Prévus par la convention si le stage dépasse 2 mois ; rémunérés si l’entreprise le décide</td></tr>
+<tr><th scope="row">Repas</th><td>Accès au restaurant d’entreprise ou aux titres-restaurant, comme les salariés</td></tr>
+<tr><th scope="row">Transport</th><td>Prise en charge de l’abonnement de transport public, comme les salariés</td></tr>
+<tr><th scope="row">CSE</th><td>Accès aux activités sociales et culturelles</td></tr>
+<tr><th scope="row">Fin du stage</th><td>Attestation de stage remise par l’entreprise</td></tr>
+</tbody></table></div>`;
+  const g16 = {
+    slug: "droits-du-stagiaire",
+    cat: "organiser-son-stage",
+    short: "Droits du stagiaire",
+    photo: "guide-droits",
+    author: { name: "Yohanin Thirion", role: "cofondateur de Stagavis" },
+    published: "2026-12-19",
+    modified: "2026-12-19",
+    title: "Droits du stagiaire : horaires, congés, tickets resto | Stagavis",
+    h1: "Droits du stagiaire : horaires, congés, tickets resto, transport",
+    description: "Droits du stagiaire en 2027 : horaires et repos, congés, gratification, tickets resto, transport, tâches interdites, fin de stage : ce que dit la loi.",
+    lead: "Un stagiaire n’est pas salarié, mais il n’est pas sans droits : horaires, repos, congés, repas, transport, tâches interdites. Voici ce que prévoit la loi française, point par point, et ce que tu peux faire si ce n’est pas respecté.",
+    brief: `Le stagiaire n’est pas salarié, mais la loi lui donne plusieurs droits des salariés : les mêmes durées maximales de présence et les mêmes repos, l’accès au restaurant d’entreprise ou aux titres-restaurant, la prise en charge de son abonnement de transport et l’accès aux activités du CSE. Il ne peut pas faire d’heures supplémentaires ni remplacer un salarié. Au-delà de deux mois, il touche au moins 4,50 € par heure de présence et la convention doit prévoir des congés. Sur Stagavis, ${longSt} des ${STG.length} stages racontés durent plus de deux mois.`,
+    sections: [
+      ["Le stagiaire est-il un salarié ?", `<p>Non : le stagiaire reste étudiant. Il n’a pas de contrat de travail mais une convention de stage, signée par lui, l’entreprise, son établissement, son enseignant référent et son tuteur (${srcF16734}).</p>
+<p>Pourtant, plusieurs règles du Code du travail et du Code de l’éducation s’appliquent à lui : elles lui donnent des droits et visent à éviter qu’un stagiaire occupe un vrai emploi à la place d’un salarié (${srcDreets}). Le stage doit faire partie d’un cursus de formation, et la convention en fixe les conditions : missions, dates, horaires, gratification, congés (${srcCTN}).</p>
+<p>Si tu hésites encore entre stage et contrat de travail, le <a href="/guides/stage-ou-alternance">comparatif stage ou alternance</a> détaille les différences de statut.</p>`],
+      ["Les droits du stagiaire en un tableau", `<p>Voici l’essentiel des droits d’un stagiaire étudiant en France en 2026 et 2027. Chaque ligne est détaillée dans les sections suivantes.</p>
+${droitsTable}
+<p>Sources : ${srcF16734} ; ${srcDreets}.</p>`],
+      ["Horaires et temps de présence du stagiaire", `<p>Le stagiaire suit les mêmes règles que les salariés pour les durées maximales de présence par jour et par semaine, le travail de nuit, le repos quotidien et hebdomadaire et les jours fériés. En revanche, il ne peut pas faire d’heures supplémentaires, puisqu’il n’a pas de contrat de travail (${srcDreets}).</p>
+<p>Pour un adulte, ces maximums sont ceux des salariés à temps plein :</p>
+<ul>
+<li><b>10 heures par jour</b> au plus, et <b>48 heures</b> sur une même semaine ou 44 heures en moyenne sur 12 semaines (${srcF1911}).</li>
+<li><b>20 minutes de pause</b> au moins dès 6 heures de présence d’affilée.</li>
+<li><b>11 heures de repos</b> consécutives entre deux journées (${srcF990}).</li>
+<li><b>Un repos hebdomadaire</b> d’au moins 24 heures, auxquelles s’ajoutent les 11 heures de repos quotidien, en principe le dimanche (${srcF2327}).</li>
+</ul>
+<p>Tes horaires et ta durée de présence par semaine sont écrits dans la convention, et l’entreprise doit tenir un décompte de tes heures de présence. Si tu as moins de 18 ans, les règles des jeunes travailleurs s’appliquent : 8 heures par jour et 35 heures par semaine au plus, 12 heures de repos quotidien (${srcDreets}).</p>
+${horQ.slice(0, 1).map(quote).join("")}`],
+      ["Congés et absences pendant un stage", `<p>Si ton stage dure plus de deux mois, la convention doit prévoir la possibilité de prendre des congés et des autorisations d’absence. Pour un stage de deux mois ou moins, ce n’est pas obligatoire (${srcF16734}).</p>
+<ul>
+<li><b>Le nombre de jours</b> : la loi ne le fixe pas. C’est la convention qui le dit : lis-la avant de signer.</li>
+<li><b>La rémunération des congés</b> : elle est facultative. L’entreprise peut maintenir ta gratification pendant tes congés, ou non.</li>
+<li><b>Grossesse, paternité, adoption</b> : tu as droit à des congés et autorisations d’absence d’une durée équivalente à celle des salariés. Le maintien de la gratification pendant ces absences n’est pas obligatoire.</li>
+<li><b>Examens et cours</b> : si ton école te convoque pendant le stage, préviens ton tuteur tôt et vérifie ce que prévoit la convention.</li>
+</ul>`],
+      ["Gratification : quand et comment elle est versée", `<p>La gratification est obligatoire quand le stage dure plus de deux mois, soit plus de 308 heures, consécutives ou non, dans la même année d’enseignement. Elle est due dès le premier jour et versée chaque mois (${srcDreets}).</p>
+<ul>
+<li><b>Le minimum</b> : 4,50 € par heure de présence en 2027, comme en 2026.</li>
+<li><b>Le versement</b> : à la fin de chaque mois, pas en une fois à la fin du stage (${srcF16734}).</li>
+<li><b>Brut et net</b> : au minimum légal, pas de cotisations ni de CSG : tu touches le montant calculé.</li>
+</ul>
+<p>Le calcul mois par mois, les cas particuliers et ce que déclarent les étudiants sont dans <a href="/guides/gratification-de-stage">le guide de la gratification de stage</a>. Pour ton montant exact, utilise <a href="/simulateur-gratification-stage">le simulateur de gratification</a>.</p>`],
+      ["Tickets restaurant, transport et CSE : les avantages du stagiaire", `<p>Le stagiaire a accès au restaurant d’entreprise ou aux titres-restaurant, à la prise en charge de ses frais de transport et aux activités sociales et culturelles du CSE, dans les mêmes conditions que les salariés (${srcF16734}).</p>
+<ul>
+<li><b>Les titres-restaurant</b> : si l’entreprise en donne à ses salariés, tu y as droit aussi, dans les mêmes conditions.</li>
+<li><b>Le transport</b> : si tu prends les transports en commun, l’entreprise doit rembourser une partie de ton abonnement. Pour les salariés, c’est 50 % du tarif de l’abonnement (annuel, mensuel ou hebdomadaire), sur le trajet le plus court ; les tickets à l’unité ne sont pas remboursés (${srcF19846}).</li>
+<li><b>La voiture ou le vélo</b> : la prise en charge des frais de transport personnels est facultative. Si l’entreprise la met en place pour ses salariés, les stagiaires en profitent aussi.</li>
+<li><b>Le CSE</b> : les activités sociales et culturelles, selon ce que propose le comité de l’entreprise.</li>
+</ul>
+<p>Pense à demander ces avantages dès le premier jour, avec ton justificatif d’abonnement : ils ne sont pas toujours proposés spontanément aux stagiaires.</p>`],
+      ["Ce que l’entreprise ne peut pas te demander", `<p>Un stagiaire ne doit pas occuper un vrai emploi. La loi interdit de lui confier (${srcF16734}) :</p>
+<ul>
+<li><b>un poste permanent</b> de l’entreprise ;</li>
+<li><b>le remplacement d’un salarié</b> absent, suspendu ou licencié ;</li>
+<li><b>un surcroît temporaire d’activité</b>, comme un rush à absorber ;</li>
+<li><b>un emploi saisonnier</b> ;</li>
+<li><b>des tâches dangereuses</b> pour sa santé ou sa sécurité.</li>
+</ul>
+<p>Tes missions doivent correspondre à celles écrites dans la convention et avoir un lien avec ta formation. L’entreprise ne peut pas non plus te sanctionner comme un salarié : elle peut, avec ton établissement, suspendre ou arrêter le stage dans les conditions prévues par la convention (${srcDreets}).</p>`],
+      ["Maladie, accident ou stage interrompu", `<p>Un stage interrompu n’est pas forcément perdu : ton établissement peut le valider s’il a été arrêté pour maladie, accident, grossesse, paternité ou adoption, parce que la convention n’a pas été respectée, ou parce que l’entreprise y a mis fin (${srcF16734}).</p>
+<ul>
+<li><b>Préviens tout de suite</b> ton tuteur et ton enseignant référent, et garde une trace écrite (mail).</li>
+<li><b>En cas d’accident</b> pendant le stage ou sur le trajet, signale-le le jour même à l’entreprise et à ton école : la convention précise la protection sociale qui s’applique.</li>
+<li><b>Reporter la fin du stage</b> est possible si tous les signataires de la convention sont d’accord.</li>
+<li><b>Rompre la convention</b> : les conditions de suspension et de résiliation sont écrites dans la convention. Relis-les, et passe toujours par ton école.</li>
+</ul>
+<p>Le <a href="/guides/convention-de-stage">guide de la convention de stage</a> détaille ce qu’elle doit contenir.</p>`],
+      ["À la fin du stage : attestation, évaluation, retraite", `<p>À la fin du stage, l’entreprise doit te remettre une <b>attestation de stage</b>, qui indique la durée totale du stage et, s’il y a lieu, le montant total de la gratification versée (${srcF16734}). Garde-la précieusement : elle prouve ton expérience et peut te servir pour ta retraite.</p>
+<ul>
+<li><b>L’évaluation</b> : tu évalues la qualité de l’accueil dans l’entreprise et tu transmets ce document à ton établissement. Cette évaluation n’entre pas en compte dans l’obtention de ton diplôme.</li>
+<li><b>La retraite</b> : certains stages peuvent être pris en compte pour la retraite. L’attestation de stage te servira à faire la démarche.</li>
+<li><b>Le rapport</b> : si ton école en demande un, lis <a href="/guides/rapport-de-stage">le guide du rapport de stage</a>.</li>
+</ul>
+<p>Et pour aider ceux qui viendront après toi, <a href="/partager">raconte ton stage sur Stagavis</a> : horaires, ambiance, gratification, ce que tu as vraiment fait.</p>`],
+      ["Que faire si tes droits ne sont pas respectés ?", `<p>Commence par en parler, puis fais intervenir ton école : c’est elle qui a signé la convention avec l’entreprise, et ton enseignant référent est là pour ça.</p>
+<ol>
+<li><b>Parle à ton tuteur</b> : beaucoup de problèmes (horaires, tickets restaurant, transport) viennent d’un oubli. Appuie-toi sur ta convention.</li>
+<li><b>Écris à ton enseignant référent</b> si rien ne change : décris les faits, avec les dates.</li>
+<li><b>Contacte le service des stages</b> de ton école, qui peut joindre l’entreprise et, si besoin, mettre fin à la convention.</li>
+<li><b>L’administration peut sanctionner</b> : une entreprise qui ne respecte pas les règles des stages risque une amende administrative pouvant aller jusqu’à 2 000 € par stagiaire, et 4 000 € en cas de récidive dans l’année (${srcF16734}).</li>
+</ol>
+<p>Avant ton prochain stage, lis les témoignages des anciens stagiaires de l’entreprise dans <a href="/entreprises">l’annuaire de Stagavis</a> : horaires, ambiance et gratification y sont racontés par ceux qui y sont passés. Pour trouver la suite, <a href="/guides/trouver-un-stage">comment trouver un stage</a> et <a href="/offres">les offres du moment</a>.</p>`],
+    ],
+    after: cta,
+    faq: [
+      ["Un stagiaire a-t-il droit aux tickets restaurant ?", "Oui. Le stagiaire a accès au restaurant d’entreprise ou aux titres-restaurant dans les mêmes conditions que les salariés. Si l’entreprise donne des titres-restaurant à ses salariés, elle doit aussi en donner à ses stagiaires. Demande-les dès ton arrivée : ils ne sont pas toujours proposés spontanément."],
+      ["Un stagiaire a-t-il droit à des congés ?", "Si le stage dure plus de deux mois, la convention doit prévoir la possibilité de congés et d’autorisations d’absence. La loi ne fixe pas de nombre de jours, et la rémunération de ces congés est facultative. Pour un stage de deux mois ou moins, les congés ne sont pas obligatoires. En cas de grossesse, de paternité ou d’adoption, les congés ont la même durée que pour les salariés."],
+      ["Combien d’heures peut travailler un stagiaire ?", "Le stagiaire suit les durées maximales des salariés : pour un adulte, 10 heures par jour et 48 heures sur une même semaine, ou 44 heures en moyenne sur 12 semaines, avec 11 heures de repos entre deux journées. Il ne peut pas faire d’heures supplémentaires. Ses horaires sont écrits dans la convention, et l’entreprise doit décompter ses heures de présence."],
+      ["L’entreprise doit-elle rembourser le transport d’un stagiaire ?", "Oui, s’il utilise les transports en commun : l’entreprise prend en charge une partie de son abonnement, dans les mêmes conditions que pour les salariés, soit 50 % du tarif de l’abonnement sur le trajet le plus court. Les tickets à l’unité ne sont pas remboursés. La prise en charge des frais de voiture ou de vélo est facultative."],
+      ["Un stagiaire peut-il travailler le week-end ou le soir ?", "Le stagiaire suit les règles des salariés pour le travail de nuit, le repos hebdomadaire et les jours fériés. Le repos hebdomadaire est d’au moins 24 heures, en principe le dimanche, avec des dérogations selon les secteurs. Ses horaires doivent figurer dans la convention : en cas de doute, vérifie-les avec ton école avant de signer."],
+      ["Que peut-on interdire de confier à un stagiaire ?", "La loi interdit de confier à un stagiaire un poste permanent, le remplacement d’un salarié absent, suspendu ou licencié, un surcroît temporaire d’activité, un emploi saisonnier ou des tâches dangereuses pour sa santé ou sa sécurité. Ses missions doivent correspondre à la convention et à sa formation."],
+      ["Que faire si mon stage se passe mal ?", "Parle d’abord à ton tuteur en t’appuyant sur ta convention, puis écris à ton enseignant référent en décrivant les faits et les dates. Le service des stages de ton école peut contacter l’entreprise et, si besoin, mettre fin à la convention. Un stage interrompu parce que la convention n’a pas été respectée peut être validé par ton établissement."],
+    ],
+  };
+  return [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13, g14, g15, g16];
 }
