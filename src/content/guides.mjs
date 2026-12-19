@@ -1095,5 +1095,155 @@ ${CHECK.map(([t, L]) => `<h3>${t}</h3><ul>${L.map(([k, l]) => `<li><label><input
   // Guides enrichis le 18/12/2026 (récits, simulateur, liens vers la relance).
   for (const g of [g1, g2, g3, g8]) g.modified = "2026-12-18";
   addTo(g1, "Santé, assurance et sécurité", `<p>Tout ce qu’il faut régler avant le départ, mois par mois, avec une liste à cocher : <a href="/guides/checklist-depart-stage-etranger">la checklist pour partir en stage à l’étranger</a>.</p>`);
-  return [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13];
+
+  // ---------- Trouver un stage (19/12/2026) ----------
+  const srcF16734 = ext("https://www.service-public.gouv.fr/particuliers/vosdroits/F16734", "Service-Public, stage d’un étudiant en milieu professionnel (fiche vérifiée le 1er janvier 2026)");
+  const srcEtuGouv = ext("https://www.etudiant.gouv.fr/fr/stages-alternance-jobs-emploi-2339", "etudiant.gouv.fr, stages, alternance, jobs (page publiée le 4 juin 2025)");
+  const src1j1s = ext("https://www.1jeune1solution.gouv.fr/stages", "1jeune1solution, rechercher un stage");
+  const srcPASS = ext("https://pass.fonction-publique.gouv.fr/", "la Place de l’apprentissage et des stages (PASS)");
+  const srcLBB2 = ext("https://labonneboite.francetravail.fr/", "La Bonne Boîte");
+  const CH_LABEL = { "Candidature spontanée": "la candidature spontanée", "Réseau, bouche-à-oreille": "le réseau et le bouche-à-oreille", "L'école": "l’école", LinkedIn: "LinkedIn", JobTeaser: "JobTeaser", Indeed: "Indeed" };
+  const chOf = (x) => (/école/i.test(x.channel || "") ? "L'école" : x.channel);
+  const withCh = X.filter((x) => x.channel);
+  const nCh = withCh.length;
+  const chAll = Object.entries(withCh.reduce((m, x) => ((m[chOf(x)] = (m[chOf(x)] || 0) + 1), m), {})).sort((p, q) => q[1] - p[1]);
+  const chN = (c) => withCh.filter((x) => chOf(x) === c).length;
+  const pc = (a, b) => (b ? Math.round((100 * a) / b) : 0);
+  const topCh = chAll.filter(([c]) => CH_LABEL[c]);
+  const spN = chN("Candidature spontanée"), resN = chN("Réseau, bouche-à-oreille"), ecoN = chN("L'école");
+  const siteN = chN("LinkedIn") + chN("JobTeaser") + chN("Indeed");
+  const spTop = topCh.length && topCh[0][0] === "Candidature spontanée";
+  const stCh = withCh.filter((x) => x.type === "Stage");
+  const stSp = stCh.filter((x) => chOf(x) === "Candidature spontanée").length;
+  const stRes = stCh.filter((x) => chOf(x) === "Réseau, bouche-à-oreille").length;
+  const stEco = stCh.filter((x) => chOf(x) === "L'école").length;
+  const recLink = (x) => `<a href="/entreprises/${slug(x.company)}">${esc(x.company)}</a>${x.city ? ` (${esc(x.city)})` : ""}`;
+  const findQ = (re) => X.filter((x) => re.test(x.advice || "") && (x.advice || "").length > 15);
+  const volQ = findQ(/postul|CV|renonc|insist/i);
+  const directQ = findQ(/rendre directement|mail au patron|appeler|par téléphone/i);
+  const reseauQ = findQ(/bénévolat|réseau/i);
+  const byRec = (re) => X.find((x) => re.test(x.recruitment || ""));
+  const recAgence = byRec(/agence avec mon CV/i);
+  const recEssai = byRec(/fait directement faire un essai|essai et m/i);
+  const recAsso = byRec(/association de l'école/i);
+  const recBenev = byRec(/bénévolat/i);
+  const ibanStory = story("iban", "Iban", `<p>« En Irlande, j’ai trouvé ma place dans un hôtel familial de Clonmel par le bouche-à-oreille, puis à force de relancer. Quelques mails de relance, et ça a marché. »</p>`);
+  const g14 = {
+    slug: "trouver-un-stage",
+    cat: "candidater",
+    short: "Trouver un stage",
+    photo: "guide-trouver-stage",
+    author: { name: "Yohanin Thirion", role: "cofondateur de Stagavis" },
+    published: "2026-12-19",
+    modified: "2026-12-19",
+    title: "Comment trouver un stage : les canaux qui marchent | Stagavis",
+    h1: "Comment trouver un stage : les canaux qui marchent vraiment",
+    description: `Comment trouver un stage, même sans réseau : par quels canaux ${nCh} étudiants ont eu leur place, les sites utiles, le bon calendrier et les pièges à éviter.`,
+    lead: "Chercher un stage, c’est souvent envoyer des dizaines de mails sans réponse. Plutôt que des conseils généraux, on a regardé comment les étudiants qui témoignent sur Stagavis ont vraiment obtenu leur place, et on en a tiré une méthode.",
+    brief: `Pour trouver un stage, ne compte pas seulement sur les sites d’offres : sur les ${nCh} témoignages publiés sur Stagavis qui disent comment la place a été obtenue, ${spN} (${pc(spN, nCh)} %) viennent d’une candidature spontanée, ${resN} (${pc(resN, nCh)} %) du réseau ou du bouche-à-oreille et ${ecoN} de l’école, contre ${siteN} pour LinkedIn, JobTeaser et Indeed réunis. Commence plusieurs mois avant la date de début : la convention de stage est obligatoire et un stage dure au plus 6 mois par entreprise et par année d’enseignement, selon Service-Public.`,
+    sections: [
+      ["Comment trouver un stage : la méthode en 6 étapes", `<p>Trouver un stage se fait en six étapes, dans cet ordre : savoir ce que tu cherches, préparer tes documents, lister les entreprises, candidater par plusieurs canaux, relancer, puis vérifier l’offre avant de dire oui.</p>
+<ol class="gtime">
+<li><b>Définis ton stage</b><span>Domaine, missions, dates, durée, ville ou pays, et ce que tu peux dépenser si le stage n’est pas payé.</span></li>
+<li><b>Prépare ton CV et un message court</b><span>Un CV d’une page et un mail de motivation de quelques lignes, à adapter à chaque entreprise.</span></li>
+<li><b>Liste 30 à 50 entreprises</b><span>Celles qui t’attirent, celles où des étudiants ont déjà fait un stage, et les PME de ta ville.</span></li>
+<li><b>Candidate par plusieurs canaux</b><span>Candidatures spontanées, réseau, école et sites d’offres en même temps, par vagues de quelques jours.</span></li>
+<li><b>Relance</b><span>8 à 10 jours après l’envoi, par mail ou par téléphone, deux fois au plus.</span></li>
+<li><b>Vérifie avant de signer</b><span>Missions, dates, gratification, tuteur, et la convention signée avant le premier jour.</span></li>
+</ol>
+<p>Les guides du site détaillent chaque étape : <a href="/guides/cv-stage-etudiant">le CV de stage</a>, <a href="/guides/lettre-de-motivation-stage">la lettre de motivation</a>, <a href="/guides/relancer-candidature-stage">la relance</a> et <a href="/guides/preparer-entretien-stage">l’entretien</a>.</p>`],
+      ["Par quel canal les étudiants trouvent-ils leur stage ?", `<p>${spTop ? "La candidature spontanée arrive en tête" : `${esc(CH_LABEL[topCh[0][0]] || topCh[0][0])} arrive en tête`} : c’est ce que disent les étudiants qui ont raconté leur stage, leur alternance ou leur job sur Stagavis. Sur ${nCh} témoignages qui précisent le canal, voici comment la place a été obtenue :</p>
+${bars(chAll, nCh)}
+${stCh.length ? `<p>Pour les stages seuls (${stCh.length} témoignages), on compte ${stRes} places trouvées par le réseau, ${stSp} par candidature spontanée et ${stEco} par l’école, contre ${stCh.filter((x) => ["LinkedIn", "JobTeaser", "Indeed"].includes(chOf(x))).length} par LinkedIn, JobTeaser ou Indeed.${nA ? ` Hors de France, ${spA} des ${nA} étudiants sont passés par une candidature spontanée.` : ""}</p>` : ""}
+<p>La leçon est simple : les sites d’offres ne montrent qu’une partie des places. Dans ces témoignages, ${spN + resN} places sur ${nCh} ont été obtenues sans répondre à une annonce, par une candidature spontanée ou par le réseau. Ces chiffres viennent des témoignages publiés sur le site, pas d’une enquête représentative : ils montrent des tendances, pas une règle.</p>`],
+      ["Quand commencer à chercher son stage ?", `<p>Commence plusieurs mois avant la date de début : plutôt trois à six mois pour un stage en France, et environ six mois pour un stage à l’étranger, où il faut ajouter le visa et l’accord de ton école.</p>
+<p>Deux règles imposent ce délai. D’abord, <b>la convention de stage</b> est obligatoire : elle est signée par toi, l’entreprise, ton établissement, ton enseignant référent et ton tuteur, et elle doit l’être avant le premier jour. Ensuite, chaque entreprise a un nombre de places limité : une entreprise de moins de 20 salariés ne peut accueillir que 3 stagiaires en même temps, et au-delà, les stagiaires ne peuvent pas dépasser 15 % de l’effectif (${srcF16734}).</p>
+<ul>
+<li><b>Stage de quelques semaines</b> : deux à trois mois de recherche suffisent souvent, surtout dans les petites structures.</li>
+<li><b>Stage de fin d’études ou de six mois</b> : commence tôt, pour avoir le choix des entreprises et le temps de faire signer la convention.</li>
+<li><b>Stage à l’étranger</b> : suis <a href="/guides/checklist-depart-stage-etranger">la checklist de départ, de six mois avant au retour</a>.</li>
+</ul>
+<p>Le détail des signatures et des délais est dans <a href="/guides/convention-de-stage">le guide de la convention de stage</a>.</p>`],
+      ["Définir ton stage avant de candidater", `<p>Avant d’envoyer le premier mail, écris en une phrase le stage que tu cherches : « un stage de [durée] en [domaine], à [ville ou pays], à partir de [mois] ». Une candidature précise reçoit plus de réponses qu’une demande ouverte à tout.</p>
+<ul>
+<li><b>Les missions</b> : ce que tu veux apprendre, et ce que ton école attend pour valider le stage.</li>
+<li><b>Les dates et la durée</b> : au plus 6 mois, soit 924 heures, par entreprise et par année d’enseignement (${srcF16734}).</li>
+<li><b>La gratification</b> : obligatoire au-delà de deux mois dans le même organisme. Le montant minimum est dans <a href="/guides/gratification-de-stage">le guide de la gratification de stage</a>, et <a href="/simulateur-gratification-stage">le simulateur</a> le calcule mois par mois.</li>
+<li><b>Le lieu</b> : la ville où tu peux te loger, ou le pays où tu veux partir.</li>
+</ul>
+<p>Lis aussi les témoignages des étudiants passés par ton domaine sur <a href="/experiences">la page des témoignages de stage</a> : missions réelles, gratification, recrutement. C’est le meilleur moyen de savoir si une entreprise correspond à ce que tu cherches.</p>`],
+      ["Les sites pour trouver un stage", `<p>Utilise deux ou trois sites, pas dix : un site public, la plateforme de ton école et un site de ton secteur. Le portail étudiant de l’État cite notamment ces services (${srcEtuGouv}) :</p>
+<ul>
+<li><b>1jeune1solution</b>, le site public des offres pour les jeunes : recherche par métier, lieu, domaine et durée de stage (${src1j1s}).</li>
+<li><b>La PASS</b>, pour les stages dans la fonction publique : ministères, collectivités, hôpitaux (${srcPASS}).</li>
+<li><b>L’Apec, le CIDJ et les offres de L’Etudiant</b>, cités aussi par le portail, ainsi que des plateformes comme Indeed.</li>
+<li><b>Les sites de ta région</b> : certaines régions publient leurs propres offres de stage.</li>
+<li><b>La plateforme de ton école</b> : JobTeaser ou un espace stages, avec des offres réservées aux étudiants de l’école.</li>
+<li><b>LinkedIn</b> : pour les offres, et surtout pour trouver la bonne personne à qui écrire.</li>
+</ul>
+<p>Sur Stagavis, <a href="/offres">les offres de stage du moment</a> sont classées par zone, avec les témoignages des anciens stagiaires quand il y en a. Et <a href="/entreprises">l’annuaire des entreprises qui prennent des stagiaires</a> donne le site ou la page carrières de chacune : une liste toute prête pour tes candidatures spontanées.</p>
+${chN("JobTeaser") + chN("LinkedIn") ? `<p>Dans les témoignages, ${plural(chN("JobTeaser"), "place a été trouvée", "places ont été trouvées")} sur JobTeaser, ${chN("LinkedIn")} sur LinkedIn et ${chN("Indeed")} sur Indeed. Les sites marchent, mais rarement seuls.</p>` : ""}`],
+      [`La candidature spontanée${spTop ? ", le canal le plus cité" : ""}`, `<p>Une candidature spontanée, c’est écrire à une entreprise qui n’a publié aucune offre. ${spN} des ${nCh} étudiants qui précisent leur canal sur Stagavis ont obtenu leur place ainsi, en France comme à l’étranger.</p>
+${yoSpont}
+<p>France Travail donne trois conseils pour qu’elle marche (${srcFranceTravail}) :</p>
+<ul>
+<li><b>Cible les entreprises</b> : ${srcLBB2} liste celles qui sont susceptibles de recruter dans les six mois, et les PME et ETI reçoivent moins de candidatures que les grands groupes.</li>
+<li><b>Écris à une personne</b>, trouvée sur le site de l’entreprise ou sur LinkedIn, plutôt qu’à une adresse générale.</li>
+<li><b>Personnalise chaque envoi</b> : une accroche qui ne vaut que pour cette entreprise, un texte court. France Travail conseille un envoi le mardi ou le jeudi, le matin avant 10 heures.</li>
+</ul>
+${recAgence ? `<p>Le mail n’est pas le seul moyen : au ${recLink(recAgence)}, le CV a été déposé en main propre à l’agence, puis la directrice a rappelé pour un entretien.${recEssai ? ` Chez ${recLink(recEssai)}, il a suffi de pousser la porte : le patron a proposé un essai sur le champ.` : ""}</p>` : ""}
+<p>Objet du mail, modèles et personne à qui écrire : tout est dans <a href="/guides/candidature-spontanee">le guide de la candidature spontanée</a>.</p>`],
+      ["Trouver un stage par le réseau, même sans réseau", `<p>Le réseau, ce n’est pas seulement connaître un directeur : c’est toute personne qui peut transmettre ton CV ou te dire qu’une place se libère. ${resN} des ${nCh} étudiants qui précisent leur canal sur Stagavis ont trouvé leur place par le réseau ou le bouche-à-oreille.</p>
+${ibanStory}
+<ul>
+<li><b>Les anciens de ton école</b> : demande à ceux qui ont fait un stage dans l’entreprise qui t’intéresse comment ils ont été recrutés.${recAsso ? ` Chez ${recLink(recAsso)}, le contact est venu d’une association de l’école, par une étudiante qui y était déjà en stage.` : ""}</li>
+<li><b>Ta famille et tes amis</b> : dis-leur précisément ce que tu cherches, en une phrase. « Un stage » ne déclenche rien, « un stage de six mois en marketing à Bordeaux » fait penser à quelqu’un.</li>
+<li><b>Tes jobs et ton bénévolat</b> : une mission bien faite peut ouvrir une porte.${recBenev ? ` Chez ${recLink(recBenev)}, ce sont des missions bénévoles qui ont débouché sur la suite, en intérim.` : ""}</li>
+<li><b>LinkedIn</b> : un message court à une personne de l’équipe, pour demander dix minutes d’échange ou le nom de la personne qui recrute.</li>
+<li><b>Les forums et salons</b> organisés par ton école : tu y parles directement aux recruteurs.</li>
+</ul>
+${reseauQ.slice(0, 1).map(quote).join("")}`],
+      ["Trouver un stage rapidement ou à la dernière minute", `<p>Pour trouver un stage vite, augmente le volume et passe au contact direct : plus de candidatures, des appels, des visites sur place, et des petites entreprises qui décident vite.</p>
+<ul>
+<li><b>Envoie par vagues</b> : chaque jour, une dizaine de candidatures personnalisées plutôt qu’un envoi groupé une fois par semaine.</li>
+<li><b>Appelle</b> : une candidature suivie d’un appel deux ou trois jours après sort du lot.</li>
+<li><b>Va sur place</b> quand c’est possible : commerces, agences, hôtels, restaurants.</li>
+<li><b>Vise les PME</b> : elles reçoivent moins de candidatures que les grands groupes, selon France Travail.</li>
+<li><b>Élargis</b> : un domaine voisin, une autre ville, une durée plus courte.</li>
+<li><b>Relance</b> les candidatures restées sans réponse et les entreprises qui t’ont dit « pas maintenant » : <a href="/guides/relancer-candidature-stage">quand et comment relancer</a>.</li>
+</ul>
+${volQ.length || directQ.length ? `<p>Les conseils laissés par les étudiants vont dans ce sens :</p>
+${[...volQ.slice(0, 3), ...directQ.filter((x) => !volQ.slice(0, 3).includes(x)).slice(0, 2)].map(quote).join("")}` : ""}`],
+      ["Trouver un stage à l’étranger", `<p>À l’étranger, la méthode est la même, mais la candidature spontanée et le réseau comptent encore plus : depuis la France, tu ne vois qu’une petite partie des offres locales.${nA ? ` Sur Stagavis, ${nA} étudiants racontent un stage, une alternance ou un job hors de France, dans ${abCountries.length} pays.` : ""}</p>
+<ul>
+<li><b>Candidate dans la langue du pays</b>, avec un CV adapté aux usages locaux.</li>
+<li><b>Prévois les entretiens en visio</b> et tiens compte du décalage horaire.</li>
+<li><b>Vérifie le visa tôt</b> : hors de l’Union européenne, il peut conditionner la date de début.</li>
+<li><b>Cherche les entreprises françaises installées sur place</b> et les anciens de ton école partis dans le pays.</li>
+</ul>
+${abCountries.length ? `<p>Pour voir où partent les étudiants et comment ils ont été recrutés : ${lst1(destLinks.slice(0, 6))}.</p>` : ""}
+<p>Le <a href="/guides/stage-a-l-etranger">guide complet du stage à l’étranger</a> détaille les démarches, et <a href="/destinations">la carte des destinations</a> regroupe tous les témoignages par pays.</p>`],
+      ["Avant de dire oui : les vérifications", `<p>Une offre de stage se vérifie avant d’être acceptée : ce sont les missions, les conditions et la convention qui font un bon stage, pas seulement le nom de l’entreprise.</p>
+<ul>
+<li><b>Les missions</b> : écrites dans la convention, précises, en lien avec ta formation (${srcConventionLaw}).</li>
+<li><b>Le tuteur</b> : une personne nommée, qui suit au plus 3 stagiaires en même temps.</li>
+<li><b>La gratification</b> : son montant et sa date de versement, si le stage dépasse deux mois.</li>
+<li><b>Les horaires et le lieu</b> : jours de présence, télétravail, logement si besoin.</li>
+<li><b>La convention</b> : signée par tout le monde avant le premier jour.</li>
+<li><b>Les avis des anciens stagiaires</b> : cherche l’entreprise dans <a href="/entreprises">l’annuaire de Stagavis</a> pour lire ce qu’ils en disent.</li>
+</ul>
+<p>Et quand ton stage sera fini, <a href="/partager">raconte-le sur Stagavis</a> : la façon dont tu as trouvé ta place aidera la promo suivante.</p>`],
+    ],
+    after: cta,
+    faq: [
+      ["Comment trouver un stage rapidement ?", "Augmente le volume et passe au contact direct : une dizaine de candidatures personnalisées par jour, un appel deux ou trois jours après chaque envoi, des visites sur place dans les commerces et les hôtels, et des petites entreprises qui décident vite. Élargis aussi ta recherche à un domaine voisin, une autre ville ou une durée plus courte, et relance les entreprises restées sans réponse."],
+      ["Quel est le meilleur site pour trouver un stage ?", "Il n’y en a pas un seul. Combine un site public comme 1jeune1solution, la plateforme de ton école (souvent JobTeaser), LinkedIn et un site de ton secteur. Sur Stagavis, les étudiants qui précisent leur canal ont surtout trouvé leur place par candidature spontanée, par le réseau ou par l’école : les sites d’offres ne montrent qu’une partie des places."],
+      ["Quand faut-il commencer à chercher un stage ?", "Plusieurs mois avant la date de début : trois à six mois pour un stage en France, environ six mois pour un stage à l’étranger, où s’ajoutent le visa et l’accord de l’école. La convention de stage, obligatoire, doit être signée par toi, l’entreprise et ton établissement avant le premier jour, ce qui prend aussi du temps."],
+      ["Comment trouver un stage quand on n’a pas de réseau ?", "Le réseau se construit pendant la recherche : écris aux anciens de ton école passés par l’entreprise visée, dis à ton entourage précisément ce que tu cherches, contacte une personne de l’équipe sur LinkedIn et va aux forums de ton école. Et mise sur la candidature spontanée : elle ne demande aucun contact, seulement un message personnalisé envoyé à la bonne personne."],
+      ["Combien de candidatures envoyer pour trouver un stage ?", "Il n’existe pas de chiffre officiel. Les étudiants qui témoignent sur Stagavis conseillent surtout de ne pas attendre une seule réponse et d’envoyer beaucoup de candidatures personnalisées, par vagues, en relançant celles qui restent sans réponse après 8 à 10 jours. Une liste de 30 à 50 entreprises ciblées est une bonne base de départ."],
+      ["Que faire si je ne trouve pas de stage ?", "Préviens ton école tôt : le service des stages peut te transmettre des offres ou des contacts. Élargis ta recherche (domaine voisin, autre ville, durée plus courte), relance les entreprises qui t’ont répondu « pas maintenant » et revois ton CV et ton message avec quelqu’un. Pense aussi aux PME, moins sollicitées que les grands groupes."],
+      ["Combien de temps peut durer un stage ?", "Au plus 6 mois, soit 924 heures de présence, par organisme d’accueil et par année d’enseignement, selon Service-Public. Au-delà de deux mois dans le même organisme, le stage doit être gratifié. Un stage se fait toujours avec une convention signée entre l’étudiant, l’entreprise et l’établissement d’enseignement."],
+    ],
+  };
+  return [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13, g14];
 }
