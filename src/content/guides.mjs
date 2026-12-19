@@ -1852,5 +1852,107 @@ ${essaiTable}
       ["Quelle est la durée de la période d’essai d’un CDI ?", "La période d’essai initiale d’un CDI dure au plus 2 mois pour un employé ou un ouvrier, 3 mois pour un agent de maîtrise ou un technicien et 4 mois pour un cadre. Elle peut être renouvelée une fois sous conditions. Après un stage de fin d’études, elle est réduite de la durée du stage si l’embauche a lieu dans les 3 mois."],
     ],
   };
-  return [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13, g14, g15, g16, g17, g18, g19, g20];
+
+  // ---------- Se loger pendant un stage en France (19/12/2026) ----------
+  const srcBailMob = ext("https://www.service-public.gouv.fr/particuliers/vosdroits/F34759", "Service-Public, bail mobilité (fiche vérifiée le 6 juin 2025)");
+  const srcAPL = ext("https://www.service-public.gouv.fr/particuliers/vosdroits/F12006", "Service-Public, aide personnalisée au logement (fiche vérifiée le 1er juillet 2026)");
+  const srcCaution = ext("https://www.service-public.gouv.fr/particuliers/vosdroits/F31429", "Service-Public, caution du locataire (fiche vérifiée le 10 avril 2025)");
+  const srcVisale = ext("https://www.service-public.gouv.fr/particuliers/vosdroits/F31267", "Service-Public, la garantie Visale");
+  const srcMobJ = ext("https://www.actionlogement.fr/aide-mobili-jeune", "Action Logement, aide Mobili-Jeune");
+  const FR = X.filter((x) => !abroad(x));
+  const frCities = Object.entries(FR.reduce((m, x) => (x.city ? ((m[x.city] = (m[x.city] || 0) + 1), m) : m), {})).sort((p, q) => q[1] - p[1]);
+  const logQ = X.filter((x) => /logement|loyer|se loger|appart/i.test(x.advice || ""));
+  const bailTable = `<div class="gtable"><table><caption>Le bail mobilité en bref</caption><tbody>
+<tr><th scope="row">Pour qui</th><td>Stagiaire, étudiant, alternant, service civique, formation, mutation ou mission temporaire</td></tr>
+<tr><th scope="row">Durée</th><td>1 à 10 mois, ni renouvelable ni reconductible</td></tr>
+<tr><th scope="row">Logement</th><td>Meublé, avec un équipement minimum</td></tr>
+<tr><th scope="row">Dépôt de garantie</th><td>Interdit</td></tr>
+<tr><th scope="row">Préavis pour partir</th><td>1 mois, à tout moment, par écrit</td></tr>
+<tr><th scope="row">Garant</th><td>Caution possible, ou garantie Visale</td></tr>
+</tbody></table></div>`;
+  const g21 = {
+    slug: "logement-stage-france",
+    cat: "gratification-et-budget",
+    short: "Se loger pendant un stage",
+    photo: "guide-logement-france",
+    author: { name: "Yohanin Thirion", role: "cofondateur de Stagavis" },
+    published: "2026-12-19",
+    modified: "2026-12-19",
+    title: "Logement pour un stage en France : bail mobilité, aides | Stagavis",
+    h1: "Se loger pendant un stage en France : bail mobilité, garant et aides",
+    description: "Logement pour un stage en France : le bail mobilité de 1 à 10 mois sans dépôt de garantie, la garantie Visale, l’APL, l’aide Mobili-Jeune et les pièges.",
+    lead: "Trouver un logement pour quelques mois de stage, loin de chez toi, est souvent plus dur que trouver le stage. Bonne nouvelle : la loi a prévu un bail fait pour ça, et plusieurs aides existent. Voici les options, les règles officielles et les erreurs à éviter.",
+    brief: `Pour un stage en France loin de chez toi, le bail mobilité est fait pour les stagiaires : un logement meublé loué de 1 à 10 mois, sans dépôt de garantie, que tu peux quitter avec un mois de préavis. La garantie Visale d’Action Logement, gratuite et accessible aux étudiants, peut remplacer un garant. Selon ta situation, l’APL peut réduire ton loyer, et les alternants de moins de 30 ans peuvent demander l’aide Mobili-Jeune, de 10 à 100 € par mois.${FR.length ? ` Sur Stagavis, ${FR.length} témoignages racontent un stage, une alternance ou un job en France.` : ""}`,
+    sections: [
+      ["Quelles solutions pour se loger pendant un stage ?", `<p>Pour un stage de quelques semaines ou quelques mois, quatre solutions reviennent : un logement meublé en bail mobilité, une chambre en colocation, une chambre chez l’habitant, ou une résidence étudiante qui accepte les séjours courts.</p>
+<ul>
+<li><b>Le bail mobilité</b> : un studio ou un appartement meublé, loué pour la durée exacte de ton stage. C’est la solution prévue par la loi pour les stagiaires (détails plus bas).</li>
+<li><b>La colocation</b> : moins chère, souvent meublée, et plus simple pour arriver dans une ville où tu ne connais personne.</li>
+<li><b>La chambre chez l’habitant</b> : pratique pour un stage court, avec un loyer souvent plus bas.</li>
+<li><b>Les résidences étudiantes</b> : certaines acceptent des séjours de quelques mois. Renseigne-toi directement auprès d’elles et du Crous de ta ville de stage.</li>
+</ul>
+<p>Quelle que soit la solution, commence à chercher dès que ta convention est en route : les logements meublés pour quelques mois partent vite, surtout au printemps et en septembre.</p>`],
+      ["Le bail mobilité, fait pour les stagiaires", `<p>Le bail mobilité est un bail de 1 à 10 mois pour un logement meublé, réservé aux personnes en stage, en études supérieures, en formation, en apprentissage, en service civique, en mutation ou en mission temporaire. Tu dois justifier ta situation, par exemple avec ta convention de stage (${srcBailMob}).</p>
+${bailTable}
+<ul>
+<li><b>Pas de dépôt de garantie</b> : le propriétaire ne peut pas t’en demander. Une clause qui en prévoit un est nulle.</li>
+<li><b>Une durée fixe</b> : de 1 à 10 mois, non renouvelable. Elle peut être modifiée une seule fois par avenant, sans dépasser 10 mois au total. Fais coïncider la date de fin avec celle de ton stage.</li>
+<li><b>Un départ souple</b> : tu peux partir à tout moment avec un préavis d’un mois, par lettre recommandée, remise en main propre ou acte de commissaire de justice. Un simple mail ne suffit pas.</li>
+<li><b>Un logement équipé</b> : literie, plaques de cuisson, réfrigérateur, vaisselle… Un inventaire est joint au bail.</li>
+<li><b>L’assurance habitation</b> est obligatoire, comme pour toute location.</li>
+<li><b>Le loyer</b> est libre, sauf dans les villes où il est encadré.</li>
+</ul>`],
+      ["Le garant : caution ou garantie Visale", `<p>Le propriétaire peut demander un garant. Si tes parents ne peuvent pas se porter caution, la garantie Visale d’Action Logement peut les remplacer : elle est gratuite, accessible aux étudiants, et prend la forme d’un visa que tu remets au propriétaire (${srcVisale}).</p>
+<ul>
+<li><b>La caution</b> : une personne (souvent un parent) s’engage à payer le loyer si tu ne le fais pas.</li>
+<li><b>Une règle utile</b> : un propriétaire qui a souscrit une assurance contre les loyers impayés ne peut pas demander de caution, sauf si le locataire est étudiant ou apprenti. Et un bailleur personne morale (une société) ne peut pas en demander à un étudiant boursier (${srcCaution}).</li>
+<li><b>Visale</b> : fais ta demande en ligne avant de visiter, pour pouvoir présenter ton visa tout de suite. Les conditions exactes sont sur le site d’Action Logement.</li>
+</ul>`],
+      ["APL : une aide au logement pendant ton stage", `<p>Un étudiant qui loue un logement peut toucher l’aide personnalisée au logement (APL), selon ses ressources. Le logement doit être ta résidence principale, en France, décent et conventionné (${srcAPL}).</p>
+<ul>
+<li><b>Les ressources</b> : la Caf tient compte de tes revenus personnels (salaires, bourses, revenus d’épargne) et les actualise tous les trois mois. Demande-lui si et comment ta gratification de stage est comptée.</li>
+<li><b>La démarche</b> : crée ton compte sur caf.fr et fais la demande en ligne dès la signature du bail. Service-Public indique un délai moyen de 36,5 jours pour un dossier complet.</li>
+<li><b>Le versement</b> : l’APL est versée directement à ton propriétaire, qui la déduit de ton loyer.</li>
+<li><b>Un logement de stage en plus du tien</b> : l’APL ne concerne que ta résidence principale. Si tu gardes ton logement habituel pendant un stage court, demande à la Caf ce qui s’applique à ton cas.</li>
+</ul>
+<p>Pour les étudiants de nationalité extérieure à l’Union européenne avec un titre de séjour études, des conditions supplémentaires s’appliquent depuis le 1er juillet 2026 : vérifie-les sur la fiche Service-Public.</p>`],
+      ["Alternants : l’aide Mobili-Jeune", `<p>Si tu es en alternance (apprentissage ou contrat de professionnalisation) et que tu as moins de 30 ans, l’aide Mobili-Jeune d’Action Logement peut prendre en charge une partie de ton loyer, de 10 à 100 € par mois (${srcMobJ}).</p>
+<ul>
+<li><b>Conditions</b> : être alternant dans une entreprise privée non agricole, avec un salaire brut inférieur ou égal à 120 % du Smic, et un logement proche du lieu de formation ou de travail.</li>
+<li><b>Montant</b> : calculé sur ton loyer, charges comprises, après déduction de l’APL ; 1 100 € au plus par année de formation, sur deux ans maximum.</li>
+<li><b>Quand demander</b> : entre 3 mois avant et 5 mois après le début du contrat.</li>
+<li><b>Cumul</b> : Action Logement indique qu’elle se cumule avec l’avance Loca-Pass et la garantie Visale.</li>
+</ul>
+<p>Les stagiaires ne sont pas concernés par Mobili-Jeune. Pour comparer les deux statuts, lis <a href="/guides/stage-ou-alternance">stage ou alternance : les différences</a>.</p>`],
+      ["Calculer ton budget logement avec ta gratification", `<p>Avant de signer, compare ton loyer à ta gratification : au minimum légal, un stage de plus de deux mois rapporte 4,50 € par heure de présence, soit ${euro(4.5 * 7 * 22)} pour un mois de 22 jours à 7 heures, en 2027.</p>
+<ul>
+<li><b>Loyer et charges</b>, assurance habitation comprise.</li>
+<li><b>Le transport</b> : l’entreprise rembourse la moitié de ton abonnement de transport public (<a href="/guides/droits-du-stagiaire">les droits du stagiaire</a>).</li>
+<li><b>Les repas</b> : titres-restaurant ou restaurant d’entreprise, si l’entreprise en propose à ses salariés.</li>
+<li><b>Le double loyer</b> : si tu gardes ton logement habituel, compte les deux.</li>
+</ul>
+<p>Pour ton montant exact mois par mois, utilise <a href="/simulateur-gratification-stage">le simulateur de gratification</a>. Et pour les autres aides, lis <a href="/guides/gratification-de-stage">le guide de la gratification</a>.</p>`],
+      ["Les pièges à éviter", `<p>Les arnaques au logement visent souvent les étudiants qui cherchent à distance. Quelques signaux d’alerte :</p>
+<ul>
+<li><b>Un paiement avant la visite</b> ou avant la signature du bail, surtout par mandat cash, crypto ou virement à l’étranger.</li>
+<li><b>Un loyer très en dessous des prix</b> du quartier, avec un propriétaire « à l’étranger » qui ne peut pas faire visiter.</li>
+<li><b>Un dépôt de garantie</b> demandé pour un bail mobilité : c’est interdit.</li>
+<li><b>Un bail sans inventaire</b> du mobilier pour une location meublée.</li>
+</ul>
+<p>Le <a href="/guides/logement-stage-a-l-etranger">guide du logement pour un stage à l’étranger</a> détaille aussi comment repérer une annonce frauduleuse.</p>
+${logQ.slice(0, 2).map(quote).join("")}`],
+      ["Où font leur stage les étudiants qui témoignent", `${frCities.length ? `<p>En France, les villes les plus représentées dans les témoignages de Stagavis sont ${lst1(frCities.slice(0, 5).map(([c, n]) => `${esc(c)} (${n})`))}.</p>` : ""}
+<p>Pour lire les témoignages et les offres par région : <a href="/france/pays-basque">le Pays basque</a>, <a href="/france/landes">les Landes</a>, <a href="/france/gironde">la Gironde</a> et <a href="/france/bearn-bigorre">le Béarn et la Bigorre</a>, ou <a href="/france">toute la France</a>. Pour la recherche elle-même, suis <a href="/guides/trouver-un-stage">la méthode pour trouver un stage</a>.</p>
+<p>Et une fois ton stage terminé, <a href="/partager">raconte-le</a>, logement compris : c’est souvent l’information qui manque le plus à ceux qui arrivent.</p>`],
+    ],
+    after: cta,
+    faq: [
+      ["Qu’est-ce que le bail mobilité ?", "C’est un bail de 1 à 10 mois pour un logement meublé, réservé notamment aux stagiaires, étudiants, alternants et personnes en service civique ou en mission temporaire. Le propriétaire ne peut pas demander de dépôt de garantie, et le locataire peut partir à tout moment avec un mois de préavis. Il n’est ni renouvelable ni reconductible."],
+      ["Un stagiaire peut-il toucher l’APL ?", "Un étudiant qui loue un logement peut toucher l’APL selon ses ressources, si le logement est sa résidence principale, décent et conventionné. La demande se fait en ligne sur caf.fr, et l’aide est versée au propriétaire. Demande à la Caf comment ta gratification de stage est prise en compte, et ce qui s’applique si tu gardes ton logement habituel."],
+      ["Faut-il un garant pour louer pendant un stage ?", "Le propriétaire peut en demander un. Si personne ne peut se porter caution pour toi, la garantie Visale d’Action Logement peut la remplacer : elle est gratuite, accessible aux étudiants, et prend la forme d’un visa à remettre au propriétaire. Fais ta demande avant de visiter pour pouvoir la présenter tout de suite."],
+      ["Peut-on demander un dépôt de garantie pour un bail mobilité ?", "Non. Le dépôt de garantie est interdit dans un bail mobilité, et une clause qui en prévoit un est nulle. Le propriétaire peut en revanche demander une caution ou accepter la garantie Visale. Si on te réclame un dépôt pour un bail mobilité, c’est un signal d’alerte."],
+      ["Quelle aide au logement pour un alternant ?", "En plus de l’APL, un alternant de moins de 30 ans, dans une entreprise privée non agricole et payé au plus 120 % du Smic, peut demander l’aide Mobili-Jeune d’Action Logement : de 10 à 100 € par mois, 1 100 € au plus par année de formation, sur deux ans maximum. La demande se fait entre 3 mois avant et 5 mois après le début du contrat."],
+    ],
+  };
+  return [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13, g14, g15, g16, g17, g18, g19, g20, g21];
 }
