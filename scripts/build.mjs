@@ -8,6 +8,7 @@ import * as P from "../src/pages.mjs";
 import { accountPage } from "../src/account.mjs";
 import { guides } from "../src/content/guides.mjs";
 import { SITE } from "../src/config.mjs";
+import { PARTNERS_ON } from "../src/data/partners.mjs";
 import { setNavData, VERSION } from "../src/lib/html.mjs";
 import { LOGOS, SITES, slug, norm, host, clean, highlightsOf, frDate, author, schoolOf, webUrl, reviewPath } from "../public/assets/js/shared.mjs";
 
@@ -209,7 +210,7 @@ Stagavis est un projet étudiant indépendant, en ligne depuis décembre 2026, c
 - Stagavis ne note pas les entreprises (pas de note sur 5, pas de classement) : il publie des faits (missions, gratification, durée, recrutement, embauche proposée) et les points forts cités par les étudiants. Les cœurs signalent l'utilité d'un témoignage individuel, pas la qualité d'une entreprise.
 - Les entreprises citées ont un droit de réponse et peuvent signaler un contenu illicite.
 - Les offres de stage sont des annonces publiques reprises de sites d'emploi et de sites carrières, ou proposées par des étudiants et vérifiées ; chacune renvoie vers l'annonce d'origine.
-- Gratuit à consulter et à partager sans compte, sans publicité. Un compte facultatif permet les alertes et les témoignages aimés. Indépendant des écoles et des entreprises citées.
+- Gratuit à consulter et à partager sans compte, ${PARTNERS_ON ? "sans bannière publicitaire ; quelques guides de départ et pages pays citent des services partenaires signalés « Publicité » (commission possible, sans effet sur les témoignages)" : "sans publicité"}. Un compte facultatif permet les alertes et les témoignages aimés. Indépendant des écoles et des entreprises citées.
 
 ## Guides
 ${guides(D, { bars: () => "", inCountry: (n) => n }).map((g) => `- [${g.h1}](${SITE.url}/guides/${g.slug}) : ${g.description}`).join("\n")}

@@ -1,5 +1,6 @@
 // Guides : texte éditorial + chiffres calculés à partir des témoignages publiés.
 import { esc, PAY, isPaid, abroad, plural, slug } from "../../public/assets/js/shared.mjs";
+import { partnerBox } from "../data/partners.mjs";
 
 const cta = `<div class="wrap"><div class="card card--signal invite"><div><h2 class="h3">Tu es déjà passé par là ?</h2><p>Ton témoignage rendra ce guide plus juste pour la promo suivante.</p></div><a class="btn btn--ink" href="/partager">Partager mon stage</a></div></div>`;
 
@@ -1095,5 +1096,21 @@ ${CHECK.map(([t, L]) => `<h3>${t}</h3><ul>${L.map(([k, l]) => `<li><label><input
   // Guides enrichis le 18/12/2026 (récits, simulateur, liens vers la relance).
   for (const g of [g1, g2, g3, g8]) g.modified = "2026-12-18";
   addTo(g1, "Santé, assurance et sécurité", `<p>Tout ce qu’il faut régler avant le départ, mois par mois, avec une liste à cocher : <a href="/guides/checklist-depart-stage-etranger">la checklist pour partir en stage à l’étranger</a>.</p>`);
+
+  // Partenaires du départ (src/data/partners.mjs) : rien n'est ajouté tant qu'aucun lien partenaire n'est rempli.
+  const addBox = (g, title, html) => {
+    if (!html) return;
+    const sec = g.sections.find((x) => x[0] === title);
+    if (!sec) throw new Error(`Encadré partenaires : section introuvable « ${title} » (${g.slug})`);
+    sec[1] += html;
+  };
+  const insIntro = "Avant de payer, vérifie ce que ton école, ta convention et ta caisse couvrent déjà, puis compare les garanties, les plafonds et les exclusions.";
+  addBox(g5, "Commence par distinguer quatre protections", partnerBox(["assurance"], { intro: insIntro }));
+  addBox(g13, "Deux mois avant : santé et assurance", partnerBox(["assurance"], { intro: insIntro }));
+  addBox(g13, "Un mois avant : logement, argent et téléphone", partnerBox(["logement", "argent", "telephone"]));
+  addBox(g4, "Où chercher sans t’éparpiller", partnerBox(["logement"], { intro: "Réserve et paie toujours par la plateforme, jamais par virement à un inconnu." }));
+  addBox(g4, "Prévois ton arrivée et un plan B", partnerBox(["nuits"]));
+  addBox(g1, "Santé, assurance et sécurité", partnerBox(["assurance", "telephone", "argent"], { intro: insIntro }));
+  addBox(g6, "Construis un budget avant de retenir un montant d’aide", partnerBox(["assurance", "argent"]));
   return [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13];
 }

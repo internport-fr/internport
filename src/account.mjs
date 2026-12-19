@@ -2,6 +2,7 @@
 // Le contenu personnel est chargé dans le navigateur (public/assets/js/compte.mjs) ; la page générée n'en contient aucun.
 import { esc } from "../public/assets/js/shared.mjs";
 import { page, crumbs, crumbsLd } from "./lib/html.mjs";
+import { PARTNERS_ON } from "./data/partners.mjs";
 
 const chip = (name, value, label, extra = "") => `<label class="acc-chip"><input type="checkbox" name="${name}" value="${esc(value)}"${extra}><span>${esc(label)}</span></label>`;
 
@@ -54,7 +55,7 @@ export function accountPage(D) {
           <div><dt>Alertes</dt><dd>Pays, région, domaine : les nouvelles offres et les nouveaux témoignages.</dd></div>
           <div><dt>Tes avis</dt><dd>Leur publication, tes photos, ton prénom affiché ou non.</dd></div>
         </dl>
-        <p class="pass__free mono">Gratuit · sans publicité · supprimable en un clic</p>
+        <p class="pass__free mono">Gratuit · ${PARTNERS_ON ? "aucun cookie publicitaire" : "sans publicité"} · supprimable en un clic</p>
         <span class="pass__code-bar" aria-hidden="true"></span>
       </aside>
     </div>
