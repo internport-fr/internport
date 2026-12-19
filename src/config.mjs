@@ -80,5 +80,6 @@ export const PHOTOS = {
   "guide-trouver-stage": { w: 2000, h: 1335, by: "Štefan Štefančík", alt: "Mains sur le clavier d'un ordinateur portable, pendant une recherche de stage", creditUrl: "https://unsplash.com/photos/5p_7M5MP2Iw" },
   "guide-alternance": { w: 2000, h: 1125, by: "Vitaly Gariev", alt: "Une jeune femme téléphone à son bureau, devant son ordinateur portable", creditUrl: "https://unsplash.com/photos/U1FBiiBgsvw" },
   "guide-droits": { w: 2000, h: 1333, by: "Jud Mackrill", alt: "Quatre collègues sourient autour d'un ordinateur portable, à une table de bureau", creditUrl: "https://unsplash.com/photos/Of_m3hMsoAA" },
+  "guide-cv-anglais": { w: 2000, h: 1333, by: "Resume Genius", alt: "Une recruteuse lit un CV en anglais posé devant elle, pendant un entretien", creditUrl: "https://unsplash.com/photos/9si2noVCVH8" },
   "guide-convention": { w: 2000, h: 1334, by: "Stefan Vibes", alt: "Main qui signe un document avec un stylo noir", creditUrl: "https://unsplash.com/photos/person-signing-document-on-table-S4Dv5FWxan8" },
 };

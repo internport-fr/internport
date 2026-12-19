@@ -1471,5 +1471,111 @@ ${horQ.slice(0, 1).map(quote).join("")}`],
       ["Que faire si mon stage se passe mal ?", "Parle d’abord à ton tuteur en t’appuyant sur ta convention, puis écris à ton enseignant référent en décrivant les faits et les dates. Le service des stages de ton école peut contacter l’entreprise et, si besoin, mettre fin à la convention. Un stage interrompu parce que la convention n’a pas été respectée peut être validé par ton établissement."],
     ],
   };
-  return [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13, g14, g15, g16];
+
+  // ---------- CV en anglais (19/12/2026) ----------
+  const srcNCS = ext("https://nationalcareers.service.gov.uk/careers-advice/cv-sections", "National Careers Service, le service public britannique d’orientation : les sections d’un CV");
+  const srcEuropass = ext("https://europass.europa.eu/fr/create-your-europass-cv", "Europass, l’outil de CV de l’Union européenne");
+  const srcCECRL = ext("https://europass.europa.eu/fr/common-european-framework-reference-language-skills", "Europass, le cadre européen commun de référence pour les langues");
+  const ANGLO = ["Irlande", "Royaume-Uni", "États-Unis", "Australie", "Malte", "Canada", "Nouvelle-Zélande"];
+  const angloX = A.filter((x) => ANGLO.includes(x.country));
+  const angloC = [...new Set(angloX.map((x) => x.country))];
+  const visioA = A.filter((x) => /visio|vid[ée]o|téléphon|telephon|whatsapp/i.test(x.recruitment || ""));
+  const engQ = X.filter((x) => /anglais|english|langue/i.test(x.advice || ""));
+  const cvLinks = angloC.map((c) => { const cc = abCountries.find((k) => k.name === c); return cc ? `<a href="/destinations/${cc.slug}">${esc(inCountry(c))}</a>` : ""; }).filter(Boolean);
+  const vocab = [["Stage", "Internship"], ["Stagiaire", "Intern"], ["Alternance", "Work-study programme (UK) / program (US)"], ["Expérience professionnelle", "Work experience"], ["Formation", "Education"], ["Compétences", "Skills"], ["Langues", "Languages"], ["Centres d’intérêt", "Interests"], ["Bénévolat", "Volunteering"], ["Licence", "Bachelor’s degree (3 years)"], ["Master", "Master’s degree"], ["En cours", "Expected [année] / In progress"], ["Langue maternelle", "Native speaker"], ["Courant", "Fluent"]];
+  const vocabTable = `<div class="gtable"><table><caption>Le vocabulaire du CV en anglais</caption><thead><tr><th scope="col">En français</th><th scope="col">En anglais</th></tr></thead><tbody>${vocab.map(([f, e]) => `<tr><th scope="row">${f}</th><td>${e}</td></tr>`).join("")}</tbody></table></div>`;
+  const g17 = {
+    slug: "cv-en-anglais-stage",
+    cat: "candidater",
+    short: "CV en anglais",
+    photo: "guide-cv-anglais",
+    author: { name: "Yohanin Thirion", role: "cofondateur de Stagavis" },
+    published: "2026-12-19",
+    modified: "2026-12-19",
+    title: "CV en anglais pour un stage : modèle et conseils | Stagavis",
+    h1: "CV en anglais pour un stage : le modèle, le vocabulaire et les pièges",
+    description: "CV en anglais pour un stage à l’étranger : les rubriques dans l’ordre, ce qu’il ne faut pas mettre, le vocabulaire, ton niveau et un modèle à adapter.",
+    lead: "Pour un stage à l’étranger, traduire ton CV français ne suffit pas : les rubriques, l’ordre et ce qu’on y met changent. Voici comment écrire un CV en anglais d’étudiant, avec un modèle complet, le vocabulaire et les erreurs qui trahissent une traduction.",
+    brief: `Un CV en anglais pour un stage tient en une page, sans photo ni âge, ni situation familiale ni nationalité : le service public britannique d’orientation conseille de ne pas les indiquer. Il commence par tes coordonnées et un court profil de deux ou trois lignes, puis ta formation (en premier quand tu as peu d’expérience), tes expériences en commençant par la plus récente, tes compétences et tes langues, avec un niveau du cadre européen (A1 à C2). ${angloX.length ? `Sur Stagavis, ${angloX.length} étudiants racontent un stage ou un job dans un pays où l’on candidate en anglais.` : ""}`,
+    sections: [
+      ["CV en anglais : ce qui change par rapport au CV français", `<p>Un CV en anglais n’est pas une traduction : c’est un CV construit selon les habitudes des recruteurs anglophones, plus centré sur ce que tu as fait et sur les résultats, et sans informations personnelles.</p>
+<ul>
+<li><b>Pas d’informations personnelles</b> : ni âge, ni date de naissance, ni situation familiale, ni nationalité. Le National Careers Service, le service public britannique d’orientation, conseille de ne pas les mettre (${srcNCS}).</li>
+<li><b>Pas de photo</b> au Royaume-Uni, en Irlande ou aux États-Unis : c’est l’usage, et elle n’apporte rien au recruteur. Dans d’autres pays, renseigne-toi sur les habitudes locales.</li>
+<li><b>Un profil en tête</b> : quelques lignes sous ton nom pour dire qui tu es et ce que tu cherches.</li>
+<li><b>Des verbes d’action</b> : chaque expérience se lit comme une liste de réalisations, pas de tâches.</li>
+<li><b>Des diplômes expliqués</b> : un recruteur étranger ne connaît pas forcément le BUT, la licence ou ton école. Donne l’équivalent et la durée.</li>
+</ul>
+<p>Pour le fond (quoi mettre quand on a peu d’expérience), le <a href="/guides/cv-stage-etudiant">guide du CV de stage</a> reste valable : ce guide-ci traite de la version anglaise.</p>`],
+      ["Les rubriques d’un CV en anglais, dans l’ordre", `<p>Le service public britannique recommande cet ordre : coordonnées, introduction, formation, expérience, références. Quand tu débutes ou que ton expérience est courte, place ta formation juste après l’introduction (${srcNCS}).</p>
+<ol>
+<li><b>Contact details</b> : nom, ville et pays, téléphone avec l’indicatif (+33), mail, lien LinkedIn.</li>
+<li><b>Profile</b> : deux ou trois lignes. Ton niveau d’études, ton domaine, le stage que tu cherches et tes dates.</li>
+<li><b>Education</b> : diplôme, établissement, ville, années, avec l’équivalent anglais du diplôme. Ajoute les cours utiles pour le poste.</li>
+<li><b>Work experience</b> : stages, jobs, alternance, de la plus récente à la plus ancienne, avec 2 à 4 puces chacune.</li>
+<li><b>Skills</b> : logiciels, outils, compétences techniques.</li>
+<li><b>Languages</b> : chaque langue avec son niveau.</li>
+<li><b>Volunteering and interests</b> : bénévolat, sport, associations, s’ils disent quelque chose de toi.</li>
+<li><b>References</b> : pas de coordonnées de tiers sur le CV. Écris « References available on request » et préviens tes référents (${srcNCS}).</li>
+</ol>
+<p>Côté forme, le National Careers Service conseille une police claire (Arial, Calibri ou Times New Roman), en taille 11 au moins, des titres et des puces.</p>`],
+      ["Modèle de CV en anglais pour un stage", `<p>Voici une base à adapter. Remplace chaque [crochet], garde une seule page et enregistre-la en PDF, nommée « Prenom-Nom-CV.pdf ».</p>
+<div class="template">
+<p><b>[FIRST NAME LAST NAME]</b><br>[City], [Country] · +33 [phone] · [email] · linkedin.com/in/[profile]</p>
+<p><b>PROFILE</b><br>[Second]-year [business / engineering / hospitality] student at [school], looking for a [6]-month internship in [field] from [month year]. [One strength linked to the job, e.g. used to working in English with international teams].</p>
+<p><b>EDUCATION</b><br>[Degree in English] – [School], [City], France · [2025 – 2028 (expected)]<br>Relevant courses: [course], [course], [course].</p>
+<p><b>WORK EXPERIENCE</b><br>[Job title] Intern – [Company], [City], [Country] · [Month year – Month year]<br>• [Action verb] [what you did] for [who], [result with a number if you have one].<br>• [Action verb] [task] using [tool].<br>[Job title] (part-time job) – [Company], [City] · [Month year – Month year]<br>• [Action verb] [task], [result].</p>
+<p><b>SKILLS</b><br>[Software, tools, technical skills]</p>
+<p><b>LANGUAGES</b><br>French: native · English: [C1] · [Spanish]: [B1]</p>
+<p><b>VOLUNTEERING AND INTERESTS</b><br>[Association, role] · [Sport or activity, level]</p>
+<p>References available on request.</p>
+</div>
+<p>Quelques verbes d’action utiles : <i>managed, organised, created, analysed, improved, coordinated, supported, launched, sold, welcomed</i>. Commence chaque puce par l’un d’eux, au passé pour une expérience terminée.</p>`],
+      ["Le vocabulaire du CV en anglais", `<p>Les mots du CV français n’ont pas toujours d’équivalent exact. Voici les plus courants, à utiliser tels quels :</p>
+${vocabTable}
+<p>Pour un diplôme français, garde le nom d’origine et ajoute l’équivalent entre parenthèses, par exemple « Licence (Bachelor’s degree) in Economics ». Pour ton école, indique ce qu’elle est en quelques mots (« business school », « engineering school ») si son nom ne parle pas à l’étranger.</p>`],
+      ["Indiquer ton niveau d’anglais sur ton CV", `<p>Indique ton niveau avec l’échelle européenne : le cadre européen commun de référence pour les langues compte six niveaux, de A1 (débutant) à C2 (maîtrise) (${srcCECRL}). C’est un repère compris par les recruteurs en Europe.</p>
+<ul>
+<li><b>Sois honnête</b> : ton niveau se verra dès l’entretien, souvent mené en anglais.</li>
+<li><b>Ajoute une preuve</b> si tu en as une : un test passé avec son score et son année, un semestre à l’étranger, un stage en anglais.</li>
+<li><b>Évite les mots vagues seuls</b> comme « good English » : un niveau (B2, C1) ou un score dit plus.</li>
+</ul>
+<p>Le site ${srcEuropass} permet aussi de créer un CV au format européen dans plusieurs langues : utile pour l’Union européenne, moins personnalisable qu’un CV fait toi-même.</p>
+${engQ.slice(0, 2).map(quote).join("")}`],
+      ["Royaume-Uni, Irlande ou États-Unis : les différences", `<p>Les règles de base sont les mêmes partout dans le monde anglophone : pas d’informations personnelles, un profil, des expériences tournées vers les résultats. Les différences tiennent surtout au vocabulaire et à l’orthographe.</p>
+<ul>
+<li><b>Le nom</b> : on parle de « CV » au Royaume-Uni et en Irlande, et plutôt de « resume » aux États-Unis et au Canada.</li>
+<li><b>L’orthographe</b> : anglais britannique (organised, programme) pour le Royaume-Uni, l’Irlande ou Malte ; anglais américain (organized, program) pour les États-Unis. Choisis l’un et garde-le partout.</li>
+<li><b>La longueur</b> : pour un stage, une page suffit dans tous les cas.</li>
+<li><b>La lettre</b> : la « cover letter » reste souvent demandée. Les conseils du <a href="/guides/lettre-de-motivation-stage">guide de la lettre de motivation</a> s’appliquent, en plus court.</li>
+</ul>
+${cvLinks.length ? `<p>Pour voir comment les étudiants ont été recrutés dans ces pays, lis les témoignages de stage ${lst1(cvLinks)}.</p>` : ""}`],
+      ["Les erreurs qui trahissent un CV traduit", `<p>Un recruteur repère vite un CV traduit mot à mot. Ces erreurs sont les plus fréquentes :</p>
+<ul>
+<li><b>La photo et la date de naissance</b> laissées par habitude.</li>
+<li><b>« Stage » traduit par « stage »</b> : en anglais, un stage est une internship. Un « stage » est une scène de théâtre.</li>
+<li><b>Les sigles français</b> non expliqués : BTS, BUT, DUT, IAE, CCI.</li>
+<li><b>Les dates au format français</b> : écris « March 2026 » ou « Mar 2026 » plutôt que « 03/2026 », qui se lit différemment selon les pays.</li>
+<li><b>Les phrases complètes avec « I »</b> : un CV en anglais se lit en puces courtes qui commencent par un verbe.</li>
+<li><b>Les fautes</b> : fais relire ton CV par quelqu’un qui parle bien anglais, ou par le service international de ton école.</li>
+</ul>`],
+      ["Envoyer ton CV en anglais et passer l’entretien", `<p>Ton CV en anglais part avec un mail court en anglais, envoyé à une personne précise, au début de sa journée de travail dans son fuseau horaire.</p>
+<ul>
+<li><b>Le mail</b> : trois ou quatre phrases, avec le stage visé, tes dates et une raison de choisir cette entreprise. Le <a href="/guides/candidature-spontanee">guide de la candidature spontanée</a> donne la structure, valable en anglais.</li>
+<li><b>La relance</b> : une semaine à dix jours plus tard, en anglais aussi (voir <a href="/guides/relancer-candidature-stage">quand et comment relancer</a>).</li>
+<li><b>L’entretien</b> : prépare ta présentation et tes réponses en anglais, à voix haute.${visioA.length ? ` Sur Stagavis, ${visioA.length} des ${nA} étudiants partis à l’étranger racontent un recrutement par visio, téléphone ou WhatsApp : teste ta connexion et ton micro avant.` : ""} Le <a href="/guides/preparer-entretien-stage">guide pour préparer ton entretien de stage</a> t’aide à t’entraîner.</li>
+</ul>
+<p>Le reste du départ (convention, visa, logement, assurance) est dans <a href="/guides/stage-a-l-etranger">le guide du stage à l’étranger</a>. Et une fois rentré, <a href="/partager">raconte ton stage</a> pour aider ceux qui préparent le même départ.</p>`],
+    ],
+    after: cta,
+    faq: [
+      ["Faut-il mettre une photo sur un CV en anglais ?", "Non, en général. Au Royaume-Uni, en Irlande et aux États-Unis, l’usage est de ne pas mettre de photo. Le service public britannique d’orientation conseille aussi de ne pas indiquer l’âge, la date de naissance, la situation familiale ni la nationalité. Dans d’autres pays, renseigne-toi sur les habitudes locales avant d’envoyer ton CV."],
+      ["Quelle longueur pour un CV en anglais pour un stage ?", "Une page suffit pour un stage. Un étudiant a rarement de quoi remplir deux pages utiles, et un recruteur parcourt vite chaque CV. Garde l’essentiel : coordonnées, profil de deux ou trois lignes, formation, expériences avec deux à quatre puces chacune, compétences et langues."],
+      ["Comment dire stage en anglais sur un CV ?", "Un stage se dit « internship », et un stagiaire « intern ». Sur ton CV, écris par exemple « Marketing Intern – [entreprise], [ville] ». Une alternance peut se traduire par « work-study programme » au Royaume-Uni ou « work-study program » aux États-Unis, en précisant le rythme entre l’école et l’entreprise."],
+      ["Comment indiquer son niveau d’anglais sur un CV ?", "Utilise le cadre européen commun de référence pour les langues, qui compte six niveaux, de A1 à C2, et ajoute une preuve si tu en as une : un test avec son score et son année, un semestre ou un stage à l’étranger. Évite les formules vagues comme « good English » seules, et reste honnête : l’entretien se fera souvent en anglais."],
+      ["Comment traduire ses diplômes français en anglais ?", "Garde le nom d’origine du diplôme et ajoute un équivalent entre parenthèses, par exemple « Licence (Bachelor’s degree) in Economics » ou « Master’s degree in Management ». Explique les sigles comme BTS ou BUT, et précise ce qu’est ton école (« business school », « engineering school ») si son nom n’est pas connu à l’étranger."],
+      ["CV ou resume : quelle différence ?", "Les deux désignent le document qu’on envoie pour candidater. On dit plutôt « CV » au Royaume-Uni et en Irlande, et « resume » aux États-Unis et au Canada. Pour un stage, le contenu est le même : une page, sans informations personnelles, avec un profil, la formation, les expériences, les compétences et les langues."],
+    ],
+  };
+  return [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13, g14, g15, g16, g17];
 }
