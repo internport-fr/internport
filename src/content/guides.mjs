@@ -1673,5 +1673,96 @@ ${abCountries.length ? `<p>Les destinations les plus racontées sur Stagavis : $
       ["Peut-on prendre une césure après le master 2 ?", "Non, sauf si tu poursuis en doctorat. La césure ne peut jamais être prise après la dernière année d’un cursus : elle sert à suspendre des études que tu reprendras ensuite. Pour une expérience après ton diplôme, il s’agit d’un emploi ou d’un volontariat classique, pas d’une césure."],
     ],
   };
-  return [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13, g14, g15, g16, g17, g18];
+
+  // ---------- Entretien en anglais (19/12/2026) ----------
+  const srcNCSInt = ext("https://nationalcareers.service.gov.uk/careers-advice/interview-advice", "National Careers Service, conseils d’entretien");
+  const srcSTAR = ext("https://nationalcareers.service.gov.uk/careers-advice/interview-advice/the-star-method", "National Careers Service, la méthode STAR");
+  const recA = A.filter((x) => /entretien|visio|appel/i.test(x.recruitment || "") && (x.recruitment || "").length > 15);
+  const intQ = X.filter((x) => /entretien|naturel|se vendre|savoir parler anglais/i.test(x.advice || "") && (x.advice || "").length > 25);
+  const QA = [
+    ["Tell me about yourself.", "Présente-toi en quatre phrases : tes études, une expérience, ce qui t’attire dans ce stage, tes dates.", "I’m a [second]-year [business] student at [school] in France. Last summer, I worked as [job] at [company], where I [one achievement]. I’m looking for a [6]-month internship in [field] from [month], and your [project / product] is exactly what I want to learn about."],
+    ["Why do you want to work for us?", "Cite un fait précis sur l’entreprise : un produit, un projet, un client, une valeur.", "I’ve been following [company] since [fact]. I like the way you [specific thing], and I’d like to contribute to [team or project]."],
+    ["What are your strengths?", "Une qualité, avec un exemple court.", "I’m very organised. During my [project], I [example], and we [result]."],
+    ["What is your main weakness?", "Un vrai point à améliorer, et ce que tu fais pour progresser.", "I sometimes find it hard to say no to extra tasks. I’ve learnt to list my priorities each morning and to ask my manager when I’m not sure."],
+    ["Tell me about a time you solved a problem.", "Réponds avec la méthode STAR (voir plus bas).", "During my job at [company], [situation]. My task was to [task]. I [action]. As a result, [result], and I learnt [lesson]."],
+    ["Why did you choose [country]?", "Le métier d’abord, le pays ensuite : la langue, le marché, une expérience à l’international.", "I want to work in English every day and understand how [industry] works outside France. [Country] is a key market for [field]."],
+    ["When can you start, and for how long?", "Tes dates exactes et ta convention de stage.", "I can start on [date] for [6] months, until [date]. My school will sign an internship agreement with you."],
+  ];
+  const qaHtml = QA.map(([q, tip, ans]) => `<h3>${q}</h3><p>${tip}</p><div class="template"><p>${ans}</p></div>`).join("");
+  const askQ = ["What would a typical day look like for me?", "Who would I work with, and who would be my supervisor?", "What would you expect me to achieve in the first month?", "What are the next steps in the process?"];
+  const g19 = {
+    slug: "entretien-stage-en-anglais",
+    cat: "candidater",
+    short: "Entretien en anglais",
+    photo: "guide-entretien-anglais",
+    author: { name: "Yohanin Thirion", role: "cofondateur de Stagavis" },
+    published: "2026-12-19",
+    modified: "2026-12-19",
+    title: "Entretien de stage en anglais : questions et réponses | Stagavis",
+    h1: "Entretien de stage en anglais : les questions, des réponses types et la méthode STAR",
+    description: "Entretien de stage en anglais : les 7 questions qui reviennent, des réponses à adapter, la méthode STAR, les questions à poser et la visio.",
+    lead: "Un entretien en anglais fait peur, surtout en visio depuis la France. Pourtant, les questions sont presque toujours les mêmes : avec des réponses préparées à voix haute, tu peux être à l’aise même avec un niveau moyen. Voici les questions, des réponses à adapter et la méthode pour raconter une expérience.",
+    brief: `Pour réussir un entretien de stage en anglais, prépare à voix haute les sept questions qui reviennent presque toujours (te présenter, pourquoi cette entreprise, tes qualités, un défaut, un problème résolu, pourquoi ce pays, tes dates), raconte tes expériences avec la méthode STAR (situation, tâche, action, résultat) et garde trois ou quatre questions pour la fin. N’hésite pas à faire répéter une question : le service public britannique d’orientation le conseille.${visioA.length ? ` Sur Stagavis, ${visioA.length} des ${nA} étudiants partis à l’étranger racontent un recrutement par visio, téléphone ou WhatsApp.` : ""}`,
+    sections: [
+      ["Comment se passe un entretien de stage en anglais ?", `<p>Un entretien de stage en anglais ressemble à un entretien en français : une présentation, des questions sur ton parcours et tes motivations, parfois une mise en situation, puis tes questions. Ce qui change, c’est la langue, et souvent le format : à distance, en visio ou par téléphone.</p>
+${recA.length ? `<p>Les étudiants qui ont raconté leur stage à l’étranger sur Stagavis décrivent des recrutements souvent courts :</p>
+<ul>${recA.slice(0, 5).map((x) => `<li><a href="/entreprises/${slug(x.company)}">${esc(x.company)}</a>${x.city ? ` (${esc(x.city)})` : ""} : ${esc(String(x.recruitment).replace(/\s+/g, " ").trim().slice(0, 140))}${String(x.recruitment).trim().length > 140 ? "…" : ""}</li>`).join("")}</ul>` : ""}
+<p>Pour la préparation générale (se renseigner sur l’entreprise, s’habiller, la logistique), lis aussi <a href="/guides/preparer-entretien-stage">le guide pour préparer ton entretien de stage</a>. Ce guide-ci se concentre sur l’anglais.</p>`],
+      ["Les 7 questions d’entretien en anglais à préparer", `<p>Ces questions reviennent dans presque tous les entretiens de stage. Prépare chaque réponse en 30 secondes à une minute, puis répète-la à voix haute, sans l’apprendre par cœur mot à mot.</p>
+${qaHtml}`],
+      ["La méthode STAR pour raconter une expérience", `<p>La méthode STAR sert à répondre aux questions du type « Tell me about a time when… ». Le National Careers Service, le service public britannique d’orientation, la décrit en quatre étapes (${srcSTAR}) :</p>
+<ol>
+<li><b>Situation</b> : le contexte auquel tu as fait face.</li>
+<li><b>Task</b> : la tâche qui t’a été confiée.</li>
+<li><b>Action</b> : ce que tu as fait, toi. Dis « I », pas « we ».</li>
+<li><b>Result</b> : ce qui s’est passé grâce à ton action, et ce que tu en as appris.</li>
+</ol>
+<p>Prépare deux ou trois histoires STAR tirées de tes stages, jobs, projets d’école ou associations : un travail en équipe, un problème résolu, une initiative. Elles servent pour beaucoup de questions différentes. Un chiffre dans le résultat (un délai tenu, des ventes, des inscrits) rend l’histoire plus concrète.</p>`],
+      ["Les questions à poser à la fin de l’entretien", `<p>Garde trois ou quatre questions pour la fin : elles montrent que tu t’intéresses au poste. Le National Careers Service conseille de les préparer et de les noter avant l’entretien, et de demander quand tu auras des nouvelles (${srcNCSInt}).</p>
+<div class="template">${askQ.map((q) => `<p>${q}</p>`).join("")}</div>
+<p>Pose aussi les questions pratiques qui comptent pour un stage à l’étranger : la gratification, les horaires, l’aide au logement, et qui signera la convention de stage. Le <a href="/guides/stage-a-l-etranger">guide du stage à l’étranger</a> liste ce qu’il faut vérifier avant de dire oui.</p>`],
+      ["Entretien en anglais en visio ou par téléphone", `<p>À distance, la technique compte autant que l’anglais. Le National Careers Service conseille de vérifier ta connexion et ton matériel et d’être prêt cinq à dix minutes avant l’heure (${srcNCSInt}).</p>
+<ul>
+<li><b>L’heure</b> : vérifie le fuseau horaire de l’entreprise et note l’heure de l’entretien dans les deux fuseaux.</li>
+<li><b>Le lien et l’outil</b> : teste l’application la veille (Zoom, Teams, Google Meet, WhatsApp), avec ton prénom et ton nom affichés.</li>
+<li><b>Le son</b> : des écouteurs avec micro, une pièce calme. Un mauvais son rend l’anglais deux fois plus difficile à comprendre.</li>
+<li><b>Le cadre</b> : la caméra à hauteur des yeux, une lumière de face, un fond neutre.</li>
+<li><b>Tes notes</b> : ton CV en anglais et tes histoires STAR à côté de l’écran, en mots-clés, pas en phrases à lire.</li>
+</ul>
+${visioA.length ? `<p>Sur Stagavis, ${visioA.length} des ${nA} étudiants partis à l’étranger racontent un recrutement par visio, téléphone ou WhatsApp : c’est la norme quand l’entreprise est loin.</p>` : ""}`],
+      ["Si tu ne comprends pas une question", `<p>Fais-la répéter : c’est normal, et le National Careers Service conseille de demander de répéter une question que tu n’as pas comprise (${srcNCSInt}). Mieux vaut une question en plus qu’une réponse à côté.</p>
+<div class="template"><p>Sorry, could you repeat the question, please?</p><p>Do you mean [reformulation]?</p><p>Let me think for a second.</p><p>Could you give me an example of what you mean?</p></div>
+<p>Prends deux secondes avant de répondre. Un silence court passe beaucoup mieux qu’une phrase commencée trois fois.</p>`],
+      ["Le vocabulaire utile en entretien", `<p>Quelques mots et tournures reviennent souvent dans un entretien de stage. Apprends-les dans des phrases, pas en liste :</p>
+<ul>
+<li><b>Internship / intern</b> : stage / stagiaire. « I’m looking for a six-month internship. »</li>
+<li><b>Internship agreement</b> : convention de stage.</li>
+<li><b>Supervisor / manager</b> : ton tuteur, ton responsable.</li>
+<li><b>Skills</b> : compétences. « I developed my communication skills. »</li>
+<li><b>I was in charge of…</b> : j’étais responsable de…</li>
+<li><b>I’m keen to learn about…</b> : j’ai envie d’apprendre…</li>
+<li><b>Available from [date]</b> : disponible à partir de…</li>
+</ul>
+<p>Pour parler de tes expériences passées terminées, utilise le prétérit (« I managed », « I organised ») : c’est aussi ce qui se lit sur ton <a href="/guides/cv-en-anglais-stage">CV en anglais</a>.</p>`],
+      ["S’entraîner et après l’entretien", `<p>Le meilleur entraînement, c’est de parler : enregistre-toi en répondant aux sept questions, réécoute, recommence. Fais ensuite une simulation avec quelqu’un qui parle bien anglais, ou avec le service international ou carrière de ton école.</p>
+<ul>
+<li><b>Dans les jours qui précèdent</b> : écoute de l’anglais tous les jours (podcasts, vidéos sur ton secteur), pour que ton oreille soit prête.</li>
+<li><b>Le jour même</b> : relis le site de l’entreprise et tes notes, pas une liste de vocabulaire.</li>
+<li><b>Après</b> : envoie un mail de remerciement court en anglais. Le National Careers Service conseille un suivi par mail ou téléphone, et de demander un retour si tu n’es pas retenu (${srcNCSInt}).</li>
+<li><b>Sans nouvelles</b> : relance après la date annoncée (<a href="/guides/relancer-candidature-stage">quand et comment relancer</a>).</li>
+</ul>
+${intQ.slice(0, 2).map(quote).join("")}
+<p>Une fois ton stage décroché et vécu, <a href="/partager">raconte-le sur Stagavis</a>, avec la façon dont s’est passé ton entretien : c’est exactement ce que cherchent ceux qui préparent le leur. Pour voir où partent les étudiants, parcours <a href="/destinations">les destinations</a>.</p>`],
+    ],
+    after: cta,
+    faq: [
+      ["Quelles sont les questions les plus fréquentes en entretien de stage en anglais ?", "Les mêmes reviennent presque toujours : « Tell me about yourself », « Why do you want to work for us? », « What are your strengths? », « What is your main weakness? », une question sur un problème que tu as résolu, « Why this country? » et tes dates de disponibilité. Prépare chaque réponse en 30 secondes à une minute et répète-la à voix haute."],
+      ["Comment se présenter en anglais en entretien de stage ?", "En quatre phrases : ton année et ta formation, une expérience marquante avec un résultat, ce qui t’attire dans ce stage et cette entreprise, et tes dates. Par exemple : « I’m a second-year business student at [school]. Last summer, I worked as… I’m looking for a six-month internship in marketing from April. » Reste naturel, sans réciter."],
+      ["Qu’est-ce que la méthode STAR en entretien ?", "C’est une façon de raconter une expérience en quatre temps : Situation (le contexte), Task (la tâche confiée), Action (ce que tu as fait, toi) et Result (ce qui s’est passé et ce que tu en as appris). Elle sert pour les questions du type « Tell me about a time when… ». Prépare deux ou trois histoires STAR avant l’entretien."],
+      ["Que faire si on ne comprend pas une question en anglais ?", "Demande de la répéter, tout simplement : « Sorry, could you repeat the question, please? » ou « Do you mean…? ». Le service public britannique d’orientation le conseille. Prends deux secondes avant de répondre : un court silence passe mieux qu’une réponse à côté de la question."],
+      ["Comment réussir un entretien en anglais en visio ?", "Teste l’outil et ta connexion la veille, vérifie l’heure dans le fuseau de l’entreprise, connecte-toi cinq à dix minutes avant, utilise des écouteurs avec micro dans une pièce calme, et place la caméra à hauteur des yeux. Garde ton CV et tes notes en mots-clés à côté de l’écran, sans les lire."],
+      ["Quel niveau d’anglais faut-il pour un stage à l’étranger ?", "Cela dépend du poste et du pays. Un recruteur cherche surtout quelqu’un qui comprend et se fait comprendre au travail. Indique ton niveau honnêtement sur ton CV, avec l’échelle européenne de A1 à C2, et prépare tes réponses à voix haute : un entretien bien préparé compense souvent un niveau moyen."],
+    ],
+  };
+  return [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13, g14, g15, g16, g17, g18, g19];
 }
