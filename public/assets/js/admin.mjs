@@ -14,7 +14,7 @@ const tabsEl = root.querySelector("[data-tabs]");
 const deployBtn = root.querySelector("[data-deploy]");
 const PUBLIC = (p) => `${SUPA.url}/storage/v1/object/public/photos/${p}`;
 
-let X = [], R = [], P = [], O = [], C = [], offersOk = true, convOk = true, SETTINGS = {}, tab = "pending";
+let X = [], PRIV = new Map(), R = [], P = [], O = [], C = [], offersOk = true, convOk = true, SETTINGS = {}, tab = "pending";
 const blobs = new Map(); // aperçus des photos en attente
 
 /* ---------- connexion (code reçu par e-mail) ---------- */
@@ -71,6 +71,8 @@ async function start() {
 async function load() {
   listEl.innerHTML = `<p class="rv-empty">Chargement…</p>`;
   try { X = await api(`/rest/v1/experiences?select=*&order=created_at.desc`); } catch (er) { listEl.innerHTML = `<p class="err">Lecture des avis impossible : ${esc(er.message)}</p>`; return; }
+  // Réponses privées des avis publiés (supabase/2026-12-23_reponses_privees.sql) : affichées ici, jamais renvoyées à la base.
+  try { PRIV = new Map((await api(`/rest/v1/experience_private?select=experience_id,rating,answers`)).map((p) => [p.experience_id, p])); } catch { PRIV = new Map(); }
   try { R = await api(`/rest/v1/reports?select=*&order=created_at.desc`); } catch { R = []; }
   try { P = await api(`/rest/v1/profiles?select=id,first_name,avatar,avatar_pending,updated_at&avatar_pending=not.is.null&order=updated_at.desc`); } catch { P = []; }
   // Offres proposées par les visiteurs (règle d'accès : supabase/2026-12-18_offres_admin.sql).
@@ -112,7 +114,8 @@ const path1 = (v) => paths([v])[0] || null;
 const altsOf = (d) => (d.photo_alts && typeof d.photo_alts === "object" && !Array.isArray(d.photo_alts) ? d.photo_alts : {});
 function card(x) {
   const d = x.details && typeof x.details === "object" ? x.details : {};
-  const s = scoreOf(x);
+  const priv = PRIV.get(x.id) || {}, pd = { ...(priv.answers || {}), ...d };
+  const s = scoreOf({ rating: x.rating || priv.rating, details: pd });
   const pending = paths(d.pending_photos);
   const pub = paths(d.photos);
   const alts = altsOf(d);
@@ -123,7 +126,7 @@ function card(x) {
     <header class="adm-card__h">
       <div><p class="adm-card__co">${esc(x.company)} <span>· ${esc(x.role || "")}</span></p>
       <p class="adm-card__m">${esc([x.type, x.duration, [x.city, x.country].filter(Boolean).join(", "), x.created_at ? `reçu le ${frDate(x.created_at)}` : "", x.source ? `via ${x.source}` : ""].filter(Boolean).join(" · "))}</p></div>
-      <span class="kf__v kf__v--s${s}" title="Réponse vue seulement par l'équipe, jamais publiée">${esc(d.recommend ? `Recommande : ${d.recommend}` : `Ancienne note : ${SCORE_LABELS[s]}`)} · interne</span>
+      <span class="kf__v kf__v--s${s}" title="Réponse vue seulement par l'équipe, jamais publiée">${esc(pd.recommend ? `Recommande : ${pd.recommend}` : `Ancienne note : ${SCORE_LABELS[s]}`)} · interne</span>
     </header>
     ${pending.length || avatarPending ? `<div class="adm-photos"><p class="lbl">Photos en attente · décoche celles à ne pas publier</p><div class="adm-grid">${pending.map((p) => `<div class="adm-ph"><img data-pending="${esc(p)}" alt=""><label><input type="checkbox" data-keep value="${esc(p)}" checked> Publier</label><input class="adm-alt" data-alt-for="${esc(p)}" value="${esc(alts[p] || "")}" maxlength="200" placeholder="Description (texte alternatif)" aria-label="Description de la photo"></div>`).join("")}${avatarPending ? `<label class="adm-ph adm-ph--avatar"><img data-pending="${esc(avatarPending)}" alt=""><span><input type="checkbox" data-keep-avatar checked> Photo de profil</span></label>` : ""}</div></div>` : ""}
     ${pub.length || avatar ? `<div class="adm-photos"><p class="lbl">Photos publiées</p><div class="adm-grid">${pub.map((p) => `<figure class="adm-ph"><img src="${esc(PUBLIC(p))}" alt="" loading="lazy"><input class="adm-alt" data-alt-for="${esc(p)}" value="${esc(alts[p] || "")}" maxlength="200" placeholder="Description (texte alternatif)" aria-label="Description de la photo"><button class="linkbtn" type="button" data-unpub="${esc(p)}">Retirer</button></figure>`).join("")}${avatar ? `<figure class="adm-ph adm-ph--avatar"><img src="${esc(PUBLIC(avatar))}" alt=""><button class="linkbtn" type="button" data-unavatar>Retirer</button></figure>` : ""}</div></div>` : ""}
@@ -131,7 +134,7 @@ function card(x) {
       <div class="adm-cols">${F("Entreprise", "company", x.company)}${F("Poste", "role", x.role)}${F("Ville", "city", x.city)}${F("Pays", "country", x.country)}${F(many ? "Prénom affiché ⚠ garder le prénom seul" : "Prénom affiché", "author_display", x.author_display)}${F("École", "school", x.school)}</div>
       ${F("Missions", "missions", x.missions, true)}${F("Journée type", "d.typical_day", d.typical_day, true)}${F("Recrutement", "recruitment", x.recruitment, true)}${F("Conseil", "advice", x.advice, true)}${d.visa ? F("Visa et démarches", "d.visa", d.visa, true) : ""}
     </form>
-    <dl class="adm-ro">${RO("Gratification", x.pay)}${RO("Trouvé via", x.channel)}${RO("Embauche proposée", x.offer)}${RO("Points forts", highlightsOf(x))}${RO("Notes détaillées (anciennes)", d.scores)}${RO("Journée", tasks)}${RO("Notes de la ville", d.city_scores)}${RO("Logement", d.housing)}${RO("Loyer", d.rent)}${RO("Langue", d.language)}${RO("Niveau", d.level)}${RO("Année", d.year)}${RO("Messages", d.messages_ok === true ? "L'auteur accepte les messages" : "")}${RO("LinkedIn", d.linkedin_ok ? d.linkedin : "")}${RO("Site de l'entreprise", x.contact)}</dl>
+    <dl class="adm-ro">${RO("Gratification", x.pay)}${RO("Trouvé via", x.channel)}${RO("Embauche proposée", x.offer)}${RO("Points forts", highlightsOf(x))}${RO("Notes détaillées (anciennes)", pd.scores)}${RO("Journée", tasks)}${RO("Notes de la ville", d.city_scores)}${RO("Logement", d.housing)}${RO("Loyer", d.rent)}${RO("Langue", d.language)}${RO("Niveau", d.level)}${RO("Année", d.year)}${RO("Messages", d.messages_ok === true ? "L'auteur accepte les messages" : "")}${RO("LinkedIn", d.linkedin_ok ? d.linkedin : "")}${RO("Site de l'entreprise", x.contact)}</dl>
     <div class="adm-acts">
       ${x.status === "published" && pending.length ? `<button class="btn btn--ghost btn--s" type="button" data-act="photos-reject">Refuser ces photos</button><button class="btn btn--signal btn--s" type="button" data-act="photos">Publier les photos cochées</button>` : ""}
       ${x.status === "published" ? `<a class="tlink" href="${reviewPath(x)}" target="_blank">Voir la page</a><button class="btn btn--ghost btn--s" type="button" data-act="save">Enregistrer les modifications</button><button class="btn btn--ghost btn--s" type="button" data-act="unpublish">Dépublier</button>`

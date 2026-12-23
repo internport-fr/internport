@@ -150,7 +150,7 @@ async function news() {
   try {
     [O, R] = await Promise.all([
       anon(`offers?select=${OFIELDS},created_at&created_at=gte.${since}&order=created_at.desc&limit=200`).catch(() => anon(`offers?select=${OFIELDS}&order=posted_at.desc.nullslast&limit=60`)),
-      anon(`experiences?select=id,created_at,company,role,type,city,country,rating,duration,pay,details&created_at=gte.${since}&order=created_at.desc&limit=60`),
+      anon(`experiences?select=id,created_at,company,role,type,city,country,duration,pay,details&created_at=gte.${since}&order=created_at.desc&limit=60`),
     ]);
   } catch { pane.innerHTML = `<p class="acc-empty">Impossible de charger les nouveautés pour l'instant.</p>`; return; }
   const seen = Date.parse(ACC.last_seen_at || 0) || 0;

@@ -2,7 +2,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { FR_REGIONS, FR_CITY_PAGES, PLACES } from "../data/context.mjs";
-import { SUPA, FIELDS, OFIELDS, norm, slug, clean, countryMeta, domainOf, PAY, isPaid, schoolOf, abroad, tidy } from "../../public/assets/js/shared.mjs";
+import { SUPA, FIELDS, OFIELDS, norm, slug, clean, countryMeta, domainOf, PAY, isPaid, schoolOf, abroad, tidy, withoutPrivate } from "../../public/assets/js/shared.mjs";
 
 const timeout = (ms) => new Promise((_, r) => setTimeout(() => r(new Error("délai dépassé")), ms));
 
@@ -37,6 +37,8 @@ export async function loadData(root) {
     offers = snap.offers;
     live = false;
   }
+  // Filet de sécurité : même si la base laissait passer une réponse privée, elle n'entre pas dans les fichiers du site.
+  experiences = experiences.map(withoutPrivate);
   return { experiences, offers, live, hasDetails, snapshotAt: snap.taken_at };
 }
 

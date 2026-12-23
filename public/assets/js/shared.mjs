@@ -5,7 +5,7 @@ export const SUPA = {
   url: "https://jbduwifupglfzinphinz.supabase.co",
   key: "sb_publishable_lQ35G5-ZvdRbdmLyYOYVww_VcjaPoDt",
 };
-export const FIELDS = "id,created_at,company,city,country,lat,lon,type,role,duration,rating,pay,channel,advice,missions,recruitment,offer,author_display,contact,school";
+export const FIELDS = "id,created_at,company,city,country,lat,lon,type,role,duration,pay,channel,advice,missions,recruitment,offer,author_display,contact,school";
 export const OFIELDS = "id,title,company,city,country,zone,domain,posted_at,pay,source,url,checked_at";
 
 /* ---------- texte ---------- */
@@ -18,6 +18,16 @@ const tidy1 = (v) => {
   t = t.replace(/^Etre\b/, "Être").replace(/^etre\b/, "Être");
   return t ? t[0].toLocaleUpperCase("fr") + t.slice(1) : t;
 };
+// Réponses réservées à l'équipe et jeton de rattachement : jamais dans les fichiers du site.
+export const PRIVATE_DETAILS = ["claim", "recommend", "score", "scores"];
+export function withoutPrivate(x) {
+  const { rating, ...rest } = x;
+  if (!rest.details || typeof rest.details !== "object") return rest;
+  const details = { ...rest.details };
+  for (const key of PRIVATE_DETAILS) delete details[key];
+  return { ...rest, details };
+}
+
 export const tidy = (x) => {
   if (!x || typeof x !== "object") return x;
   const y = { ...x };
@@ -80,8 +90,8 @@ export const verdict = (x) => { const score = scoreOf(x); return { key: "s" + sc
 export const verdictKey = (x) => verdict(x).key;
 // La note n'est plus affichée sur le site (décembre 2026) : une note basse sur une entreprise, moyennée et
 // mise en avant, exposait Stagavis à des plaintes. On montre à la place des faits (gratification, durée,
-// recrutement, embauche proposée) et les points forts choisis par l'étudiant. La colonne rating reste
-// remplie en base pour l'équipe (modération), jamais publiée.
+// recrutement, embauche proposée) et les points forts choisis par l'étudiant. La colonne rating sert à
+// l'équipe avant publication ; à la publication, la base la range dans experience_private (admins seulement).
 export const HIGHLIGHTS = ["J'ai beaucoup appris", "Bon encadrement", "Bonne ambiance", "Vraies responsabilités", "Missions variées", "Horaires souples, télétravail", "Tremplin pour la suite"];
 export const highlightsOf = (x) => { const h = x && x.details && x.details.highlights; return Array.isArray(h) ? h.filter((t) => HIGHLIGHTS.includes(t)).slice(0, 3) : []; };
 export const stayed = (x) => x && x.offer === "Oui";
