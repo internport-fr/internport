@@ -11,7 +11,7 @@ Site statique de témoignages de stage (français, tutoiement). Dépôt : github
 ## Commandes
 - `npm run dev` : génère le site dans `dist/` et le sert en local.
 - `npm run build` : génère seulement (c'est ce que fait Vercel).
-- `npm run og` : régénère les images de partage et les icônes (en local, Chrome requis). À relancer après un changement de nom d'entreprise, de destination ou de style.
+- `npm run og` : régénère les images de partage et les icônes (en local, Chrome requis) ; `npm run og -- --manquantes` ne crée que celles qui manquent (nouvelle entreprise, nouveau pays). Pages de rubrique : `OG_PAGES` dans `src/config.mjs`. À relancer après un changement de nom d'entreprise, de destination ou de style.
 
 ## Où modifier quoi
 - Pages et textes : `src/pages.mjs` (accueil, témoignages, fiches entreprise, destinations, écoles, offres, questionnaire, page de chaque avis, admin, pages légales).
@@ -32,6 +32,9 @@ Site statique de témoignages de stage (français, tutoiement). Dépôt : github
 ## Règles
 - Aucun chiffre ni fait inventé : tout ce qui est affiché vient des témoignages publiés ou d'une source vérifiable.
 - Pas de note sur 5 ni de classement d'entreprises sur le site (retirés en décembre 2026 : risque de litige avec les entreprises). On montre des faits (gratification, durée, recrutement, embauche proposée) et jusqu'à 3 points forts choisis par l'étudiant (`HIGHLIGHTS` dans `shared.mjs`). « Tu le recommanderais ? » et la colonne `rating` servent à la modération : dès qu'un avis est publié, la base les range dans `experience_private`, lisible par les admins seulement (`supabase/2026-12-23_reponses_privees.sql`), et efface le jeton `claim`. Un avis publié est lisible en entier par tout le monde, colonne `details` comprise : ne jamais y laisser une réponse promise à l'équipe (ajouter sa clé dans ce déclencheur et dans `PRIVATE_DETAILS` de `shared.mjs`). Les cœurs évaluent seulement l'utilité d'un témoignage individuel : ne jamais les agréger ni classer les entreprises à partir de ces cœurs.
+- Relu n'est pas vérifié : l'équipe relit les avis mais ne contrôle aucun justificatif. Ne jamais écrire qu'un avis est « vérifié » ou « réellement effectué ». Les règles sont sur `/regles-de-publication` (`rulesPage`) : les mettre à jour si la relecture change.
+- Un avis sans aucun récit ni conseil reste visible mais n'est pas proposé à Google (`thin` dans `reviewPage`, hors sitemap). Il y revient tout seul dès qu'il est complété. Dans le questionnaire, les missions (60 caractères au moins) et l'année sont obligatoires.
+- Bordeaux n'a pas de page à part : `/france/gironde` couvre les deux (`main` dans `FR_REGIONS`, redirection dans `vercel.json`).
 - Page `/comment-ca-marche` (`methodPage`) : elle décrit le fonctionnement réel du site pour les lecteurs et les IA. La mettre à jour si la relecture, les sources d'offres ou l'équipe changent.
 - Garder la direction artistique de `DESIGN.md` : un seul orange, Schibsted Grotesk, accent manuscrit Yellowtail (1 à 3 mots maximum), grain de pellicule sur les photos.
 - Vérifier le rendu en mobile (375 px) : pas de débordement horizontal.
