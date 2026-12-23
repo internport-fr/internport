@@ -3,6 +3,42 @@
 // Villes : repères généraux, sans chiffres qui vieillissent. Les notes de ville viennent uniquement des étudiants.
 // Pour une nouvelle entreprise ou ville, ajoute une entrée ici ; sinon le site affiche un texte de repli.
 
+// « Présenter l'entreprise dans un rapport de stage » : repères relevés sur les sites officiels, avec la source et la date.
+// Affiché sur la fiche entreprise (recherches « rapport de stage <entreprise> »). Ne rien ajouter qui ne soit pas sur la source.
+export const REPORTS = {
+  "carrefour": {
+    intro: "Carrefour est un groupe français de grande distribution né en 1959. Voici les repères à citer dans la partie « présentation de l'entreprise », puis des idées de sujets.",
+    facts: [
+      ["Création", "1959, par Marcel Fournier, commerçant à Annecy, et la famille Badin-Defforey, grossiste alimentaire dans l'Ain"],
+      ["Premier supermarché", "Juin 1960, à Annecy, au carrefour des avenues Parmelan et André-Theuriet"],
+      ["Premier hypermarché en France", "15 juin 1963, à Sainte-Geneviève-des-Bois (Essonne), sur 2 500 m²"],
+      ["International", "Brésil dès 1975, Italie en 1993, Pologne en 1997"],
+      ["Marques propres", "Les « Produits libres » en 1976, « Reflets de France » en 1997"],
+      ["Grandes étapes", "Fusion avec Promodès en 1999 ; les magasins Champion deviennent Carrefour Market à partir de 2008 ; programme « Act for Food » en 2018"],
+    ],
+    figures: "Le nombre de magasins, les effectifs et le chiffre d'affaires changent chaque année : prends-les dans le dernier rapport publié par le groupe, dans la rubrique Finance de son site, et note la date.",
+    topics: ["L'organisation d'un rayon : commandes, mise en place, rotation des produits", "La fidélité et les promotions vues depuis le magasin", "La lutte contre le gaspillage alimentaire au quotidien", "L'accueil et la gestion des clients aux heures de pointe", "Le drive et la préparation de commandes"],
+    sources: [["https://www.carrefour.com/fr/groupe/histoire", "Carrefour, histoire du groupe"], ["https://www.carrefour.com/fr/finance", "Carrefour, rubrique Finance"]],
+    date: "23 décembre 2026",
+  },
+  "credit agricole": {
+    intro: "Le Crédit Agricole est un groupe bancaire coopératif né en 1885 dans le Jura. Voici les repères à citer dans la partie « présentation de l'entreprise », puis des idées de sujets.",
+    facts: [
+      ["Origine", "1885, première caisse locale à Salins-les-Bains, pour financer les agriculteurs"],
+      ["Statut", "Groupe coopératif : 12,3 millions de sociétaires et 2 376 caisses locales"],
+      ["Organisation", "39 caisses régionales, qui détiennent ensemble 63,5 % de Crédit Agricole S.A."],
+      ["Taille", "160 000 collaborateurs, 55 millions de clients, 46 pays"],
+      ["Résultats 2025", "39,6 milliards d'euros de revenus, 8,8 milliards d'euros de résultat net part du groupe"],
+      ["Rang", "9e banque mondiale par la taille du bilan (The Banker, 2026)"],
+      ["Principales filiales", "LCL et BforBank (banque), Crédit Agricole Assurances, Amundi (épargne), Crédit Agricole CIB (grandes entreprises)"],
+    ],
+    figures: "Précise toujours si tu parles du groupe entier ou de ta caisse régionale : ce sont deux entreprises différentes. Chaque caisse régionale publie ses propres chiffres sur son site.",
+    topics: ["Le parcours d'un client en agence, du rendez-vous à l'ouverture du compte", "Le rôle du conseiller face à l'application mobile", "Le modèle coopératif : ce que change le fait d'être sociétaire", "La vente d'assurances dans une banque", "La connaissance du client et les contrôles obligatoires"],
+    sources: [["https://www.credit-agricole.com/fr/notre-groupe", "Crédit Agricole, notre groupe"], ["https://www.credit-agricole.com/fr/notre-groupe/identite", "Crédit Agricole, identité"], ["https://www.credit-agricole.com/fr/notre-groupe/histoire", "Crédit Agricole, histoire"]],
+    date: "23 décembre 2026",
+  },
+};
+
 export const COMPANIES = {
   "aire d'autoroute": { sector: "Restauration et commerce", about: "Aire de service sur autoroute : station-service, boutique et restauration rapide, ouverte aux voyageurs toute l'année." },
   "alliance real estate": { sector: "Immobilier", about: "Réseau d'agences immobilières à Malte : vente et location de biens résidentiels et commerciaux à Malte et à Gozo." },

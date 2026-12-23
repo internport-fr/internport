@@ -6,7 +6,7 @@ import {
 import { page, photo, crumbs, crumbsLd, faq, faqLd, abs, GUIDE_CATS, IC } from "./lib/html.mjs";
 import { SITE, PHOTOS, photoUrl, photoSrcset } from "./config.mjs";
 import { guides } from "./content/guides.mjs";
-import { COMPANIES, PLACES, CITY_SCORES } from "./data/context.mjs";
+import { REPORTS, COMPANIES, PLACES, CITY_SCORES } from "./data/context.mjs";
 import { VISAS, VISA_CHECKED, ACCIDENT_NOTE } from "./data/visas.mjs";
 // Vidéos de présentation des pays (public/assets/img/video), nom daté pour le cache long.
 const DEST_VIDEOS = { irlande: "20261217", "pays-bas": "20261217", canada: "20261217" };
@@ -453,8 +453,24 @@ function companyFaq(c) {
   Q.push([`Où se trouvent les postes chez ${c.name} ?`, `Les témoignages concernent : ${esc(c.places.join(" ; "))}.`]);
   // Recherches « rapport de stage <entreprise> » (Search Console) : comment présenter l'entreprise, à partir de sources fiables.
   const info = companyInfo(c.name, c.items);
-  if (info.source) Q.push([`Comment présenter ${c.name} dans un rapport de stage ?`, `Commence par présenter l'entreprise en une ou deux phrases, par exemple : « ${esc(info.about.replace(/\.$/, ""))}. » Décris ensuite ton service, tes missions et ce que tu as appris, avec des exemples précis. Pour les chiffres de l'entreprise (effectif, chiffre d'affaires, implantations), appuie-toi sur son site officiel ou son rapport annuel, et cite tes sources.${mis.length ? ` Les missions racontées par ${mis.length > 1 ? "les étudiants passés" : "l'étudiant passé"} chez ${esc(c.name)}, plus haut, donnent des exemples de ce qu'on y fait.` : ""} Le plan complet est dans <a href="/guides/rapport-de-stage">le guide du rapport de stage</a>.`]);
+  if (info.source && !REPORTS[norm(c.name)]) Q.push([`Comment présenter ${c.name} dans un rapport de stage ?`, `Commence par présenter l'entreprise en une ou deux phrases, par exemple : « ${esc(info.about.replace(/\.$/, ""))}. » Décris ensuite ton service, tes missions et ce que tu as appris, avec des exemples précis. Pour les chiffres de l'entreprise (effectif, chiffre d'affaires, implantations), appuie-toi sur son site officiel ou son rapport annuel, et cite tes sources.${mis.length ? ` Les missions racontées par ${mis.length > 1 ? "les étudiants passés" : "l'étudiant passé"} chez ${esc(c.name)}, plus haut, donnent des exemples de ce qu'on y fait.` : ""} Le plan complet est dans <a href="/guides/rapport-de-stage">le guide du rapport de stage</a>.`]);
   return Q;
+}
+
+// Fiches qui ressortent sur « rapport de stage <entreprise> » : présentation sourcée et idées de sujets.
+function reportBlock(c) {
+  const r = REPORTS[norm(c.name)];
+  if (!r) return "";
+  const n = c.items.length;
+  return `<section class="section section--tight" id="rapport-de-stage"><div class="wrap prose simu__how">
+  <h2>Rapport de stage ${esc(c.name)} : présenter l'entreprise</h2>
+  <p>${esc(r.intro)}</p>
+  <div class="gtable"><table><caption>${esc(c.name)} en quelques repères</caption><thead><tr><th scope="col">Repère</th><th scope="col">À retenir</th></tr></thead><tbody>${r.facts.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table></div>
+  <p>Sources : ${r.sources.map(([u, t]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join(" ; ")} (pages consultées le ${esc(r.date)}). ${esc(r.figures)}</p>
+  <h3>Idées de sujets pour ton rapport de stage chez ${esc(c.name)}</h3>
+  <ul>${r.topics.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+  <p>Choisis un sujet que tu as vraiment observé, puis décris une situation précise. Pour t'inspirer des missions, lis <a href="#temoignages">${n > 1 ? `les ${n} témoignages` : "le témoignage"} plus haut</a>. Le plan, l'introduction et la conclusion sont expliqués dans <a href="/guides/rapport-de-stage">le guide du rapport de stage</a>.</p>
+</div></section>`;
 }
 
 export function companyPage(D, c) {
@@ -537,6 +553,7 @@ export function companyPage(D, c) {
   </aside>
 </div></section>
 
+${reportBlock(c)}
 ${faq(FAQ, { title: `Questions sur ${theNoun(noun)} chez ${esc(c.name)}` })}
 
 ${related.length ? `<section class="section section--white" aria-labelledby="rel-h"><div class="wrap">
@@ -1133,6 +1150,8 @@ const OFFER_FAQ = [
   ["Faut-il créer un compte pour publier une offre de stage ?", "Non. Aucun compte, aucun nom ni adresse e-mail n'est demandé. L'offre renvoie vers ton annonce d'origine : c'est là que les étudiants postulent, Stagavis ne reçoit pas les candidatures."],
   ["Qui peut publier une offre sur Stagavis ?", "Une entreprise qui recrute un stagiaire, un salarié qui voit passer une offre dans son équipe, ou un étudiant qui en a repéré une. Chaque offre est relue avant publication, et elle s'affiche à côté des témoignages publiés sur la même entreprise ou le même métier."],
   ["Quelles offres sont acceptées ?", "Les offres de stage, d'alternance et de job étudiant encore ouvertes, avec un lien public vers l'annonce. Pour l'instant, Stagavis relaie surtout les offres du Pays basque, des Landes, du Béarn, de Bigorre, de Nouvelle-Aquitaine et de l'étranger."],
+  ["Combien coûte un stagiaire à l'entreprise ?", `Pour un stage de plus de deux mois en France, au moins ${GRAT_H.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} € par heure de présence, soit ${(154 * GRAT_H).toLocaleString("fr-FR")} € pour un mois de 22 jours à 7 heures. À ce montant, il n'y a pas de cotisations sociales. S'ajoutent, comme pour les salariés, la moitié de l'abonnement de transport et l'accès aux titres-restaurant s'il y en a. Pour deux mois ou moins, la gratification n'est pas obligatoire.`],
+  ["Une petite entreprise peut-elle prendre un stagiaire ?", "Oui. Une entreprise de moins de 20 salariés peut accueillir jusqu'à 3 stagiaires en même temps, et chaque tuteur en suit 3 au maximum. À partir de 20 salariés, la limite est de 15 % de l'effectif. Il faut une convention signée avec l'école avant le premier jour."],
   ["Mon entreprise a des avis sur Stagavis : peut-on y répondre ?", "Oui. Les entreprises citées ont un droit de réponse : écris à l'adresse indiquée sur la page Contact avec le lien de l'avis. Les témoignages sont relus avant publication, et un contenu faux ou illicite peut être signalé avec le bouton « Signaler »."],
 ];
 export function offerSharePage(D) {
@@ -1199,13 +1218,69 @@ export function offerSharePage(D) {
   </form>
   <p class="oform__alt">Tu as fait un stage ? <a href="/partager">Raconte-le plutôt</a>, ça aide encore plus.</p>
 </div></section>`;
+  const x = (href, label) => `<a href="${href}" target="_blank" rel="noopener">${label}</a>`;
+  const F20559 = x("https://entreprendre.service-public.gouv.fr/vosdroits/F20559", "Entreprendre Service Public, accueillir un stagiaire (fiche vérifiée le 1er janvier 2026)");
+  const eur = (v) => `${v.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+  // Recherches « publier / rédiger une offre de stage », « combien coûte un stagiaire » (Search Console, 23/12/2026).
+  const more = `
+<section class="section section--tight"><div class="wrap prose simu__how">
+  <h2>Où publier une offre de stage gratuitement ?</h2>
+  <p>Plusieurs sites acceptent les offres de stage sans rien facturer. Le plus efficace est d'en utiliser deux ou trois, puis d'écrire directement aux écoles proches de chez toi.</p>
+  <div class="gtable"><table><caption>Sites gratuits pour diffuser une offre de stage (vérifiés le 23 décembre 2026)</caption><thead><tr><th scope="col">Site</th><th scope="col">Comment ça marche</th></tr></thead><tbody>
+  <tr><th scope="row">Stagavis</th><td>Un formulaire d'une minute, sans compte. L'offre apparaît à côté des avis de stagiaires.</td></tr>
+  <tr><th scope="row">${x("https://www.1jeune1solution.gouv.fr/je-recrute", "1jeune1solution")}</th><td>Le site de l'État pour les jeunes : dépôt d'offres de stage, d'alternance et d'emploi.</td></tr>
+  <tr><th scope="row">${x("https://www.cidj.com/nos-services/entreprises-recruteurs-opco/deposer-gratuitement-des-offres-de-stage-emploi-alternance-sur-cidj-com", "CIDJ")}</th><td>Dépôt gratuit, validation sous 48 heures, annonce retirée après 2 mois.</td></tr>
+  <tr><th scope="row">${x("https://www.jobteaser.com/fr/corporate/recrutement-stagiaire", "JobTeaser")}</th><td>Gratuit si tu diffuses l'offre école par école. La diffusion à toutes les écoles est payante.</td></tr>
+  <tr><th scope="row">Les écoles</th><td>Écris au service des stages, avec l'offre en pièce jointe : il la transmet aux étudiants concernés.</td></tr>
+  </tbody></table></div>
+
+  <h2>Comment rédiger une offre de stage qui attire des candidats</h2>
+  <p>Les étudiants cherchent les mêmes informations dans une offre et dans un témoignage : ce qu'on fait vraiment, la durée, la gratification, le lieu et la façon d'être recruté. Donne-les toutes.</p>
+  <ul>
+    <li><b>Un intitulé clair</b> : « Stage assistant marketing, 6 mois, Bayonne » plutôt que « Stagiaire dynamique et motivé ».</li>
+    <li><b>Trois à cinq missions concrètes</b>, avec un exemple de projet et les outils utilisés.</li>
+    <li><b>Les dates et la durée</b>, et si elles peuvent bouger : les calendriers changent d'une école à l'autre.</li>
+    <li><b>La gratification</b>, en euros par mois, et les avantages (repas, transport, télétravail).</li>
+    <li><b>Le tuteur</b> : son métier, et comment il accompagne le stagiaire.</li>
+    <li><b>La suite</b> : comment postuler, sous quel délai tu réponds, embauche possible ou non.</li>
+  </ul>
+
+  <h2>Exemple d'offre de stage à copier</h2>
+  <div class="template"><p><b>Stage [métier], [durée], [ville]</b></p>
+  <p>[Entreprise] est [une phrase simple sur l'activité]. Nous sommes [nombre] personnes, à [quartier ou ville].</p>
+  <p><b>Tes missions</b><br>1. [Mission principale, avec un exemple]<br>2. [Mission]<br>3. [Mission]<br>Un projet à toi pendant le stage : [projet].</p>
+  <p><b>Ton profil</b><br>Étudiant·e en [formation, niveau], à l'aise avec [compétence]. [Outil] est un plus, on t'apprendra le reste.</p>
+  <p><b>En pratique</b><br>Du [date] au [date], [heures] par semaine. Gratification : [montant] € par mois. [Repas, transport, télétravail.] Convention de stage obligatoire.</p>
+  <p><b>Pour postuler</b><br>Envoie ton CV et quelques lignes à [adresse de l'entreprise] avant le [date]. Tu auras une réponse sous [délai].</p></div>
+
+  <h2>Combien coûte un stagiaire ?</h2>
+  <p>Jusqu'à deux mois de stage, la gratification n'est pas obligatoire. Au-delà de deux mois, ou à partir de la 309e heure, elle est due dès le premier jour : au moins ${eur(GRAT_H)} par heure de présence en 2026 et en 2027. À ce montant, elle est exonérée de cotisations sociales (${F20559}).</p>
+  <div class="gtable"><table><caption>Gratification minimale à 7 heures par jour</caption><thead><tr><th scope="col">Présence</th><th scope="col">Heures</th><th scope="col">Minimum légal</th></tr></thead><tbody>
+  <tr><th scope="row">Un mois de 20 jours</th><td>140 h</td><td>${eur(140 * GRAT_H)}</td></tr>
+  <tr><th scope="row">Un mois de 22 jours</th><td>154 h</td><td>${eur(154 * GRAT_H)}</td></tr>
+  <tr><th scope="row">Un stage de 6 mois (maximum)</th><td>924 h</td><td>${eur(924 * GRAT_H)}</td></tr>
+  </tbody></table></div>
+  <p>Certaines branches prévoient un montant plus élevé : vérifie ta convention collective. Pour un calcul avec tes dates, utilise <a href="/simulateur-gratification-stage">le simulateur de gratification</a>.</p>
+
+  <h2>Les règles à connaître avant d'accueillir un stagiaire</h2>
+  <ul>
+    <li><b>Une convention signée avant le premier jour</b> par le stagiaire, l'entreprise, l'école, l'enseignant référent et le tuteur. Le détail est dans <a href="/guides/convention-de-stage">le guide de la convention de stage</a>.</li>
+    <li><b>Pas un emploi déguisé</b> : un stagiaire ne remplace pas un salarié, n'occupe pas un poste permanent ou saisonnier et ne sert pas à absorber un surcroît d'activité.</li>
+    <li><b>Six mois au maximum</b> par stagiaire et par année d'enseignement.</li>
+    <li><b>3 stagiaires au plus</b> en même temps sous 20 salariés, 15 % de l'effectif au-delà.</li>
+    <li><b>Pas de déclaration préalable à l'embauche</b>, mais le nom du stagiaire figure dans le registre du personnel.</li>
+    <li><b>Un délai entre deux stages</b> sur le même poste : un tiers de la durée du stage précédent.</li>
+    <li><b>Une attestation de stage</b> à remettre à la fin.</li>
+  </ul>
+  <p>Source : ${F20559}. Le non-respect des règles peut coûter jusqu'à 2 000 € d'amende par stagiaire (${x("https://www.service-public.gouv.fr/particuliers/vosdroits/F16734", "Service-Public")}). Côté étudiant, tout est résumé dans <a href="/guides/droits-du-stagiaire">les droits du stagiaire</a>.</p>
+</div></section>`;
   return {
     path: "/partager-une-offre",
     html: page({
       path: "/partager-une-offre",
       title: "Publier une offre de stage gratuitement | Stagavis",
-      description: "Publie gratuitement une offre de stage en une minute, que tu recrutes ou que tu l'aies vue passer. On la vérifie, puis elle rejoint les offres de Stagavis.",
-      body: body + faq(OFFER_FAQ, { cls: "section--white" }),
+      description: "Publie une offre de stage gratuitement et sans compte. En plus : les autres sites gratuits, un exemple d'offre à copier et le coût réel d'un stagiaire.",
+      body: body + more + faq(OFFER_FAQ, { cls: "section--white" }),
       jsonld: [crumbsLd(cr), faqLd(OFFER_FAQ)],
       scripts: ["/assets/js/propose.mjs"],
       close: false,

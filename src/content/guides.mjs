@@ -616,31 +616,65 @@ ${spAb.length ? "<p>Dans les témoignages publiés, " + spAb.length + " candidat
     ]
   };
 
+  const srcModele = ext("https://www.enseignementsup-recherche.gouv.fr/sites/default/files/2022-10/mod-le-de-la-convention-de-stage-et-notice-24535.docx", "modèle officiel de convention de stage et sa notice (fichier Word du ministère de l’Enseignement supérieur)");
+  const srcConvSP = ext("https://www.service-public.gouv.fr/particuliers/vosdroits/F16734", "Service-Public, stage d’un étudiant (fiche vérifiée le 1er janvier 2026)");
   const g9 = {
     slug: "convention-de-stage",
     cat: "organiser-son-stage",
     short: "Convention de stage",
     photo: "guide-convention",
     published: "2026-12-17",
-    modified: "2026-12-17",
+    modified: "2026-12-23",
     author: { name: "Yohanin Thirion", role: "cofondateur de Stagavis" },
-    title: "Convention de stage : démarches et points à vérifier | Stagavis",
-    h1: "Convention de stage : démarches, signatures et points à vérifier",
-    description: "Qui prépare la convention de stage, quelles informations réunir, qui doit la signer et quels points contrôler avant le premier jour.",
+    title: "Convention de stage : modèle, mentions, signatures | Stagavis",
+    h1: "Convention de stage : qui la fait, qui la signe et ce qu’elle doit contenir",
+    description: "Convention de stage : comment la demander, le modèle officiel, les 15 mentions obligatoires, les 5 signatures et les points à vérifier avant de commencer.",
     lead: "Tu as reçu un accord pour ton stage ? La convention vient ensuite. Elle fixe les missions, les dates et les conditions du stage : lance les démarches tôt et garde une version complète signée avant de commencer.",
-    brief: "Demande le modèle à ton établissement dès que l’entreprise confirme son accord. Réunis les coordonnées des signataires, les missions, les dates, les horaires, la gratification et les assurances à déclarer. En France, le stage ne commence pas avant la signature de la convention par les parties concernées. Pour l’étranger, vérifie aussi les règles du pays d’accueil avec ton école.",
+    brief: "La convention de stage est obligatoire pour tout stage étudiant en France, même court ou non payé. Ton école fournit le modèle, tu le fais compléter par l’entreprise, puis cinq parties le signent avant le premier jour : toi, l’entreprise, ton établissement, ton enseignant référent et ton tuteur. Elle fixe les missions, les dates, les horaires, la gratification, les congés et l’assurance. Un même stage ne peut pas dépasser six mois, soit 924 heures de présence, par entreprise et par année d’enseignement.",
     sections: [
       ["Demande le modèle dès que le stage est confirmé", "<p>La convention est le document qui encadre le stage entre toi, l’organisme d’accueil et ton établissement de formation. Ton école fournit le modèle et la procédure à suivre ; demande-les dès que tu as un accord, même si toutes les informations ne sont pas encore réunies.</p>" +
         `<p>Service-Public rappelle que la convention est obligatoire et qu’elle doit être signée avant le début du stage. Le ${srcStageGuide} précise aussi que l’établissement fournit le document et que l’étudiant le fait compléter par l’organisme d’accueil.</p>` +
         "<p>Ne réserve pas le dernier jour pour la faire signer : les validations pédagogiques, les informations de l’entreprise et les signatures peuvent prendre du temps. Si l’entreprise utilise son propre modèle, demande à ton école de vérifier qu’il convient avant de le remplir.</p>"],
+      ["Où trouver un modèle de convention de stage ?", `<p>Utilise d’abord celui de ton école : beaucoup d’établissements ont leur propre document ou une plateforme en ligne, et ils peuvent refuser un autre format. Demande au service des stages le lien et le délai de traitement.</p>
+<p>Si tu veux comprendre à quoi ressemble une convention avant de la recevoir, ou si une entreprise en demande un exemple, le ministère publie un ${srcModele}. Il sert de base à de nombreuses écoles.</p>
+<p>Tu n’es plus inscrit nulle part ? Aucun modèle téléchargé ne remplacera la signature d’un établissement : lis <a href="/guides/convention-de-stage-sans-ecole">convention de stage sans école, les vraies solutions</a>.</p>`],
       ["Réunis les informations avant de remplir le dossier", "<p>Demande à l’entreprise les informations administratives et le nom du tuteur. Prépare aussi ton propre calendrier, les missions proposées et les coordonnées de l’enseignant référent si ton établissement te les a communiquées.</p>" +
         "<ul><li>Identité et coordonnées de l’organisme d’accueil ;</li><li>nom du représentant de l’organisme et de la personne qui sera ton tuteur ;</li><li>dates, durée hebdomadaire et lieu du stage ;</li><li>missions confiées et compétences que tu dois acquérir ;</li><li>montant et modalités de gratification, ainsi que les avantages prévus ;</li><li>protection sociale, assurances et modalités d’encadrement.</li></ul>" +
         `<p>Le Code de l’éducation détaille les mentions à faire figurer dans la convention, notamment les missions, les dates, les horaires, la gratification, l’encadrement et les avantages éventuels (${srcConventionLaw}). La liste dépend de ta situation : suis le modèle et les consignes de ton établissement.</p>`],
+      ["Les mentions obligatoires d’une convention de stage", `<p>Quinze informations doivent figurer dans la convention (${srcConvSP}). Coche-les une par une avant de signer :</p>
+<ol>
+<li>l’intitulé de ta formation et son volume horaire ;</li>
+<li>les compétences à acquérir pendant le stage ;</li>
+<li>les activités qui te sont confiées ;</li>
+<li>les noms de l’enseignant référent et du tuteur ;</li>
+<li>les dates de début et de fin, et la durée maximale de présence par semaine ;</li>
+<li>ta durée de présence effective par semaine ;</li>
+<li>les conditions pour t’absenter, congés compris (voir <a href="/guides/conges-stagiaire">les congés du stagiaire</a>) ;</li>
+<li>le taux horaire de la gratification et la façon dont elle est versée ;</li>
+<li>la manière dont tu es encadré et suivi ;</li>
+<li>les avantages : repas, hébergement, remboursement de frais ;</li>
+<li>ta protection sociale, surtout en cas d’accident, et ton assurance responsabilité civile si elle est demandée ;</li>
+<li>les conditions pour suspendre ou arrêter le stage ;</li>
+<li>la façon dont le stage est validé s’il est interrompu ;</li>
+<li>les règles de l’entreprise qui s’appliquent à toi ;</li>
+<li>les conditions de remise de l’attestation de stage.</li>
+</ol>`],
       ["Vérifie les missions, les dates et les conditions", "<p>Avant de signer, compare la convention avec ce qui a été convenu à l’entretien. Le titre du stage ne suffit pas : lis la description des missions, les dates et les horaires. Demande une correction si la convention indique un autre lieu, un autre tuteur ou une autre durée.</p>" +
         "<ul><li><b>Missions</b> : comprends ce que tu feras et les compétences visées.</li><li><b>Calendrier</b> : vérifie les dates de début et de fin, les horaires et les éventuelles périodes de fermeture.</li><li><b>Encadrement</b> : identifie le tuteur dans l’organisme et l’enseignant référent.</li><li><b>Gratification et avantages</b> : compare les montants et modalités avec l’accord reçu ; pour les règles applicables en France, lis aussi le <a href='/guides/gratification-de-stage'>guide sur la gratification</a>.</li><li><b>Assurance</b> : demande à ton établissement et à ton assureur ce qui doit être déclaré ; le <a href='/guides/assurance-stage-a-l-etranger'>guide assurance à l’étranger</a> détaille les vérifications pour un départ.</li></ul>"],
+      ["Qui signe la convention de stage ?", `<p>Cinq parties signent la convention (${srcConvSP}) :</p>
+<ul>
+<li><b>toi</b>, ou ton représentant légal si tu es mineur ;</li>
+<li><b>l’organisme d’accueil</b> : entreprise, association, administration ;</li>
+<li><b>ton établissement</b> ;</li>
+<li><b>ton enseignant référent</b>, dans ton école ;</li>
+<li><b>ton tuteur</b>, dans l’entreprise.</li>
+</ul>
+<p>Demande dès le début si la signature électronique est acceptée, et qui signe en dernier : c’est souvent là que le document s’arrête pendant les vacances.</p>`],
+      ["Durée maximale et délai entre deux stages", `<p>Un stage dure six mois au plus par entreprise et par année d’enseignement. Le calcul se fait en heures de présence : 7 heures comptent pour un jour, 22 jours pour un mois, donc 924 heures au maximum (${srcConvSP}).</p>
+<p>L’entreprise doit aussi laisser passer un délai entre deux stagiaires sur le même poste : un tiers de la durée du stage précédent. Après un stage de six mois, elle attend donc deux mois. Ce délai ne s’applique pas si le stagiaire précédent est parti de lui-même.</p>`],
       ["Attends les signatures avant le premier jour", "<p>En France, toutes les signatures demandées doivent être réunies avant le début du stage. Le circuit peut varier selon les écoles : certaines valident d’abord les missions, d’autres utilisent une plateforme pour faire circuler le document. Demande au service des stages quel ordre suivre et comment tu recevras la version finale.</p>" +
         "<p>Conserve le PDF signé et vérifie qu’il s’ouvre. Garde-le accessible pendant le stage : tu pourras y retrouver les coordonnées des référents, les dates et les conditions convenues. Si la date de début approche sans convention complète, écris à ton école et à l’entreprise plutôt que de commencer sans validation.</p>"],
-      ["Si quelque chose change, contacte ton école", `<p>Un report de dates, un changement de missions, de lieu ou de durée peut nécessiter un avenant ou une nouvelle validation. Préviens ton enseignant référent et le service des stages avant d’appliquer le changement. Le Code de l’éducation prévoit que la convention peut faire l’objet d’avenants dans certaines situations ; suis la procédure de ton établissement (${srcConventionLaw}).</p>` +
+      ["Si quelque chose change, contacte ton école", `<p>Un report de dates, un changement de missions, de lieu ou de durée peut nécessiter un avenant ou une nouvelle validation. Préviens ton enseignant référent et le service des stages avant d’appliquer le changement. Le Code de l’éducation prévoit que la convention peut faire l’objet d’avenants dans certaines situations ; suis la procédure de ton établissement (${srcConventionLaw}). Pour arrêter le stage avant la fin, la marche à suivre est dans <a href="/guides/rompre-convention-de-stage">rompre une convention de stage</a>.</p>` +
         `<p>Si tu rencontres une difficulté pendant le stage, contacte ton tuteur et ton enseignant référent. Le guide du ministère rappelle leur rôle dans le suivi et le bon déroulement du stage (${srcStageGuide}).</p>`],
       ["Pour un stage à l’étranger, vérifie le cadre local", `<p>Une convention française ne décrit pas à elle seule toutes les règles d’un stage dans un autre pays. Demande à ton établissement quelles exigences locales et quelles démarches de séjour s’appliquent, et vérifie que l’organisme d’accueil accepte le modèle proposé. Le ministère indique qu’une fiche sur les droits et devoirs du stagiaire dans le pays d’accueil doit être jointe à la convention pour un stage à l’étranger (${srcStageGuide}).</p>` +
         "<p>Les règles de gratification, d’assurance et de visa varient selon le pays et le statut de la structure. Pour préparer le départ, retrouve aussi les <a href='/guides/stage-a-l-etranger'>repères sur le stage à l’étranger</a>, le <a href='/guides/logement-stage-a-l-etranger'>logement</a> et les <a href='/guides/aides-financieres-stage-etranger'>aides financières</a>.</p>"]
@@ -650,6 +684,8 @@ ${spAb.length ? "<p>Dans les témoignages publiés, " + spAb.length + " candidat
       ["La convention de stage est-elle obligatoire ?", "Pour un stage étudiant en France, oui : la convention encadre les engagements du stagiaire, de l’établissement et de l’organisme d’accueil. Pour un stage à l’étranger, demande à ton établissement quelle convention et quelles annexes s’appliquent."],
       ["Peut-on commencer un stage avant d’avoir la convention signée ?", "Non pour un stage étudiant régi par le cadre français : la convention doit être signée avant le début. Si les signatures tardent, contacte l’établissement et l’entreprise pour convenir d’une date compatible."],
       ["Qui fournit la convention de stage ?", "Ton établissement de formation fournit le modèle et t’indique le circuit de validation. Tu le fais compléter avec l’organisme d’accueil, puis les personnes désignées le valident et le signent selon la procédure de l’école."],
+      ["Qui doit signer la convention de stage ?", "Cinq parties : le stagiaire (ou son représentant légal s’il est mineur), l’organisme d’accueil, l’établissement d’enseignement, l’enseignant référent et le tuteur de stage. Toutes les signatures doivent être réunies avant le premier jour. Demande à ton école dans quel ordre faire circuler le document."],
+      ["Quelle est la durée maximale d’un stage ?", "Six mois par organisme d’accueil et par année d’enseignement, soit 924 heures de présence. Sept heures comptent pour un jour et 22 jours pour un mois. Un avenant peut prolonger le stage, à condition de ne pas dépasser cette limite et d’avoir l’accord de tous les signataires."],
       ["Que faut-il vérifier dans la convention ?", "Vérifie les missions, les compétences visées, les dates, les horaires, le lieu, les référents, la gratification et les avantages, ainsi que les informations d’assurance et d’encadrement demandées par ton établissement."],
       ["Que faire si les dates ou les missions changent ?", "Préviens ton enseignant référent, le service des stages et l’organisme d’accueil avant le changement. Ton école te dira s’il faut un avenant ou une nouvelle validation."],
       ["Une convention française suffit-elle pour un stage à l’étranger ?", "Pas toujours. L’organisme d’accueil peut demander un modèle adapté et les règles locales s’appliquent. Ton établissement doit t’indiquer les annexes, les démarches de séjour et les validations nécessaires avant le départ."]
@@ -672,10 +708,10 @@ ${spAb.length ? "<p>Dans les témoignages publiés, " + spAb.length + " candidat
     photo: "guide-relance",
     author: { name: "Iban Saint Pierre", role: "cofondateur de Stagavis" },
     published: "2026-12-18",
-    modified: "2026-12-18",
-    title: "Relancer une candidature de stage : délais et modèles | Stagavis",
-    h1: "Relancer une candidature de stage : quand le faire, et quoi écrire",
-    description: "Pas de réponse à ta candidature de stage ? Quand relancer, par mail ou par téléphone, et 4 modèles à adapter, avec les conseils d'étudiants passés par là.",
+    modified: "2026-12-23",
+    title: "Mail de relance de stage : 4 exemples et les délais | Stagavis",
+    h1: "Mail de relance pour un stage : quand l’envoyer, et 4 exemples à copier",
+    description: "Candidature de stage sans réponse ? 4 exemples de mail de relance à copier (offre, candidature spontanée, après un entretien) et le bon délai.",
     lead: `Mon stage en Irlande, je l’ai décroché à force de relancer : quelques mails, et ça a marché. Une candidature sans réponse n’est pas un non. Voici quand relancer, par quel canal, et quoi écrire.`,
     brief: `Relance une candidature de stage restée sans réponse au bout de 8 à 10 jours, par un mail court envoyé à la suite du premier : c’est le délai conseillé par France Travail, qui recommande même un peu plus pour un stage. Après un entretien, remercie sous 2 ou 3 jours, puis relance une dizaine de jours plus tard si aucune date n’a été donnée. Deux relances suffisent : au-delà, passe à la suite.${relN ? ` Sur Stagavis, ${plural(relN, "témoignage cite", "témoignages citent")} la relance ou l’insistance dans le récit du recrutement ou le conseil laissé.` : ""}`,
     sections: [
@@ -740,6 +776,7 @@ ${relQ.filter((x) => /appel/i.test(x.advice)).slice(0, 1).map(quote).join("")}`]
 <p>Je reste disponible si vous avez besoin d’un document ou d’une précision.</p>
 <p>Bonne journée,</p>
 <p>[Prénom Nom]</p></div>
+<p>D’autres versions (stage accepté, fin de stage, refus poli) sont dans <a href="/guides/mail-de-remerciement-stage">les exemples de mail de remerciement</a>.</p>
 <p><b>4. La dernière relance</b>, qui laisse la porte ouverte :</p>
 <div class="template"><p><b>Objet :</b> Re : Candidature stage [domaine] – [dates]</p>
 <p>Bonjour [Prénom],</p>
@@ -898,7 +935,7 @@ ${motivQ.length ? `<p>Plusieurs étudiants le disent dans leurs conseils : montr
     photo: "guide-rapport",
     author: { name: "Iban Saint Pierre", role: "cofondateur de Stagavis" },
     published: "2026-12-18",
-    modified: "2026-12-18",
+    modified: "2026-12-23",
     title: "Rapport de stage : plan, exemple et conseils | Stagavis",
     h1: "Rapport de stage : le plan, les exemples et les conseils pour le réussir",
     description: "Rapport de stage : le plan type, comment présenter l’entreprise et tes missions, modèles d’introduction et de conclusion, annexes, soutenance et erreurs à éviter.",
@@ -932,7 +969,8 @@ ${fig("guide-rapport", "Une ligne de notes par jour de stage, et ton rapport s�
 <li><b>Son marché</b> : ses concurrents, ses enjeux du moment.</li>
 <li><b>Son organisation</b> : un organigramme simple, avec ton service mis en évidence.</li>
 </ul>
-<p>Pour les données légales (date de création, activité, tranche d’effectif), ${srcAnnuaire} donne les informations publiques de chaque entreprise française. Pour le reste, appuie-toi sur son site, son rapport annuel ou la presse, et cite tes sources. Si ton entreprise a <a href="/entreprises">une fiche sur Stagavis</a>, tu y verras aussi ce que d’autres stagiaires y ont fait.</p>`],
+<p>Pour les données légales (date de création, activité, tranche d’effectif), ${srcAnnuaire} donne les informations publiques de chaque entreprise française. Pour le reste, appuie-toi sur son site, son rapport annuel ou la presse, et cite tes sources. Si ton entreprise a <a href="/entreprises">une fiche sur Stagavis</a>, tu y verras aussi ce que d’autres stagiaires y ont fait.</p>
+<p>Deux fiches vont plus loin, avec des repères sourcés et des idées de sujets : <a href="/entreprises/carrefour#rapport-de-stage">rapport de stage chez Carrefour</a> et <a href="/entreprises/credit-agricole#rapport-de-stage">rapport de stage au Crédit Agricole</a>.</p>`],
       ["Décrire tes missions : du concret, des résultats", `<p>C’est le cœur du rapport. Pour chaque mission importante, donne le contexte, ce que tu as fait et le résultat. Des verbes d’action, des chiffres quand tu as le droit de les donner, et ce que tu as appris.</p>
 <div class="template"><p><b>Exemple fictif à adapter :</b> « L’équipe voulait savoir pourquoi les clients ne revenaient pas après leur premier achat. J’ai analysé 400 avis et appelé 15 clients, puis j’ai présenté trois pistes à l’équipe. Deux ont été testées pendant mon stage. J’ai appris à préparer un entretien client et à présenter des résultats à des personnes plus expérimentées. »</p></div>
 <p>Regroupe tes tâches par mission plutôt que de suivre l’ordre des semaines. ${nMis ? `Sur Stagavis, ${nMis} étudiants décrivent leurs missions dans leur témoignage : <a href="/experiences">lis ceux de ton secteur</a> pour voir comment d’autres racontent un stage proche du tien.` : ""}</p>`],
@@ -1382,7 +1420,7 @@ ${altCh.length ? `<p>Les alternants qui témoignent sur Stagavis ont trouvé leu
     photo: "guide-droits",
     author: { name: "Yohanin Thirion", role: "cofondateur de Stagavis" },
     published: "2026-12-19",
-    modified: "2026-12-19",
+    modified: "2026-12-23",
     title: "Droits du stagiaire : horaires, congés, tickets resto | Stagavis",
     h1: "Droits du stagiaire : horaires, congés, tickets resto, transport",
     description: "Droits du stagiaire en 2027 : horaires et repos, congés, gratification, tickets resto, transport, tâches interdites, fin de stage : ce que dit la loi.",
@@ -1411,7 +1449,8 @@ ${horQ.slice(0, 1).map(quote).join("")}`],
 <li><b>La rémunération des congés</b> : elle est facultative. L’entreprise peut maintenir ta gratification pendant tes congés, ou non.</li>
 <li><b>Grossesse, paternité, adoption</b> : tu as droit à des congés et autorisations d’absence d’une durée équivalente à celle des salariés. Le maintien de la gratification pendant ces absences n’est pas obligatoire.</li>
 <li><b>Examens et cours</b> : si ton école te convoque pendant le stage, préviens ton tuteur tôt et vérifie ce que prévoit la convention.</li>
-</ul>`],
+</ul>
+<p>Combien de jours demander, comment les demander et que faire en cas de refus : tout est dans <a href="/guides/conges-stagiaire">le guide des congés du stagiaire</a>.</p>`],
       ["Gratification : quand et comment elle est versée", `<p>La gratification est obligatoire quand le stage dure plus de deux mois, soit plus de 308 heures, consécutives ou non, dans la même année d’enseignement. Elle est due dès le premier jour et versée chaque mois (${srcDreets}).</p>
 <ul>
 <li><b>Le minimum</b> : 4,50 € par heure de présence en 2027, comme en 2026.</li>
@@ -1441,7 +1480,7 @@ ${horQ.slice(0, 1).map(quote).join("")}`],
 <li><b>Préviens tout de suite</b> ton tuteur et ton enseignant référent, et garde une trace écrite (mail).</li>
 <li><b>En cas d’accident</b> pendant le stage ou sur le trajet, signale-le le jour même à l’entreprise et à ton école : la convention précise la protection sociale qui s’applique.</li>
 <li><b>Reporter la fin du stage</b> est possible si tous les signataires de la convention sont d’accord.</li>
-<li><b>Rompre la convention</b> : les conditions de suspension et de résiliation sont écrites dans la convention. Relis-les, et passe toujours par ton école.</li>
+<li><b>Rompre la convention</b> : les conditions de suspension et de résiliation sont écrites dans la convention. Relis-les, passe toujours par ton école et suis <a href="/guides/rompre-convention-de-stage">notre marche à suivre</a>.</li>
 </ul>
 <p>Le <a href="/guides/convention-de-stage">guide de la convention de stage</a> détaille ce qu’elle doit contenir.</p>`],
       ["À la fin du stage : attestation, évaluation, retraite", `<p>À la fin du stage, l’entreprise doit te remettre une <b>attestation de stage</b>, qui indique la durée totale du stage et, s’il y a lieu, le montant total de la gratification versée (${srcF16734}). Garde-la précieusement : elle prouve ton expérience et peut te servir pour ta retraite.</p>
@@ -1954,5 +1993,336 @@ ${logQ.slice(0, 2).map(quote).join("")}`],
       ["Quelle aide au logement pour un alternant ?", "En plus de l’APL, un alternant de moins de 30 ans, dans une entreprise privée non agricole et payé au plus 120 % du Smic, peut demander l’aide Mobili-Jeune d’Action Logement : de 10 à 100 € par mois, 1 100 € au plus par année de formation, sur deux ans maximum. La demande se fait entre 3 mois avant et 5 mois après le début du contrat."],
     ],
   };
-  return [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13, g14, g15, g16, g17, g18, g19, g20, g21];
+  // ---------- Congés du stagiaire (23/12/2026) ----------
+  const srcAN15840 = ext("https://www.assemblee-nationale.fr/dyn/16/questions/QANR5L16QE15840", "réponse du ministère de l’Éducation nationale à la question écrite n° 15840, Journal officiel du 21 mai 2024");
+  const srcGuide26 = ext("https://www.enseignementsup-recherche.gouv.fr/sites/default/files/2025-06/guide-des-stages-2026-37111.pdf", "ministère de l’Enseignement supérieur, Guide des stages 2026 (PDF)");
+  const srcF2918 = ext("https://www.service-public.gouv.fr/particuliers/vosdroits/F2918", "Service-Public, contrat d’apprentissage (fiche vérifiée le 1er décembre 2026)");
+  const cgLong = STG.filter((x) => ["3 à 4 mois", "5 à 6 mois"].includes(x.duration));
+  const congesTable = `<div class="gtable"><table><caption>Congés du stagiaire selon la durée du stage</caption><thead><tr><th scope="col">Durée du stage</th><th scope="col">Congés dans la convention</th><th scope="col">Nombre de jours</th></tr></thead><tbody>
+<tr><th scope="row">2 mois ou moins</th><td>Facultatifs</td><td>Ce que l’entreprise accepte</td></tr>
+<tr><th scope="row">3 ou 4 mois</th><td>La possibilité doit être prévue</td><td>Aucun minimum légal : à négocier</td></tr>
+<tr><th scope="row">6 mois</th><td>La possibilité doit être prévue</td><td>Aucun minimum légal : à négocier</td></tr>
+<tr><th scope="row">Alternance</th><td>Congés payés des salariés</td><td>5 semaines par an</td></tr>
+</tbody></table></div>`;
+  const g22 = {
+    slug: "conges-stagiaire",
+    cat: "organiser-son-stage",
+    short: "Congés du stagiaire",
+    photo: "guide-conges",
+    author: { name: "Yohanin Thirion", role: "cofondateur de Stagavis" },
+    published: "2026-12-23",
+    modified: "2026-12-23",
+    title: "Congés d’un stagiaire : combien de jours, payés ou non | Stagavis",
+    h1: "Un stagiaire a-t-il droit à des congés ? Jours, paiement et demande",
+    description: "Un stagiaire a-t-il droit à des congés ? Ce que dit la loi pour un stage de 2, 3 ou 6 mois, combien de jours, s’ils sont payés, et un modèle de mail.",
+    lead: "Un mariage en plein stage, des partiels, une semaine pour souffler au bout de quatre mois : peux-tu poser des jours quand tu es stagiaire ? Oui, mais pas comme un salarié. Voici ce que dit la loi, et comment demander tes jours sans te compliquer la vie.",
+    brief: "Oui, un stagiaire peut prendre des congés. Si le stage dure plus de deux mois, la convention doit même prévoir cette possibilité (article L. 124-13 du Code de l’éducation). En revanche, la loi ne fixe aucun nombre de jours minimum et n’oblige pas l’entreprise à les payer : tout se décide dans la convention de stage. Pour un stage de deux mois ou moins, l’entreprise n’est pas obligée d’en accorder. Le bon réflexe : demander tes jours avant de signer.",
+    sections: [
+      ["Un stagiaire a-t-il droit à des congés ?", `<p>Oui, si ton stage dure plus de deux mois : la convention de stage doit prévoir la possibilité de prendre des congés et des autorisations d’absence. Pour un stage de deux mois ou moins, ce n’est pas obligatoire (${srcF16734}).</p>
+<p>Attention au mot « possibilité ». Un stagiaire n’est pas salarié : il ne cumule pas de jours de congés payés chaque mois, comme le ferait un salarié ou un alternant. Il a le droit que le sujet soit prévu par écrit, puis il prend les jours convenus avec l’entreprise et l’école.</p>
+${cgLong.length ? `<p>La question se pose souvent : sur Stagavis, ${cgLong.length} des ${STG.length} stages racontés durent trois mois ou plus.</p>` : ""}`],
+      ["Combien de jours de congés pour un stage de 3, 4 ou 6 mois ?", `<p>Il n’existe pas de nombre légal. Le ministère de l’Éducation nationale l’a confirmé en 2024 : la loi n’a pas fixé de nombre minimal de jours de congés pour les stagiaires (${srcAN15840}). C’est donc la convention qui le dit, après accord entre toi, l’entreprise et ton établissement.</p>
+${congesTable}
+<p>Sources : ${srcF16734} ; ${srcF2918}.</p>
+<p>Pour fixer une demande raisonnable, demande au service des stages ce qu’il accepte d’habitude, et à l’entreprise ce qu’elle a accordé aux stagiaires précédents. Vérifie aussi la durée minimale exigée par ton école : tes congés ne doivent pas te faire passer en dessous.</p>`],
+      ["Les congés d’un stagiaire sont-ils payés ?", `<p>Pas forcément. La gratification rémunère tes heures de présence : un jour de congé n’entre pas dans le calcul, et le payer est facultatif. L’entreprise doit le faire seulement si la convention de stage ou un accord applicable chez elle le prévoit (${srcAN15840}).</p>
+<p>Un exemple au minimum légal de 2027, soit 4,50 € par heure : une journée de 7 heures non payée représente 31,50 € en moins sur ta gratification, et une semaine de 35 heures 157,50 €.</p>
+<ul>
+<li><b>Pour être fixé</b>, cherche dans la convention la ligne sur les congés et celle sur la gratification. Si rien n’est écrit sur le paiement, demande par mail.</li>
+<li><b>Si tu es payé par lissage</b> (le même montant chaque mois), l’entreprise régularise selon les heures vraiment faites.</li>
+<li><b>Pour calculer ta gratification</b> avec ou sans ces jours, utilise <a href="/simulateur-gratification-stage">le simulateur de gratification</a>.</li>
+</ul>`],
+      ["Comment demander des congés pendant un stage", `<p>Le meilleur moment, c’est avant de signer la convention : le ministère rappelle que l’étudiant peut négocier ses congés à ce moment-là, ou plus tard avec un avenant (${srcGuide26}).</p>
+<ol>
+<li><b>Avant la signature</b> : donne les dates que tu connais déjà (examens, mariage, voyage réservé) et demande qu’elles soient écrites dans la convention.</li>
+<li><b>Pendant le stage</b> : parles-en d’abord à ton tuteur, puis confirme par mail.</li>
+<li><b>Préviens ton école</b> : si l’absence n’était pas prévue ou si la date de fin change, il faut un avenant, signé par les mêmes personnes que la convention.</li>
+<li><b>Garde la réponse écrite.</b> Une absence non autorisée peut être signalée à ton établissement.</li>
+</ol>
+<div class="template"><p><b>Objet : demande d’absence du [date] au [date]</b></p>
+<p>Bonjour [prénom du tuteur],</p>
+<p>Je souhaiterais m’absenter du [date] au [date], soit [nombre] jours, pour [raison en quelques mots].</p>
+<p>D’ici là, j’aurai terminé [mission en cours] et je préparerai un point écrit pour l’équipe. Est-ce que ces dates vous conviennent ?</p>
+<p>Si vous êtes d’accord, je préviens mon école, qui me dira si un avenant à la convention est nécessaire.</p>
+<p>Merci d’avance,<br>[Prénom Nom]</p></div>`],
+      ["Examens, maladie, jours fériés, grossesse : les autres absences", `<p>Toutes les absences ne sont pas des congés. Certaines sont prévues à part.</p>
+<ul>
+<li><b>Examens et réunions de l’école</b> : la convention précise les conditions dans lesquelles tu peux t’absenter pour tes obligations d’étudiant. Annonce les dates dès que tu les connais.</li>
+<li><b>Jours fériés</b> : ils suivent les règles de l’entreprise. Si tes collègues ne travaillent pas le 14 juillet, toi non plus.</li>
+<li><b>Maladie</b> : préviens l’entreprise et ton école, et envoie un certificat médical. Au montant minimum de gratification, un stagiaire n’a pas d’indemnités journalières (${srcGuide26}).</li>
+<li><b>Grossesse, paternité, adoption</b> : tu as des congés et des autorisations d’absence d’une durée équivalente à ceux des salariés. L’entreprise n’est pas obligée de maintenir la gratification pendant ce temps (${srcF16734}).</li>
+<li><b>Rendez-vous médical, événement familial</b> : une courte absence peut être accordée, même si elle n’était pas prévue.</li>
+</ul>
+<p>Pour l’ensemble des règles (horaires, repas, transport), lis <a href="/guides/droits-du-stagiaire">les droits du stagiaire</a>.</p>`],
+      ["Les congés comptent-ils dans la durée du stage ?", `<p>Oui, quand ils sont prévus par la convention. Le guide du ministère indique que les congés et autorisations d’absence prévus dans la convention entrent dans le calcul de la durée du stage : ils comptent donc pour savoir si tu dépasses deux mois et si la gratification est obligatoire (${srcGuide26}).</p>
+<p>Ils ne changent pas le reste du calcul : la gratification reste due pour chaque heure de présence, à partir du premier jour. Le détail est dans <a href="/guides/gratification-de-stage">le guide de la gratification</a>.</p>`],
+      ["Et si l’entreprise refuse tes congés ?", `<p>L’entreprise peut refuser des dates, surtout si rien n’était prévu. En revanche, pour un stage de plus de deux mois, la convention ne devrait pas rester muette sur les congés : c’est une mention obligatoire.</p>
+<ol>
+<li><b>Relis ta convention</b>, à la rubrique « congés » ou « autorisations d’absence ».</li>
+<li><b>Propose une autre solution</b> : d’autres dates, une demi-journée, des heures décalées dans la limite autorisée.</li>
+<li><b>Demande à ton enseignant référent</b> d’en parler avec le tuteur : l’école a signé la convention, elle peut proposer un avenant.</li>
+</ol>
+<p>Si le désaccord cache un problème plus grave, lis <a href="/guides/rompre-convention-de-stage">comment arrêter un stage qui se passe mal</a>.</p>`],
+      ["En alternance, c’est différent", `<p>Un apprenti est un salarié : il a 5 semaines de congés payés par an, plus 5 jours ouvrables payés pour préparer ses examens (${srcF2918}). Si les congés comptent dans ton choix, compare les deux dans <a href="/guides/stage-ou-alternance">stage ou alternance</a>.</p>
+<p>Et si tu as déjà fait ton stage, <a href="/partager">raconte-le</a> : dire si tu as pu poser des jours aide vraiment ceux qui arrivent.</p>`],
+    ],
+    after: cta,
+    faq: [
+      ["Un stagiaire a-t-il droit à des congés payés ?", "Non, pas au sens des salariés : un stagiaire ne cumule pas de congés payés. Pour un stage de plus de deux mois, la convention doit prévoir la possibilité de prendre des congés, mais leur paiement est facultatif. L’entreprise les paie seulement si la convention de stage ou un accord applicable chez elle le prévoit."],
+      ["Combien de jours de congés pour un stage de 6 mois ?", "La loi ne donne aucun chiffre. Pour un stage de 6 mois, la convention doit prévoir la possibilité de prendre des congés, mais le nombre de jours se négocie entre toi, l’entreprise et ton école. Demande-le avant de signer et fais-le écrire dans la convention."],
+      ["Un stagiaire de 2 mois peut-il prendre des congés ?", "C’est possible si l’entreprise est d’accord, mais elle n’est pas obligée : pour un stage de deux mois ou moins, la convention n’a pas à prévoir de congés. Si tu as une date importante, annonce-la dès l’entretien et fais-la noter dans la convention."],
+      ["Peut-on poser des congés sans l’accord de son tuteur ?", "Non. Une absence non autorisée peut être signalée à ton établissement, et les heures non faites peuvent être retirées de ta gratification. Demande par écrit, attends la réponse et garde-la. Si l’absence change la date de fin du stage, il faut un avenant à la convention."],
+      ["Un stagiaire travaille-t-il les jours fériés ?", "Il suit les règles de l’entreprise, comme les salariés. Si le jour férié est chômé dans l’entreprise, le stagiaire ne vient pas. Si l’entreprise travaille ce jour-là, il peut être présent, sauf le 1er mai, en principe chômé pour tous."],
+      ["Un stagiaire malade est-il payé ?", "La gratification est versée pour les heures de présence, donc un jour d’absence pour maladie n’est en principe pas payé. Au montant minimum de gratification, il n’y a pas non plus d’indemnités journalières. Préviens vite l’entreprise et ton école, et envoie un certificat médical."],
+    ],
+  };
+
+  // ---------- Rompre une convention de stage (23/12/2026) ----------
+  const srcL12415 = ext("https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000029234219", "Code de l’éducation, article L. 124-15");
+  const srcSignal = ext("https://www.service-public.gouv.fr/particuliers/vosdroits/R50241", "Service-Public, signaler des violences sexistes ou sexuelles en ligne");
+  const ruptTable = `<div class="gtable"><table><caption>Arrêt d’un stage : ton école peut-elle le valider ?</caption><thead><tr><th scope="col">Pourquoi le stage s’arrête</th><th scope="col">Ce que prévoit la loi</th></tr></thead><tbody>
+<tr><th scope="row">Maladie, accident</th><td>L’école valide le stage ou propose une autre solution</td></tr>
+<tr><th scope="row">Grossesse, paternité, adoption</th><td>L’école valide le stage ou propose une autre solution</td></tr>
+<tr><th scope="row">Convention non respectée</th><td>Idem, si l’école est d’accord avec l’arrêt</td></tr>
+<tr><th scope="row">L’entreprise met fin au stage</th><td>L’école valide le stage ou propose une autre solution</td></tr>
+<tr><th scope="row">Autre raison (ennui, autre offre, CDI)</th><td>Rien de garanti : cela dépend de ton école</td></tr>
+</tbody></table></div>`;
+  const g23 = {
+    slug: "rompre-convention-de-stage",
+    cat: "organiser-son-stage",
+    short: "Arrêter un stage",
+    photo: "guide-rupture",
+    author: { name: "Iban Saint Pierre", role: "cofondateur de Stagavis" },
+    published: "2026-12-23",
+    modified: "2026-12-23",
+    title: "Rompre une convention de stage : la marche à suivre | Stagavis",
+    h1: "Rompre une convention de stage : quand et comment arrêter un stage",
+    description: "Stage qui se passe mal ou autre offre ? Comment rompre une convention de stage, dans quels cas il peut être validé quand même, et un modèle de mail.",
+    lead: "Missions qui n’ont rien à voir, ambiance invivable, problème de santé, ou tout simplement une autre opportunité : un stage peut s’arrêter avant la fin. Mais pas du jour au lendemain, ni sans ton école. Voici comment faire proprement.",
+    brief: "Oui, tu peux arrêter un stage avant la fin. La règle : prévenir par écrit l’entreprise et ton établissement, qui examinent la situation avec toi avant l’arrêt définitif. Si tu arrêtes pour maladie, accident, grossesse, paternité, adoption, ou parce que la convention n’est pas respectée (avec l’accord de ton école), ton établissement valide le stage ou te propose une autre solution. Pour une autre raison, comme un CDI, tout dépend de ton école : parle-lui avant d’annoncer ton départ.",
+    sections: [
+      ["Peut-on arrêter un stage avant la fin ?", `<p>Oui. Une convention de stage n’est pas un contrat de travail : il n’y a ni démission ni licenciement. Mais elle est signée par plusieurs parties, et l’arrêt les concerne toutes.</p>
+<p>La convention type du ministère prévoit la règle suivante : la partie qui veut arrêter (toi, l’entreprise ou l’école) prévient immédiatement les deux autres par écrit, les raisons sont examinées ensemble, et la décision définitive vient seulement après cette discussion (${srcGuide26}).</p>
+<p>Ta propre convention peut ajouter un délai ou une démarche. Commence toujours par la relire, à la rubrique « interruption », « suspension » ou « résiliation » : cette mention est obligatoire.</p>`],
+      ["Dans quels cas ton stage peut-il être validé quand même ?", `<p>Un stage arrêté n’est pas forcément perdu. La loi cite plusieurs situations où ton établissement doit valider le stage, même incomplet, ou te proposer une autre façon de valider ta formation (${srcL12415}).</p>
+${ruptTable}
+<p>Autre solution possible : reporter la fin du stage, si tous les signataires de la convention sont d’accord (${srcF16734}).</p>`],
+      ["Ton stage se passe mal : ce que tu peux essayer d’abord", `<p>Beaucoup de stages se débloquent avec une discussion et un appel de l’école. Avant de partir, essaie dans cet ordre :</p>
+<ol>
+<li><b>Note des faits</b> : dates, missions demandées, horaires, phrases exactes. C’est plus utile que « ça se passe mal ».</li>
+<li><b>Parle à ton tuteur</b> avec une demande précise : une mission qui correspond à la convention, un point par semaine, des horaires respectés.</li>
+<li><b>Écris à ton enseignant référent</b> dès que ça coince. Il est là pour suivre le stage, et il peut appeler l’entreprise.</li>
+<li><b>Compare avec la convention</b> : missions, horaires, gratification. Si elle n’est pas respectée, dis-le par écrit. Les règles sont dans <a href="/guides/droits-du-stagiaire">les droits du stagiaire</a>.</li>
+</ol>
+<p>S’il s’agit de <b>harcèlement, de violences ou d’un danger</b>, n’attends pas : mets-toi en sécurité, préviens ton école le jour même et un proche. Le stagiaire est protégé contre le harcèlement moral et sexuel comme un salarié (${srcF16734}). Tu peux aussi faire un signalement en ligne (${srcSignal}).</p>`],
+      ["Comment rompre une convention de stage, étape par étape", `<ol>
+<li><b>Relis la convention</b> : délai à respecter, forme de la demande, personnes à prévenir.</li>
+<li><b>Appelle ton école avant d’annoncer quoi que ce soit.</b> Demande ce qui se passe pour ton année : validation partielle, nouveau stage, rattrapage.</li>
+<li><b>Préviens par écrit l’entreprise et l’école</b>, avec la raison et la date souhaitée. Un mail suffit souvent ; si la convention demande un courrier recommandé, envoie-le.</li>
+<li><b>Participez à la discussion</b> : l’école, l’entreprise et toi examinez les raisons et cherchez une solution.</li>
+<li><b>Fais écrire la décision</b> : date de fin, signatures, conséquences pour la validation.</li>
+<li><b>Récupère tes papiers</b> : attestation de stage, dernier versement, documents de travail que tu as le droit de garder pour ton rapport.</li>
+</ol>`],
+      ["Modèle de mail pour arrêter un stage", `<p>Reste factuel et poli, même si tu es en colère : ce mail pourra être relu par ton école.</p>
+<div class="template"><p><b>Objet : demande d’arrêt de mon stage, [Prénom Nom]</b></p>
+<p>Bonjour [nom du tuteur], bonjour [nom de l’enseignant référent],</p>
+<p>Je suis en stage chez [entreprise] depuis le [date], jusqu’au [date prévue]. Je souhaite mettre fin à ce stage à partir du [date].</p>
+<p>La raison est la suivante : [deux ou trois phrases, avec des faits et des dates].</p>
+<p>Comme le prévoit la convention, je vous propose d’en parler ensemble cette semaine. Je suis disponible [jours et horaires].</p>
+<p>D’ici là, je termine [mission en cours] et je prépare un point écrit pour la suite.</p>
+<p>Cordialement,<br>[Prénom Nom], [téléphone]</p></div>`],
+      ["Arrêter un stage pour un CDI ou un autre stage", `<p>La loi ne cite pas une meilleure offre parmi les raisons qui garantissent la validation du stage. C’est donc possible, mais avec l’accord de ton école et de l’entreprise (${srcGuide26}).</p>
+<ul>
+<li><b>Demande d’abord à la nouvelle entreprise</b> si elle peut attendre la fin de ton stage. Quelques semaines d’attente règlent souvent le problème.</li>
+<li><b>Vérifie ton diplôme</b> : si le stage est obligatoire, l’arrêter peut bloquer ton année.</li>
+<li><b>Si l’offre vient de ton entreprise de stage</b>, tu as un avantage : en cas d’embauche dans les 3 mois après le stage, sa durée est déduite de la période d’essai (${srcF16734}). Le détail est dans <a href="/guides/embauche-apres-stage">se faire embaucher après un stage</a>.</li>
+</ul>`],
+      ["Quand c’est l’entreprise qui met fin au stage", `<p>L’entreprise peut arrêter le stage si le stagiaire ne respecte pas certaines règles : faute grave, discipline, confidentialité, sécurité, horaires. Elle doit alors informer l’enseignant référent et l’établissement, et leur donner les éléments qui le justifient. Elle ne peut pas te sanctionner elle-même : seule ton école peut prendre une sanction disciplinaire (${srcGuide26}).</p>
+<p>Dans ce cas, ton école valide le stage ou te propose une autre solution : c’est prévu par la loi (${srcL12415}). Donne-lui ta version, avec des dates et des documents.</p>`],
+      ["Gratification et attestation après un arrêt", `<p>Ce que tu as fait reste dû. Quand un stage s’arrête définitivement, la gratification est régularisée selon les heures vraiment effectuées. L’entreprise doit aussi te remettre une attestation de stage, avec la durée totale et le montant versé (${srcF16734}).</p>
+<p>Pour vérifier la somme, compte tes heures et passe par <a href="/simulateur-gratification-stage">le simulateur</a>. Ensuite, si tu dois retrouver un stage vite, commence par <a href="/guides/trouver-un-stage">notre méthode pour trouver un stage</a> et <a href="/offres">les offres du moment</a>.</p>
+<p>Un stage qui s’est mal passé peut aussi se raconter, avec des faits et sans régler ses comptes : <a href="/partager">ton témoignage</a> peut être anonyme.</p>`],
+    ],
+    after: cta,
+    faq: [
+      ["Un stagiaire peut-il rompre sa convention de stage ?", "Oui. Il prévient par écrit l’entreprise et son établissement, qui examinent la situation avec lui avant l’arrêt définitif. Il faut relire la convention, qui précise les conditions de suspension et de résiliation, et parler à l’école en premier pour connaître les conséquences sur le diplôme."],
+      ["Y a-t-il un préavis pour arrêter un stage ?", "La loi ne fixe pas de préavis. Ta convention peut en prévoir un : regarde la rubrique « interruption » ou « résiliation ». Sans délai écrit, propose une date raisonnable qui te laisse le temps de terminer ta mission en cours et de transmettre ton travail."],
+      ["Un stage interrompu est-il validé ?", "Si l’arrêt vient d’une maladie, d’un accident, d’une grossesse, d’une paternité, d’une adoption, d’une convention non respectée (avec l’accord de l’école) ou d’une décision de l’entreprise, l’établissement valide le stage ou propose une autre solution. Pour une autre raison, c’est l’établissement qui décide."],
+      ["Peut-on arrêter un stage pour un CDI ?", "C’est possible avec l’accord de ton école et de l’entreprise, mais la loi ne garantit pas la validation du stage dans ce cas. Demande d’abord au nouvel employeur s’il peut attendre, et vérifie que l’arrêt ne bloque pas ton diplôme."],
+      ["L’entreprise peut-elle renvoyer un stagiaire ?", "Elle peut mettre fin au stage, par exemple en cas de faute grave ou de non-respect des horaires ou de la sécurité. Elle doit prévenir l’établissement et l’enseignant référent et expliquer les raisons. Seule l’école peut prendre une sanction disciplinaire."],
+      ["Est-on payé si on arrête son stage ?", "Oui, pour les heures déjà faites si le stage donne droit à une gratification. À l’arrêt définitif, l’entreprise régularise le montant selon les heures vraiment effectuées. Elle doit aussi te remettre une attestation de stage qui indique la durée et la somme versée."],
+    ],
+  };
+
+  // ---------- Mails de remerciement (23/12/2026) ----------
+  const srcFTMerci = ext("https://www.francetravail.fr/candidat/vos-recherches/preparer-votre-candidature/cv-lettre-de-motivation-e-mail/le-mail-post-entretien-pour-fair.html", "France Travail, l’e-mail post-entretien (page consultée le 23 décembre 2026)");
+  const merciTable = `<div class="gtable"><table><caption>Quel mail de remerciement, et quand l’envoyer</caption><thead><tr><th scope="col">Situation</th><th scope="col">Quand</th><th scope="col">Le plus important</th></tr></thead><tbody>
+<tr><th scope="row">Après un entretien</th><td>Sous 2 jours</td><td>Un détail précis de l’échange</td></tr>
+<tr><th scope="row">Stage accepté</th><td>Le jour même</td><td>Ton accord, les dates, la convention</td></tr>
+<tr><th scope="row">Stage refusé par toi</th><td>Dès que tu as décidé</td><td>Une réponse claire et courte</td></tr>
+<tr><th scope="row">Fin de stage</th><td>Le dernier jour ou le lendemain</td><td>Ce que tu as appris, avec un exemple</td></tr>
+</tbody></table></div>`;
+  const g24 = {
+    slug: "mail-de-remerciement-stage",
+    cat: "candidater",
+    short: "Mail de remerciement",
+    photo: "guide-merci",
+    author: { name: "Yohanin Thirion", role: "cofondateur de Stagavis" },
+    published: "2026-12-23",
+    modified: "2026-12-23",
+    title: "Mail de remerciement de stage : 6 exemples à copier | Stagavis",
+    h1: "Mail de remerciement de stage : 6 exemples selon ta situation",
+    description: "Mail de remerciement après un entretien de stage, pour un stage accepté, en fin de stage ou pour refuser une offre : 6 exemples courts à adapter.",
+    lead: "Un mail de remerciement prend cinq minutes et laisse une bonne dernière impression. Encore faut-il qu’il ne ressemble pas à un copier-coller. Voici six exemples courts, pour chaque moment du stage, et ce qui fait la différence.",
+    brief: "Un bon mail de remerciement tient en 5 à 10 lignes : merci, un détail précis, la suite. Après un entretien, envoie-le sous deux jours, c’est le délai conseillé par France Travail. Quand ton stage est accepté, réponds le jour même en confirmant les dates et la convention. En fin de stage, écris à ton tuteur le dernier jour ou le lendemain, avec un exemple de ce que tu as appris.",
+    sections: [
+      ["Quand envoyer un mail de remerciement", `<p>À quatre moments : après l’entretien, quand le stage est accepté, quand tu refuses une offre et à la fin du stage. Le ton change peu, mais le but n’est pas le même.</p>
+${merciTable}
+<p>Source pour le délai après l’entretien : ${srcFTMerci}.</p>`],
+      ["Mail de remerciement après un entretien de stage", `<p>France Travail conseille d’écrire dans les deux jours, en 5 à 10 lignes, avec un remerciement et un rappel de ce qui a été dit, sans répéter ta lettre de motivation (${srcFTMerci}).</p>
+<div class="template"><p><b>Objet : merci pour notre échange, stage [intitulé]</b></p>
+<p>Bonjour [Madame / Monsieur Nom],</p>
+<p>Merci pour le temps que vous m’avez accordé [hier / mardi]. Notre échange sur [sujet précis abordé] m’a donné une idée plus concrète du poste.</p>
+<p>[Une phrase qui relie ce sujet à ce que tu sais faire ou as déjà fait.]</p>
+<p>Ce stage, du [date] au [date], m’intéresse toujours autant, et je reste disponible si vous avez besoin d’une information de plus.</p>
+<p>Bonne journée,<br>[Prénom Nom], [téléphone]</p></div>
+<p>Pas de nouvelles après une dizaine de jours ? Passe à <a href="/guides/relancer-candidature-stage">la relance</a>.</p>`],
+      ["Mail pour confirmer et remercier : stage accepté", `<p>Réponds vite et confirme par écrit ce qui a été dit. C’est aussi le bon moment pour lancer la convention, car il faut toutes les signatures avant le premier jour.</p>
+<div class="template"><p><b>Objet : confirmation de mon stage du [date] au [date]</b></p>
+<p>Bonjour [Madame / Monsieur Nom],</p>
+<p>Merci pour cette bonne nouvelle. Je vous confirme que j’accepte le stage de [intitulé], du [date] au [date], à [ville].</p>
+<p>Pour préparer la convention, pourriez-vous m’indiquer le nom de mon tuteur, les horaires et le montant de la gratification ? Je transmets le tout à mon école cette semaine.</p>
+<p>J’ai hâte de rejoindre l’équipe.</p>
+<p>Bien à vous,<br>[Prénom Nom], [téléphone]</p></div>
+<p>La liste complète des informations à demander est dans <a href="/guides/convention-de-stage">le guide de la convention de stage</a>.</p>`],
+      ["Mail de remerciement de fin de stage à ton tuteur", `<p>C’est celui qui compte le plus : ton tuteur peut te recommander, te rappeler pour un poste ou parler de toi. Cite une chose précise qu’il t’a apprise.</p>
+<div class="template"><p><b>Objet : merci pour ces [nombre] mois</b></p>
+<p>Bonjour [prénom],</p>
+<p>Mon stage se termine aujourd’hui et je voulais vous remercier pour votre accompagnement.</p>
+<p>Je retiens surtout [une mission ou un moment précis] : j’y ai appris à [compétence], et je m’en resservirai pour [suite de tes études ou projet].</p>
+<p>J’ai laissé [dossier, fichier, mode d’emploi] à [endroit ou personne], pour que la suite soit simple. J’espère que nos chemins se recroiseront. Voici mon adresse personnelle : [adresse].</p>
+<p>Encore merci,<br>[Prénom Nom]</p></div>`],
+      ["Mail de fin de stage à toute l’équipe", `<p>Plus court, plus léger, et envoyé avant que ton adresse professionnelle ne soit coupée.</p>
+<div class="template"><p><b>Objet : dernier jour, et merci !</b></p>
+<p>Bonjour à tous,</p>
+<p>C’est mon dernier jour parmi vous. Merci pour votre accueil et pour toutes les questions auxquelles vous avez répondu, surtout sur [sujet, avec une touche d’humour si l’ambiance s’y prête].</p>
+<p>Je garde un très bon souvenir de [moment ou projet]. Pour rester en contact : [adresse personnelle ou LinkedIn].</p>
+<p>À bientôt,<br>[Prénom]</p></div>`],
+      ["Demander une recommandation en remerciant", `<p>Quelques jours après la fin du stage, quand tout est encore frais, tu peux demander une lettre ou une recommandation sur LinkedIn. Facilite le travail de ton tuteur : rappelle-lui deux ou trois missions.</p>
+<div class="template"><p><b>Objet : une recommandation après mon stage ?</b></p>
+<p>Bonjour [prénom],</p>
+<p>Encore merci pour ces mois passés dans votre équipe. Je prépare maintenant [suite : candidature, master, alternance].</p>
+<p>Accepteriez-vous d’écrire quelques lignes de recommandation ? Si cela vous aide, voici ce que j’ai fait pendant le stage : [mission 1], [mission 2], [résultat dont tu es fier].</p>
+<p>Je comprendrais tout à fait si vous n’avez pas le temps.</p>
+<p>Bonne journée,<br>[Prénom Nom]</p></div>
+<p>Si tu espères plutôt être embauché, lis <a href="/guides/embauche-apres-stage">se faire embaucher après un stage</a>.</p>`],
+      ["Refuser une offre de stage par mail, poliment", `<p>Tu as reçu deux réponses positives ? Préviens vite l’entreprise que tu ne choisis pas : elle pourra proposer la place à quelqu’un d’autre. Inutile de te justifier longuement.</p>
+<div class="template"><p><b>Objet : votre proposition de stage, [intitulé]</b></p>
+<p>Bonjour [Madame / Monsieur Nom],</p>
+<p>Merci pour votre proposition et pour le temps que vous m’avez consacré. Après réflexion, j’ai choisi une autre offre, plus proche de mon projet de [domaine].</p>
+<p>Je préfère vous le dire rapidement pour ne pas bloquer votre recrutement. J’ai beaucoup apprécié notre échange et je vous souhaite une bonne continuation.</p>
+<p>Cordialement,<br>[Prénom Nom]</p></div>
+<p>Si tu as déjà signé une convention, ce n’est plus un simple refus : lis <a href="/guides/rompre-convention-de-stage">comment rompre une convention de stage</a>.</p>`],
+      ["Les erreurs qui gâchent un mail de remerciement", `<ul>
+<li><b>Le texte passe-partout</b> : sans un détail précis, le mail n’apporte rien.</li>
+<li><b>Le roman</b> : au-delà d’une dizaine de lignes, il ne sera pas lu en entier.</li>
+<li><b>Se croire déjà pris</b> : après un entretien, tu restes candidat. Pas de « quand je commencerai ».</li>
+<li><b>La demande cachée</b> : un merci suivi de « et au fait, vous avez décidé ? » devient une relance maladroite. Garde ta question pour plus tard.</li>
+<li><b>L’erreur de nom</b> : relis le nom de la personne et de l’entreprise, surtout si tu réutilises un modèle.</li>
+<li><b>Le retard</b> : deux semaines après l’entretien, ce n’est plus un merci, c’est une relance.</li>
+</ul>
+<p>Et une fois ton stage terminé, le plus beau merci pour la promo suivante, c’est <a href="/partager">ton témoignage</a>. Il t’aidera aussi à préparer <a href="/guides/rapport-de-stage">ton rapport de stage</a>.</p>`],
+    ],
+    after: cta,
+    faq: [
+      ["Faut-il envoyer un mail de remerciement après un entretien de stage ?", "Ce n’est pas obligatoire, mais c’est utile : il confirme ta motivation et rappelle ton nom au recruteur. France Travail conseille de l’envoyer dans les deux jours, en 5 à 10 lignes, avec un élément précis de l’échange. Évite d’y recopier ta lettre de motivation."],
+      ["Comment remercier son tuteur à la fin du stage ?", "Écris-lui le dernier jour ou le lendemain. Remercie-le pour son accompagnement, cite une mission ou un conseil qui t’a marqué, dis ce que tu en feras et laisse ton adresse personnelle. Un mot dit de vive voix en plus du mail fait toujours plaisir."],
+      ["Que répondre quand un stage est accepté ?", "Remercie, confirme que tu acceptes, rappelle l’intitulé et les dates, puis demande les informations pour la convention : nom du tuteur, horaires, gratification. Réponds le jour même si tu es sûr de toi. Le stage ne commence qu’une fois la convention signée par tous."],
+      ["Quel objet mettre dans un mail de remerciement ?", "Un objet court qui permet de te retrouver : « merci pour notre échange, stage marketing » après un entretien, ou « merci pour ces six mois » en fin de stage. Évite « Remerciements » tout seul, qui ne dit ni qui tu es ni de quoi tu parles."],
+      ["Comment refuser une offre de stage par mail ?", "Remercie pour la proposition, dis clairement que tu ne l’acceptes pas et donne une raison courte, comme une offre plus proche de ton projet. Envoie ta réponse dès que ta décision est prise. Si la convention est déjà signée, préviens d’abord ton école."],
+    ],
+  };
+
+  // ---------- Convention de stage sans école (23/12/2026) ----------
+  const srcF14102 = ext("https://www.service-public.gouv.fr/particuliers/vosdroits/F14102", "Service-Public, période de mise en situation en milieu professionnel (fiche vérifiée le 20 mars 2026)");
+  const srcImmersion = ext("https://immersion-facile.beta.gouv.fr/", "Immersion Facilitée");
+  const srcF13278 = ext("https://www.service-public.gouv.fr/particuliers/vosdroits/F13278", "Service-Public, service civique (fiche vérifiée le 17 juillet 2026)");
+  const sansTable = `<div class="gtable"><table><caption>Faire un stage sans école : quelle solution selon ta situation</caption><thead><tr><th scope="col">Ta situation</th><th scope="col">La solution</th><th scope="col">Qui contacter</th></tr></thead><tbody>
+<tr><th scope="row">Sans emploi</th><td>Immersion professionnelle (PMSMP)</td><td>France Travail</td></tr>
+<tr><th scope="row">Moins de 26 ans, sorti de l’école</th><td>Immersion professionnelle (PMSMP)</td><td>Mission locale</td></tr>
+<tr><th scope="row">En situation de handicap</th><td>Immersion professionnelle (PMSMP)</td><td>Cap emploi</td></tr>
+<tr><th scope="row">Au RSA</th><td>Immersion professionnelle (PMSMP)</td><td>Conseil départemental</td></tr>
+<tr><th scope="row">Étudiant, stage non prévu au programme</th><td>Stage facultatif avec convention</td><td>Le service des stages de ton école</td></tr>
+<tr><th scope="row">Étudiant en année de césure</th><td>Césure sous forme de stage</td><td>Ton établissement</td></tr>
+</tbody></table></div>`;
+  const g25 = {
+    slug: "convention-de-stage-sans-ecole",
+    cat: "organiser-son-stage",
+    short: "Stage sans école",
+    photo: "guide-sans-ecole",
+    author: { name: "Iban Saint Pierre", role: "cofondateur de Stagavis" },
+    published: "2026-12-23",
+    modified: "2026-12-23",
+    title: "Convention de stage sans école : les vraies solutions | Stagavis",
+    h1: "Convention de stage sans école : est-ce possible, et comment faire ?",
+    description: "Convention de stage sans école : pourquoi c’est impossible pour un stage étudiant, et les solutions légales et gratuites (France Travail, mission locale, césure).",
+    lead: "Tu as terminé tes études, tu es entre deux formations ou ton école refuse de signer, et une entreprise te demande une convention ? Voici ce qui est possible légalement, à qui t’adresser, et les offres payantes dont il faut se méfier.",
+    brief: "Sans école ni organisme de formation, tu ne peux pas avoir de convention de stage étudiant : elle doit être signée par un établissement, dans une formation d’au moins 200 heures de cours par an. Mais il existe un équivalent gratuit : la période de mise en situation en milieu professionnel (PMSMP), aussi appelée immersion. Elle dure un mois au plus, avec une convention signée via France Travail, la mission locale (moins de 26 ans), Cap emploi ou le conseil départemental. Si tu es encore étudiant, demande plutôt un stage facultatif ou une césure à ton école.",
+    sections: [
+      ["Peut-on avoir une convention de stage sans école ?", `<p>Non, pas pour un stage étudiant. La convention est signée par cinq personnes, dont ton établissement et ton enseignant référent (${srcF16734}). Sans eux, il n’y a pas de convention de stage.</p>
+<p>Le stage doit aussi faire partie d’une formation d’au moins 200 heures de cours par an, sans compter le stage lui-même. Si la formation comporte moins de 50 heures en présence des élèves, l’établissement doit obtenir une dérogation (${srcGuide26}). Seule exception au rattachement à un cursus : la césure sous forme de stage.</p>
+<p>Une entreprise qui t’accueille « en stage » sans convention prend un risque, et toi aussi : rien n’encadre tes missions, tes horaires, ta gratification ni ta protection en cas d’accident.</p>`],
+      ["Quelle solution selon ta situation ?", `<p>Il existe une solution légale et gratuite dans la plupart des cas. Repère ta ligne :</p>
+${sansTable}
+<p>Sources : ${srcF14102} ; ${srcGuide26}.</p>`],
+      ["La PMSMP, le « stage » sans école", `<p>La période de mise en situation en milieu professionnel sert à découvrir un métier, confirmer un projet ou amorcer un recrutement. C’est ce qui ressemble le plus à un stage quand tu n’as plus d’école (${srcF14102}).</p>
+<ul>
+<li><b>Durée</b> : un mois au plus, en continu ou par morceaux. Elle peut être renouvelée une fois si l’objectif n’est pas atteint.</li>
+<li><b>Chez le même employeur</b> : deux conventions au plus, avec des objectifs différents, et 60 jours au total sur 12 mois.</li>
+<li><b>Ton statut</b> : tu n’es pas l’employé de l’entreprise, et tu gardes ton allocation chômage ou ton RSA si tu en touches.</li>
+<li><b>Paiement</b> : la structure qui t’accueille peut te verser une gratification, mais elle n’y est pas obligée.</li>
+<li><b>Règles sur place</b> : mêmes horaires et mêmes repos que les salariés.</li>
+</ul>
+<p>La convention est signée par toi, la structure d’accueil et l’organisme qui prescrit l’immersion.</p>`],
+      ["Comment demander une immersion, étape par étape", `<ol>
+<li><b>Trouve ton interlocuteur</b> : France Travail (inscrit ou non), la mission locale si tu as moins de 26 ans, Cap emploi ou le conseil départemental.</li>
+<li><b>Trouve une entreprise</b> : tu peux proposer celle qui te plaît, ou chercher sur le site public ${srcImmersion}, qui liste des entreprises prêtes à accueillir et permet de remplir la demande de convention en ligne.</li>
+<li><b>Écris ton objectif</b> en une phrase : le métier que tu veux découvrir ou la compétence que tu veux tester.</li>
+<li><b>Fais valider la convention</b> avant de commencer : dates, horaires, tâches, objectifs.</li>
+<li><b>Prépare la suite</b> : demande un retour écrit à la fin, utile pour ton CV ou une embauche.</li>
+</ol>
+<p>Pour convaincre l’entreprise, les mêmes méthodes qu’un stage fonctionnent : <a href="/guides/candidature-spontanee">la candidature spontanée</a> et <a href="/guides/relancer-candidature-stage">la relance</a>.</p>`],
+      ["Tu es étudiant, mais ton école ne prévoit pas de stage", `<p>Tu peux quand même faire un stage. Le guide du ministère le précise : un stage qui ne rapporte pas de crédits est possible, à l’initiative de l’étudiant, si l’équipe pédagogique l’autorise (${srcGuide26}).</p>
+<ul>
+<li><b>Demande au service des stages</b> si les stages facultatifs sont acceptés, et jusqu’à quelle date.</li>
+<li><b>Explique le lien</b> entre les missions et ta formation : c’est ce que l’équipe vérifie.</li>
+<li><b>Pense à la césure</b> si tu veux plusieurs mois : tout est dans <a href="/guides/annee-de-cesure">le guide de l’année de césure</a>.</li>
+</ul>
+<p>Une fois l’accord obtenu, la démarche est la même que pour un stage obligatoire : suis <a href="/guides/convention-de-stage">le guide de la convention de stage</a>.</p>`],
+      ["S’inscrire quelque part juste pour une convention : attention", `<p>Des sites vendent une inscription à une formation en ligne avec convention de stage. Ce n’est pas forcément illégal, mais la formation doit être réelle. Avant de payer, vérifie :</p>
+<ul>
+<li><b>200 heures de cours par an</b> au minimum, sans compter le stage ;</li>
+<li><b>une dérogation du rectorat</b> si la formation comporte moins de 50 heures en présentiel : demande à la voir ;</li>
+<li><b>un vrai suivi</b> : un enseignant référent, un programme, une évaluation ;</li>
+<li><b>un lien avec le stage</b> : les missions doivent correspondre à la formation.</li>
+</ul>
+<p>Si l’organisme te promet une convention « en 24 heures » sans te parler de cours, passe ton chemin (règles : ${srcGuide26}).</p>`],
+      ["Les autres façons d’avoir une première expérience", `<ul>
+<li><b>Un contrat court</b> : si l’entreprise a vraiment besoin de toi, un CDD ou un job étudiant est plus simple et mieux payé qu’un stage. Des étudiants racontent les leurs dans <a href="/experiences">les témoignages</a>.</li>
+<li><b>L’alternance</b> : tu es salarié et tu prépares un diplôme. Compare dans <a href="/guides/stage-ou-alternance">stage ou alternance</a>.</li>
+<li><b>Le service civique</b> : une mission d’intérêt général de 6 mois à 1 an, indemnisée et ouverte sans condition de diplôme (${srcF13278}).</li>
+</ul>
+<p>Pour voir quelles entreprises accueillent des débutants près de chez toi, parcours <a href="/entreprises">les entreprises racontées par les étudiants</a> et <a href="/offres">les offres du moment</a>.</p>`],
+    ],
+    after: cta,
+    faq: [
+      ["Peut-on faire un stage sans être inscrit dans une école ?", "Pas un stage étudiant, car la convention doit être signée par un établissement. En revanche, tu peux faire une période de mise en situation en milieu professionnel (PMSMP), avec une convention gratuite passée via France Travail, la mission locale, Cap emploi ou le conseil départemental."],
+      ["France Travail peut-il signer une convention de stage ?", "France Travail ne signe pas de convention de stage étudiant, mais il peut prescrire une immersion professionnelle, la PMSMP, avec sa propre convention. Elle est ouverte aux demandeurs d’emploi, inscrits ou non, et dure un mois au plus, avec un renouvellement possible."],
+      ["La mission locale peut-elle faire une convention de stage ?", "La mission locale accompagne les jeunes de moins de 26 ans et peut prescrire une immersion en entreprise (PMSMP). La convention est signée par toi, l’entreprise et la mission locale. Prends rendez-vous avec celle de ta ville et viens si possible avec le nom d’une entreprise intéressée."],
+      ["Peut-on faire un stage de 6 mois sans école ?", "Non : l’immersion professionnelle est limitée à un mois, renouvelable une fois, et à 60 jours sur 12 mois chez le même employeur. Pour une expérience de plusieurs mois, regarde plutôt un CDD, l’alternance ou le service civique, ou une césure si tu es encore étudiant."],
+      ["Les conventions de stage vendues en ligne sont-elles légales ?", "Seulement si elles vont avec une vraie formation : au moins 200 heures de cours par an, un enseignant référent et, pour moins de 50 heures en présentiel, une dérogation du rectorat. Une convention vendue seule, sans cours, ne remplit pas ces conditions."],
+      ["Est-on payé pendant une PMSMP ?", "Tu n’es pas l’employé de la structure, mais tu gardes ton allocation chômage ou ton RSA si tu en touches. La structure d’accueil peut te verser une gratification, mais ce n’est pas obligatoire. Vérifie ce point avec l’organisme qui signe la convention avant de commencer."],
+    ],
+  };
+  return [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13, g14, g15, g16, g17, g18, g19, g20, g21, g22, g23, g24, g25];
 }

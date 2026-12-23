@@ -85,6 +85,10 @@ export const PHOTOS = {
   "guide-entretien-anglais": { w: 2000, h: 1334, by: "LinkedIn Sales Solutions", alt: "Un recruteur mène un entretien en visio avec une jeune femme, depuis son ordinateur portable", creditUrl: "https://unsplash.com/photos/Be5aVKFv9ho" },
   "guide-embauche": { w: 2000, h: 1333, by: "Mina Rad", alt: "Une jeune femme et un homme se serrent la main au-dessus d'un bureau, à la fin d'un entretien", creditUrl: "https://unsplash.com/photos/qFSQFSmfZkA" },
   "guide-logement-france": { w: 2000, h: 1334, by: "Jakub Żerdzicki", alt: "Une main tend un trousseau de clés dans l'entrée d'un appartement lumineux", creditUrl: "https://unsplash.com/photos/bqUZEAeWuok" },
+  "guide-conges": { w: 2000, h: 1339, by: "Eric Rothermel", alt: "Agenda mensuel ouvert sur un bureau en bois", creditUrl: "https://unsplash.com/photos/FoKO4DpXamQ" },
+  "guide-rupture": { w: 2000, h: 1125, by: "Vitaly Gariev", alt: "Une jeune femme quitte son bureau avec un carton d'affaires dans les bras", creditUrl: "https://unsplash.com/photos/woman-carrying-box-of-belongings-leaving-office-u6pzdg6fWLI" },
+  "guide-merci": { w: 2000, h: 1333, by: "Kelly Sikkema", alt: "Une carte « thanks! » écrite à la main et un stylo noir sur une table en bois", creditUrl: "https://unsplash.com/photos/thanks-paper-and-black-pen-on-wood-surface-fvpgfw3IF1w" },
+  "guide-sans-ecole": { w: 2000, h: 1333, by: "Christina @ wocintechchat.com M", alt: "Deux femmes discutent face à face à une table, devant une grande fenêtre", creditUrl: "https://unsplash.com/photos/LQ1t-8Ms5PY" },
   "guide-convention": { w: 2000, h: 1334, by: "Stefan Vibes", alt: "Main qui signe un document avec un stylo noir", creditUrl: "https://unsplash.com/photos/person-signing-document-on-table-S4Dv5FWxan8" },
 };
 
