@@ -11,7 +11,8 @@
     { "source": "/index", "destination": "/", "permanent": true },
     { "source": "/temoignages", "destination": "/experiences", "permanent": true },
     { "source": "/partage", "destination": "/partager", "permanent": true },
-    { "source": "/destinations/france", "destination": "/france", "permanent": true }
+    { "source": "/destinations/france", "destination": "/france", "permanent": true },
+    { "source": "/france/bordeaux", "destination": "/france/gironde", "permanent": true }
   ],
   "rewrites": [
     { "source": "/assets/v/:version/:path*", "destination": "/assets/:path*" }

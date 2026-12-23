@@ -766,14 +766,14 @@ function regionCard(r) {
   </a>`;
 }
 
-const cityChip = (c) => (c.path ? `<a class="chip chip--btn" href="${c.path}">${esc(c.name)}${c.items.length ? ` <b>${c.items.length}</b>` : ""}</a>` : `<span class="chip">${esc(c.name)}${c.items.length ? ` <b class="mono">${c.items.length}</b>` : ""}</span>`);
+const cityChip = (c, here = "") => (c.path && c.path !== here ? `<a class="chip chip--btn" href="${c.path}">${esc(c.name)}${c.items.length ? ` <b>${c.items.length}</b>` : ""}</a>` : `<span class="chip">${esc(c.name)}${c.items.length ? ` <b class="mono">${c.items.length}</b>` : ""}</span>`);
 
 function frRegionsSection(fr) {
   const withPage = fr.cities.filter((c) => c.path);
   return `<section class="section section--tight dsec" id="regions" aria-labelledby="reg-h"><div class="wrap">
   <h2 class="h2 h2--s" id="reg-h">Stage en France, par région</h2>
   <div class="dests dests--4">${fr.regions.map(regionCard).join("")}</div>
-  ${withPage.length ? `<h3 class="h3" style="margin-top:var(--s-6)">Par ville</h3><p class="chips">${withPage.map(cityChip).join("")}</p>` : ""}
+  ${withPage.length ? `<h3 class="h3" style="margin-top:var(--s-6)">Par ville</h3><p class="chips">${withPage.map((c) => cityChip(c)).join("")}</p>` : ""}
   ${fr.elsewhere.length ? `<p class="dside__p" style="margin-top:var(--s-4)">Ailleurs en France : ${esc(list(fr.elsewhere.map((c) => c.name)))}.</p>` : ""}
 </div></section>`;
 }
@@ -793,7 +793,7 @@ export function franceAreaPage(D, a, kind) {
   const cos = companies.filter((c) => items.some((x) => x.cslug === c.slug));
   const paid = items.filter(isPaid).length;
   const chans = [...countBy(items, (x) => x.channel)].sort((p, q) => q[1] - p[1]);
-  const place = isCity ? PLACES[norm(a.name)] : null;
+  const place = PLACES[isCity ? norm(a.name) : a.main] || null;
   const intro = isCity ? (place && place.intro) || "" : a.intro;
   const heroKey = region && PHOTOS[`fr-${region.slug}`] ? `fr-${region.slug}` : null;
   const cr = [["/", "Accueil"], ["/france", "Stage en France"], ...(isCity && region ? [[region.path, region.name]] : []), [path, a.name]];
@@ -848,7 +848,7 @@ export function franceAreaPage(D, a, kind) {
     <aside class="dside">
       ${cos.length ? `<div class="card"><h2 class="h3">Les entreprises</h2><ul class="corows corows--side">${cos.slice().sort((p, q) => q.items.length - p.items.length || p.name.localeCompare(q.name, "fr")).slice(0, 6).map((c) => companyRow(c)).join("")}</ul></div>` : ""}
       ${n ? `<div class="card"><h2 class="h3">Gratification déclarée</h2>${bars(PAY.map((p) => [p, items.filter((x) => x.pay === p).length]).filter((e) => e[1]), n)}</div>` : ""}
-      ${place && place.tips.length ? `<div class="card"><h2 class="h3">Vivre ${esc(inA)}</h2><dl class="dcity__tips">${place.tips.map(([t, d]) => `<div><dt>${t}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl></div>` : ""}
+      ${place && place.tips.length ? `<div class="card"><h2 class="h3">Vivre à ${esc(isCity ? a.name : place.name)}</h2><dl class="dcity__tips">${place.tips.map(([t, d]) => `<div><dt>${t}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl></div>` : ""}
       ${n ? `<div class="card card--signal"><h2 class="h3">Tu as fait un stage ${esc(inA)} ?</h2><p>Trois minutes pour raconter ton stage et aider ceux qui viennent après toi.</p><a class="btn btn--signal btn--s" href="/partager">Raconter mon stage</a></div>` : ""}
       <div class="card"><h2 class="h3">Être prévenu</h2><p class="dside__p">Reçois par mail les prochains témoignages et offres en France.</p><a class="btn btn--ink btn--s" href="/alertes?pays=France">Créer mon alerte</a></div>
     </aside>
@@ -857,7 +857,7 @@ export function franceAreaPage(D, a, kind) {
 
 ${subCities.length ? `<section class="section section--tight dsec" id="villes" aria-labelledby="villes-h"><div class="wrap">
   <h2 class="h2 h2--s" id="villes-h">Les villes ${esc(a.in)}</h2>
-  <p class="chips">${subCities.map(cityChip).join("")}</p>
+  <p class="chips">${subCities.map((c) => cityChip(c, path)).join("")}</p>
 </div></section>` : ""}
 
 ${no ? `<section class="section section--tight dsec" id="offres" aria-labelledby="aoff-h"><div class="wrap">
@@ -868,7 +868,7 @@ ${no ? `<section class="section section--tight dsec" id="offres" aria-labelledby
 ${FAQ.length ? `<div id="questions" class="dsec">${faq(FAQ, { title: `Questions sur le stage ${esc(inA)}` })}</div>` : ""}
 <section class="section section--tight section--white" aria-labelledby="near-h"><div class="wrap">
   <div class="shead"><h2 class="h2 h2--s" id="near-h">${isCity ? (siblings.length ? `Ailleurs ${esc(region.in)}` : "Les régions") : "Les autres régions"}</h2><a class="tlink" href="/france">Stage en France</a></div>
-  ${isCity ? (siblings.length ? `<p class="chips">${siblings.map(cityChip).join("")}</p>` : `<div class="dests dests--4">${france.regions.map(regionCard).join("")}</div>`) : `<div class="dests dests--4">${siblings.map(regionCard).join("")}</div>`}
+  ${isCity ? (siblings.length ? `<p class="chips">${siblings.map((c) => cityChip(c)).join("")}</p>` : `<div class="dests dests--4">${france.regions.map(regionCard).join("")}</div>`) : `<div class="dests dests--4">${siblings.map(regionCard).join("")}</div>`}
 </div></section>`;
   const desc = n
     ? `${n > 1 ? `${n} témoignages d'étudiants sur leur` : "Le témoignage d'un étudiant sur son"} stage ${inA} : entreprises, gratification, recrutement${no ? `, et ${plural(no, "offre", "offres")} du moment` : ""}.`

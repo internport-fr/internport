@@ -90,9 +90,11 @@ export const FR_REGIONS = [
   { slug: "bearn-bigorre", name: "Béarn-Bigorre", in: "en Béarn-Bigorre", zone: "Béarn & Bigorre",
     intro: "Le Béarn autour de Pau, et la Bigorre autour de Tarbes et de Lourdes, au pied des Pyrénées.",
     cities: ["pau", "lescar", "billere", "jurancon", "bizanos", "serres-castet", "lons", "orthez", "oloron-sainte-marie", "arthez-de-bearn", "montfort", "tarbes", "lourdes", "bagneres-de-bigorre"] },
-  { slug: "gironde", name: "Gironde", in: "en Gironde", zone: null,
+  { slug: "gironde", name: "Bordeaux et Gironde", in: "à Bordeaux et en Gironde", zone: null, main: "bordeaux",
     intro: "Bordeaux et sa métropole, le vignoble (Saint-Émilion, Médoc…) et le bassin d'Arcachon.",
     cities: ["bordeaux", "merignac", "pessac", "talence", "begles", "villenave-d-ornon", "gradignan", "le-bouscat", "cenon", "floirac", "lormont", "eysines", "blanquefort", "ambares-et-lagrave", "beychac-et-caillau", "saint-emilion", "libourne", "arcachon", "la-teste-de-buch"] },
 ];
+// main : ville qui n'a pas de page à part, parce que sa région dirait la même chose (Bordeaux et la Gironde : 90 % du
+// texte en commun, aucune des deux indexée par Google). Son nom renvoie à la page de la région (redirection dans vercel.json).
 // Villes qui ont toujours leur page ; les autres en ont une dès 2 témoignages, ou 1 témoignage et 3 offres.
-export const FR_CITY_PAGES = ["bayonne", "anglet", "biarritz", "bidart", "saint-jean-de-luz", "bordeaux"];
+export const FR_CITY_PAGES = ["bayonne", "anglet", "biarritz", "bidart", "saint-jean-de-luz"];

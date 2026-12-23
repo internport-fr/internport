@@ -121,8 +121,9 @@ export function shape({ experiences, offers }) {
     const pl = PLACES[norm(c.names[0])];
     const name = pl ? pl.name : c.names.sort((a, b) => c.names.filter((n) => n === b).length - c.names.filter((n) => n === a).length)[0];
     const region = FR_REGIONS.find((r) => r.cities.includes(c.slug)) || FR_REGIONS.find((r) => r.zone && c.zones.includes(r.zone)) || null;
-    const hasPage = FR_CITY_PAGES.includes(c.slug) || c.items.length >= 2 || (c.items.length === 1 && c.offers.length >= 3);
-    return { slug: c.slug, name, region: region ? region.slug : null, items: c.items, offers: c.offers, hasPage, path: hasPage ? `/france/${c.slug}` : null };
+    const main = !!region && region.main === c.slug;
+    const hasPage = !main && (FR_CITY_PAGES.includes(c.slug) || c.items.length >= 2 || (c.items.length === 1 && c.offers.length >= 3));
+    return { slug: c.slug, name, region: region ? region.slug : null, items: c.items, offers: c.offers, hasPage, path: main ? `/france/${region.slug}` : hasPage ? `/france/${c.slug}` : null };
   }).sort((a, b) => b.items.length - a.items.length || b.offers.length - a.offers.length || a.name.localeCompare(b.name, "fr"));
   const frRegions = FR_REGIONS.map((r) => {
     const cs = frCities.filter((c) => c.region === r.slug);

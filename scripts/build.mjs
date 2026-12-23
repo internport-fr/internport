@@ -81,7 +81,7 @@ async function main() {
     P.destinationsIndex(D),
     ...D.countries.map((c) => P.destinationPage(D, c)),
     ...D.france.regions.map((r) => P.franceAreaPage(D, r, "region")),
-    ...D.france.cities.filter((c) => c.path).map((c) => P.franceAreaPage(D, c, "city")),
+    ...D.france.cities.filter((c) => c.hasPage).map((c) => P.franceAreaPage(D, c, "city")),
     P.schoolsIndex(D),
     ...D.schools.map((s) => P.schoolPage(D, s)),
     P.offersPage(D),
@@ -218,7 +218,7 @@ ${guides(D, { bars: () => "", inCountry: (n) => n }).map((g) => `- [${g.h1}](${S
 ${D.companies.map((c) => `- [${c.name}](${SITE.url}/entreprises/${c.slug}) : ${c.items.length} témoignage${c.items.length > 1 ? "s" : ""}, ${c.places.join(" ; ")}`).join("\n")}
 
 ## Stage en France
-${[...D.france.regions, ...D.france.cities.filter((c) => c.path)].map((a) => `- [Stage ${a.in || "à " + a.name}](${SITE.url}${a.path}) : ${a.items.length} témoignage${a.items.length > 1 ? "s" : ""}, ${a.offers.length} offre${a.offers.length > 1 ? "s" : ""}`).join("\n")}
+${[...D.france.regions, ...D.france.cities.filter((c) => c.hasPage)].map((a) => `- [Stage ${a.in || "à " + a.name}](${SITE.url}${a.path}) : ${a.items.length} témoignage${a.items.length > 1 ? "s" : ""}, ${a.offers.length} offre${a.offers.length > 1 ? "s" : ""}`).join("\n")}
 
 ## Stage à l'étranger
 ${D.countries.filter((c) => c.slug !== "france").map((c) => `- [Stage ${P.inCountry(c.name)}](${SITE.url}/destinations/${c.slug}) : ${c.items.length} témoignage${c.items.length > 1 ? "s" : ""}`).join("\n")}

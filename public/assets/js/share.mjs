@@ -29,6 +29,8 @@ const YEARS = (() => { const y = new Date().getFullYear(); return [String(y + 1)
 const TASK_IDEAS = ["Réunions", "Prospection", "Création de contenu", "Analyse de données", "Relation client", "Administratif", "Terrain", "Vente", "Gestion de projet", "Recherche"];
 
 /* ---------- les questions ---------- */
+// Un avis sans récit n'aide personne (15 des 54 premiers étaient vides) : les missions sont obligatoires, avec un minimum.
+const MISSIONS_MIN = 60;
 const Q = [
   { id: "company", sec: "Le stage", title: "Dans quelle entreprise ?", type: "company", req: true },
   { id: "contact", sec: "Le stage", title: "Le site de l'entreprise ?", hint: "Pour afficher son logo et le lien pour postuler. Pas d'email personnel.", type: "text", ph: "ex. entreprise.com", when: () => A.companyIsNew },
@@ -37,13 +39,13 @@ const Q = [
   { id: "type", sec: "Le stage", title: "C'était…", type: "choice", req: true, opts: () => TYPES },
   { id: "role", sec: "Le stage", title: "Ton poste ?", type: "text", req: true, ph: "ex. Assistant marketing" },
   { id: "duration", sec: "Le stage", title: "Combien de temps ?", type: "choice", req: true, opts: () => DURATIONS },
-  { id: "year", sec: "Le stage", title: "Il a commencé en…", type: "choice", opts: () => YEARS },
+  { id: "year", sec: "Le stage", title: "Il a commencé en…", hint: "Un stage récent ne raconte pas la même chose qu'un stage d'il y a trois ans.", type: "choice", req: true, opts: () => YEARS },
 
   { id: "highlights", sec: "Ton avis", title: "Ce que ce stage t'a apporté ?", hint: "Coche jusqu'à 3 points forts. Ils s'affichent sur ton témoignage.", type: "multi", max: 3, opts: () => HIGHLIGHTS },
   { id: "pay", sec: "Ton avis", title: "Ta gratification par mois ?", type: "choice", opts: () => [...PAY, "Je préfère ne pas dire"] },
   { id: "recommend", sec: "Ton avis", title: "Tu le recommanderais à un ami ?", hint: "Pour l'équipe Stagavis seulement : cette réponse n'est jamais affichée sur le site.", type: "choice", req: true, opts: () => ["Oui, sans hésiter", "Oui, avec des réserves", "Non"] },
 
-  { id: "missions", sec: "Ton récit", title: "Tes missions, en quelques mots", type: "long", ph: "Ce que tu faisais vraiment au quotidien" },
+  { id: "missions", sec: "Ton récit", title: "Tu faisais quoi, concrètement ?", hint: "Deux ou trois phrases suffisent. C'est ce que les étudiants lisent en premier.", type: "long", req: true, min: MISSIONS_MIN, ph: "ex. Je préparais les publications Instagram, je répondais aux clients et j'aidais sur les salons.", check: (v) => (v.length >= MISSIONS_MIN ? "" : "Ajoute une phrase ou deux : une tâche que tu faisais souvent, un outil, un exemple.") },
   { id: "tasks", sec: "Ton récit", title: "Comment se répartissait ta journée ?", hint: "Facultatif. Ajoute 2 à 4 tâches et règle le temps passé : les pourcentages s'ajustent tout seuls.", type: "tasks" },
   { id: "typical_day", sec: "Ton récit", title: "Raconte une journée type", type: "long", ph: "9 h, point d'équipe. Puis…" },
   { id: "channel", sec: "Ton récit", title: "Comment tu l'as trouvé ?", type: "choice", opts: () => CHANNELS },
