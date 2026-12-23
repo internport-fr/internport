@@ -101,7 +101,7 @@ export const OG_PAGES = {
   offres: ["Offres de stage", "Les offres de stage du moment", "guide-trouver-stage"],
   guides: ["Guides", "Les guides pour trouver et réussir ton stage", "guide-cv"],
   ecoles: ["Écoles", "Où partent en stage les étudiants de ton école", "equipe-table"],
-  partager: ["Trois minutes", "Raconte ton stage aux prochains étudiants", "cafe-recit"],
+  partager: ["Cinq minutes", "Raconte ton stage aux prochains étudiants", "cafe-recit"],
   "partager-une-offre": ["Gratuit", "Publier une offre de stage", "guide-convention"],
   alertes: ["Alertes", "Reçois les nouveaux avis et les nouvelles offres", "guide-relance"],
   "simulateur-gratification-stage": ["Simulateur", "Combien ton stage doit être payé", "guide-aides"],

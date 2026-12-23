@@ -136,7 +136,7 @@ function footer({ close = true } = {}) {
   const credits = [...new Set(Object.values(PHOTOS).map((p) => p.by))];
   return `${close ? `<section class="close grain" aria-labelledby="close-h"><div class="wrap close__in">
   <h2 class="close__t" id="close-h">Ton stage peut éviter une galère à quelqu'un.</h2>
-  <div class="close__side"><p>Trois minutes, ton prénom si tu veux, et ton récit aide la promo suivante à choisir. Chaque témoignage est relu avant d'être publié.</p>
+  <div class="close__side"><p>Cinq minutes, ton prénom si tu veux, et ton récit aide la promo suivante à choisir. Chaque témoignage est relu avant d'être publié.</p>
   <div class="close__btns"><a class="btn btn--signal" href="/partager">Partager mon stage</a><a class="btn btn--ghost" href="/partager-une-offre">Publier une offre</a></div></div>
 </div></section>` : ""}
 <footer class="foot dust">

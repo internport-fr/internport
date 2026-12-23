@@ -932,15 +932,6 @@ dl.facts dd { font-size: 1.12rem; font-weight: 750; letter-spacing: -0.01em; }
 .combo__list b { display: block; font-weight: 700; }
 .combo__list small { color: var(--ink-2); font-size: .85rem; }
 .combo__plus { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: var(--signal-soft); color: var(--signal-ink); font-weight: 800; font-size: 1.2rem; flex: none; }
-.split--big { height: 22px; margin-bottom: 16px; }
-.tasks__rows { display: grid; gap: 10px; }
-.trow { display: grid; grid-template-columns: 12px minmax(0, 1fr) minmax(90px, 160px) 3.4em 32px; align-items: center; gap: 10px; }
-.trow__c { width: 12px; height: 12px; border-radius: 3px; }
-.trow__l { min-height: 48px; font-size: 1rem; padding: 10px 12px; }
-.trow__r { width: 100%; accent-color: var(--ink); }
-.trow__v { text-align: right; font-weight: 750; }
-.trow__x { width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--paper); cursor: pointer; font-size: 1.1rem; color: var(--ink-2); }
-.tasks .linkbtn { margin-top: 6px; }
 .recap { display: grid; gap: 18px; margin-bottom: 18px; }
 .rc ul { list-style: none; margin-top: 8px; border-top: 1px solid var(--line); }
 .rc li { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--line); }
@@ -948,6 +939,28 @@ dl.facts dd { font-size: 1.12rem; font-weight: 750; letter-spacing: -0.01em; }
 .rc__v { font-size: .98rem; overflow-wrap: anywhere; }
 .rc__v--empty { color: #8A8F96; }
 .rc .linkbtn { min-height: 32px; padding: 0; }
+.rc__long { grid-template-columns: 150px minmax(0, 1fr); }
+/* petites questions : champs courts, réponses à cocher, groupes sur un écran */
+.qz__area--s { min-height: 84px; resize: none; overflow: hidden; }
+.qz__lead { margin: 0 0 8px; font-size: 1.1rem; font-weight: 750; }
+.qz__fields { display: grid; gap: 18px; }
+.qz__field { display: grid; gap: 8px; }
+.qz__field > span { font-weight: 700; }
+.qz__field--story .qz__input { min-height: 0; font-size: 1rem; line-height: 1.6; }
+.qz__groups { display: grid; gap: 22px; }
+.qz__gl { margin: 0 0 10px; font-weight: 700; }
+.qz__pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.qz__pills .chip--btn { min-height: 46px; font-weight: 600; box-shadow: inset 0 0 0 1.5px var(--line-2); }
+.qz__pills .chip--btn:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.qz__pills .chip--btn[aria-pressed="true"] { box-shadow: none; }
+.qz__chips .chip--btn { box-shadow: inset 0 0 0 1px var(--line-2); }
+.qz__chips .chip--btn:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.qz__picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt--pick { width: auto; min-height: 48px; padding: 10px 16px; font-size: 1rem; }
+.opt--pick[aria-pressed="true"]::after { margin-left: 2px; }
+.qz__add { display: flex; gap: 10px; margin-top: 14px; }
+.qz__add .qz__input { min-width: 0; min-height: 50px; font-size: 1rem; }
+.qz__add .btn { flex: none; min-height: 50px; }
 .qz__send { margin-top: 14px; min-height: 56px; font-size: 1.05rem; }
 .is-share .done { max-width: 760px; margin: 0 auto; }
 @media (max-width: 680px) {
@@ -958,9 +971,14 @@ dl.facts dd { font-size: 1.12rem; font-weight: 750; letter-spacing: -0.01em; }
   .sp { padding: 12px 2px 10px; }
   .sp b { font-size: 1.6rem; }
   .sp span { font-size: .66rem; }
-  .trow { grid-template-columns: 10px minmax(0, 1fr) 3em 28px; }
-  .trow__r { grid-column: 2 / -1; grid-row: 2; }
   .rc li { grid-template-columns: minmax(0, 1fr) auto; }
+  .rc .rc__long { grid-template-columns: minmax(0, 1fr); }
+  .is-quizzing .share-head { display: none; }
+  .is-quizzing .share-head + .section { padding-top: 14px; }
+  .qz__picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .opt--pick { min-height: 52px; padding: 8px 12px; font-size: .95rem; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; }
+  .opt--pick[aria-pressed="true"]::after { content: none; }
+  .rc .rc__long .rc__v { grid-column: 1; }
   .rc__v { grid-column: 1 / -1; grid-row: 2; }
   .qz__otherbox { flex-direction: column; }
 }

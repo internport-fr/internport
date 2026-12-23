@@ -316,6 +316,7 @@ export function ticket(x, opts = {}) {
   if (full) {
     const blocks = [];
     if (clean(x.missions)) blocks.push(["Les missions", x.missions]);
+    if (clean(d.team)) blocks.push(["L'équipe et l'encadrement", d.team]);
     if (clean(x.recruitment)) blocks.push(["Le recrutement", x.recruitment]);
     if (clean(d.pros)) blocks.push(["Ce qui était bien", d.pros]);
     if (clean(d.cons)) blocks.push(["Ce qui l'était moins", d.cons]);

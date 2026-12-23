@@ -195,7 +195,7 @@ export function home(D) {
         <button class="btn btn--signal" type="submit">Rechercher</button>
       </form>
       <p class="hero__quick"><span>Populaires</span>${quick.map(([l, q]) => `<a href="/experiences?${q}">${esc(l)}</a>`).join("")}</p>
-      <a class="hero__tell" href="/partager">Tu as fait un stage ? Raconte-le en trois minutes</a>
+      <a class="hero__tell" href="/partager">Tu as fait un stage ? Raconte-le en cinq minutes</a>
     </div>
     ${heroPick ? heroTicket(heroPick) : ""}
   </div>
@@ -239,7 +239,7 @@ export function home(D) {
         ["map", "Trouver un stage en France", "Par région et par ville", "/france", fr ? String(fr.items.length) : "", "avis"],
         ["case", "Voir les offres du moment", "Avec les conseils des anciens sous chaque offre", "/offres", String(offers.length), "offres"],
         ["book", "Préparer ma candidature", "Les guides tirés des témoignages", "/guides", String(G.length), "guides"],
-        ["pen", "Raconter mon stage", "Anonyme si tu veux, relu avant d'être publié", "/partager", "3", "min"],
+        ["pen", "Raconter mon stage", "Anonyme si tu veux, relu avant d'être publié", "/partager", "5", "min"],
       ].filter((r) => r[4] !== "").map(([ic, l, d, u, n, unit]) => `<li><a class="board__row" href="${u}"><span class="board__ic">${IC[ic]}</span><span class="board__l">${l}</span><span class="board__d">${d}</span><span class="board__n"><b>${n}</b> ${unit}</span><span class="board__go" aria-hidden="true">→</span></a></li>`).join("")}</ul>
     </div>
   </div>
@@ -290,7 +290,7 @@ export function home(D) {
   <div class="wrap sharesplit">
     <div class="sharesplit__img">${photo("cafe-recit", { sizes: "(min-width: 900px) 46vw, 100vw" })}</div>
     <div class="sharesplit__txt">
-      <h2 class="h2" id="share-h">Tu as fait un stage&nbsp;? Raconte-le en trois minutes.</h2>
+      <h2 class="h2" id="share-h">Tu as fait un stage&nbsp;? Raconte-le en cinq minutes.</h2>
       <ol class="steps">
         <li><span class="steps__n mono">01</span><div><h3 class="h3">L'essentiel</h3><p>L'entreprise, ton poste, la gratification et ce que le stage t'a apporté. Une minute.</p></div></li>
         <li><span class="steps__n mono">02</span><div><h3 class="h3">Ton récit</h3><p>Missions, recrutement, conseils et, si tu étais à l'étranger, logement et visa. Tout est facultatif.</p></div></li>
@@ -726,7 +726,7 @@ ${DEST_VIDEOS[ct.slug] ? `<section class="section section--tight dvid-sec" aria-
       <div class="card"><h2 class="h3">Les entreprises</h2><ul class="corows corows--side">${cos.slice().sort((a, b) => b.items.length - a.items.length || a.name.localeCompare(b.name, "fr")).slice(0, 6).map((c) => companyRow(c)).join("")}</ul>${cos.length > 6 ? `<a class="tlink dside__more" href="/entreprises">L'annuaire des entreprises</a>` : ""}</div>
       <div class="card"><h2 class="h3">Gratification déclarée</h2>${bars(PAY.map((p) => [p, ct.items.filter((x) => x.pay === p).length]).filter((e) => e[1]), n)}</div>
       <div class="card"><h2 class="h3">Être prévenu ${esc(inC)}</h2><p class="dside__p">Reçois par mail les prochains témoignages publiés ${esc(inC)}.</p><a class="btn btn--ink btn--s" href="/alertes?pays=${encodeURIComponent(ct.name)}">Créer mon alerte</a></div>
-      <div class="card card--signal"><h2 class="h3">Tu as fait un stage ${esc(inC)} ?</h2><p>Trois minutes pour raconter ton stage et aider ceux qui partent après toi.</p><a class="btn btn--signal btn--s" href="/partager">Raconter mon stage</a></div>
+      <div class="card card--signal"><h2 class="h3">Tu as fait un stage ${esc(inC)} ?</h2><p>Cinq minutes pour raconter ton stage et aider ceux qui partent après toi.</p><a class="btn btn--signal btn--s" href="/partager">Raconter mon stage</a></div>
     </aside>
   </div>
 </div></section>
@@ -859,14 +859,14 @@ export function franceAreaPage(D, a, kind) {
   <div class="dgrid">
     <div>
       <h2 class="h2 h2--s" id="tem-h">${n > 1 ? `Les ${n} témoignages de stage ${esc(inA)}` : n ? `Le témoignage de stage ${esc(inA)}` : `Sois le premier à raconter ton stage ${esc(inA)}`}</h2>
-      ${n ? tickets(items.slice(0, 6)) : `<div class="card card--signal"><p>Tu as fait un stage, une alternance ou un job ${esc(inA)} ? Raconte-le en trois minutes : ton témoignage aidera les prochains à choisir.</p><a class="btn btn--signal" href="/partager">Raconter mon stage</a></div>`}
+      ${n ? tickets(items.slice(0, 6)) : `<div class="card card--signal"><p>Tu as fait un stage, une alternance ou un job ${esc(inA)} ? Raconte-le en cinq minutes : ton témoignage aidera les prochains à choisir.</p><a class="btn btn--signal" href="/partager">Raconter mon stage</a></div>`}
       ${n > 6 ? `<details class="dmore"><summary class="btn btn--ghost">${n - 6 > 1 ? `Voir les ${n - 6} autres témoignages` : "Voir l'autre témoignage"}</summary>${tickets(items.slice(6))}</details>` : ""}
     </div>
     <aside class="dside">
       ${cos.length ? `<div class="card"><h2 class="h3">Les entreprises</h2><ul class="corows corows--side">${cos.slice().sort((p, q) => q.items.length - p.items.length || p.name.localeCompare(q.name, "fr")).slice(0, 6).map((c) => companyRow(c)).join("")}</ul></div>` : ""}
       ${n ? `<div class="card"><h2 class="h3">Gratification déclarée</h2>${bars(PAY.map((p) => [p, items.filter((x) => x.pay === p).length]).filter((e) => e[1]), n)}</div>` : ""}
       ${place && place.tips.length ? `<div class="card"><h2 class="h3">Vivre à ${esc(isCity ? a.name : place.name)}</h2><dl class="dcity__tips">${place.tips.map(([t, d]) => `<div><dt>${t}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl></div>` : ""}
-      ${n ? `<div class="card card--signal"><h2 class="h3">Tu as fait un stage ${esc(inA)} ?</h2><p>Trois minutes pour raconter ton stage et aider ceux qui viennent après toi.</p><a class="btn btn--signal btn--s" href="/partager">Raconter mon stage</a></div>` : ""}
+      ${n ? `<div class="card card--signal"><h2 class="h3">Tu as fait un stage ${esc(inA)} ?</h2><p>Cinq minutes pour raconter ton stage et aider ceux qui viennent après toi.</p><a class="btn btn--signal btn--s" href="/partager">Raconter mon stage</a></div>` : ""}
       <div class="card"><h2 class="h3">Être prévenu</h2><p class="dside__p">Reçois par mail les prochains témoignages et offres en France.</p><a class="btn btn--ink btn--s" href="/alertes?pays=France">Créer mon alerte</a></div>
     </aside>
   </div>
@@ -1029,7 +1029,7 @@ export function sharePage(D) {
 <section class="pagehead pagehead--tight share-head"><div class="wrap">
   ${crumbs(cr)}
   <h1 class="h1">Partage ton avis de stage</h1>
-  <p class="lead">Une question à la fois, presque tout se fait en un clic. Compte 3 minutes. Tu relis tout avant d'envoyer, et chaque avis est relu avant publication.</p>
+  <p class="lead">De petites questions, presque toutes en un clic. À la fin, tes réponses forment un vrai récit, que tu relis et corriges avant de l'envoyer. Compte environ 5 minutes.</p>
 </div></section>
 <section class="section section--flush"><div class="wrap">
   <div class="qz" data-quiz>
@@ -1058,7 +1058,7 @@ export function sharePage(D) {
     path: "/partager",
     html: page({
       path: "/partager",
-      title: "Partage ton avis de stage en 3 minutes | Stagavis",
+      title: "Partage ton avis de stage en 5 minutes | Stagavis",
       description: "Raconte ton stage, ton alternance ou ton job étudiant en quelques clics : missions, salaire, recrutement, conseils. Anonyme si tu veux, relu avant publication.",
       body,
       jsonld: [crumbsLd(cr)],
@@ -1470,7 +1470,7 @@ ${F.iban ? `<section class="section section--white person person--rev" id="iban"
 <section class="section section--white" aria-labelledby="how-h"><div class="wrap">
   <div class="shead"><h2 class="h2" id="how-h">Comment ça marche</h2></div>
   <div class="notes">
-    <div class="note"><p class="mono note__n">01</p><h3 class="h3">Les étudiants racontent</h3><p>Un questionnaire de quelques minutes : l'entreprise, le poste, la gratification, les points forts, le recrutement, les conseils et, à l'étranger, la vie sur place.</p></div>
+    <div class="note"><p class="mono note__n">01</p><h3 class="h3">Les étudiants racontent</h3><p>Un questionnaire de quelques minutes, presque tout en clics : l'entreprise, le poste, les missions, l'équipe, la gratification, le recrutement, les conseils et, à l'étranger, la vie sur place.</p></div>
     <div class="note"><p class="mono note__n">02</p><h3 class="h3">On relit chaque témoignage</h3><p>Avant publication, on retire les noms et coordonnées de personnes et on écarte les contenus visiblement faux, offensants ou en double. Un bouton « Signaler » reste sur chaque témoignage publié.</p></div>
     <div class="note"><p class="mono note__n">03</p><h3 class="h3">L'annuaire grandit</h3><p>Chaque entreprise a sa fiche, chaque pays sa page, chaque école la sienne. Aujourd'hui : ${stats.n} témoignages, ${stats.companies} entreprises, ${stats.countries} pays.</p></div>
   </div>
@@ -1519,6 +1519,7 @@ export function methodPage(D) {
 <p>Stagavis est un projet étudiant indépendant, créé par ${founders.join(" et ")} et en ligne depuis décembre 2026. Les deux cofondateurs ont fait leur propre stage à l'étranger (en Thaïlande et en Irlande) : <a href="/a-propos">notre histoire</a> raconte pourquoi ils ont lancé le site. ${mail ? `Contact : ${mail}.` : ""} Éditeur et hébergeur : voir les <a href="/mentions-legales">mentions légales</a>.</p>
 <h2 id="temoignages">D'où viennent les témoignages</h2>
 <p>Ils sont écrits par les étudiants eux-mêmes, de toutes les écoles : avec le questionnaire de la page <a href="/partager">Partager mon stage</a>, ou un questionnaire que l'équipe diffuse auprès des étudiants. Chacun raconte un stage, une alternance ou un job que l'auteur déclare avoir fait : entreprise, ville, poste, durée, gratification, missions, recrutement, conseils et, à l'étranger, logement et visa. L'auteur peut rester anonyme ou afficher son prénom ; nous ne demandons ni nom de famille, ni email, ni téléphone.</p>
+<p>Depuis le 23 décembre 2026, le questionnaire pose surtout de petites questions, à cocher ou à compléter en quelques mots. Le site met ensuite les réponses bout à bout pour former un texte, sans ajouter d'information. L'auteur relit ce texte, le corrige s'il le veut, puis l'envoie.</p>
 <h2 id="relecture">Comment on les relit</h2>
 <ul>
 <li>Aucun témoignage n'est publié automatiquement : chacun arrive en attente et est relu par l'équipe.</li>
@@ -1786,7 +1787,7 @@ export function reviewPage(D, x) {
     return lines.length > 1 ? `<ul class="rv-list">${lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : `<p class="rv-text">${esc(lines[0] || "")}</p>`;
   };
   const row = (id, title, html) => (html ? `<section class="rv-row" id="${id}" aria-labelledby="${id}-h"><h2 class="rv-k" id="${id}-h">${title}</h2><div class="rv-v">${html}</div></section>` : "");
-  const told = clean(x.missions) || tasks.length || clean(d.typical_day) || hl.length || clean(x.recruitment) || clean(d.pros) || clean(d.cons) || life.length || pics.length;
+  const told = clean(x.missions) || tasks.length || clean(d.typical_day) || hl.length || clean(x.recruitment) || clean(d.team) || clean(d.pros) || clean(d.cons) || life.length || pics.length;
 
   const body = `
 <section class="pagehead rv-top"><div class="wrap">
@@ -1815,6 +1816,7 @@ export function reviewPage(D, x) {
   ${!told ? `<p class="rv-empty">${name ? esc(name) : "L'auteur"} n'a pas encore détaillé ${fem(tn) ? "cette" : "ce"} ${tn}. Tu y es passé aussi ? <a href="/partager">Raconte-le</a>.</p>` : ""}
   ${row("missions", "Les missions", clean(x.missions) ? txt(x.missions) : "")}
   ${row("journee", "Une journée type", (tasks.length ? `<div class="split" role="img" aria-label="${esc(tasks.map((t) => `${t.label} ${Math.round((t.pct / tot) * 100)} %`).join(", "))}">${tasks.map((t, i) => `<i style="flex:${t.pct};background:${TASK_COLORS[i % TASK_COLORS.length]}"></i>`).join("")}</div><ul class="legend">${tasks.map((t, i) => `<li><span style="background:${TASK_COLORS[i % TASK_COLORS.length]}"></span>${esc(t.label)}<b>${Math.round((t.pct / tot) * 100)} %</b></li>`).join("")}</ul>` : "") + (clean(d.typical_day) ? txt(d.typical_day) : ""))}
+  ${row("equipe", "L'équipe et l'encadrement", clean(d.team) ? txt(d.team) : "")}
   ${row("recrutement", "Le recrutement", clean(x.recruitment) || d.response_time ? `${d.response_time ? `<p class="rv-chip">Réponse en ${esc(lower1(d.response_time))}</p>` : ""}${clean(x.recruitment) ? txt(x.recruitment) : ""}` : "")}
   ${row("bilan", "Le bilan", clean(d.pros) || clean(d.cons) ? `<div class="rv-pc">${clean(d.pros) ? `<div><p class="rv-pc__k rv-pc__k--plus">Ce qui était bien</p>${txt(d.pros)}</div>` : ""}${clean(d.cons) ? `<div><p class="rv-pc__k rv-pc__k--minus">Ce qui l'était moins</p>${txt(d.cons)}</div>` : ""}</div>` : "")}
   ${row("photos", name ? `Les photos de ${esc(name)}` : "Les photos", pics.length ? `<div class="gallery gallery--${Math.min(pics.length, 4)}">${pics.map((p, i) => { const alt = clean((d.photo_alts || {})[p]) ? `${d.photo_alts[p]} (stage chez ${x.company})` : `Photo ${i + 1} du stage chez ${x.company}`; return `<figure class="gallery__i"><a href="${pub(p)}" target="_blank" rel="noopener"><img src="${pub(p)}" alt="${esc(alt)}" loading="lazy" decoding="async"></a>${clean((d.photo_alts || {})[p]) ? `<figcaption>${esc(d.photo_alts[p])}</figcaption>` : ""}</figure>`; }).join("")}</div>` : "")}
@@ -1834,7 +1836,7 @@ export function reviewPage(D, x) {
     </div>
   </footer>
   <p class="rv-trust">Avis personnel de ${name ? esc(name) : "son auteur"}, relu par Stagavis avant publication : on retire les noms et coordonnées de personnes et on écarte les contenus visiblement faux ou offensants. Stagavis est indépendant des entreprises citées. <a href="/regles-de-publication">Règles de publication</a>.</p>
-  <p class="rv-tell">Tu es passé par ${esc(x.company)} ou par ${esc(clean(x.city) || meta.name)} ? <a href="/partager">Raconte ton stage en trois minutes</a>, ça aide la promo suivante.</p>
+  <p class="rv-tell">Tu es passé par ${esc(x.company)} ou par ${esc(clean(x.city) || meta.name)} ? <a href="/partager">Raconte ton stage en cinq minutes</a>, ça aide la promo suivante.</p>
 </div>
 
 ${others.length || near.length ? `<section class="section section--tight section--white" aria-labelledby="more-h"><div class="wrap"><div class="shead"><h2 class="h2 h2--s" id="more-h">${others.length ? `Les autres avis sur ${esc(x.company)}${near.length ? ` et ${esc(inCountry(meta.name))}` : ""}` : `D'autres stages ${esc(inCountry(meta.name))}`}</h2>${others.length ? `<a class="tlink" href="/entreprises/${slug(x.company)}">La fiche entreprise</a>` : `<a class="tlink" href="${destHref(meta.slug)}">Tous les avis</a>`}</div>${tickets([...others, ...near].slice(0, 4))}</div></section>` : ""}
@@ -1871,7 +1873,7 @@ ${others.length || near.length ? `<section class="section section--tight section
         itemReviewed: { "@type": "Organization", name: x.company, ...(s.site && !/linkedin/.test(s.site) ? { sameAs: s.site } : {}) },
         author: { "@type": "Person", name: name || "Anonyme" },
         ...(x.created_at ? { datePublished: x.created_at.slice(0, 10) } : {}),
-        reviewBody: [x.missions, d.typical_day, x.recruitment, d.pros, d.cons, x.advice].filter(clean).join(" ") || desc,
+        reviewBody: [x.missions, d.typical_day, d.team, x.recruitment, d.pros, d.cons, x.advice].filter(clean).join(" ") || desc,
         publisher: ORG_REF,
       }],
     }),

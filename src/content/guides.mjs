@@ -1001,7 +1001,7 @@ ${fig("guide-rapport", "Une ligne de notes par jour de stage, et ton rapport s�
 </ol>
 <p>Des diapositives sobres, peu de texte, des visuels de ce que tu as produit. Entraîne-toi à voix haute en te chronométrant, et prépare les questions probables : pourquoi cette entreprise, ce qui a été difficile, ce que tu ferais autrement. Les réflexes sont proches de ceux d’<a href="/guides/preparer-entretien-stage">un entretien de stage</a>.</p>`],
       ["Après le rapport : attestation, CV et témoignage", `<p>À la fin du stage, l’organisme d’accueil te remet une attestation de stage, qui indique notamment la durée du stage et, s’il y en a une, le montant de la gratification (${srcStage}). Garde-la : elle sert pour tes candidatures et, dans certains cas, pour tes droits. Pour vérifier le montant reçu, utilise <a href="/simulateur-gratification-stage">le simulateur de gratification</a>.</p>
-<p>Reprends ensuite tes meilleures missions pour <a href="/guides/cv-stage-etudiant">ton CV</a>, et pense à <a href="/partager">raconter ton stage sur Stagavis</a> : en trois minutes, tu aides la promo suivante à choisir.</p>`],
+<p>Reprends ensuite tes meilleures missions pour <a href="/guides/cv-stage-etudiant">ton CV</a>, et pense à <a href="/partager">raconter ton stage sur Stagavis</a> : en cinq minutes, tu aides la promo suivante à choisir.</p>`],
     ],
     after: cta,
     faq: [
