@@ -167,7 +167,7 @@ export const VISAS = {
   },
 
   "Thaïlande": {
-    visa: "L'entrée sans visa (30 jours) est réservée au tourisme. Pour un stage obligatoire de ton cursus, non payé : visa Non-Immigrant « ED », avec une lettre de ton école et une de l'entreprise. Pour un stage hors cursus ou payé : visa Non-Immigrant « B » et permis de travail obtenu avant le premier jour. Ces règles viennent des ambassades de Thaïlande en Allemagne et en Autriche : confirme auprès de l'ambassade à Paris.",
+    visa: "L'entrée sans visa (30 jours) est réservée au tourisme. Pour un stage obligatoire de ton cursus, non payé : visa Non-Immigrant « ED », avec une lettre de ton école et une de l'entreprise. Pour un stage hors cursus ou payé : visa Non-Immigrant « B » et permis de travail obtenu avant le premier jour. Ces règles viennent des ambassades de Thaïlande en Allemagne et en Suisse : confirme auprès de l'ambassade à Paris.",
     notes: [
       ["Piège", "Travailler sans permis est puni d'amende ou de prison, et un dépassement de séjour entraîne une interdiction d'entrée de 1 à 10 ans."],
       ["À l'arrivée", "Remplis la carte d'arrivée numérique (TDAC) en ligne dans les 3 jours avant ton arrivée."],
@@ -175,7 +175,7 @@ export const VISAS = {
     ],
     sources: [
       ["Ministère thaï des Affaires étrangères : visa Non-B", "https://www.mfa.go.th/en/page/non-immigrant-visa-b"],
-      ["Ambassade de Thaïlande en Autriche : visa ED", "https://thaiembassy.at/en/type-of-visa/non-immigrant-visa-ed-education.html"],
+      ["Ambassade de Thaïlande en Suisse : visa ED pour un stage de cursus (PDF)", "https://thaiembassy.ch/files_upload/editor_upload/VISA/1717160238_ed6-curricular-internship.pdf"],
       ["France Diplomatie : Thaïlande, entrée et séjour", "https://www.diplomatie.gouv.fr/fr/information-par-pays/thailande/conseils-aux-voyageurs-entree-sejour"],
       ["France Diplomatie : Thaïlande, santé", "https://www.diplomatie.gouv.fr/fr/information-par-pays/thailande/conseils-aux-voyageurs-sante"],
       CLEISS_MONDE,

@@ -27,7 +27,7 @@ const ORG = {
   ...(SITE.contactEmail ? { email: SITE.contactEmail } : {}),
   sameAs: [SITE.instagram, SITE.linkedin].filter(Boolean),
   foundingDate: "2026-12",
-  publishingPrinciples: abs("/comment-ca-marche"),
+  publishingPrinciples: abs("/regles-de-publication"),
   areaServed: "FR",
 };
 // Référence à l'organisation, complète (nom, adresse, logo) : Google ne relie pas un simple « @id » défini sur une autre page.
@@ -177,7 +177,7 @@ export function home(D) {
     ["Qu'est-ce que Stagavis ?", `Stagavis rassemble des témoignages de stage écrits par des étudiants : entreprise, missions, gratification, recrutement, conseils et, pour l'étranger, logement et visa. Ensemble, ils forment un annuaire des entreprises qui prennent des stagiaires, en France et à l'étranger. Aujourd'hui : ${stats.n} témoignages, ${stats.companies} entreprises, ${stats.countries} pays.`],
     ["C'est gratuit ? Faut-il créer un compte ?", "C'est gratuit, et aucun compte n'est nécessaire pour lire ou partager. Le compte alertes est facultatif : juste ton email et tes pays, pour recevoir les nouveaux témoignages et offres par mail. Tu lis tout librement, et tu partages ton stage avec un questionnaire de quelques minutes."],
     ["Qui peut partager son stage ?", "Tous les étudiants, quelle que soit leur école : stage, alternance, VIE ou job étudiant, en France ou à l'étranger."],
-    ["Les témoignages sont-ils vérifiés ?", "Chaque témoignage est relu avant d'être publié : on retire les noms et coordonnées de personnes et on écarte les contenus faux ou offensants. Un bouton « Signaler » permet d'alerter sur un témoignage déjà en ligne."],
+    ["Les témoignages sont-ils vérifiés ?", "Ils sont relus, pas contrôlés sur justificatif. Avant publication, l'équipe retire les noms et coordonnées de personnes et écarte les contenus visiblement faux ou offensants, mais elle ne demande pas de convention de stage. Un bouton « Signaler » permet d'alerter sur un témoignage déjà en ligne."],
     ["Mon nom apparaît-il sur le site ?", "Seulement le prénom que tu choisis d'afficher. Laisse le champ vide et ton témoignage est publié de façon anonyme."],
     ["Comment trouver un stage à l'étranger ?", `Dans les témoignages publiés, ${sp} % des places ont été obtenues par candidature spontanée, sans offre publiée. Les étudiants conseillent d'écrire directement aux entreprises qui les intéressent, puis de relancer par téléphone quelques jours après. <a href="/guides/stage-a-l-etranger">Lire le guide du stage à l'étranger</a>.`],
   ];
@@ -856,7 +856,7 @@ export function franceAreaPage(D, a, kind) {
 </div></section>
 
 ${subCities.length ? `<section class="section section--tight dsec" id="villes" aria-labelledby="villes-h"><div class="wrap">
-  <h2 class="h2 h2--s" id="villes-h">Les villes ${esc(a.in)}</h2>
+  <h2 class="h2 h2--s" id="villes-h">Les villes ${esc(a.main ? "du secteur" : a.in)}</h2>
   <p class="chips">${subCities.map((c) => cityChip(c, path)).join("")}</p>
 </div></section>` : ""}
 
@@ -946,6 +946,7 @@ export function offersPage(D) {
   const cr = [["/", "Accueil"], ["/offres", "Offres de stage"]];
   const doms = [...new Set(offers.map((o) => o.domain).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
   const last = offers.reduce((m, o) => (o.checked_at && o.checked_at > m ? o.checked_at : m), "");
+  const srcNames = [...new Set(offers.map((o) => (o.source === "Proposée par un étudiant" ? "" : o.source === "Site carrières" ? "sites carrières des entreprises" : o.source)).filter(Boolean))];
   const relance = X.filter((x) => /relanc|rappel|appel|telephon/.test(norm([x.advice, x.recruitment].join(" ")))).length;
   const body = `
 <section class="pagehead pagehead--tight"><div class="wrap">
@@ -974,14 +975,14 @@ export function offersPage(D) {
     <div class="card"><h2 class="h3">La relance paie</h2><p>${plural(relance, "étudiant parle", "étudiants parlent")} de relance ou d'appel dans leur témoignage. Sans réponse après une semaine, relance par mail ou par téléphone.</p></div>
     <div class="card card--signal"><h2 class="h3">Tu connais une offre ?</h2><p>Une annonce dans ton entreprise ou passée par ta promo : partage-la en une minute, on la vérifie avant de la publier.</p><a class="btn btn--signal btn--s" href="/partager-une-offre">Partager une offre</a></div>
     <div class="card"><h2 class="h3">Reçois les nouvelles offres</h2><p>Un mail quand de nouvelles offres arrivent dans les pays qui t'intéressent.</p><a class="btn btn--signal btn--s" href="/alertes">Créer mon compte alertes</a></div>
-    <div class="card card--quiet"><p class="lbl">Les offres viennent de</p><p>Indeed, LinkedIn, Welcome to the Jungle, les sites carrières des entreprises et les étudiants qui en partagent. Stagavis ne gère pas les candidatures : le bouton « Voir l'offre » t'emmène sur le site d'origine.</p></div>
+    <div class="card card--quiet"><p class="lbl">Les offres viennent de</p><p>${srcNames.length ? `${esc(up1(list(srcNames)))}. ` : ""}Des étudiants en partagent aussi. Stagavis ne gère pas les candidatures : le bouton « Voir l'offre » t'emmène sur le site d'origine.</p></div>
   </aside>
 </div></section>`;
   return {
     path: "/offres",
     html: page({
       path: "/offres",
-      title: `Offres de stage : ${offers.length} offres avec l'avis des étudiants | Stagavis`,
+      title: `Offres de stage : ${offers.length} offres, Sud-Ouest et étranger | Stagavis`,
       description: `${offers.length} offres de stage au Pays basque, en Nouvelle-Aquitaine et à l'étranger, avec les conseils des étudiants passés par la même entreprise ou le même métier.`,
       body,
       jsonld: [crumbsLd(cr)],
@@ -1011,7 +1012,7 @@ export function sharePage(D) {
 <section class="pagehead pagehead--tight share-head"><div class="wrap">
   ${crumbs(cr)}
   <h1 class="h1">Partage ton avis de stage</h1>
-  <p class="lead">Une question à la fois, presque tout se fait en un clic. Compte 3 minutes. Tu relis tout avant d'envoyer, et chaque avis est vérifié avant publication.</p>
+  <p class="lead">Une question à la fois, presque tout se fait en un clic. Compte 3 minutes. Tu relis tout avant d'envoyer, et chaque avis est relu avant publication.</p>
 </div></section>
 <section class="section section--flush"><div class="wrap">
   <div class="qz" data-quiz>
@@ -1028,7 +1029,7 @@ export function sharePage(D) {
   <div class="done card" data-done hidden tabindex="-1">
     <div class="done__stamp">${stamp(5, "merci", "l", "Merci")}</div>
     <h2 class="h2 h2--s">C'est envoyé, merci !</h2>
-    <p>Ton avis va être vérifié puis publié, avec tes photos. Il aidera les prochains à choisir leur stage. Dernier coup de pouce : fais tourner le questionnaire à ta promo.</p>
+    <p>Ton avis va être relu puis publié, avec tes photos. Il aidera les prochains à choisir leur stage. Dernier coup de pouce : fais tourner le questionnaire à ta promo.</p>
     <p class="qz__err" data-photo-note hidden></p>
     <div class="done__follow" data-follow></div>
     ${share("/partager", "J'ai partagé mon avis de stage sur Stagavis, partage le tien, ça aide la promo suivante :")}
@@ -1395,7 +1396,7 @@ ${F.iban ? `<section class="section section--white person person--rev" id="iban"
   <div class="shead"><h2 class="h2" id="how-h">Comment ça marche</h2></div>
   <div class="notes">
     <div class="note"><p class="mono note__n">01</p><h3 class="h3">Les étudiants racontent</h3><p>Un questionnaire de quelques minutes : l'entreprise, le poste, la gratification, les points forts, le recrutement, les conseils et, à l'étranger, la vie sur place.</p></div>
-    <div class="note"><p class="mono note__n">02</p><h3 class="h3">On relit chaque témoignage</h3><p>Avant publication, on retire les noms et coordonnées de personnes et on écarte les contenus faux, offensants ou en double. Un bouton « Signaler » reste sur chaque témoignage publié.</p></div>
+    <div class="note"><p class="mono note__n">02</p><h3 class="h3">On relit chaque témoignage</h3><p>Avant publication, on retire les noms et coordonnées de personnes et on écarte les contenus visiblement faux, offensants ou en double. Un bouton « Signaler » reste sur chaque témoignage publié.</p></div>
     <div class="note"><p class="mono note__n">03</p><h3 class="h3">L'annuaire grandit</h3><p>Chaque entreprise a sa fiche, chaque pays sa page, chaque école la sienne. Aujourd'hui : ${stats.n} témoignages, ${stats.companies} entreprises, ${stats.countries} pays.</p></div>
   </div>
 </div></section>
@@ -1424,8 +1425,8 @@ export function methodPage(D) {
   const FAQ = [
     ["Qu'est-ce que Stagavis ?", `Stagavis (stagavis.fr) est un site gratuit où des étudiants de toutes les écoles racontent leur stage, leur alternance ou leur job étudiant : missions, gratification, durée, recrutement, conseils et, à l'étranger, logement et visa. Les témoignages forment un annuaire des entreprises qui accueillent des stagiaires, en France et à l'étranger, complété par une sélection d'offres de stage.`],
     ["Qui a créé Stagavis ?", `Deux étudiants, ${FOUNDERS.map((f) => f.name).join(" et ")}, cofondateurs du projet. Stagavis est un projet étudiant indépendant, en ligne depuis décembre 2026. Contact : ${SITE.contactEmail || "via la page Contact"}.`],
-    ["D'où viennent les témoignages ?", "Ils sont écrits par les étudiants eux-mêmes, avec le questionnaire de la page « Partager mon stage » ou un questionnaire que l'équipe diffuse auprès des étudiants. Chaque témoignage décrit un stage réellement effectué : entreprise, ville, poste, durée, gratification, missions, recrutement."],
-    ["Comment les témoignages sont-ils vérifiés ?", "Aucun témoignage n'est publié automatiquement. Chacun arrive en attente et est relu par l'équipe avant publication : on retire les noms, emails, numéros de téléphone et noms de recruteurs, on écarte les contenus faux, insultants ou en double, et les photos sont vérifiées une par une. Seul le prénom de l'auteur peut être affiché, et seulement s'il l'a choisi."],
+    ["D'où viennent les témoignages ?", "Ils sont écrits par les étudiants eux-mêmes, avec le questionnaire de la page « Partager mon stage » ou un questionnaire que l'équipe diffuse auprès des étudiants. Chaque auteur raconte un stage, une alternance ou un job qu'il déclare avoir fait : entreprise, ville, poste, durée, gratification, missions, recrutement."],
+    ["Comment les témoignages sont-ils vérifiés ?", "Aucun témoignage n'est publié automatiquement. Chacun arrive en attente et est relu par l'équipe avant publication : on retire les noms, emails, numéros de téléphone et noms de recruteurs, on écarte les contenus visiblement faux, insultants ou en double, et on regarde les photos une par une. On ne demande pas de convention ni de justificatif : on ne peut donc pas garantir chaque détail. Seul le prénom de l'auteur peut être affiché, et seulement s'il l'a choisi."],
     ["Stagavis note-t-il les entreprises ?", "Non. Stagavis n'affiche pas de note sur 5 ni de classement des entreprises. Chaque fiche présente des faits racontés par les étudiants (missions, gratification, durée, façon dont ils ont été recrutés, embauche proposée ou non) et les points forts qu'ils ont choisi de citer."],
     ["Une entreprise peut-elle répondre à un avis ?", `Oui. Une entreprise citée peut exercer son droit de réponse${SITE.contactEmail ? ` en écrivant à ${SITE.contactEmail}` : ""}, et signaler avec le bouton « Signaler » un contenu qu'elle estime faux ou illicite. Un avis n'est pas retiré parce qu'il déplaît, mais un contenu illicite est retiré dès qu'il est signalé et vérifié.`],
     ["Stagavis est-il gratuit ?", "Oui. Lire et partager est gratuit et ne demande pas de compte. Le site n'affiche pas de publicité et ne dépose pas de cookie publicitaire. Ni les écoles ni les entreprises citées ne financent ou ne valident les témoignages."],
@@ -1442,15 +1443,17 @@ export function methodPage(D) {
 <h2 id="qui">Qui est derrière Stagavis</h2>
 <p>Stagavis est un projet étudiant indépendant, créé par ${founders.join(" et ")} et en ligne depuis décembre 2026. Les deux cofondateurs ont fait leur propre stage à l'étranger (en Thaïlande et en Irlande) : <a href="/a-propos">notre histoire</a> raconte pourquoi ils ont lancé le site. ${mail ? `Contact : ${mail}.` : ""} Éditeur et hébergeur : voir les <a href="/mentions-legales">mentions légales</a>.</p>
 <h2 id="temoignages">D'où viennent les témoignages</h2>
-<p>Ils sont écrits par les étudiants eux-mêmes, de toutes les écoles : avec le questionnaire de la page <a href="/partager">Partager mon stage</a>, ou un questionnaire que l'équipe diffuse auprès des étudiants. Chacun décrit un stage, une alternance ou un job réellement effectué : entreprise, ville, poste, durée, gratification, missions, recrutement, conseils et, à l'étranger, logement et visa. L'auteur peut rester anonyme ou afficher son prénom ; nous ne demandons ni nom de famille, ni email, ni téléphone.</p>
+<p>Ils sont écrits par les étudiants eux-mêmes, de toutes les écoles : avec le questionnaire de la page <a href="/partager">Partager mon stage</a>, ou un questionnaire que l'équipe diffuse auprès des étudiants. Chacun raconte un stage, une alternance ou un job que l'auteur déclare avoir fait : entreprise, ville, poste, durée, gratification, missions, recrutement, conseils et, à l'étranger, logement et visa. L'auteur peut rester anonyme ou afficher son prénom ; nous ne demandons ni nom de famille, ni email, ni téléphone.</p>
 <h2 id="relecture">Comment on les relit</h2>
 <ul>
 <li>Aucun témoignage n'est publié automatiquement : chacun arrive en attente et est relu par l'équipe.</li>
 <li>On retire les noms et coordonnées de personnes (emails, téléphones, noms de recruteurs).</li>
-<li>On écarte les contenus faux, insultants, hors sujet ou en double.</li>
-<li>Les photos sont vérifiées une par une avant d'être publiées.</li>
+<li>On écarte les contenus visiblement faux, insultants, hors sujet ou en double.</li>
+<li>Les photos sont regardées une par une avant d'être publiées.</li>
+<li>On ne demande pas de convention ni de justificatif : un témoignage reste le point de vue de son auteur.</li>
 <li>Chaque témoignage publié porte sa date de publication et un bouton « Signaler ».</li>
 </ul>
+<p>Le détail est dans les <a href="/regles-de-publication">règles de publication</a>.</p>
 <h2 id="publie">Ce qu'on publie, ce qu'on ne publie pas</h2>
 <p>On publie des faits racontés par les étudiants : missions, gratification, durée, façon dont ils ont été recrutés, embauche ou prolongation proposée, conseils, et jusqu'à trois points forts qu'ils choisissent de citer (« J'ai beaucoup appris », « Bon encadrement »…). Les chiffres des pages (nombre de témoignages, part de stages payés, canaux de recrutement) sont calculés à partir des témoignages publiés, rien d'autre.</p>
 <p>On ne publie pas de note sur 5 ni de classement des entreprises : une moyenne calculée sur deux ou trois avis dit peu de choses, alors que les missions, la gratification et le recrutement aident vraiment à choisir.</p>
@@ -1527,7 +1530,7 @@ export function legalPage() {
 <h2>Hébergement</h2>
 <p>Site : Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis. Base de données : Supabase Inc., San Francisco, États-Unis.</p>
 <h2>Contenus</h2>
-<p>Les témoignages sont rédigés par des étudiants et reflètent leur avis personnel. Ils sont relus avant publication. Stagavis est indépendant des écoles et des entreprises citées ; les logos restent la propriété de leurs entreprises et ne servent qu'à les identifier.</p>
+<p>Les témoignages sont rédigés par des étudiants et reflètent leur avis personnel. Ils sont relus avant publication, selon nos <a href="/regles-de-publication">règles de publication</a>. Stagavis est indépendant des écoles et des entreprises citées ; les logos restent la propriété de leurs entreprises et ne servent qu'à les identifier.</p>
 <h2>Signaler un contenu, droit de réponse</h2>
 <p>Chaque avis porte un bouton « Signaler ».${SITE.contactEmail ? ` Tu peux aussi écrire à <a href="mailto:${esc(SITE.contactEmail)}">${esc(SITE.contactEmail)}</a> pour signaler un contenu que tu estimes illicite ou, si ton entreprise ou toi êtes cités, pour exercer ton droit de réponse.` : ""} Voir aussi la page <a href="/contact">Contact</a>.</p>
 <h2>Photographies</h2>
@@ -1537,6 +1540,52 @@ export function legalPage() {
 <p>Schibsted Grotesk et IBM Plex Mono (SIL Open Font License), Yellowtail (licence Apache 2.0). Carte : Leaflet, © les contributeurs OpenStreetMap.</p>
 </div></div></section>`;
   return { path: "/mentions-legales", html: page({ path: "/mentions-legales", title: "Mentions légales | Stagavis", description: "Éditeur, hébergement, crédits photos et licences de Stagavis, la plateforme de témoignages de stage écrits par des étudiants.", body, jsonld: [crumbsLd(cr)], close: false }) };
+}
+
+// Règles de publication : ce qu'on accepte, ce qu'on refuse, comment faire corriger ou retirer.
+// Comme /comment-ca-marche, cette page décrit ce que l'équipe fait vraiment : à tenir à jour si la relecture change.
+export function rulesPage() {
+  const cr = [["/", "Accueil"], ["/regles-de-publication", "Règles de publication"]];
+  const mail = SITE.contactEmail ? `<a href="mailto:${esc(SITE.contactEmail)}">${esc(SITE.contactEmail)}</a>` : "la page <a href=\"/contact\">Contact</a>";
+  const body = `
+<section class="pagehead"><div class="wrap">${crumbs(cr)}<h1 class="h1">Règles de publication</h1><p class="lead">Ce que tu peux écrire sur Stagavis, ce qu'on refuse, et comment faire corriger ou retirer un avis. En envoyant un avis, une photo ou un message, tu acceptes ces règles.</p></div></section>
+<section class="section section--tight"><div class="wrap"><div class="prose">
+<h2 id="qui">Qui peut écrire un avis</h2>
+<p>Toute personne qui a fait le stage, l'alternance ou le job étudiant qu'elle raconte. Un seul avis par expérience. On n'accepte pas les avis écrits par l'entreprise elle-même, ni les avis payés ou donnés contre un avantage.</p>
+<h2 id="accepte">Ce qui fait un bon avis</h2>
+<ul>
+<li><b>Du vécu.</b> Tes missions, ta gratification, la façon dont tu as été recruté, l'année du stage.</li>
+<li><b>Des faits avant les jugements.</b> « Je n'avais pas de tuteur les deux premières semaines » aide plus que « ils se moquent des stagiaires ».</li>
+<li><b>Le positif comme le négatif.</b> Un avis n'est jamais refusé ni retiré parce qu'il est critique.</li>
+</ul>
+<h2 id="refuse">Ce qu'on ne publie pas</h2>
+<ul>
+<li>Le nom, les coordonnées ou tout détail qui fait reconnaître une personne : tuteur, collègue, recruteur.</li>
+<li>Les insultes, les menaces et les propos discriminatoires.</li>
+<li>Les accusations graves contre une personne ou une entreprise : on ne peut pas les vérifier. Si tu vis une situation grave, parles-en à ton école ou à l'inspection du travail. Le guide sur <a href="/guides/droits-du-stagiaire">les droits du stagiaire</a> dit vers qui te tourner.</li>
+<li>Les informations confidentielles de l'entreprise : clients, chiffres internes, projets non publics.</li>
+<li>Les textes inventés, copiés, publicitaires ou en double.</li>
+<li>Les photos où l'on reconnaît quelqu'un sans son accord.</li>
+</ul>
+<h2 id="relecture">Comment on relit</h2>
+<p>Rien n'est publié automatiquement : l'équipe lit chaque avis et regarde chaque photo avant la mise en ligne. On peut retirer un passage qui ne respecte pas ces règles ou corriger une faute de frappe. On ne réécrit pas ton avis.</p>
+<p>On ne demande pas de convention ni de justificatif. On ne peut donc pas garantir que chaque détail est exact : un avis reste le point de vue de son auteur, à la date où il l'a écrit.</p>
+<p>Les avis sont affichés du plus récent au plus ancien. Tu peux choisir un autre ordre dans la page des <a href="/experiences">témoignages</a>. Aucune entreprise ne paie pour être mieux placée.</p>
+<h2 id="anonymat">Prénom ou anonyme</h2>
+<p>On n'affiche jamais ton nom de famille, et ton prénom seulement si tu l'as choisi. Attention : dans une petite équipe, on peut te reconnaître à ton poste, à la ville et à l'année, même sans prénom.</p>
+<h2 id="corriger">Corriger ou retirer ton avis</h2>
+<p>Écris à ${mail} avec le nom de l'entreprise et la date de publication, ou utilise le bouton « Signaler » sous ton avis. Si ton avis est relié à ton <a href="/compte">compte</a>, tu peux aussi changer toi-même l'affichage de ton prénom, ajouter des photos et choisir si les étudiants peuvent t'écrire.</p>
+<h2 id="signaler">Signaler un avis</h2>
+<p>Chaque avis porte un bouton « Signaler ». L'équipe relit l'avis signalé, puis le garde, le corrige ou le retire. Le bouton ne demande pas ton adresse : si tu veux une réponse, écris plutôt à ${mail} avec le lien de l'avis et la raison.</p>
+<h2 id="entreprise">Si ton entreprise est citée</h2>
+<p>Tu peux exercer ton droit de réponse en écrivant à ${mail} avec le lien de l'avis. Explique ce qui est inexact, faits à l'appui. Un avis n'est pas retiré parce qu'il déplaît, mais un contenu illicite l'est.</p>
+<h2 id="messages">Les messages entre étudiants</h2>
+<p>La messagerie sert à poser des questions sur un stage. Pas de publicité, pas d'insulte, pas de demande d'argent. Tu peux bloquer ou signaler une conversation à tout moment ; l'équipe ne lit que les conversations signalées.</p>
+<h2 id="droits">Ton texte reste à toi</h2>
+<p>Tu restes l'auteur de ton avis et de tes photos. En les envoyant, tu autorises Stagavis à les afficher gratuitement sur le site, dans les alertes par e-mail et dans ses fichiers publics (comme <a href="/llms.txt">llms.txt</a>), tant qu'ils sont en ligne. Pour tes données personnelles, lis la page <a href="/confidentialite">Confidentialité</a>.</p>
+<p>Règles en vigueur depuis le 23 décembre 2026.</p>
+</div></div></section>`;
+  return { path: "/regles-de-publication", html: page({ path: "/regles-de-publication", title: "Règles de publication des avis de stage | Stagavis", description: "Qui peut écrire un avis de stage sur Stagavis, ce qui est refusé, comment les avis sont relus, et comment signaler, corriger ou faire retirer un avis.", body, jsonld: [crumbsLd(cr)], close: false }) };
 }
 
 // Contact : une adresse, et à qui elle sert (étudiant, entreprise citée, école).
@@ -1642,7 +1691,8 @@ export function reviewPage(D, x) {
     ["Gratification", x.pay ? `${shortPay(x.pay)}${x.pay !== "Non rémunéré" ? "/mois" : ""}` : null],
     ["Type", x.type],
     ["Place trouvée via", x.channel ? up1(lower1(x.channel)) : null],
-    d.year ? ["Année", String(d.year)] : null,
+    // Le lecteur doit savoir si le récit est récent : quand l'auteur n'a pas donné l'année, on le dit.
+    ["Année du stage", d.year ? String(d.year) : "Non précisée"],
     stayed(x) ? ["Après le stage", "Embauche ou prolongation proposée"] : null,
   ].filter((t) => t && t[1]);
   const tasks = Array.isArray(d.tasks) ? d.tasks.filter((t) => t && clean(t.label) && +t.pct > 0) : [];
@@ -1708,7 +1758,7 @@ export function reviewPage(D, x) {
       <button class="linkbtn" type="button" data-report="${esc(x.id)}">Signaler cet avis</button>
     </div>
   </footer>
-  <p class="rv-trust">Avis personnel de ${name ? esc(name) : "son auteur"}, relu par Stagavis avant publication : on retire les noms et coordonnées de personnes et on écarte les contenus faux ou offensants. Stagavis est indépendant des entreprises citées.</p>
+  <p class="rv-trust">Avis personnel de ${name ? esc(name) : "son auteur"}, relu par Stagavis avant publication : on retire les noms et coordonnées de personnes et on écarte les contenus visiblement faux ou offensants. Stagavis est indépendant des entreprises citées. <a href="/regles-de-publication">Règles de publication</a>.</p>
   <p class="rv-tell">Tu es passé par ${esc(x.company)} ou par ${esc(clean(x.city) || meta.name)} ? <a href="/partager">Raconte ton stage en trois minutes</a>, ça aide la promo suivante.</p>
 </div>
 
@@ -1723,11 +1773,16 @@ ${others.length || near.length ? `<section class="section section--tight section
   </form>
 </div>`;
 
+  // Avis sans aucun récit ni conseil : page trop mince pour Google (noindex, hors sitemap), toujours visible et liée.
+  // Elle revient dans Google dès que son auteur la complète.
+  const thin = !told && !clean(x.advice);
   const desc = summaryOf(x).replace(/<[^>]+>/g, "").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
   return {
     path,
+    noindex: thin,
     html: page({
       path,
+      noindex: thin,
       title: reviewTitle(x, tn),
       description: desc.length > 158 ? desc.slice(0, 155).replace(/\s+\S*$/, "") + "…" : desc,
       type: "article",

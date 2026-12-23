@@ -59,11 +59,11 @@ const Q = [
   { id: "language", sec: "La ville", title: "Ta langue de travail ?", type: "choice", when: abroad, opts: () => ["Français", "Anglais", "Espagnol", "Allemand", "Autre"] },
   { id: "visa", sec: "La ville", title: "Visa, permis, démarches ?", hint: "Ce que tu as dû faire, et combien de temps ça a pris.", type: "long", when: abroad, ph: "ex. Visa J-1 via un organisme sponsor, 6 semaines" },
 
-  { id: "photos", sec: "Tes photos", title: "Des photos de ton stage ?", hint: "Ton bureau, la ville, la vue… jusqu'à 6. Elles sont vérifiées avant d'être publiées. Évite les photos où l'on reconnaît quelqu'un sans son accord.", type: "photos" },
+  { id: "photos", sec: "Tes photos", title: "Des photos de ton stage ?", hint: "Ton bureau, la ville, la vue… jusqu'à 6. Elles sont relues avant d'être publiées. Évite les photos où l'on reconnaît quelqu'un sans son accord.", type: "photos" },
 
   { id: "show_name", sec: "Toi", title: "On affiche ton prénom ?", type: "choice", req: true, opts: () => ["Oui, mon prénom", "Non, reste anonyme"] },
   { id: "author_display", sec: "Toi", title: "Ton prénom ?", type: "text", req: true, ph: "ex. Léa", when: () => A.show_name === "Oui, mon prénom" },
-  { id: "avatar", sec: "Toi", title: "Une photo de profil ?", hint: "Facultatif. Elle apparaîtra à côté de ton prénom, après vérification.", type: "avatar", when: () => A.show_name === "Oui, mon prénom" },
+  { id: "avatar", sec: "Toi", title: "Une photo de profil ?", hint: "Facultatif. Elle apparaîtra à côté de ton prénom, après validation.", type: "avatar", when: () => A.show_name === "Oui, mon prénom" },
   { id: "school", sec: "Toi", title: "Ton école ?", type: "text", ph: "ex. KEDGE Bayonne", sugg: () => DATA.schools },
   { id: "level", sec: "Toi", title: "Ton niveau d'études pendant le stage ?", type: "choice", opts: () => ["Bac+1", "Bac+2", "Bac+3", "Bac+4", "Bac+5 et plus"] },
   { id: "messages_ok", sec: "Toi", title: "Les étudiants peuvent t'écrire ?", hint: "Par la messagerie de Stagavis : ils ne voient ni ton nom ni ton adresse e-mail, seulement le prénom que tu affiches (ou « anonyme »). Tu lis leurs messages dans ton espace Stagavis et tu réponds si tu veux.", type: "choice", opts: () => ["Oui, par message", "Non"] },
@@ -262,7 +262,7 @@ function recapUI() {
     (groups[q.sec] ||= []).push(`<li><span class="rc__k">${esc(RK[q.id] || T(q.title))}</span><span class="rc__v${val ? "" : " rc__v--empty"}">${val ? esc(String(val)) : "Pas de réponse"}</span><button class="linkbtn" type="button" data-edit="${q.id}">Modifier</button></li>`);
   }
   return `<div class="recap">${Object.entries(groups).map(([g, li]) => `<section class="rc"><h3 class="lbl">${esc(g)}</h3><ul>${li.join("")}</ul></section>`).join("")}</div>
-  <label class="check check--req"><input type="checkbox" data-consent${A.consent ? " checked" : ""}><span>Cet avis est sincère, il ne contient le nom ni les coordonnées de personne, mes photos ne montrent personne de reconnaissable sans son accord, et j'accepte que le tout soit publié après vérification. <a href="/confidentialite" target="_blank">Comment mes données sont utilisées</a></span></label>
+  <label class="check check--req"><input type="checkbox" data-consent${A.consent ? " checked" : ""}><span>Cet avis respecte les <a href="/regles-de-publication" target="_blank">règles de publication</a> : il est sincère, il ne contient le nom ni les coordonnées de personne, mes photos ne montrent personne de reconnaissable sans son accord, et j'accepte que le tout soit publié après relecture. <a href="/confidentialite" target="_blank">Comment mes données sont utilisées</a></span></label>
   <input class="hp" type="text" data-hp tabindex="-1" autocomplete="off" aria-hidden="true">
   <button class="btn btn--signal btn--block qz__send" type="button" data-send>Envoyer mon avis</button>`;
 }

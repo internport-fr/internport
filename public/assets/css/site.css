@@ -544,7 +544,7 @@ dl.facts dd { margin: 4px 0 0; font-weight: 650; color: var(--ink); }
 .toc a { display: grid; grid-template-columns: 28px 1fr; padding: 10px 0; text-decoration: none; font-size: .92rem; line-height: 1.35; }
 .toc a::before { content: counter(t, decimal-leading-zero); font-family: var(--f-mono); font-size: .72rem; color: var(--signal-ink); padding-top: 2px; }
 .toc a:hover { color: var(--signal-ink); }
-.prose { max-width: 720px; font-size: 1.08rem; line-height: 1.7; }
+.prose { min-width: 0; max-width: 720px; font-size: 1.08rem; line-height: 1.7; }
 .prose .brief { margin: 0 0 var(--s-6); }
 .prose section { margin-bottom: var(--s-7); }
 .prose h2 { font-family: var(--f-display); font-weight: 500; font-size: clamp(1.6rem, 1vw + 1.2rem, 2.1rem); line-height: 1.15; margin: 0 0 var(--s-4); letter-spacing: -0.01em; }

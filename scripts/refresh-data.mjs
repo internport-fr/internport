@@ -10,7 +10,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { SUPA, FIELDS, OFIELDS, clean, countryMeta, slug } from "../public/assets/js/shared.mjs";
+import { SUPA, FIELDS, OFIELDS, clean, countryMeta, slug, withoutPrivate } from "../public/assets/js/shared.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const FILE = path.join(ROOT, "src/data/snapshot.json");
@@ -41,7 +41,7 @@ function count(experiences) {
 
 async function refresh() {
   const old = JSON.parse(await fs.readFile(FILE, "utf8"));
-  const experiences = await rest("experiences", FIELDS, "created_at.desc,id.desc");
+  const experiences = (await rest("experiences", FIELDS, "created_at.desc,id.desc")).map(withoutPrivate);
   const offers = await rest("offers", OFIELDS, "posted_at.desc,id.desc");
 
   // Garde-fou : une base vide ou qui perd d'un coup plus de la moitié des témoignages

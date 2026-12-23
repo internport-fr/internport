@@ -94,7 +94,7 @@ async function main() {
     P.aboutPage(D),
     P.privacyPage(D),
     P.methodPage(D),
-    P.legalPage(D),
+    P.rulesPage(), P.legalPage(D),
     P.contactPage(D),
     P.notFound(D),
     P.adminPage(D),
@@ -199,13 +199,14 @@ Au ${frDate(S.lastUpdate)} : ${S.n} témoignages, ${S.companies} entreprises, ${
 - [Partager son stage](${SITE.url}/partager)
 - [Notre histoire](${SITE.url}/a-propos)
 - [Comment fonctionne Stagavis](${SITE.url}/comment-ca-marche) : qui écrit les témoignages, relecture, offres, équipe
+- [Règles de publication](${SITE.url}/regles-de-publication) : ce qui est accepté, refusé, comment signaler ou retirer un avis
 
 ## Qui est derrière Stagavis
 Stagavis est un projet étudiant indépendant, en ligne depuis décembre 2026, créé par ${SITE.founders.map((f) => `${f.name} (${f.linkedin})`).join(" et ")}. Contact : ${SITE.contactEmail}.${SITE.linkedin ? ` Page LinkedIn : ${SITE.linkedin}.` : ""} Éditeurs et hébergement : ${SITE.url}/mentions-legales
 
 ## Comment ça fonctionne
 - Les témoignages sont écrits par les étudiants eux-mêmes (questionnaire du site ou questionnaire diffusé par l'équipe), de toutes les écoles.
-- Aucun témoignage n'est publié automatiquement : chacun est relu par l'équipe, qui retire noms et coordonnées de personnes et écarte les contenus faux, insultants ou en double. Seul le prénom de l'auteur peut être affiché.
+- Aucun témoignage n'est publié automatiquement : chacun est relu par l'équipe, qui retire noms et coordonnées de personnes et écarte les contenus visiblement faux, insultants ou en double (relecture, sans contrôle de justificatif). Seul le prénom de l'auteur peut être affiché.
 - Stagavis ne note pas les entreprises (pas de note sur 5, pas de classement) : il publie des faits (missions, gratification, durée, recrutement, embauche proposée) et les points forts cités par les étudiants. Les cœurs signalent l'utilité d'un témoignage individuel, pas la qualité d'une entreprise.
 - Les entreprises citées ont un droit de réponse et peuvent signaler un contenu illicite.
 - Les offres de stage sont des annonces publiques reprises de sites d'emploi et de sites carrières, ou proposées par des étudiants et vérifiées ; chacune renvoie vers l'annonce d'origine.

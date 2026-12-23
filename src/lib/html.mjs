@@ -1,6 +1,6 @@
 // Gabarit commun : <head>, en-tête, pied de page, petits composants.
 import { esc } from "../../public/assets/js/shared.mjs";
-import { SITE, PHOTOS, photoUrl, photoSrcset } from "../config.mjs";
+import { SITE, PHOTOS, OG_PAGES, photoUrl, photoSrcset } from "../config.mjs";
 
 export const abs = (p) => /^https?:\/\//i.test(String(p)) ? String(p) : SITE.url + (p === "/" ? "" : p);
 export const VERSION = Date.now().toString(36);
@@ -146,7 +146,7 @@ function footer({ close = true } = {}) {
         <p>Les stages racontés par ceux qui y sont passés, pour toutes les écoles.</p></div>
       ${rubriques().map((r) => `<nav aria-label="${r.label}"><p class="foot__h">${r.label}</p><ul>${r.items.map(([u, l]) => `<li><a href="${u}">${esc(l)}</a></li>`).join("")}</ul></nav>`).join("")}
       <nav aria-label="Stagavis"><p class="foot__h">Stagavis</p><ul>
-        <li><a href="/partager">Partager mon stage</a></li><li><a href="/a-propos">Notre histoire</a></li><li><a href="/comment-ca-marche">Comment ça marche</a></li><li><a href="/confidentialite">Confidentialité</a></li><li><a href="/mentions-legales">Mentions légales</a></li><li><a href="/contact">Contact</a></li>${SITE.linkedin ? `<li><a href="${SITE.linkedin}" target="_blank" rel="noopener me">LinkedIn</a></li>` : ""}</ul></nav>
+        <li><a href="/partager">Partager mon stage</a></li><li><a href="/a-propos">Notre histoire</a></li><li><a href="/comment-ca-marche">Comment ça marche</a></li><li><a href="/regles-de-publication">Règles de publication</a></li><li><a href="/confidentialite">Confidentialité</a></li><li><a href="/mentions-legales">Mentions légales</a></li><li><a href="/contact">Contact</a></li>${SITE.linkedin ? `<li><a href="${SITE.linkedin}" target="_blank" rel="noopener me">LinkedIn</a></li>` : ""}</ul></nav>
     </div>
     <p class="foot__fine">Stagavis est indépendant des écoles et des entreprises citées. Chaque témoignage est l'avis personnel de son auteur. Photos : ${credits.map(esc).join(", ")} sur <a href="https://unsplash.com" rel="noopener">Unsplash</a>. Logos : propriété de leurs entreprises.</p>
   </div>
@@ -165,7 +165,8 @@ export const fitDesc = (d) => (d && d.length > 160 ? d.slice(0, 158).replace(/[\
 export function page(o) {
   o = { ...o, title: fitTitle(o.title), description: fitDesc(o.description) };
   const url = abs(o.path);
-  const ogImage = abs(o.ogImage || "/assets/og/default.png");
+  const rub = o.path.split("/")[1];
+  const ogImage = abs(o.ogImage || (OG_PAGES[rub] ? `/assets/og/page-${rub}.png` : "/assets/og/default.png"));
   const ld =(o.jsonld || []).filter(Boolean).map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`).join("\n");
   return `<!doctype html>
 <html lang="fr">

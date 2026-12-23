@@ -1,4 +1,5 @@
 // Images de partage (1200×630) et icônes, générées avec Chrome sans interface. Usage local : npm run og
+// `npm run og -- --manquantes` ne crée que les images qui n'existent pas encore (nouvelle entreprise, nouveau pays).
 import { execFile } from "node:child_process";
 import http from "node:http";
 import { promisify } from "node:util";
@@ -10,7 +11,7 @@ import { loadData, shape } from "../src/lib/data.mjs";
 import { esc, LOGOS, slug } from "../public/assets/js/shared.mjs";
 import { guides } from "../src/content/guides.mjs";
 import { inCountry } from "../src/pages.mjs";
-import { PHOTOS, photoUrl } from "../src/config.mjs";
+import { OG_PAGES, PHOTOS, photoUrl } from "../src/config.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PUB = path.join(ROOT, "public");
@@ -54,19 +55,37 @@ const MARK = `<svg viewBox="0 0 40 28" width="48" height="34"><path d="M4 2h32a2
 const brand = (light) => `<div class="brand" style="${light ? "color:#fff" : ""}">${MARK}<span>Stagavis</span></div>`;
 const photo = (k) => (PHOTOS[k]?.remote ? photoUrl(k, 1200) : F(`assets/img/photos/${k}-1200.webp`));
 
-async function shoot(name, html, w = 1200, h = 630) {
+const MISSING_ONLY = process.argv.includes("--manquantes");
+const have = new Set((await fs.readdir(OUT)).map((f) => f.replace(/\.png$/, "")));
+let made = 0;
+// Quatre images à la fois : `flush` attend que tout soit fini.
+const jobs = new Set();
+async function shoot(...a) {
+  while (jobs.size >= 4) await Promise.race(jobs);
+  const j = shot(...a).finally(() => jobs.delete(j));
+  jobs.add(j);
+}
+const flush = () => Promise.all(jobs);
+async function shot(name, html, w = 1200, h = 630) {
+  if (MISSING_ONLY && (have.has(name) || name.startsWith("icon-"))) return;
+  made++;
   PAGES.set(`/__og/${name}.html`, `<!doctype html><meta charset="utf-8"><style>${css}</style>${html}`);
   const profile = path.join(tmp, "p-" + name);
   await run(CHROME, ["--headless=new", "--disable-gpu", "--hide-scrollbars", `--user-data-dir=${profile}`, "--force-device-scale-factor=1", "--run-all-compositor-stages-before-draw", "--virtual-time-budget=10000", `--window-size=${w},${h}`, `--screenshot=${path.join(OUT, name + ".png")}`, `http://127.0.0.1:${PORT}/__og/${name}.html`], { timeout: 60000 });
 }
 
 const D = shape(await loadData(ROOT));
-const S = D.stats;
 
 await shoot("default", `<div class="ph" style="background-image:url(${photo("hero-ville")});background-position:72% 45%"><div class="grain"></div></div>
-<div style="position:absolute;left:64px;top:64px;width:600px"><p class="lbl">Retours de stage · toutes écoles</p>
+<div style="position:absolute;left:64px;top:64px;width:600px"><p class="lbl">Avis de stage</p>
 <h1 style="font-size:78px;margin-top:22px">Trouve ton stage grâce à ceux qui <i>y sont passés</i></h1>
-<p class="lbl" style="margin-top:40px;color:#16181C">${S.n} témoignages · ${S.companies} entreprises · ${S.countries} pays</p></div>${brand()}`);
+<p class="lbl" style="margin-top:40px;color:#16181C">Missions · gratification · recrutement</p></div>${brand()}`);
+
+for (const [k, [kicker, title, ph]] of Object.entries(OG_PAGES)) {
+  await shoot(`page-${k}`, `<div class="ph" style="background-image:url(${photo(ph)})"><div class="grain"></div></div>
+<div style="position:absolute;left:64px;top:64px;width:600px"><p class="lbl">${esc(kicker)}</p>
+<h1 style="font-size:72px;margin-top:22px">${esc(title)}</h1></div>${brand()}`);
+}
 
 for (const c of D.companies) {
   const lg = LOGOS.has(c.slug) ? `<div class="logo"><img src="${F(`assets/img/logos/${c.slug}.png`)}"></div>` : `<div class="mono" style="background:#16181C">${esc(c.name.replace(/^(la|le|les|l')\s+/i, "")[0].toUpperCase())}</div>`;
@@ -94,7 +113,8 @@ for (const g of guides(D, { tickets: () => "", bars: () => "", photo: () => "", 
 
 // Icônes
 await shoot("icon-512", `<div style="width:512px;height:512px;background:#F6F5F1;display:grid;place-items:center"><svg viewBox="0 0 40 28" width="400" height="280">${MARK.replace(/^<svg[^>]*>/, "").replace("</svg>", "")}</svg></div>`, 512, 512);
-await fs.rename(path.join(OUT, "icon-512.png"), path.join(PUB, "icon-512.png"));
+await flush();
+if (!MISSING_ONLY) await fs.rename(path.join(OUT, "icon-512.png"), path.join(PUB, "icon-512.png"));
 await fs.rm(tmp, { recursive: true, force: true });
 server.close();
-console.log(`Images de partage : ${1 + D.companies.length + D.countries.length + 3} · icône 512 px`);
+console.log(`Images de partage créées : ${made}`);

@@ -22,7 +22,7 @@ form.addEventListener("submit", async (e) => {
   try {
     await insert("reports", { experience_id: current, reason });
     lastSent = Date.now();
-    form.reset(); close(); toast("Merci, ce témoignage va être vérifié.");
+    form.reset(); close(); toast("Merci, l'équipe va relire ce témoignage.");
   } catch { toast("Le signalement n'a pas pu être envoyé. Réessaie dans un instant."); }
   btn.disabled = false;
 });

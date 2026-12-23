@@ -8,7 +8,7 @@ export const SITE = {
   contactEmail: process.env.CONTACT_EMAIL || "contact@stagavis.fr",
   // Éditeurs et directeurs de la publication (mentions légales, confidentialité). La loi demande prénoms et noms.
   // Laisse vide pour afficher seulement « projet étudiant indépendant ».
-  publisher: process.env.PUBLISHER || "Iban et Yohanin",
+  publisher: process.env.PUBLISHER || "Iban Saint Pierre et Yohanin Thirion",
   // Fondateurs : page « Notre histoire » et signature des guides (« Rédigé par … », photo, lien LinkedIn).
   // Un guide est relié à son auteur par le nom (champ author.name dans src/content/guides.mjs).
   // photo : /assets/img/team/{id}-192.webp (signature) et {id}-640.webp (portrait).
@@ -86,4 +86,21 @@ export const PHOTOS = {
   "guide-embauche": { w: 2000, h: 1333, by: "Mina Rad", alt: "Une jeune femme et un homme se serrent la main au-dessus d'un bureau, à la fin d'un entretien", creditUrl: "https://unsplash.com/photos/qFSQFSmfZkA" },
   "guide-logement-france": { w: 2000, h: 1334, by: "Jakub Żerdzicki", alt: "Une main tend un trousseau de clés dans l'entrée d'un appartement lumineux", creditUrl: "https://unsplash.com/photos/bqUZEAeWuok" },
   "guide-convention": { w: 2000, h: 1334, by: "Stefan Vibes", alt: "Main qui signe un document avec un stylo noir", creditUrl: "https://unsplash.com/photos/person-signing-document-on-table-S4Dv5FWxan8" },
+};
+
+// Images de partage des pages de rubrique (première partie de l'adresse) : [surtitre, titre, photo].
+// Générées par `npm run og` (ou `npm run og -- --manquantes`), fichiers page-<rubrique>.png.
+export const OG_PAGES = {
+  experiences: ["Avis de stage", "Les avis de stage, racontés par les étudiants", "etudiants-discussion"],
+  entreprises: ["Entreprises", "Les entreprises qui prennent des stagiaires", "guide-embauche"],
+  destinations: ["Destinations", "Faire son stage à l'étranger, pays par pays", "sac-a-dos"],
+  offres: ["Offres de stage", "Les offres de stage du moment", "guide-trouver-stage"],
+  guides: ["Guides", "Les guides pour trouver et réussir ton stage", "guide-cv"],
+  ecoles: ["Écoles", "Où partent en stage les étudiants de ton école", "equipe-table"],
+  partager: ["Trois minutes", "Raconte ton stage aux prochains étudiants", "cafe-recit"],
+  "partager-une-offre": ["Gratuit", "Publier une offre de stage", "guide-convention"],
+  alertes: ["Alertes", "Reçois les nouveaux avis et les nouvelles offres", "guide-relance"],
+  "simulateur-gratification-stage": ["Simulateur", "Combien ton stage doit être payé", "guide-aides"],
+  "comment-ca-marche": ["Stagavis", "Comment fonctionne Stagavis", "guide-rapport"],
+  "a-propos": ["Notre histoire", "Pourquoi on a créé Stagavis", "hero-ville"],
 };
