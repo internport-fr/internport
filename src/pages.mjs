@@ -419,6 +419,7 @@ export function companiesIndex(D) {
   <nav class="az" aria-label="Lettres">${[...byLetter.keys()].map((L) => `<a href="#lettre-${L}">${L}</a>`).join("")}</nav>
   ${[...byLetter].map(([L, cs]) => `<div class="azgroup" id="lettre-${L}"><h2 class="azgroup__l mono">${L}</h2><ul class="corows corows--wide">${cs.map((c) => companyRow(c)).join("")}</ul></div>`).join("")}
   <p class="empty" data-coempty hidden>Aucune entreprise ne correspond. <a href="/partager">Ajoute la tienne</a>.</p>
+  <p class="disclaimer">Ton entreprise cherche un stagiaire ? <a href="/partager-une-offre">Publie une offre de stage gratuitement</a> : elle s'affiche à côté des avis d'étudiants.</p>
 </div></section>`;
   return {
     path: "/entreprises",
@@ -580,8 +581,8 @@ ${related.length ? `<section class="section section--white" aria-labelledby="rel
     path: `/entreprises/${c.slug}`,
     html: page({
       path: `/entreprises/${c.slug}`,
-      title: `${typeTitle(c.types)} chez ${c.name} : avis d'étudiants | Stagavis`,
-      description: `Avis ${deNoun(noun)} chez ${c.name} : ${n > 1 ? `${n} témoignages d'étudiants` : "1 témoignage d'étudiant"} (${c.places.map((p) => p.split(",")[0]).join(", ")}). Missions, gratification, recrutement et conseils pour postuler.`,
+      title: `${typeTitle(c.types)} chez ${c.name} : avis ${REPORTS[norm(c.name)] ? "et rapport de stage" : "d'étudiants"} | Stagavis`,
+      description: `Avis ${deNoun(noun)} chez ${c.name} : ${n > 1 ? `${n} témoignages d'étudiants` : "1 témoignage d'étudiant"} (${c.places.map((p) => p.split(",")[0]).join(", ")}). ${REPORTS[norm(c.name)] ? "Missions, gratification, et les repères pour ton rapport de stage." : "Missions, gratification, recrutement et conseils pour postuler."}`,
       body,
       jsonld: [crumbsLd(cr), faqLd(FAQ)],
       ogImage: `/assets/og/entreprise-${c.slug}.png`,
@@ -930,6 +931,7 @@ export function schoolsIndex(D) {
   <ul class="schoollist schoollist--big">${schools.map((s) => `<li><a href="/ecoles/${s.slug}"><span>${esc(s.name)}<small>${esc(list(s.countries))}</small></span><b class="mono">${s.items.length}</b></a></li>`).join("")}${others ? `<li class="schoollist__other"><span>Autres écoles<small>Écoles non précisées par les étudiants</small></span><b class="mono">${others}</b></li>` : ""}</ul>
   <div class="card card--signal invite"><div><h2 class="h3">Ton école n'est pas dans la liste ?</h2><p>Il suffit d'un premier témoignage pour qu'elle apparaisse. Partage le tien, puis fais tourner le lien à ta promo.</p></div>
   <a class="btn btn--ink" href="/partager">Partager mon stage</a></div>
+  <p class="disclaimer">Tu représentes une entreprise et tu veux proposer un stage aux étudiants ? Tu peux <a href="/partager-une-offre">publier une offre de stage gratuitement</a>, sans compte.</p>
 </div></section>`;
   return { path: "/ecoles", html: page({ path: "/ecoles", title: "Stages par école : où partent les étudiants | Stagavis", description: "Les stages des étudiants classés par école : destinations, entreprises, gratification et avis. Toutes écoles, indépendant des établissements.", body, jsonld: [crumbsLd(cr)] }) };
 }
@@ -978,7 +980,7 @@ export function offersPage(D) {
   ${crumbs(cr)}
   <h1 class="h1">Offres de stage du moment</h1>
   <p class="lead">${offers.length} offres repérées au Pays basque, en Nouvelle-Aquitaine et à l'étranger${last ? `, vérifiées le ${frDate(last)}` : ""}. Sous chaque offre, les conseils des étudiants qui sont passés par la même entreprise ou le même métier.</p>
-  <p class="pagehead__act"><a class="btn btn--signal" href="/partager-une-offre">Partager une offre</a></p>
+  <p class="pagehead__act"><a class="btn btn--signal" href="/partager-une-offre">Publier une offre de stage</a></p>
 </div></section>
 <section class="section section--tight" data-offers><div class="wrap ogrid">
   <div>
@@ -998,7 +1000,7 @@ export function offersPage(D) {
       <h2 class="h3">${stats.pct(stats.spontaneous)} % des places décrochées sans offre</h2>
       <p>Sur ${stats.n} témoignages, ${stats.spontaneous} sont passés par une candidature spontanée. Postule aux offres, mais écris aussi aux entreprises qui te plaisent. <a href="/guides/candidature-spontanee">La méthode</a>.</p></div>
     <div class="card"><h2 class="h3">La relance paie</h2><p>${plural(relance, "étudiant parle", "étudiants parlent")} de relance ou d'appel dans leur témoignage. Sans réponse après une semaine, relance par mail ou par téléphone.</p></div>
-    <div class="card card--signal"><h2 class="h3">Tu connais une offre ?</h2><p>Une annonce dans ton entreprise ou passée par ta promo : partage-la en une minute, on la vérifie avant de la publier.</p><a class="btn btn--signal btn--s" href="/partager-une-offre">Partager une offre</a></div>
+    <div class="card card--signal"><h2 class="h3">Tu connais une offre ?</h2><p>Une annonce dans ton entreprise ou passée par ta promo : partage-la en une minute, on la vérifie avant de la publier.</p><a class="btn btn--signal btn--s" href="/partager-une-offre">Publier une offre</a></div>
     <div class="card"><h2 class="h3">Reçois les nouvelles offres</h2><p>Un mail quand de nouvelles offres arrivent dans les pays qui t'intéressent.</p><a class="btn btn--signal btn--s" href="/alertes">Créer mon compte alertes</a></div>
     <div class="card card--quiet"><p class="lbl">Les offres viennent de</p><p>${srcNames.length ? `${esc(up1(list(srcNames)))}. ` : ""}Des étudiants en partagent aussi. Stagavis ne gère pas les candidatures : le bouton « Voir l'offre » t'emmène sur le site d'origine.</p></div>
   </aside>
@@ -1087,14 +1089,37 @@ export function sharePage(D) {
 // Même taux que le guide gratification : 4,50 € par heure de présence en 2026 et en 2027
 // (15 % du plafond horaire de la Sécurité sociale, 30 €). Obligatoire à partir de la 309e heure ; 924 heures au plus.
 export const GRAT_H = 4.5;
+const GRAT_YEAR = 2027;
+// Jours fériés français d'une année (Pâques : algorithme de Meeus), pour compter les jours de présence d'un mois.
+const holidays = (y) => {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = b >> 2, e = b % 4, g = Math.floor((8 * b + 13) / 25);
+  const h = (19 * a + b - d - g + 15) % 30, i = c >> 2, k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 19 * l) / 433);
+  const mo = Math.floor((h + l - 7 * m + 90) / 25), day = (h + l - 7 * m + 33 * mo + 19) % 32;
+  const rel = (n) => new Date(Date.UTC(y, mo - 1, day + n)).toISOString().slice(0, 10);
+  return new Set([...["01-01", "05-01", "05-08", "07-14", "08-15", "11-01", "11-11", "12-25"].map((x) => `${y}-${x}`), rel(1), rel(39), rel(50)]);
+};
+// Jours du lundi au vendredi, fériés retirés, mois par mois.
+const workdays = (y) => {
+  const off = holidays(y);
+  return Array.from({ length: 12 }, (_, m) => {
+    let n = 0;
+    for (let d = new Date(Date.UTC(y, m, 1)); d.getUTCMonth() === m; d.setUTCDate(d.getUTCDate() + 1)) if (d.getUTCDay() % 6 && !off.has(d.toISOString().slice(0, 10))) n++;
+    return n;
+  });
+};
+const MONTH_NAMES = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
 export function simulatorPage(D) {
   const cr = [["/", "Accueil"], ["/guides", "Guides"], ["/simulateur-gratification-stage", "Simulateur de gratification"]];
   const eur = (v) => `${v.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
   const { stats } = D;
+  const wd = workdays(GRAT_YEAR);
+  const lo = Math.min(...wd), hi = Math.max(...wd);
   const FAQ = [
     ["Comment calculer la gratification d'un stage ?", `Multiplie le nombre d'heures de présence du mois par le taux horaire : au minimum 4,50 € de l'heure en 2026 et en 2027. À 7 heures par jour, 21 jours de présence donnent 147 heures, soit ${eur(147 * GRAT_H)}. Le montant change d'un mois à l'autre, sauf si l'entreprise lisse le total.`],
     ["À partir de quand la gratification est-elle obligatoire ?", "Quand le stage dure plus de deux mois dans le même organisme, au cours d'une même année scolaire ou universitaire : c'est-à-dire à partir de la 309e heure de présence, continue ou non. Elle est alors due dès le premier jour, pas seulement après deux mois."],
-    ["Combien touche un stagiaire à temps plein par mois ?", `Au minimum légal, entre ${eur(140 * GRAT_H)} (20 jours de 7 heures) et ${eur(154 * GRAT_H)} (22 jours) selon le mois, sans cotisations ni impôt à payer. L'entreprise peut verser plus : au-delà de 4,50 € de l'heure, la part en plus est soumise aux cotisations.`],
+    ["Combien touche un stagiaire à temps plein par mois ?", `Au minimum légal, entre ${eur(lo * 7 * GRAT_H)} (${lo} jours de 7 heures) et ${eur(hi * 7 * GRAT_H)} (${hi} jours) selon le mois en ${GRAT_YEAR}, sans cotisations ni impôt à payer. L'entreprise peut verser plus : au-delà de 4,50 € de l'heure, la part en plus est soumise aux cotisations.`],
+    [`Quelle est la gratification d'un stage de 6 mois en ${GRAT_YEAR} ?`, `Au minimum légal, un stage de six mois à temps plein, au maximum de 924 heures de présence, donne ${eur(924 * GRAT_H)} au total. Si l'entreprise lisse ce montant sur six mois, cela fait ${eur(154 * GRAT_H)} par mois. Avec des jours fériés ou des congés non payés, le total est un peu plus bas.`],
+    ["Le montant change-t-il si je fais moins de 35 heures ?", `Oui, il suit tes heures de présence. À 28 heures par semaine, quatre semaines donnent 112 heures, soit ${eur(112 * GRAT_H)} au minimum. Change le nombre d'heures par jour ou de jours par semaine dans le simulateur pour voir ton montant.`],
     ["Les jours fériés comptent-ils dans la gratification ?", "La gratification se calcule sur les heures de présence réelles. Un jour férié où l'entreprise est fermée n'est pas une heure de présence : retire-le du calcul. Les congés et absences prévus par ta convention suivent les règles de celle-ci."],
     ["Le simulateur de Stagavis remplace-t-il le simulateur officiel ?", "Non : il donne une estimation simple à partir de tes dates et de tes horaires. Pour un cas particulier (temps partiel variable, absences, stage à cheval sur deux années), vérifie avec le simulateur officiel de Service-Public et ta convention de stage."],
   ];
@@ -1102,7 +1127,7 @@ export function simulatorPage(D) {
 <section class="pagehead pagehead--tight"><div class="wrap">
   ${crumbs(cr)}
   <p class="kicker gkicker"><a href="/guides#gratification-et-budget">${IC.coins}Gratification et budget</a></p>
-  <h1 class="h1">Simulateur de gratification de stage</h1>
+  <h1 class="h1">Simulateur de gratification de stage ${GRAT_YEAR}</h1>
   <p class="lead">Entre tes dates et tes horaires : tu sais tout de suite si la gratification est obligatoire, combien tu toucheras chaque mois et au total, au minimum légal de 4,50 € de l'heure (2026 et 2027).</p>
 </div></section>
 <section class="section section--flush"><div class="wrap simu" data-simu>
@@ -1129,6 +1154,12 @@ export function simulatorPage(D) {
   </div>
 </div></section>
 <section class="section section--tight"><div class="wrap prose simu__how">
+  <h2>Gratification de stage ${GRAT_YEAR} : le minimum mois par mois</h2>
+  <p>Pour un temps plein (7 heures par jour, du lundi au vendredi), le minimum va de ${eur(lo * 7 * GRAT_H)} à ${eur(hi * 7 * GRAT_H)} selon le mois. Les jours fériés sont retirés : si ton entreprise ouvre ces jours-là et que tu es présent, tu touches un peu plus.</p>
+  <div class="gtable"><table><caption>Minimum légal en ${GRAT_YEAR}, à 7 heures par jour et 4,50 € de l'heure</caption><thead><tr><th scope="col">Mois</th><th scope="col">Jours</th><th scope="col">Heures</th><th scope="col">Minimum</th></tr></thead><tbody>
+  ${wd.map((n, m) => `<tr><th scope="row">${MONTH_NAMES[m]}</th><td>${n}</td><td>${n * 7} h</td><td>${eur(n * 7 * GRAT_H)}</td></tr>`).join("\n  ")}
+  </tbody></table></div>
+  <p>Ton stage commence ou finit au milieu d'un mois ? Le simulateur ci-dessus part de tes dates exactes, mais ne retire pas les jours fériés.</p>
   <h2>Comment le calcul est fait</h2>
   <ol>
     <li><b>Heures de présence</b> : on compte tes jours de présence entre le début et la fin (du lundi au nombre de jours choisi), multipliés par tes heures par jour.</li>
@@ -1144,8 +1175,8 @@ ${faq(FAQ)}`;
     path: "/simulateur-gratification-stage",
     html: page({
       path: "/simulateur-gratification-stage",
-      title: "Simulateur de gratification de stage 2027 | Stagavis",
-      description: "Calcule ta gratification de stage mois par mois : obligatoire ou non, montant mensuel et total au minimum légal de 4,50 € de l'heure. Gratuit, sans inscription.",
+      title: `Simulateur de gratification de stage ${GRAT_YEAR} : calcul par mois | Stagavis`,
+      description: `Calcule ta gratification de stage ${GRAT_YEAR} mois par mois : obligatoire ou non, montant mensuel et total à 4,50 € de l'heure. Gratuit, sans inscription.`,
       body,
       scripts: ["/assets/js/simu.mjs"],
       jsonld: [crumbsLd(cr), { "@context": "https://schema.org", "@type": "WebApplication", name: "Simulateur de gratification de stage", url: abs("/simulateur-gratification-stage"), applicationCategory: "FinanceApplication", operatingSystem: "Tous", inLanguage: "fr-FR", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" }, publisher: ORG_REF }, faqLd(FAQ)],
@@ -1155,6 +1186,8 @@ ${faq(FAQ)}`;
 
 // Questions des entreprises et des étudiants qui veulent publier une offre (Search Console : « publier une offre de stage gratuitement »).
 const OFFER_FAQ = [
+  ["Où trouver un stagiaire rapidement ?", "Écris au service des stages de deux ou trois écoles proches de chez toi : il transmet l'offre aux étudiants qui cherchent à ces dates. Publie-la en même temps sur un ou deux sites gratuits, et relis les candidatures spontanées déjà reçues. Annonce les dates, les missions et la gratification dès le premier message : c'est ce que les étudiants demandent en premier."],
+  ["Quel site utiliser pour recruter des stagiaires ?", "Combine un site public (1jeune1solution, CIDJ), une plateforme reliée aux écoles comme JobTeaser et un site où les étudiants se renseignent sur les entreprises, comme Stagavis. Ces trois canaux se complètent, et chacun propose une publication gratuite."],
   ["Où publier gratuitement une offre de stage ?", "Sur Stagavis, la publication est gratuite et prend une minute : indique l'intitulé du poste, l'entreprise et le lien vers l'annonce (site carrières, LinkedIn, Indeed, Welcome to the Jungle…). L'équipe vérifie que le lien fonctionne et que l'offre est ouverte, puis la publie avec les autres offres du moment."],
   ["Faut-il créer un compte pour publier une offre de stage ?", "Non. Aucun compte, aucun nom ni adresse e-mail n'est demandé. L'offre renvoie vers ton annonce d'origine : c'est là que les étudiants postulent, Stagavis ne reçoit pas les candidatures."],
   ["Qui peut publier une offre sur Stagavis ?", "Une entreprise qui recrute un stagiaire, un salarié qui voit passer une offre dans son équipe, ou un étudiant qui en a repéré une. Chaque offre est relue avant publication, et elle s'affiche à côté des témoignages publiés sur la même entreprise ou le même métier."],
@@ -1164,7 +1197,7 @@ const OFFER_FAQ = [
   ["Mon entreprise a des avis sur Stagavis : peut-on y répondre ?", "Oui. Les entreprises citées ont un droit de réponse : écris à l'adresse indiquée sur la page Contact avec le lien de l'avis. Les témoignages sont relus avant publication, et un contenu faux ou illicite peut être signalé avec le bouton « Signaler »."],
 ];
 export function offerSharePage(D) {
-  const cr = [["/", "Accueil"], ["/offres", "Offres de stage"], ["/partager-une-offre", "Partager une offre"]];
+  const cr = [["/", "Accueil"], ["/offres", "Offres de stage"], ["/partager-une-offre", "Publier une offre de stage"]];
   const doms = [...new Set(D.offers.map((o) => o.domain).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
   const FR_ZONES = ZONES.filter((z) => z !== "Étranger");
   const countries = ["France", ...COUNTRY_NAMES.filter((n) => n !== "France").sort((a, b) => a.localeCompare(b, "fr"))];
@@ -1173,7 +1206,7 @@ export function offerSharePage(D) {
   <div>
     ${crumbs(cr)}
     <p class="lbl ahead__k">Publier ou partager une offre</p>
-    <h1 class="h1">Publie une offre de stage, gratuitement</h1>
+    <h1 class="h1">Publier une offre de stage gratuitement</h1>
     <p class="lead">Tu recrutes un stagiaire, ou tu as vu passer une offre dans ton entreprise ou ta promo ? Indique-la ici en une minute. On la vérifie, puis elle rejoint les offres de Stagavis, à côté des avis des étudiants passés par la même entreprise.</p>
   </div>
   <ul class="ahead__pts">
@@ -1230,6 +1263,8 @@ export function offerSharePage(D) {
   const x = (href, label) => `<a href="${href}" target="_blank" rel="noopener">${label}</a>`;
   const F20559 = x("https://entreprendre.service-public.gouv.fr/vosdroits/F20559", "Entreprendre Service Public, accueillir un stagiaire (fiche vérifiée le 1er janvier 2026)");
   const eur = (v) => `${v.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+  const { stats } = D;
+  // Recherches « trouver un stagiaire », « site pour recruter des stagiaires » (Search Console, 26/12/2026).
   // Recherches « publier / rédiger une offre de stage », « combien coûte un stagiaire » (Search Console, 23/12/2026).
   const more = `
 <section class="section section--tight"><div class="wrap prose simu__how">
@@ -1242,6 +1277,18 @@ export function offerSharePage(D) {
   <tr><th scope="row">${x("https://www.jobteaser.com/fr/corporate/recrutement-stagiaire", "JobTeaser")}</th><td>Gratuit si tu diffuses l'offre école par école. La diffusion à toutes les écoles est payante.</td></tr>
   <tr><th scope="row">Les écoles</th><td>Écris au service des stages, avec l'offre en pièce jointe : il la transmet aux étudiants concernés.</td></tr>
   </tbody></table></div>
+
+  <h2>Où trouver un stagiaire ?</h2>
+  <p>Publier une annonce ne suffit pas toujours. Sur Stagavis, ${stats.spontaneous} des ${stats.n} étudiants qui racontent leur expérience ont obtenu leur place par une candidature spontanée, sans annonce (${stats.pct(stats.spontaneous)} %). Voici où chercher, du plus simple au plus long.</p>
+  <ol>
+    <li><b>Dans ta boîte mail</b> : relis les candidatures spontanées des derniers mois, même celles restées sans réponse. Un message suffit pour savoir si l'étudiant cherche encore.</li>
+    <li><b>Auprès des écoles proches</b> : IUT, lycées avec BTS, universités, écoles de commerce ou d'ingénieurs. Demande le service des stages et ses périodes de stage : elles changent d'une formation à l'autre.</li>
+    <li><b>Par tes anciens stagiaires</b> : ils connaissent la promo suivante, et ils savent décrire le stage.</li>
+    <li><b>Sur les sites gratuits</b> du tableau ci-dessus, avec une annonce précise.</li>
+    <li><b>Aux forums des écoles</b> : utiles si tu prends des stagiaires tous les ans.</li>
+  </ol>
+  <p><b>Quand s'y prendre ?</b> Les étudiants organisés cherchent plusieurs mois avant la date de début. Pour un stage qui commence en avril, publie ton annonce dès décembre ou janvier. Leur méthode est décrite dans <a href="/guides/trouver-un-stage">le guide pour trouver un stage</a> : la lire aide à comprendre où ils regardent.</p>
+  <p><b>Et après le stage ?</b> Si tu veux garder ton stagiaire, la durée du stage se déduit de sa période d'essai sous conditions : tout est dans <a href="/guides/embauche-apres-stage#embaucher-un-stagiaire-cdi">embaucher un stagiaire en CDI</a>.</p>
 
   <h2>Comment rédiger une offre de stage qui attire des candidats</h2>
   <p>Les étudiants cherchent les mêmes informations dans une offre et dans un témoignage : ce qu'on fait vraiment, la durée, la gratification, le lieu et la façon d'être recruté. Donne-les toutes.</p>
@@ -1288,7 +1335,7 @@ export function offerSharePage(D) {
     html: page({
       path: "/partager-une-offre",
       title: "Publier une offre de stage gratuitement | Stagavis",
-      description: "Publie une offre de stage gratuitement et sans compte. En plus : les autres sites gratuits, un exemple d'offre à copier et le coût réel d'un stagiaire.",
+      description: "Publie une offre de stage gratuitement, sans compte. Où trouver un stagiaire, les autres sites gratuits, un exemple d'offre à copier et le coût réel.",
       body: body + more + faq(OFFER_FAQ, { cls: "section--white" }),
       jsonld: [crumbsLd(cr), faqLd(OFFER_FAQ)],
       scripts: ["/assets/js/propose.mjs"],
@@ -1395,7 +1442,7 @@ export function guidesPages(D) {
     <nav class="toc" aria-label="Sommaire"><p class="lbl">Sommaire</p><ol>${g.sections.map((s, i) => `<li><a href="#s${i + 1}">${esc(s[0])}</a></li>`).join("")}</ol></nav>
     <div class="prose">
       <div class="brief"><p class="lbl">En bref</p><p>${g.brief}</p></div>
-      ${g.sections.map((s, i) => `<section id="s${i + 1}"><h2>${esc(s[0])}</h2>${s[1]}</section>`).join("")}
+      ${g.sections.map((s, i) => `<section id="s${i + 1}"><h2${s[2] ? ` id="${s[2]}"` : ""}>${esc(s[0])}</h2>${s[1]}</section>`).join("")}
     </div>
   </div>
   ${g.after || ""}
@@ -1553,7 +1600,7 @@ export function methodPage(D) {
 <h2 id="entreprises">Si ton entreprise est citée</h2>
 <p>Tu peux exercer ton droit de réponse${mail ? ` en écrivant à ${mail} avec le lien de l'avis` : ""}, et signaler un contenu que tu estimes faux ou illicite avec le bouton « Signaler ». Un avis n'est pas retiré parce qu'il déplaît, mais un contenu illicite est retiré dès qu'il est signalé et vérifié. Les logos servent seulement à identifier les entreprises et restent leur propriété.</p>
 <h2 id="offres">Les offres de stage</h2>
-<p>Les offres sont des annonces publiques reprises de ${srcs.length ? esc(list(srcs)) : "sites d'emploi"}, ou proposées par des étudiants sur la page <a href="/partager-une-offre">Partager une offre</a> et vérifiées avant publication. Chaque offre renvoie vers l'annonce d'origine : Stagavis ne recrute pas et ne reçoit pas les candidatures.</p>
+<p>Les offres sont des annonces publiques reprises de ${srcs.length ? esc(list(srcs)) : "sites d'emploi"}, ou proposées par des étudiants sur la page <a href="/partager-une-offre">Publier une offre de stage</a> et vérifiées avant publication. Chaque offre renvoie vers l'annonce d'origine : Stagavis ne recrute pas et ne reçoit pas les candidatures.</p>
 <h2 id="independance">Gratuit et indépendant</h2>
 <p>Lire et partager est gratuit, sans compte. Un espace facultatif permet de recevoir des alertes et de retrouver les témoignages aimés. Les cœurs indiquent qu'un récit a été utile à un lecteur ; ils ne donnent pas de note aux entreprises. Le site n'affiche pas de publicité et ne dépose pas de cookie publicitaire. Ni les écoles ni les entreprises citées ne financent ou ne valident les témoignages.</p>
 <h2 id="donnees">Réutiliser les données</h2>
@@ -1707,7 +1754,7 @@ export function contactPage() {
 <h2>Tu représentes une école ou une association</h2>
 <p>Stagavis est gratuit et indépendant des écoles.${mail ? ` Pour le faire connaître à tes étudiants ou organiser une collecte de témoignages, écris-nous à ${mail}.` : ""}</p>
 <h2>Tu connais une offre de stage</h2>
-<p>Passe par la page <a href="/partager-une-offre">Partager une offre</a> : l'équipe la vérifie puis la publie.</p>
+<p>Passe par la page <a href="/partager-une-offre">Publier une offre de stage</a> : l'équipe la vérifie puis la publie.</p>
 </div></div></section>`;
   return { path: "/contact", html: page({ path: "/contact", title: "Contact | Stagavis", description: "Écrire à l'équipe Stagavis : corriger ou retirer un avis, droit de réponse d'une entreprise citée, partenariat avec une école.", body, jsonld: [crumbsLd(cr)], close: false }) };
 }

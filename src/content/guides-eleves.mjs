@@ -13,6 +13,8 @@ export function pupilGuides({ photo = () => "" } = {}) {
   const fig = (key, caption) => `<figure class="gfig">${photo(key, { sizes: "(min-width: 1000px) 720px, 100vw" })}<figcaption>${caption}</figcaption></figure>`;
   const table = (cap, head, rows) => `<div class="gtable"><table><caption>${cap}</caption><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 
+  const srcAst = `<a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1359" target="_blank" rel="noopener">Service-Public, autorisation de sortie du territoire</a>`;
+
   const troisieme = {
     slug: "stage-de-3e", cat: CAT, short: "Stage de 3e", photo: "guide-stage-3e", author: YOHANIN, published: DAY, modified: DAY,
     title: "Stage de 3e : comment trouver, dates, convention | Stagavis",
@@ -162,7 +164,15 @@ ${fig("guide-stage-2de", "Deux semaines chez un architecte montrent aussi les r�
 <p>La dernière phrase compte : proposer une seule semaine rend le « oui » plus facile. D’autres modèles sont dans <a href="/guides/lettre-motivation-stage-3e-seconde">le guide de la lettre et du mail</a>.</p>`],
       ["La convention et la vie sur place", `<p>La convention est obligatoire. Elle est signée par le lycée, l’entreprise et tes parents si tu es mineur. Elle indique les dates, les horaires, le nom de la personne qui t’accompagne et les activités prévues.</p>
 <p>Tu observes et tu peux participer à de petites tâches, sous le contrôle de ton tuteur. Les machines et les produits dangereux restent interdits. Vérifie que la responsabilité civile de ta famille te couvre (${SRC.sp}).</p>
-<p><b>À l’étranger ?</b> C’est possible sous conditions, avec l’accord du lycée (${SRC.spUn}). Commence les papiers très tôt.</p>`],
+<p>Ces règles valent pour un stage en France. À l’étranger, il y a quelques papiers en plus : c’est la partie suivante.</p>`],
+      ["Faire son stage de seconde à l’étranger", `<p>C’est possible sous conditions, avec l’accord du lycée (${SRC.spUn}). Commence par là : parles-en à ton professeur principal avant de contacter qui que ce soit, idéalement dès janvier.</p>
+<ol>
+<li><b>Une personne sur place</b> : la famille, des amis de tes parents ou un correspondant. À ton âge, il te faut un adulte qui t’accueille.</li>
+<li><b>Une convention acceptée par le lycée</b> et par le lieu de stage, parfois en anglais.</li>
+<li><b>L’autorisation de sortie du territoire</b> : obligatoire pour un mineur qui voyage sans ses parents (${srcAst}). Vérifie aussi ta carte d’identité ou ton passeport.</li>
+<li><b>La santé et l’assurance</b> : la carte européenne d’assurance maladie en Europe, et la responsabilité civile de ta famille, à faire confirmer pour l’étranger. Le <a href="/guides/assurance-stage-a-l-etranger">guide de l’assurance</a> explique les deux.</li>
+</ol>
+<p>Choisis un pays où tu comprends la langue. Des étudiants plus âgés racontent leur stage <a href="/destinations/malte">à Malte</a>, <a href="/destinations/irlande">en Irlande</a> et <a href="/destinations/espagne">en Espagne</a> : leurs récits donnent une bonne idée de la vie sur place, même si leurs stages étaient plus longs que le tien.</p>`],
       ["Si tu ne trouves pas de stage de seconde", `<p>Parles-en vite à ton professeur principal. Si tu n’as aucun lieu, tu as vocation à être accueilli dans ton lycée pendant la période, avec des activités pour découvrir des métiers. L’Onisep propose par exemple « Les stages de 2de connectés », à distance (${SRC.scol2}).</p>
 <p>Avant d’en arriver là, tente encore une chose : passe en personne dans cinq lieux près de chez toi, un mardi ou un jeudi matin. Beaucoup de mails se perdent, un visage beaucoup moins.</p>`],
       ["Après les deux semaines", `<ul>
@@ -179,7 +189,7 @@ ${fig("guide-stage-2de", "Deux semaines chez un architecte montrent aussi les r�
       ["Le stage de seconde est-il rémunéré ?", "Non. C’est un stage d’observation : tu découvres un métier, tu n’as pas de poste. Service-Public indique qu’il n’y a pas de gratification. La convention peut en revanche préciser si les repas ou le transport sont pris en charge."],
       ["Peut-on faire deux stages d’une semaine en seconde ?", "Oui, avec l’accord du chef d’établissement : une semaine dans chaque lieu. Il faut alors une convention pour chacun. C’est une bonne idée si tu hésites entre deux métiers, ou si une entreprise ne peut t’accueillir que cinq jours."],
       ["Que faire si je ne trouve pas de stage de seconde ?", "Préviens ton professeur principal dès le mois d’avril. Si tu n’as pas de lieu en juin, tu es normalement accueilli au lycée pour des activités de découverte des métiers. Certains élèves suivent aussi des stages à distance proposés dans ce cadre."],
-      ["Peut-on faire son stage de seconde à l’étranger ?", "C’est possible si les conditions prévues par la réglementation sont remplies, avec l’accord du lycée. Parles-en plusieurs mois avant : il faut une convention, une assurance qui te couvre sur place et une personne pour t’accueillir."],
+      ["Peut-on faire son stage de seconde à l’étranger ?", "C’est possible si les conditions prévues par la réglementation sont remplies, avec l’accord du lycée. Parles-en plusieurs mois avant : il faut une convention, une assurance qui te couvre sur place, une personne pour t’accueillir et, si tu voyages sans tes parents, une autorisation de sortie du territoire."],
     ],
   };
 
