@@ -86,7 +86,9 @@ async function digest() {
   if (!RESEND) return { ok: false, reason: "envoi non configuré" };
   const since = new Date(Date.now() - 60 * 864e5).toISOString();
   const old = new Set((await db(`alert_announced?select=kind,item_id`) as any[]).map((r) => `${r.kind}:${r.item_id}`));
-  const reviews = (await db(`experiences?status=eq.published&created_at=gte.${since}&select=id,company,role,city,country,type,rating,details,pay,duration,advice&order=created_at.desc`) as any[]).filter((x) => !old.has(`review:${x.id}`));
+  const reviews = (await db(`experiences?status=eq.published&created_at=gte.${since}&select=id,company,role,city,country,type,rating,details,pay,duration,advice&order=created_at.desc`) as any[])
+    // Avis de 3e et de 2de (details.pupil) : jamais annoncés aux étudiants, ils ont leur propre page.
+    .filter((x) => !old.has(`review:${x.id}`) && !x.details?.pupil);
   const offers = (await db(`offers?active=eq.true&created_at=gte.${since}&select=id,title,company,city,country,zone,domain,url,posted_at&order=posted_at.desc.nullslast`) as any[]).filter((x) => !old.has(`offer:${x.id}`));
   if (!reviews.length && !offers.length) return { ok: true, sent: 0, reviews: 0, offers: 0 };
 

@@ -6,6 +6,7 @@ import {
 import { page, photo, crumbs, crumbsLd, faq, faqLd, abs, GUIDE_CATS, IC } from "./lib/html.mjs";
 import { SITE, PHOTOS, photoUrl, photoSrcset } from "./config.mjs";
 import { guides } from "./content/guides.mjs";
+import { pupilsPage as pupilsHub, pupilFormPage, pupilStrip, pupilBlock, PUPIL_PATH, PUPIL_FORM } from "./pupils.mjs";
 import { REPORTS, COMPANIES, PLACES, CITY_SCORES } from "./data/context.mjs";
 import { VISAS, VISA_CHECKED, ACCIDENT_NOTE } from "./data/visas.mjs";
 // Vidéos de présentation des pays (public/assets/img/video), nom daté pour le cache long.
@@ -227,6 +228,8 @@ export function home(D) {
     <div class="feed__foot"><button class="btn btn--ink feed__more" type="button" data-more hidden>Afficher plus de témoignages</button><a class="tlink" href="/experiences">Voir les ${stats.n} témoignages</a></div>
   </div>
 </section>
+
+${pupilStrip()}
 
 <section class="board" aria-labelledby="board-h">
   <div class="wrap">
@@ -556,6 +559,7 @@ export function companyPage(D, c) {
 ${reportBlock(c)}
 ${faq(FAQ, { title: `Questions sur ${theNoun(noun)} chez ${esc(c.name)}` })}
 
+${pupilBlock(c)}
 ${related.length ? `<section class="section section--white" aria-labelledby="rel-h"><div class="wrap">
   <div class="shead"><h2 class="h2 h2--s" id="rel-h">Entreprises proches</h2><a class="tlink" href="/entreprises">Tout l'annuaire</a></div>
   <ul class="corows">${related.map((o) => companyRow(o)).join("")}</ul></div></section>` : ""}
@@ -1030,6 +1034,7 @@ export function sharePage(D) {
   ${crumbs(cr)}
   <h1 class="h1">Partage ton avis de stage</h1>
   <p class="lead">De petites questions, presque toutes en un clic. À la fin, tes réponses forment un vrai récit, que tu relis et corriges avant de l'envoyer. Compte environ 5 minutes.</p>
+  <p class="share-alt">C'était un stage de 3e ou de 2de ? <a href="${PUPIL_FORM}">Prends plutôt le questionnaire court</a>.</p>
 </div></section>
 <section class="section section--flush"><div class="wrap">
   <div class="qz" data-quiz>
@@ -1304,19 +1309,24 @@ function guideCard(g) {
 // Liste courte des guides ({ slug, cat }) pour le menu, calculée avant la génération des pages.
 export const guideIndex = (D) => guides(D, { tickets, bars, photo, inCountry }).map((g) => ({ slug: g.slug, cat: g.cat }));
 
+// Rubrique « 3e et 2de » : le contenu est dans src/pupils.mjs.
+export const pupilPages = (D) => [pupilsHub(D, { guides: guides(D, { tickets, bars, photo, inCountry }), guideCard }), pupilFormPage()];
+
 export function guidesPages(D) {
   const G = guides(D, { tickets, bars, photo, inCountry });
   const cats = GUIDE_CATS.filter((c) => G.some((g) => g.cat === c.id));
   // « À lire ensuite » en fin de guide : les autres guides du même thème d'abord, en cartes photo qui défilent.
   const moreGuides = (g) => {
     const others = G.filter((o) => o.slug !== g.slug);
-    const L = [...others.filter((o) => o.cat === g.cat), ...others.filter((o) => o.cat !== g.cat)].slice(0, 8);
+    // Élèves de 3e et de 2de : seulement leurs guides (et inversement, ils ne coupent pas la lecture des étudiants).
+    const own = others.filter((o) => o.cat === g.cat);
+    const L = g.cat === "3e-et-2de" ? own : [...own, ...others.filter((o) => o.cat !== g.cat && o.cat !== "3e-et-2de")].slice(0, 8);
     if (!L.length) return "";
     return `<section class="section gmore" aria-labelledby="gmore-h"><div class="wrap">
   <div class="gmore__head"><div><p class="lbl">À lire ensuite</p><h2 class="h2 h2--s" id="gmore-h">Les autres guides</h2></div>
   <div class="gmore__nav"><button class="gmore__b" type="button" data-rail-prev aria-label="Guides précédents" disabled>←</button><button class="gmore__b" type="button" data-rail-next aria-label="Guides suivants">→</button></div></div>
   <div class="gmore__rail" data-rail tabindex="-1">${L.map(guideCard).join("")}</div>
-  <p class="gmore__all"><a class="tlink" href="/guides">Tous les guides</a></p>
+  <p class="gmore__all">${g.cat === "3e-et-2de" ? `<a class="tlink" href="${PUPIL_PATH}">Tout sur le stage de 3e et de 2de</a>` : `<a class="tlink" href="/guides">Tous les guides</a>`}</p>
 </div></section>`;
   };
   const cr0 = [["/", "Accueil"], ["/guides", "Guides"]];
@@ -1352,7 +1362,8 @@ export function guidesPages(D) {
     scripts: ["/assets/js/guides.mjs"],
   });
   const pages = G.map((g) => {
-    const cr = [...cr0, [`/guides/${g.slug}`, g.short]];
+    const pupil = g.cat === "3e-et-2de";
+    const cr = [...(pupil ? [cr0[0], [PUPIL_PATH, "Stage de 3e et de 2de"]] : cr0), [`/guides/${g.slug}`, g.short]];
     return {
       path: `/guides/${g.slug}`,
       html: page({
@@ -1369,7 +1380,7 @@ export function guidesPages(D) {
 <article class="guide">
   <header class="ghead"><div class="wrap ghead__grid">
     <div>${crumbs(cr)}
-      <p class="kicker gkicker"><a href="/guides#${catOf(g).id}">${IC[catOf(g).icon] || ""}${esc(catOf(g).label)}</a></p>
+      <p class="kicker gkicker"><a href="${pupil ? PUPIL_PATH : `/guides#${catOf(g).id}`}">${IC[catOf(g).icon] || ""}${esc(catOf(g).label)}</a></p>
       <h1 class="h1">${esc(g.h1)}</h1>
       ${g.author ? byline(g.author, `mis à jour le ${frDate(g.modified || D.stats.lastUpdate)} · ${readMin(g)} min de lecture`) : `<p class="gby">Mis à jour le ${frDate(g.modified || D.stats.lastUpdate)} · ${readMin(g)} min de lecture</p>`}
       <p class="lead">${g.lead}</p></div>
@@ -1500,6 +1511,7 @@ export function methodPage(D) {
   const FAQ = [
     ["Qu'est-ce que Stagavis ?", `Stagavis (stagavis.fr) est un site gratuit où des étudiants de toutes les écoles racontent leur stage, leur alternance ou leur job étudiant : missions, gratification, durée, recrutement, conseils et, à l'étranger, logement et visa. Les témoignages forment un annuaire des entreprises qui accueillent des stagiaires, en France et à l'étranger, complété par une sélection d'offres de stage.`],
     ["Qui a créé Stagavis ?", `Deux étudiants, ${FOUNDERS.map((f) => f.name).join(" et ")}, cofondateurs du projet. Stagavis est un projet étudiant indépendant, en ligne depuis décembre 2026. Contact : ${SITE.contactEmail || "via la page Contact"}.`],
+    ["Stagavis est-il fait aussi pour les stages de 3e et de 2de ?", "Oui, dans une <a href=\"/stage-3e-seconde\">rubrique à part</a> : idées de lieux, dates, modèles de lettre et avis anonymes. Ces avis ne sont jamais comptés avec ceux des étudiants, et leur billet a une autre couleur : bleu pour la 3e, vert pour la 2de. Stagavis ne publie pas d'offres pour les élèves et renvoie vers 1élève1stage, le site du ministère de l'Éducation nationale."],
     ["D'où viennent les témoignages ?", "Ils sont écrits par les étudiants eux-mêmes, avec le questionnaire de la page « Partager mon stage » ou un questionnaire que l'équipe diffuse auprès des étudiants. Chaque auteur raconte un stage, une alternance ou un job qu'il déclare avoir fait : entreprise, ville, poste, durée, gratification, missions, recrutement."],
     ["Comment les témoignages sont-ils vérifiés ?", "Aucun témoignage n'est publié automatiquement. Chacun arrive en attente et est relu par l'équipe avant publication : on retire les noms, emails, numéros de téléphone et noms de recruteurs, on écarte les contenus visiblement faux, insultants ou en double, et on regarde les photos une par une. On ne demande pas de convention ni de justificatif : on ne peut donc pas garantir chaque détail. Seul le prénom de l'auteur peut être affiché, et seulement s'il l'a choisi."],
     ["Stagavis note-t-il les entreprises ?", "Non. Stagavis n'affiche pas de note sur 5 ni de classement des entreprises. Chaque fiche présente des faits racontés par les étudiants (missions, gratification, durée, façon dont ils ont été recrutés, embauche proposée ou non) et les points forts qu'ils ont choisi de citer."],
@@ -1582,6 +1594,10 @@ export function privacyPage() {
 <p>Ton adresse n'est jamais affichée. Ton prénom et ta photo n'apparaissent que sur les avis où tu as choisi de les afficher, et les photos passent par une relecture de l'équipe avant publication. Les photos jamais validées sont supprimées au bout de 90 jours. Tu peux tout modifier dans ton espace, et le supprimer en un clic : ton adresse, ton profil, tes alertes, tes cœurs et tes conversations sont alors effacés tout de suite, et tes avis restent en ligne sans ton prénom ni ta photo. Les e-mails (codes de connexion, alertes, avis de nouveau message) sont envoyés par Resend, un service d'envoi spécialisé, qui ne reçoit que ton adresse et le contenu du mail.</p>
 <h2 id="messages">La messagerie</h2>
 <p>Si tu écris à l'auteur d'un avis, ou si tu acceptes les messages sur ton avis, nous enregistrons les messages échangés, leur date, et le prénom que tu as choisi d'afficher (ou rien si tu écris en anonyme). L'autre personne ne voit jamais ton adresse e-mail ni ton nom : seulement ce prénom, ou « anonyme ». L'e-mail qui te prévient d'un nouveau message ne contient pas le message. L'équipe Stagavis sait quel compte a écrit chaque message, mais elle ne lit une conversation que si l'une des deux personnes la signale, pour traiter ce signalement. Tu peux bloquer une conversation à tout moment. Les conversations sont effacées quand l'une des deux personnes supprime son compte, ou par l'équipe après un signalement. Base légale : ton consentement, donné en écrivant ou en acceptant les messages.</p>
+<h2 id="eleves">Les avis de 3e et de 2de</h2>
+<p>Le <a href="/stage-3e-seconde/raconter">questionnaire des stages de 3e et de 2de</a> ne demande ni nom, ni prénom, ni e-mail, ni téléphone, ni photo, ni nom d'établissement. Nous enregistrons la classe du stage (3e ou 2de), l'année, le lieu d'accueil, la ville, le métier découvert, la durée, la façon dont la place a été trouvée, le récit et le conseil. Même envoyé depuis un navigateur connecté à un compte, l'avis n'est relié à aucun compte.</p>
+<p>Le questionnaire demande si l'auteur a moins de 15 ans, seulement pour savoir s'il faut l'accord d'un parent : dans ce cas, l'envoi est bloqué tant que le parent n'a pas coché la case. Ni l'âge ni cette réponse ne sont enregistrés. Le brouillon reste dans l'onglet et disparaît quand on le ferme. L'espace Stagavis, les alertes et la messagerie s'adressent aux étudiants : ils sont réservés aux personnes de 15 ans ou plus.</p>
+<p>Un élève ou son parent peut demander le retrait d'un avis à tout moment${mail ? ", à l'adresse ci-dessus" : ""}, avec le nom du lieu et l'année.</p>
 <h2>Pourquoi</h2>
 <p>Pour publier ton témoignage après relecture, et l'agréger dans les fiches entreprise, destination et école. La base légale est ton consentement, donné en cochant la case au moment de l'envoi.</p>
 <h2>Qui y a accès</h2>
@@ -1657,9 +1673,17 @@ export function rulesPage() {
 <p>Tu peux exercer ton droit de réponse en écrivant à ${mail} avec le lien de l'avis. Explique ce qui est inexact, faits à l'appui. Un avis n'est pas retiré parce qu'il déplaît, mais un contenu illicite l'est.</p>
 <h2 id="messages">Les messages entre étudiants</h2>
 <p>La messagerie sert à poser des questions sur un stage. Pas de publicité, pas d'insulte, pas de demande d'argent. Tu peux bloquer ou signaler une conversation à tout moment ; l'équipe ne lit que les conversations signalées.</p>
+<h2 id="eleves">Les avis de 3e et de 2de</h2>
+<p>Les stages d'observation de 3e et de 2de ont leur propre <a href="/stage-3e-seconde">page</a> et leur propre questionnaire, ouvert aux élèves et à ceux qui l'ont été. Comme beaucoup d'auteurs sont mineurs, les règles sont plus strictes :</p>
+<ul>
+<li>l'avis est toujours anonyme : pas de prénom, pas de photo, pas de nom de collège ni de lycée, pas de messagerie ;</li>
+<li>avant 15 ans, un parent ou un responsable légal lit l'avis et donne son accord avant l'envoi ;</li>
+<li>l'équipe retire tout détail qui permettrait de reconnaître l'élève ou une personne de l'entreprise.</li>
+</ul>
+<p>L'élève ou son parent peut faire retirer l'avis à tout moment, sans donner de raison, en écrivant à ${mail} avec le nom du lieu et l'année.</p>
 <h2 id="droits">Ton texte reste à toi</h2>
 <p>Tu restes l'auteur de ton avis et de tes photos. En les envoyant, tu autorises Stagavis à les afficher gratuitement sur le site, dans les alertes par e-mail et dans ses fichiers publics (comme <a href="/llms.txt">llms.txt</a>), tant qu'ils sont en ligne. Pour tes données personnelles, lis la page <a href="/confidentialite">Confidentialité</a>.</p>
-<p>Règles en vigueur depuis le 23 décembre 2026.</p>
+<p>Règles en vigueur depuis le 23 décembre 2026, complétées le 26 décembre 2026 (avis de 3e et de 2de).</p>
 </div></div></section>`;
   return { path: "/regles-de-publication", html: page({ path: "/regles-de-publication", title: "Règles de publication des avis de stage | Stagavis", description: "Qui peut écrire un avis de stage sur Stagavis, ce qui est refusé, comment les avis sont relus, et comment signaler, corriger ou faire retirer un avis.", body, jsonld: [crumbsLd(cr)], close: false }) };
 }

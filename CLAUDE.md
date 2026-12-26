@@ -15,7 +15,7 @@ Site statique de témoignages de stage (français, tutoiement). Dépôt : github
 
 ## Où modifier quoi
 - Pages et textes : `src/pages.mjs` (accueil, témoignages, fiches entreprise, destinations, écoles, offres, questionnaire, page de chaque avis, admin, pages légales).
-- Guides : `src/content/guides.mjs` (25 guides ; tableau : `<div class="gtable"><table>…</table></div>` ; aides `quote`, `story` pour les récits des fondateurs, `fig` pour une photo, `addTo` pour enrichir une section). Liste à cocher : `<div class="gcheck" data-checklist="…">` avec des cases `value` uniques, gardées dans le navigateur par `app.mjs` (exemple : checklist de départ à l'étranger). Ne jamais mettre entre guillemets une phrase qu'un fondateur n'a pas écrite lui-même. Simulateur de gratification : `simulatorPage` dans `src/pages.mjs` et `public/assets/js/simu.mjs` (taux 4,50 €/h, à mettre à jour avec le guide gratification).
+- Guides : `src/content/guides.mjs` (29 guides, dont 4 pour les élèves de 3e et de 2de dans `guides-eleves.mjs` ; tableau : `<div class="gtable"><table>…</table></div>` ; aides `quote`, `story` pour les récits des fondateurs, `fig` pour une photo, `addTo` pour enrichir une section). Liste à cocher : `<div class="gcheck" data-checklist="…">` avec des cases `value` uniques, gardées dans le navigateur par `app.mjs` (exemple : checklist de départ à l'étranger). Ne jamais mettre entre guillemets une phrase qu'un fondateur n'a pas écrite lui-même. Simulateur de gratification : `simulatorPage` dans `src/pages.mjs` et `public/assets/js/simu.mjs` (taux 4,50 €/h, à mettre à jour avec le guide gratification).
 - Photos : toutes hébergées dans `public/assets/img/photos/` (640, 1200, 1800 px, script `.claude/skills/redaction-article-stagavis/scripts/photo.py`). Ne plus utiliser `remote` dans `PHOTOS`.
 - Présentation des entreprises et repères des villes : `src/data/context.mjs` (ne rien inventer : s'appuyer sur le site de l'entreprise, sources générales pour les villes). `REPORTS` : repères pour un rapport de stage sur une entreprise (faits datés, tirés de son site), affichés sur sa fiche.
 - En-tête, menu, pied de page, balises SEO : `src/lib/html.mjs`.
@@ -75,6 +75,13 @@ Site statique de témoignages de stage (français, tutoiement). Dépôt : github
 - L'équipe ne lit une conversation que si quelqu'un la signale (/admin, « Messages signalés », avec les deux adresses). Ne jamais ajouter de lecture de toutes les conversations.
 - E-mail « nouveau message » : la base appelle la fonction `alerts` (action `message`, même secret que l'envoi quotidien), qui écrit au destinataire sans le contenu, une fois tant qu'il n'a pas lu.
 - LinkedIn : demandé et affiché seulement sur les avis signés d'un prénom (sur un avis anonyme, il dévoilerait l'auteur).
+
+## Rubrique 3e et 2de (/stage-3e-seconde)
+- Pages : `src/pupils.mjs` (page de la rubrique, questionnaire court `/stage-3e-seconde/raconter`, bandeau de l'accueil, bloc sur une fiche entreprise). Script : `public/assets/js/pupils.mjs`. Idées de lieux, dates et sources officielles : `src/data/pupils.mjs` (`SECONDE` : dates du stage de seconde, à changer chaque année). Quatre guides : `src/content/guides-eleves.mjs` (thème `3e-et-2de`, rangé dans son propre menu).
+- Un avis d'élève est une ligne normale de `experiences` avec `details.pupil` = `"3e"` ou `"2de"` (`pupilOf` dans `shared.mjs`). `src/lib/data.mjs` le met dans `D.pupils`, jamais dans `D.X` : il ne compte dans aucun chiffre, filtre, carte ou alerte des étudiants. Toute nouvelle lecture de la table doit garder cette séparation.
+- Une seule page pour tous ces avis : pas de page par avis, par entreprise ni par ville tant qu'il n'y en a pas beaucoup (pages presque vides, mauvaises pour Google). Pas d'offres pour les élèves : on renvoie vers 1élève1stage.
+- Beaucoup d'auteurs sont mineurs : toujours anonyme, sans compte, photo, messagerie, cœur ni nom d'établissement. Avant 15 ans, l'accord d'un parent est demandé dans le formulaire ; ni l'âge ni cet accord ne sont enregistrés, car un avis publié est lisible en entier. Relire ces avis avec plus d'attention.
+- Couleurs de la souche : voir `DESIGN.md`. Les questions adressées à un professionnel sont au vouvoiement, le reste au tutoiement.
 
 ## Offres proposées par les visiteurs (/partager-une-offre)
 - Publication depuis /admin, onglet « Offres proposées » (Publier / Refuser), après la règle d'accès `supabase/2026-12-18_offres_admin.sql`.

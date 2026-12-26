@@ -10,7 +10,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { SUPA, FIELDS, OFIELDS, clean, countryMeta, slug, withoutPrivate } from "../public/assets/js/shared.mjs";
+import { SUPA, FIELDS, OFIELDS, clean, countryMeta, slug, withoutPrivate, pupilOf } from "../public/assets/js/shared.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const FILE = path.join(ROOT, "src/data/snapshot.json");
@@ -41,7 +41,11 @@ function count(experiences) {
 
 async function refresh() {
   const old = JSON.parse(await fs.readFile(FILE, "utf8"));
-  const experiences = (await rest("experiences", FIELDS, "created_at.desc,id.desc")).map(withoutPrivate);
+  // Avis de 3e et de 2de à part, avec leur colonne `details` (c'est elle qui dit le niveau) :
+  // la copie locale ne doit jamais les mélanger aux étudiants, et un nouvel avis d'élève relance bien une mise en ligne.
+  const all = (await rest("experiences", FIELDS + ",details", "created_at.desc,id.desc")).map(withoutPrivate);
+  const pupils = all.filter(pupilOf);
+  const experiences = all.filter((x) => !pupilOf(x)).map(({ details, ...x }) => x);
   const offers = await rest("offers", OFIELDS, "posted_at.desc,id.desc");
 
   // Garde-fou : une base vide ou qui perd d'un coup plus de la moitié des témoignages
@@ -58,12 +62,12 @@ async function refresh() {
     + (added ? ` (+${added} témoignage${added > 1 ? "s" : ""})` : "")
     + (removed > 0 ? ` (-${removed} retiré${removed > 1 ? "s" : ""})` : "");
 
-  const same = JSON.stringify(old.experiences) === JSON.stringify(experiences) && JSON.stringify(old.offers) === JSON.stringify(offers);
+  const same = JSON.stringify(old.experiences) === JSON.stringify(experiences) && JSON.stringify(old.pupils || []) === JSON.stringify(pupils) && JSON.stringify(old.offers) === JSON.stringify(offers);
   if (same) {
     console.log(`Rien de neuf : ${summary}.`);
     await output("changed", "false");
   } else {
-    await fs.writeFile(FILE, JSON.stringify({ taken_at: new Date().toISOString().replace(/\.\d+Z$/, "Z"), experiences, offers }));
+    await fs.writeFile(FILE, JSON.stringify({ taken_at: new Date().toISOString().replace(/\.\d+Z$/, "Z"), experiences, pupils, offers }));
     console.log(`Copie mise à jour : ${summary}.`);
     await output("changed", "true");
   }

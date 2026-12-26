@@ -1,7 +1,7 @@
 // Espace de validation : connexion admin par code e-mail (Supabase Auth, voir auth.mjs), avis et photos à valider,
 // photos de profil des comptes, signalements.
 // Les droits sont vérifiés côté Supabase (règles « internport_ » et fonction is_admin) : cette page ne fait qu'afficher.
-import { SUPA, esc, SCORE_LABELS, scoreOf, highlightsOf, reviewPath, frDate } from "./shared.mjs";
+import { SUPA, esc, SCORE_LABELS, scoreOf, highlightsOf, reviewPath as studentPath, pupilOf, frDate } from "./shared.mjs";
 import { toast } from "./app.mjs";
 import { sendCode, verifyCode, api, rpc, signedIn, me, logout } from "./auth.mjs";
 
@@ -103,6 +103,9 @@ function render() {
 tabsEl.addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) { tab = b.dataset.tab; render(); } });
 root.querySelector("[data-reload]").addEventListener("click", load);
 
+// Avis de 3e et de 2de : pas de page à eux, ils sont tous sur /stage-3e-seconde.
+const reviewPath = (x) => (pupilOf(x) ? `/stage-3e-seconde#t-${x.id}` : studentPath(x));
+
 /* ---------- carte d'un avis ---------- */
 const F = (label, name, val, area = false) => `<label class="field"><span>${label}</span>${area ? `<textarea name="${name}" rows="3">${esc(val || "")}</textarea>` : `<input name="${name}" value="${esc(val || "")}">`}</label>`;
 const RO = (label, val) => (val == null || val === "" || (Array.isArray(val) && !val.length) ? "" : `<div><dt>${label}</dt><dd>${esc(Array.isArray(val) ? val.join(", ") : typeof val === "object" ? Object.entries(val).map(([k, v]) => `${k} ${v}`).join(" · ") : String(val))}</dd></div>`);
@@ -115,6 +118,7 @@ const altsOf = (d) => (d.photo_alts && typeof d.photo_alts === "object" && !Arra
 function card(x) {
   const d = x.details && typeof x.details === "object" ? x.details : {};
   const priv = PRIV.get(x.id) || {}, pd = { ...(priv.answers || {}), ...d };
+  const lv = pupilOf(x); // "3e", "2de" ou "" (étudiant)
   const s = scoreOf({ rating: x.rating || priv.rating, details: pd });
   const pending = paths(d.pending_photos);
   const pub = paths(d.photos);
@@ -124,17 +128,19 @@ function card(x) {
   const tasks = Array.isArray(d.tasks) ? d.tasks.map((t) => `${t.label} ${t.pct} %`).join(" · ") : "";
   return `<article class="card adm-card" data-id="${esc(x.id)}">
     <header class="adm-card__h">
-      <div><p class="adm-card__co">${esc(x.company)} <span>· ${esc(x.role || "")}</span></p>
+      <div><p class="adm-card__co">${lv ? `<b class="lv lv--${lv}">${lv}</b> ` : ""}${esc(x.company)} <span>· ${esc(x.role || "")}</span></p>
       <p class="adm-card__m">${esc([x.type, x.duration, [x.city, x.country].filter(Boolean).join(", "), x.created_at ? `reçu le ${frDate(x.created_at)}` : "", x.source ? `via ${x.source}` : ""].filter(Boolean).join(" · "))}</p></div>
       <span class="kf__v kf__v--s${s}" title="Réponse vue seulement par l'équipe, jamais publiée">${esc(pd.recommend ? `Recommande : ${pd.recommend}` : `Ancienne note : ${SCORE_LABELS[s]}`)} · interne</span>
     </header>
     ${pending.length || avatarPending ? `<div class="adm-photos"><p class="lbl">Photos en attente · décoche celles à ne pas publier</p><div class="adm-grid">${pending.map((p) => `<div class="adm-ph"><img data-pending="${esc(p)}" alt=""><label><input type="checkbox" data-keep value="${esc(p)}" checked> Publier</label><input class="adm-alt" data-alt-for="${esc(p)}" value="${esc(alts[p] || "")}" maxlength="200" placeholder="Description (texte alternatif)" aria-label="Description de la photo"></div>`).join("")}${avatarPending ? `<label class="adm-ph adm-ph--avatar"><img data-pending="${esc(avatarPending)}" alt=""><span><input type="checkbox" data-keep-avatar checked> Photo de profil</span></label>` : ""}</div></div>` : ""}
     ${pub.length || avatar ? `<div class="adm-photos"><p class="lbl">Photos publiées</p><div class="adm-grid">${pub.map((p) => `<figure class="adm-ph"><img src="${esc(PUBLIC(p))}" alt="" loading="lazy"><input class="adm-alt" data-alt-for="${esc(p)}" value="${esc(alts[p] || "")}" maxlength="200" placeholder="Description (texte alternatif)" aria-label="Description de la photo"><button class="linkbtn" type="button" data-unpub="${esc(p)}">Retirer</button></figure>`).join("")}${avatar ? `<figure class="adm-ph adm-ph--avatar"><img src="${esc(PUBLIC(avatar))}" alt=""><button class="linkbtn" type="button" data-unavatar>Retirer</button></figure>` : ""}</div></div>` : ""}
     <form class="adm-form" data-form>
-      <div class="adm-cols">${F("Entreprise", "company", x.company)}${F("Poste", "role", x.role)}${F("Ville", "city", x.city)}${F("Pays", "country", x.country)}${F(many ? "Prénom affiché ⚠ garder le prénom seul" : "Prénom affiché", "author_display", x.author_display)}${F("École", "school", x.school)}</div>
-      ${F("Année du stage (4 chiffres)", "d.year", d.year)}${F("Missions", "missions", x.missions, true)}${F("Journée type", "d.typical_day", d.typical_day, true)}${F("L'équipe et l'encadrement", "d.team", d.team, true)}${F("Recrutement", "recruitment", x.recruitment, true)}${F("Ce qui était bien", "d.pros", d.pros, true)}${F("Ce qui l'était moins", "d.cons", d.cons, true)}${F("Conseil", "advice", x.advice, true)}${d.visa ? F("Visa et démarches", "d.visa", d.visa, true) : ""}${d.settle_tip ? F("Pour s'installer", "d.settle_tip", d.settle_tip, true) : ""}
+      ${lv ? `<p class="adm-note">Avis d'élève : l'auteur est peut-être mineur. Avant de publier, retire tout nom, tout établissement et tout détail qui permettrait de le reconnaître.</p>
+      <div class="adm-cols">${F("Entreprise", "company", x.company)}${F("Métier découvert", "role", x.role)}${F("Ville", "city", x.city)}${F("Pays", "country", x.country)}</div>
+      ${F("Année du stage (4 chiffres)", "d.year", d.year)}${F("Sa semaine", "missions", x.missions, true)}${F("Ce qui lui a plu", "d.pros", d.pros, true)}${F("Ce qui lui a moins plu", "d.cons", d.cons, true)}${F("Conseil", "advice", x.advice, true)}` : `<div class="adm-cols">${F("Entreprise", "company", x.company)}${F("Poste", "role", x.role)}${F("Ville", "city", x.city)}${F("Pays", "country", x.country)}${F(many ? "Prénom affiché ⚠ garder le prénom seul" : "Prénom affiché", "author_display", x.author_display)}${F("École", "school", x.school)}</div>
+      ${F("Année du stage (4 chiffres)", "d.year", d.year)}${F("Missions", "missions", x.missions, true)}${F("Journée type", "d.typical_day", d.typical_day, true)}${F("L'équipe et l'encadrement", "d.team", d.team, true)}${F("Recrutement", "recruitment", x.recruitment, true)}${F("Ce qui était bien", "d.pros", d.pros, true)}${F("Ce qui l'était moins", "d.cons", d.cons, true)}${F("Conseil", "advice", x.advice, true)}${d.visa ? F("Visa et démarches", "d.visa", d.visa, true) : ""}${d.settle_tip ? F("Pour s'installer", "d.settle_tip", d.settle_tip, true) : ""}`}
     </form>
-    <dl class="adm-ro">${RO("Gratification", x.pay)}${RO("Trouvé via", x.channel)}${RO("Délai de réponse", d.response_time)}${RO("Embauche proposée", x.offer)}${RO("Points forts", highlightsOf(x))}${RO("Notes détaillées (anciennes)", pd.scores)}${RO("Journée", tasks)}${RO("Notes de la ville", d.city_scores)}${RO("Logement", d.housing)}${RO("Loyer", d.rent)}${RO("Langue", d.language)}${RO("Niveau", d.level)}${RO("Année", d.year)}${RO("Messages", d.messages_ok === true ? "L'auteur accepte les messages" : "")}${RO("LinkedIn", d.linkedin_ok ? d.linkedin : "")}${RO("Site de l'entreprise", x.contact)}</dl>
+    <dl class="adm-ro">${lv ? RO("Classe", lv) + RO("Sur place", d.did) : ""}${RO("Gratification", x.pay)}${RO("Trouvé via", x.channel)}${RO("Délai de réponse", d.response_time)}${RO("Embauche proposée", x.offer)}${RO("Points forts", highlightsOf(x))}${RO("Notes détaillées (anciennes)", pd.scores)}${RO("Journée", tasks)}${RO("Notes de la ville", d.city_scores)}${RO("Logement", d.housing)}${RO("Loyer", d.rent)}${RO("Langue", d.language)}${RO("Niveau", d.level)}${RO("Année", d.year)}${RO("Messages", d.messages_ok === true ? "L'auteur accepte les messages" : "")}${RO("LinkedIn", d.linkedin_ok ? d.linkedin : "")}${RO("Site de l'entreprise", x.contact)}</dl>
     <div class="adm-acts">
       ${x.status === "published" && pending.length ? `<button class="btn btn--ghost btn--s" type="button" data-act="photos-reject">Refuser ces photos</button><button class="btn btn--signal btn--s" type="button" data-act="photos">Publier les photos cochées</button>` : ""}
       ${x.status === "published" ? `<a class="tlink" href="${reviewPath(x)}" target="_blank">Voir la page</a><button class="btn btn--ghost btn--s" type="button" data-act="save">Enregistrer les modifications</button><button class="btn btn--ghost btn--s" type="button" data-act="unpublish">Dépublier</button>`

@@ -236,6 +236,13 @@ export const METHOD_TIPS = {
 };
 export const ABROAD_TIP = "Pour un stage à l'étranger, vérifie tôt la convention de stage avec ton école et candidate dans la langue de l'offre.";
 
+/* ---------- stages d'observation (3e et 2de) ---------- */
+// Avis d'un stage de collège ou de lycée : `details.pupil` vaut « 3e » ou « 2de ». Ils ont leur rubrique
+// (/stage-3e-seconde) et n'entrent jamais dans les listes ni dans les chiffres des étudiants : une semaine
+// non payée fausserait les durées et les gratifications.
+export const PUPILS = ["3e", "2de"];
+export const pupilOf = (x) => { const p = x && x.details && x.details.pupil; return PUPILS.includes(p) ? p : null; };
+
 /* ---------- composants ---------- */
 const MONO = ["#16181C", "#2449B3", "#0E7A53", "#9C6410", "#C23D0B", "#3F4A56"];
 export const companySlug = (name) => slug(name);
@@ -366,6 +373,27 @@ export function ticket(x, opts = {}) {
 
 // Quantité d'informations utiles d'un témoignage (pour le tri « Les plus détaillés »)
 export const richness = (x) => [x.missions, x.recruitment, x.advice, x.pay, x.channel].filter((v) => clean(v)).length + highlightsOf(x).length + (x.details && x.details.tasks && x.details.tasks.length ? 1 : 0);
+
+// Billet d'un stage d'observation : court, anonyme, lisible en entier sur place (pas de page à part, pas de cœur).
+// La souche prend la couleur du niveau, et le niveau y est toujours écrit.
+export function pupilTicket(x, { h = 3, logos = LOGOS, href = "" } = {}) {
+  const lv = pupilOf(x);
+  const d = x.details || {};
+  const did = Array.isArray(d.did) ? d.did.filter((t) => typeof t === "string").slice(0, 6) : [];
+  const rows = [["Sa semaine", x.missions], ["Ce qui lui a plu", d.pros], ["Ce qui lui a moins plu", d.cons], ["Comment la place a été trouvée", x.recruitment]].filter((r) => clean(r[1]));
+  const co = esc(x.company);
+  const abroadTxt = norm(x.country) === "france" ? "" : `, ${esc(countryMeta(x.country).name)}`;
+  return `<article class="ticket ticket--pupil ticket--${lv === "3e" ? "3e" : "2de"}" id="t-${esc(x.id)}" data-level="${lv}">
+  <div class="ticket__main">
+    <div class="ticket__head">${logo(x.company, "m", logos)}<div><h${h} class="ticket__h"><span class="ticket__co">${href ? `<a href="${href}">${co}</a>` : co}</span>${clean(x.role) ? `<span class="sr"> : </span><span class="ticket__role">Métier découvert : ${esc(x.role)}</span>` : ""}</h${h}></div></div>
+    ${clean(x.advice) ? `<blockquote class="ticket__quote"><p>${esc(x.advice)}</p></blockquote>` : ""}
+    ${did.length ? `<ul class="chips ticket__did" aria-label="Au programme">${did.map((t) => `<li class="chip">${esc(t)}</li>`).join("")}</ul>` : ""}
+    ${rows.map(([l, v]) => `<div class="ticket__block"><h${h + 1} class="lbl">${l}</h${h + 1}><p>${esc(v)}</p></div>`).join("")}
+    <div class="ticket__foot"><p class="ticket__by">Anonyme${d.year ? ` · stage fait en ${esc(d.year)}` : ""}${clean(x.duration) ? ` · ${esc(x.duration)}` : ""}${x.channel ? ` · trouvé via ${esc(String(x.channel).toLowerCase())}` : ""}</p><button class="linkbtn" type="button" data-report="${esc(x.id)}">Signaler</button></div>
+  </div>
+  <div class="ticket__stub"><span class="ticket__iso">${lv}</span><span class="ticket__city">${esc(place(x))}${abroadTxt}</span><span class="ticket__type">Stage d'observation</span></div>
+</article>`;
+}
 
 /* ---------- fil de témoignages de l'accueil (filtres et tri dans le navigateur) ---------- */
 // Chaque carte porte ses critères : date (t), détail du récit (s), France ou étranger (z), type (ty),

@@ -50,6 +50,7 @@ Une question par écran. Un clic sur une réponse passe à la suivante ; les cha
 | `--signal` | `#FF5B22` | bouton principal (texte encre), repères |
 | `--signal-ink` | `#C23D0B` | liens et accents en texte (4,8:1 sur papier) |
 | `--night` | `#111417` | bandeau sombre, pied de page |
+| Souche des billets | `--etu-soft` `#FFF4EE` étudiants · `--p3-soft` `#EAF0FD` 3e · `--p2-soft` `#E7F1EB` 2de | couleur presque blanche, seulement sur la partie détachable ; le niveau (« 3e », « 2de ») est toujours écrit dessus, en `--p3` `#2449B3` ou `--p2` `#1E5B42`. Le bleu et le vert ne servent qu'à la rubrique 3e et 2de : les boutons restent orange ou encre |
 | Tampons et points forts | `#0E7A53` points forts (pastilles) · `#2449B3` tampon « N avis relus » | plus de couleur de verdict : la note n'est plus affichée |
 
 Jamais de texte blanc sur l'orange (3,1:1) : le bouton principal est orange avec texte encre.

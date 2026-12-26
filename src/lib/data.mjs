@@ -2,7 +2,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { FR_REGIONS, FR_CITY_PAGES, PLACES } from "../data/context.mjs";
-import { SUPA, FIELDS, OFIELDS, norm, slug, clean, countryMeta, domainOf, PAY, isPaid, schoolOf, abroad, tidy, withoutPrivate } from "../../public/assets/js/shared.mjs";
+import { SUPA, FIELDS, OFIELDS, norm, slug, clean, countryMeta, domainOf, PAY, isPaid, schoolOf, abroad, tidy, withoutPrivate, pupilOf } from "../../public/assets/js/shared.mjs";
 
 const timeout = (ms) => new Promise((_, r) => setTimeout(() => r(new Error("délai dépassé")), ms));
 
@@ -33,7 +33,7 @@ export async function loadData(root) {
     });
   } catch (e) {
     console.warn("Base injoignable, copie locale utilisée :", e.message);
-    experiences = snap.experiences;
+    experiences = [...snap.experiences, ...(snap.pupils || [])];
     offers = snap.offers;
     live = false;
   }
@@ -43,7 +43,7 @@ export async function loadData(root) {
 }
 
 export function shape({ experiences, offers }) {
-  const X = experiences
+  const all = experiences
     .filter((x) => clean(x.company) && clean(x.country))
     .map((x) => ({
       ...tidy(x),
@@ -54,6 +54,10 @@ export function shape({ experiences, offers }) {
       meta: countryMeta(x.country),
       cslug: slug(x.company),
     }));
+
+  // Stages de 3e et de 2de à part (rubrique /stage-3e-seconde) : jamais dans X, donc jamais dans les chiffres.
+  const X = all.filter((x) => !pupilOf(x));
+  const pupils = all.filter(pupilOf).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
 
   const groupBy = (arr, key) => {
     const m = new Map();
@@ -80,6 +84,7 @@ export function shape({ experiences, offers }) {
       types: [...new Set(items.map((x) => x.type).filter(Boolean))],
       updated: items.map((x) => x.created_at).filter(Boolean).sort().pop() || null,
       offers: offers.filter((o) => slug(o.company) === s),
+      pupils: pupils.filter((x) => x.cslug === s),
     };
   }).sort((a, b) => a.name.localeCompare(b.name, "fr"));
 
@@ -158,5 +163,5 @@ export function shape({ experiences, offers }) {
     lastUpdate: X.map((x) => x.created_at).filter(Boolean).sort().pop() || null,
   };
 
-  return { X, companies, countries, schools, offers, stats, france };
+  return { X, pupils, companies, countries, schools, offers, stats, france };
 }

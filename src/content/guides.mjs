@@ -1,5 +1,6 @@
 // Guides : texte éditorial + chiffres calculés à partir des témoignages publiés.
 import { esc, PAY, isPaid, abroad, plural, slug } from "../../public/assets/js/shared.mjs";
+import { pupilGuides } from "./guides-eleves.mjs";
 
 const cta = `<div class="wrap"><div class="card card--signal invite"><div><h2 class="h3">Tu es déjà passé par là ?</h2><p>Ton témoignage rendra ce guide plus juste pour la promo suivante.</p></div><a class="btn btn--ink" href="/partager">Partager mon stage</a></div></div>`;
 
@@ -2324,5 +2325,5 @@ ${sansTable}
       ["Est-on payé pendant une PMSMP ?", "Tu n’es pas l’employé de la structure, mais tu gardes ton allocation chômage ou ton RSA si tu en touches. La structure d’accueil peut te verser une gratification, mais ce n’est pas obligatoire. Vérifie ce point avec l’organisme qui signe la convention avant de commencer."],
     ],
   };
-  return [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13, g14, g15, g16, g17, g18, g19, g20, g21, g22, g23, g24, g25];
+  return [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13, g14, g15, g16, g17, g18, g19, g20, g21, g22, g23, g24, g25, ...pupilGuides({ photo })];
 }

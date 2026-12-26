@@ -22,6 +22,7 @@ export const IC = {
   coins: svg('<ellipse cx="9" cy="7" rx="5.5" ry="2.5"/><path d="M3.5 7v4c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5V7M3.5 11v4c0 1.4 2.5 2.5 5.5 2.5 1 0 1.9-.1 2.7-.3"/><ellipse cx="16" cy="15" rx="4.5" ry="2"/><path d="M11.5 15v3c0 1.1 2 2 4.5 2s4.5-.9 4.5-2v-3"/>'),
   all: svg('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'),
   globe: svg('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z"/>'),
+  pupil: svg('<path d="M7 8.5V7a5 5 0 0 1 10 0v1.5M5.5 20.5v-8a4 4 0 0 1 4-4h5a4 4 0 0 1 4 4v8zM8.5 20.5v-5h7v5M10 12h4"/>'),
   search: svg('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>'),
 };
 
@@ -32,6 +33,7 @@ export const GUIDE_CATS = [
   { id: "candidater", label: "Candidater", desc: "Candidature spontanée, relance, entretien", icon: "mail" },
   { id: "organiser-son-stage", label: "Organiser son stage", desc: "Convention et démarches", icon: "case" },
   { id: "gratification-et-budget", label: "Gratification et budget", desc: "Ce que la loi prévoit, ce que touchent les étudiants", icon: "coins" },
+  { id: "3e-et-2de", label: "3e et 2de", desc: "Stage d'observation, lettre, rapport", icon: "pupil" },
 ];
 let RUB = null;
 // guideList : [{ slug, cat }]. Une rubrique qui ne compte qu'un guide renvoie directement vers lui
@@ -40,6 +42,7 @@ export function setNavData(D, guideList = []) {
   const { stats, offers } = D;
   const zone = (z) => offers.filter((o) => o.zone === z).length;
   const abroadN = D.countries ? D.countries.filter((c) => c.slug !== "france").length : stats.countries;
+  const pupilGuides = guideList.filter((g) => g.cat === "3e-et-2de").map((g) => `/guides/${g.slug}`);
   const catHref = (c) => {
     const gs = guideList.filter((g) => g.cat === c.id);
     return gs.length === 1 ? `/guides/${gs[0].slug}` : `/guides#${c.id}`;
@@ -60,9 +63,18 @@ export function setNavData(D, guideList = []) {
     ] },
     { id: "guides", label: "Guides", href: "/guides", match: ["/guides", "/simulateur-gratification-stage"], items: [
       ["/guides", "Tous les guides", "Des méthodes tirées des témoignages", "book"],
-      ...GUIDE_CATS.map((c) => [catHref(c), c.label, c.desc, c.icon]),
+      ...GUIDE_CATS.filter((c) => c.id !== "3e-et-2de").map((c) => [catHref(c), c.label, c.desc, c.icon]),
       ["/guides#par-pays", "Guides par pays", "Visa, convention, logement", "globe"],
       ["/simulateur-gratification-stage", "Simulateur de gratification", "Ton montant mois par mois", "coins"],
+    ] },
+    // Rubrique à part : le public et les règles sont différents. `pages` : ses guides, à ne pas surligner dans « Guides ».
+    { id: "eleves", label: "3e et 2de", href: "/stage-3e-seconde", match: ["/stage-3e-seconde"], pages: pupilGuides, items: [
+      ["/stage-3e-seconde", "Trouver une idée de stage", "Des lieux selon ce que tu aimes", "pupil"],
+      ["/guides/stage-de-3e", "Stage de 3e", "5 jours, aux dates du collège", "case"],
+      ["/guides/stage-de-seconde", "Stage de seconde", "2 semaines en juin", "case"],
+      ["/guides/lettre-motivation-stage-3e-seconde", "Lettre et mail", "Des modèles à adapter", "mail"],
+      ["/guides/rapport-de-stage-3e", "Rapport et oral", "Le plan, avec des exemples", "book"],
+      ["/stage-3e-seconde/raconter", "Raconter mon stage", "Anonyme, sans compte", "pen"],
     ] },
   ];
 }
@@ -104,7 +116,11 @@ export const faqLd = (items) => ({
 });
 
 function header(path) {
-  const inR = (r) => r.match.some((u) => path === u || path.startsWith(u + "/"));
+  const own = rubriques().find((r) => (r.pages || []).includes(path));
+  const inR = (r) => (own ? r === own : r.match.some((u) => path === u || path.startsWith(u + "/")));
+  // Dans la rubrique « 3e et 2de », le bouton orange mène à son questionnaire, pas à celui des étudiants.
+  const eleves = rubriques().find((r) => r.id === "eleves");
+  const share = eleves && inR(eleves) ? "/stage-3e-seconde/raconter" : "/partager";
   const cur = (u) => (path === u ? ' aria-current="page"' : "");
   return `<a class="skip" href="#contenu">Aller au contenu</a>
 <header class="top" data-top>
@@ -117,8 +133,8 @@ function header(path) {
         <div class="dd" id="dd-${r.id}"><ul>${r.items.map(([u, l, d, ic]) => `<li><a href="${u}"${cur(u)}${ic ? ' class="dd__ic"' : ""}>${ic ? IC[ic] : ""}<b>${esc(l)}</b><small>${esc(d)}</small></a></li>`).join("")}</ul></div>
       </li>`).join("")}</ul>
     </nav>
-    <a class="btn btn--signal btn--s top__cta" href="/partager">Partager mon stage</a>
-    <a class="btn btn--signal btn--s top__share" href="/partager">Partager<span class="top__share-x"> mon stage</span></a>
+    <a class="btn btn--signal btn--s top__cta" href="${share}">Partager mon stage</a>
+    <a class="btn btn--signal btn--s top__share" href="${share}">Partager<span class="top__share-x"> mon stage</span></a>
     <div class="me" data-me><a class="me__btn" href="/compte" title="Mon compte" data-me-btn${cur("/compte")}><span class="me__av" data-me-av><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.6" r="3.7"/><path d="M4.9 20a7.1 7.1 0 0 1 14.2 0"/></svg></span><span class="sr" data-me-label>Mon compte : se connecter ou créer un espace</span><b class="top__badge me__badge" data-acc-badge hidden></b></a></div>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-menu><span class="sr">Menu</span><span class="menu-btn__bars" aria-hidden="true"></span></button>
   </div>
@@ -127,7 +143,7 @@ function header(path) {
     <div class="wrap">
       ${rubriques().map((r) => `<p class="menu__h">${r.label}</p><ul>${r.items.map(([u, l]) => `<li><a href="${u}"${cur(u)}>${esc(l)}</a></li>`).join("")}</ul>`).join("")}
       <p class="menu__h">Stagavis</p><ul><li><a class="menu__acc" href="/compte"${cur("/compte")}>Mon compte <b class="top__badge" data-acc-badge hidden></b></a></li><li><a href="/a-propos"${cur("/a-propos")}>Notre histoire</a></li><li><a href="/comment-ca-marche"${cur("/comment-ca-marche")}>Comment ça marche</a></li><li><a href="/contact"${cur("/contact")}>Contact</a></li></ul>
-      <a class="btn btn--signal btn--block" href="/partager">Partager mon stage</a>
+      <a class="btn btn--signal btn--block" href="${share}">Partager mon stage</a>
     </div>
 </div>`;
 }

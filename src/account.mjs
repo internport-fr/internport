@@ -33,7 +33,7 @@ export function accountPage(D) {
           <p class="acc-small">Pas de mot de passe : entre ton adresse, on t'envoie un code à 6 chiffres. Si tu n'as pas encore d'espace, il est créé à ce moment-là.</p>
           <label class="field pass__mail"><span>Adresse e-mail</span><input name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required placeholder="toi@exemple.fr"></label>
           <label class="acc-check acc-remember"><input type="checkbox" name="remember" checked><span><b>Rester connecté sur cet appareil</b><small>Même après avoir fermé le navigateur. Décoche sur un ordinateur partagé.</small></span></label>
-          <label class="acc-consent"><input type="checkbox" name="consent" required><span>J'accepte que Stagavis conserve mon adresse et les informations de mon espace (alertes, avis aimés). Elle n'est jamais affichée ni partagée, et je peux supprimer mon compte quand je veux (<a href="/confidentialite#compte">confidentialité</a>).</span></label>
+          <label class="acc-consent"><input type="checkbox" name="consent" required><span>J'ai 15 ans ou plus et j'accepte que Stagavis conserve mon adresse et les informations de mon espace (alertes, avis aimés). Elle n'est jamais affichée ni partagée, et je peux supprimer mon compte quand je veux (<a href="/confidentialite#compte">confidentialité</a>).</span></label>
           <p class="err" data-err role="alert" hidden></p>
           <button class="btn btn--signal btn--block" type="submit">Recevoir mon code</button>
         </form>

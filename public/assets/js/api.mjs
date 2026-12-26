@@ -1,5 +1,5 @@
 // Accès à Supabase par son API REST (pas de bibliothèque à charger).
-import { SUPA, FIELDS, OFIELDS, LOGOS, tidy } from "./shared.mjs";
+import { SUPA, FIELDS, OFIELDS, LOGOS, tidy, pupilOf } from "./shared.mjs";
 
 const H = { apikey: SUPA.key, Authorization: `Bearer ${SUPA.key}` };
 const withTimeout = (p, ms = 8000) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error("délai dépassé")), ms))]);
@@ -24,10 +24,13 @@ async function snapshot() {
   return s;
 }
 
+// Les avis de 3e et de 2de ont leur rubrique : ils n'entrent ni dans ces listes ni dans ce nombre.
+const students = (rows) => rows.filter((x) => !pupilOf(x)).map(tidy);
+
 // Nombre de témoignages publiés, sans télécharger les témoignages eux-mêmes.
 export async function count() {
   try {
-    const r = await withTimeout(fetch(`${SUPA.url}/rest/v1/experiences?select=id`, { method: "HEAD", headers: { ...H, Prefer: "count=exact" } }), 5000);
+    const r = await withTimeout(fetch(`${SUPA.url}/rest/v1/experiences?select=id&details-%3E%3Epupil=is.null`, { method: "HEAD", headers: { ...H, Prefer: "count=exact" } }), 5000);
     const n = Number(((r.headers.get("content-range") || "").split("/")[1]));
     return r.ok && Number.isFinite(n) ? n : null;
   } catch { return null; }
@@ -50,7 +53,7 @@ export async function experiences() {
     if (m.has_details !== false) {
       // Nouvel essai sans `details` seulement si la base refuse la colonne (400) ;
       // après un délai dépassé, on passe directement à la copie du site (sinon 16 s d'attente).
-      try { return { data: (await get("experiences", FIELDS + ",details", "created_at.desc", "status=eq.published")).map(tidy), live: true }; }
+      try { return { data: students(await get("experiences", FIELDS + ",details", "created_at.desc", "status=eq.published")), live: true }; }
       catch (e) { if (e.status !== 400) throw e; }
     }
     return { data: (await get("experiences", FIELDS, "created_at.desc", "status=eq.published")).map(tidy), live: true };

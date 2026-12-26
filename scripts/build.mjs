@@ -90,6 +90,7 @@ async function main() {
     P.alertsPage(D),
     accountPage(D),
     ...P.guidesPages(D),
+    ...P.pupilPages(D),
     P.simulatorPage(D),
     P.aboutPage(D),
     P.privacyPage(D),
@@ -142,7 +143,7 @@ async function main() {
     // Guides : leur propre date de mise à jour (article:modified_time), pas celle des données.
     const art = (p.html.match(/<meta property="article:modified_time" content="(\d{4}-\d{2}-\d{2})/) || [])[1];
     const lm = c && c.updated ? c.updated.slice(0, 10) : reviewDate.get(p.path) || art || lastmod;
-    const pr = p.path === "/" ? "1.0" : /^\/(experiences|entreprises|destinations|france|offres|guides)$/.test(p.path) ? "0.9" : /^\/(entreprises|destinations|france)\//.test(p.path) ? "0.8" : /^\/(guides|avis)\//.test(p.path) ? "0.7" : "0.5";
+    const pr = p.path === "/" ? "1.0" : /^\/(experiences|entreprises|destinations|france|offres|guides|stage-3e-seconde)$/.test(p.path) ? "0.9" : /^\/(entreprises|destinations|france)\//.test(p.path) ? "0.8" : /^\/(guides|avis)\//.test(p.path) ? "0.7" : "0.5";
     const img = imagesOf(p).map((u) => `<image:image><image:loc>${xmlEsc(u)}</image:loc></image:image>`).join("");
     return `<url><loc>${xmlEsc(SITE.url + (p.path === "/" ? "/" : p.path))}</loc><lastmod>${lm}</lastmod><priority>${pr}</priority>${img}</url>`;
   });
@@ -197,6 +198,7 @@ Au ${frDate(S.lastUpdate)} : ${S.n} témoignages, ${S.companies} entreprises, ${
 - [Stage à l'étranger](${SITE.url}/destinations) : témoignages par pays et conseils pour partir (visa, convention, logement)
 - [Offres de stage](${SITE.url}/offres) : offres du moment avec les conseils des étudiants
 - [Partager son stage](${SITE.url}/partager)
+- [Stage de 3e et de 2de](${SITE.url}/stage-3e-seconde) : idées de lieux par centre d'intérêt, dates, règles, modèles de lettre et avis anonymes (rubrique séparée, jamais comptée avec les témoignages d'étudiants)
 - [Notre histoire](${SITE.url}/a-propos)
 - [Comment fonctionne Stagavis](${SITE.url}/comment-ca-marche) : qui écrit les témoignages, relecture, offres, équipe
 - [Règles de publication](${SITE.url}/regles-de-publication) : ce qui est accepté, refusé, comment signaler ou retirer un avis
@@ -240,7 +242,15 @@ ${highlightsOf(x).length ? `- Points forts cités : ${highlightsOf(x).join(", ")
 - Auteur : ${author(x)}${schoolOf(x) ? ", " + schoolOf(x) : ""}${x.created_at ? " · publié en " + frDate(x.created_at, false) : ""}
 ${clean(x.missions) ? `- Missions : ${x.missions}\n` : ""}${clean(x.recruitment) ? `- Recrutement : ${x.recruitment}\n` : ""}${clean(x.advice) ? `- Conseil : « ${x.advice} »\n` : ""}${x.offer === "Oui" ? "- Embauche ou prolongation proposée\n" : ""}`).join("")}`).join("\n")}
 `;
-  await fs.writeFile(path.join(DIST, "llms-full.txt"), full);
+  // Avis de 3e et de 2de : à la fin, dans une partie à part.
+  const pup = (D.pupils || []).map((x) => `
+### ${x.company}, ${x.city || x.country} (stage de ${x.details.pupil}${x.details.year ? `, ${x.details.year}` : ""})
+- Métier découvert : ${x.role || "non précisé"} · Durée : ${x.duration || "non précisée"} · Trouvé via : ${x.channel || "non précisé"} · Auteur anonyme
+${clean(x.missions) ? `- Sa semaine : ${x.missions}\n` : ""}${clean(x.advice) ? `- Conseil : « ${x.advice} »\n` : ""}`).join("");
+  await fs.writeFile(path.join(DIST, "llms-full.txt"), pup ? `${full}
+## Stages d'observation de 3e et de 2de
+Page : ${SITE.url}/stage-3e-seconde
+${pup}` : full);
 
   // Manifeste
   await fs.writeFile(path.join(DIST, "site.webmanifest"), JSON.stringify({ name: "Stagavis", short_name: "Stagavis", lang: "fr", start_url: "/", display: "standalone", background_color: "#F6F5F1", theme_color: "#F6F5F1", icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png" }] }, null, 2));

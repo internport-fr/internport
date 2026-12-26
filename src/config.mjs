@@ -90,6 +90,11 @@ export const PHOTOS = {
   "guide-merci": { w: 2000, h: 1333, by: "Kelly Sikkema", alt: "Une carte « thanks! » écrite à la main et un stylo noir sur une table en bois", creditUrl: "https://unsplash.com/photos/thanks-paper-and-black-pen-on-wood-surface-fvpgfw3IF1w" },
   "guide-sans-ecole": { w: 2000, h: 1333, by: "Christina @ wocintechchat.com M", alt: "Deux femmes discutent face à face à une table, devant une grande fenêtre", creditUrl: "https://unsplash.com/photos/LQ1t-8Ms5PY" },
   "guide-convention": { w: 2000, h: 1334, by: "Stefan Vibes", alt: "Main qui signe un document avec un stylo noir", creditUrl: "https://unsplash.com/photos/person-signing-document-on-table-S4Dv5FWxan8" },
+  "eleves-atelier": { w: 2000, h: 1333, by: "pony", alt: "Une personne en tablier règle un cadre de vélo bleu clair dans un atelier", creditUrl: "https://unsplash.com/photos/person-holding-bicycle-frame-in-workshop-3yuKimeGlmM" },
+  "guide-stage-3e": { w: 2000, h: 1333, by: "Yasin Onus", alt: "Un boulanger façonne des pains devant un four en briques", creditUrl: "https://unsplash.com/photos/baker-shaping-dough-near-a-wood-fired-oven-rOal87Pws0s" },
+  "guide-stage-2de": { w: 2000, h: 1125, by: "Daniel McCullough", alt: "Un architecte dessine un plan au crayon et à la règle", creditUrl: "https://unsplash.com/photos/an-architect-working-on-a-draft-with-a-pencil-and-ruler-HtBlQdxfG9k" },
+  "guide-lettre-3e": { w: 2000, h: 1334, by: "Clay Banks", alt: "Un cahier ouvert sur une page blanche, un stylo et deux crayons sur un bureau en bois", creditUrl: "https://unsplash.com/photos/open-notebook-with-pen-and-pencils-on-desk-n9AaeihA9HI" },
+  "guide-rapport-3e": { w: 2000, h: 1502, by: "Anna Evans", alt: "Un carnet ouvert avec un stylo, à côté d'une trousse et de crayons", creditUrl: "https://unsplash.com/photos/a-notebook-with-a-pen-and-pencils-next-to-it-CGaQ5V1ynX0" },
 };
 
 // Images de partage des pages de rubrique (première partie de l'adresse) : [surtitre, titre, photo].
@@ -106,5 +111,6 @@ export const OG_PAGES = {
   alertes: ["Alertes", "Reçois les nouveaux avis et les nouvelles offres", "guide-relance"],
   "simulateur-gratification-stage": ["Simulateur", "Combien ton stage doit être payé", "guide-aides"],
   "comment-ca-marche": ["Stagavis", "Comment fonctionne Stagavis", "guide-rapport"],
+  "stage-3e-seconde": ["Stage de 3e et de 2de", "Trouve où faire ton stage d'observation", "eleves-atelier"],
   "a-propos": ["Notre histoire", "Pourquoi on a créé Stagavis", "hero-ville"],
 };

@@ -41,7 +41,7 @@ async function count(a) {
   const get = (p) => fetch(`${SUPA.url}/rest/v1/${p}`, { headers: H }).then((r) => (r.ok ? r.json() : [])).catch(() => []);
   const [O, R] = await Promise.all([
     a.alerts.want_offers === false ? [] : get(`offers?select=${OFIELDS},created_at&active=eq.true&created_at=gt.${since}&limit=200`),
-    a.alerts.want_reviews === false ? [] : get(`experiences?select=id,country,created_at&status=eq.published&created_at=gt.${since}&limit=100`),
+    a.alerts.want_reviews === false ? [] : get(`experiences?select=id,country,created_at&status=eq.published&details-%3E%3Epupil=is.null&created_at=gt.${since}&limit=100`),
   ]);
   return O.filter((o) => matchOffer(o, a.alerts)).length + R.filter((x) => matchReview(x, a.alerts)).length;
 }
