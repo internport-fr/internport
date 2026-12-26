@@ -16,7 +16,10 @@ if (root) {
 
   const fromHash = () => {
     const h = decodeURIComponent(location.hash.slice(1));
-    if (themes.includes(h)) theme = h;
+    if (!themes.includes(h)) return;
+    theme = h;
+    // Sur téléphone, la liste filtrée est plus bas que l'écran : on y va, sinon rien ne semble changer.
+    if (matchMedia("(max-width: 680px)").matches) requestAnimationFrame(() => root.scrollIntoView());
   };
   function apply() {
     const terms = norm(input.value).split(/\s+/).filter(Boolean);

@@ -8,7 +8,8 @@ const countEl = root.querySelector("[data-ocount]");
 const more = root.querySelector("[data-omore]");
 const qEl = root.querySelector("[data-oq]");
 const domEl = root.querySelector("[data-odom]");
-const st = { zone: "", dom: "", q: "", n: 15 };
+const STEP = matchMedia("(max-width: 680px)").matches ? 8 : 15; // moins d'offres à la fois sur téléphone
+const st = { zone: "", dom: "", q: "", n: STEP };
 let O = [], X = [];
 
 function match(o) {
@@ -27,14 +28,14 @@ function render() {
 root.addEventListener("click", (e) => {
   const z = e.target.closest("[data-zone]");
   if (!z) return;
-  st.zone = z.dataset.zone; st.n = 15;
+  st.zone = z.dataset.zone; st.n = STEP;
   root.querySelectorAll("[data-zone]").forEach((b) => b.setAttribute("aria-pressed", String(b === z)));
   render();
 });
-domEl.addEventListener("change", () => { st.dom = domEl.value; st.n = 15; render(); });
+domEl.addEventListener("change", () => { st.dom = domEl.value; st.n = STEP; render(); });
 let deb;
-qEl.addEventListener("input", () => { clearTimeout(deb); deb = setTimeout(() => { st.q = qEl.value.trim(); st.n = 15; render(); }, 140); });
-more.addEventListener("click", () => { st.n += 15; render(); });
+qEl.addEventListener("input", () => { clearTimeout(deb); deb = setTimeout(() => { st.q = qEl.value.trim(); st.n = STEP; render(); }, 140); });
+more.addEventListener("click", () => { st.n += STEP; render(); });
 
 // Liens directs : /offres?zone=Étranger&domaine=Finance%20%26%20gestion
 const qs = new URLSearchParams(location.search);

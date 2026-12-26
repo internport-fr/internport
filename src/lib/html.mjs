@@ -24,6 +24,7 @@ export const IC = {
   globe: svg('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z"/>'),
   pupil: svg('<path d="M7 8.5V7a5 5 0 0 1 10 0v1.5M5.5 20.5v-8a4 4 0 0 1 4-4h5a4 4 0 0 1 4 4v8zM8.5 20.5v-5h7v5M10 12h4"/>'),
   compass: svg('<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>'),
+  user: svg('<circle cx="12" cy="8.6" r="3.7"/><path d="M4.9 20a7.1 7.1 0 0 1 14.2 0"/>'),
   search: svg('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>'),
 };
 
@@ -82,6 +83,8 @@ export function setNavData(D, guideList = []) {
   ];
 }
 const rubriques = () => RUB || [];
+// Menu du téléphone : une icône par rubrique, les pages de la rubrique se déplient au toucher.
+const MENU_IC = { avis: "building", offres: "case", guides: "book", eleves: "pupil" };
 
 export const MARK = `<svg class="mark" viewBox="0 0 40 28" width="34" height="24" aria-hidden="true"><path d="M4 2h32a2 2 0 0 1 2 2v6.2a3.8 3.8 0 0 0 0 7.6V24a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6.2a3.8 3.8 0 0 0 0-7.6V4a2 2 0 0 1 2-2z" fill="var(--signal)"/><path d="M27 6.5v15" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="2 2.4"/><path d="M9 18.5l5-9 5 9" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 
@@ -144,9 +147,12 @@ function header(path) {
 </header>
 <div class="menu" id="menu" hidden>
     <div class="wrap">
-      ${rubriques().map((r) => `<p class="menu__h">${r.label}</p><ul>${r.items.map(([u, l]) => `<li><a href="${u}"${cur(u)}>${esc(l)}</a></li>`).join("")}</ul>`).join("")}
-      <p class="menu__h">Stagavis</p><ul><li><a class="menu__acc" href="/compte"${cur("/compte")}>Mon compte <b class="top__badge" data-acc-badge hidden></b></a></li><li><a href="/a-propos"${cur("/a-propos")}>Notre histoire</a></li><li><a href="/comment-ca-marche"${cur("/comment-ca-marche")}>Comment ça marche</a></li><li><a href="/contact"${cur("/contact")}>Contact</a></li></ul>
+      <nav aria-label="Menu">
+      ${rubriques().map((r) => `<details class="menu__r" name="menu"${inR(r) ? " open" : ""}><summary>${IC[MENU_IC[r.id]] || ""}<span>${r.label}</span></summary><ul>${r.items.map(([u, l]) => `<li><a href="${u}"${cur(u)}>${esc(l)}</a></li>`).join("")}</ul></details>`).join("")}
+      <a class="menu__acc" href="/compte"${cur("/compte")}>${IC.user}<span>Mon compte</span><b class="top__badge" data-acc-badge hidden></b></a>
+      </nav>
       <a class="btn btn--signal btn--block" href="${share}">Partager mon stage</a>
+      <ul class="menu__more"><li><a href="/a-propos"${cur("/a-propos")}>Notre histoire</a></li><li><a href="/comment-ca-marche"${cur("/comment-ca-marche")}>Comment ça marche</a></li><li><a href="/contact"${cur("/contact")}>Contact</a></li></ul>
     </div>
 </div>`;
 }
@@ -167,7 +173,7 @@ function footer({ close = true } = {}) {
       <nav aria-label="Stagavis"><p class="foot__h">Stagavis</p><ul>
         <li><a href="/partager">Partager mon stage</a></li><li><a href="/a-propos">Notre histoire</a></li><li><a href="/comment-ca-marche">Comment ça marche</a></li><li><a href="/regles-de-publication">Règles de publication</a></li><li><a href="/confidentialite">Confidentialité</a></li><li><a href="/mentions-legales">Mentions légales</a></li><li><a href="/contact">Contact</a></li>${SITE.linkedin ? `<li><a href="${SITE.linkedin}" target="_blank" rel="noopener me">LinkedIn</a></li>` : ""}</ul></nav>
     </div>
-    <p class="foot__fine">Stagavis est indépendant des écoles et des entreprises citées. Chaque témoignage est l'avis personnel de son auteur. Photos : ${credits.map(esc).join(", ")} sur <a href="https://unsplash.com" rel="noopener">Unsplash</a>. Logos : propriété de leurs entreprises.</p>
+    <p class="foot__fine">Stagavis est indépendant des écoles et des entreprises citées. Chaque témoignage est l'avis personnel de son auteur. Photos : <span class="foot__by">${credits.map(esc).join(", ")} sur </span><a href="https://unsplash.com" rel="noopener">Unsplash</a><span class="foot__cred"> (<a href="/mentions-legales">crédits et mentions légales</a>)</span>. Logos : propriété de leurs entreprises.</p>
   </div>
 </footer>`;
 }

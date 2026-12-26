@@ -953,7 +953,8 @@ export function schoolPage(D, s) {
 </div></section>
 <section class="section section--tight"><div class="wrap">
   <h2 class="h2 h2--s">Leurs témoignages</h2>
-  ${tickets(s.items)}
+  ${tickets(s.items.slice(0, 8))}
+  ${s.items.length > 8 ? `<details class="dmore"><summary class="btn btn--ghost">${s.items.length - 8 > 1 ? `Voir les ${s.items.length - 8} autres témoignages` : "Voir l'autre témoignage"}</summary>${tickets(s.items.slice(8))}</details>` : ""}
   <p class="disclaimer">Stagavis est indépendant de l'établissement ${esc(s.name)}. Les témoignages sont les avis personnels de leurs auteurs.</p>
 </div></section>`;
   return {
@@ -1395,6 +1396,7 @@ export function guidesPages(D) {
     <nav class="toc" aria-label="Sommaire"><p class="lbl">Sommaire</p><ol>${g.sections.map((s, i) => `<li><a href="#s${i + 1}">${esc(s[0])}</a></li>`).join("")}</ol></nav>
     <div class="prose">
       <div class="brief"><p class="lbl">En bref</p><p>${g.brief}</p></div>
+      <details class="tocm"><summary>Sommaire <small class="mono">${g.sections.length} parties</small></summary><ol>${g.sections.map((s, i) => `<li><a href="#s${i + 1}">${esc(s[0])}</a></li>`).join("")}</ol></details>
       ${g.sections.map((s, i) => `<section id="s${i + 1}"><h2>${esc(s[0])}</h2>${s[1]}</section>`).join("")}
     </div>
   </div>

@@ -81,6 +81,9 @@ Jamais de texte blanc sur l'orange (3,1:1) : le bouton principal est orange avec
 - **Tampon** (`.stamp`) : nombre d'avis relus en tête de fiche entreprise, et écrans de confirmation (« Merci »). Jamais de note.
 - **Logo entreprise** : favicon haute résolution dans un carré blanc filé ; sinon monogramme.
 - **Carte destination** : photo 4:5 avec grain, dégradé bas, code pays orange, nom en Schibsted 750.
+- **Téléphone** : menu en 4 rubriques à déplier, puis compte, « Partager mon stage » et trois petits liens ; pied de page replié ; guides en lignes (petite photo carrée, thème, titre) ; sommaire à déplier en haut de chaque guide (`.tocm`) ; offres 8 par 8, témoignages d'une école 8 puis « Voir les N autres » ; filtres et lettres sur une seule ligne qui défile. Texte de 11 px au moins.
+- **Étiquette sur photo** (code pays, nombre de villes) : orange sur un petit fond sombre, jamais directement sur l'image.
+- **Vidéo d'une destination** : un bouton orange au milieu, les commandes du navigateur seulement après le lancement.
 - **Boutons** : principal orange/encre, secondaire filet encre, tertiaire lien souligné qui se dessine.
 - **Petit personnage** (en-tête, à droite de « Partager mon stage », `.me`) : rond de 40 px à contour fin, comme le bouton Menu. Pas connecté : silhouette, lien vers /compte. Connecté : photo ou initiale sur fond encre, pastille orange des nouveautés, et menu (nouveautés, alertes, avis et photos, profil, partager, se déconnecter). Sur les grandes photos, contour blanc.
 

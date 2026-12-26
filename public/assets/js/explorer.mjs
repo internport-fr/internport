@@ -251,6 +251,8 @@ root.querySelector(".viewtoggle").addEventListener("click", (e) => {
   if (!b) return;
   grid.dataset.viewRoot = b.dataset.view;
   root.querySelectorAll(".viewtoggle button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  // Sur téléphone, la carte commençait sous l'écran : on remonte la barre « Liste / Carte » en haut.
+  if (matchMedia("(max-width: 960px)").matches) scrollTo({ top: root.querySelector(".explorer__bar").getBoundingClientRect().top + scrollY - 84, behavior: "smooth" });
   if (b.dataset.view === "map") initMap().then(() => map && setTimeout(() => { map.invalidateSize(); fitted = false; render(); }, 60));
 });
 

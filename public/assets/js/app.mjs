@@ -20,6 +20,12 @@ function setMenu(open) {
 }
 btn && btn.addEventListener("click", () => setMenu(btn.getAttribute("aria-expanded") !== "true"));
 addEventListener("keydown", (e) => { if (e.key === "Escape" && btn && btn.getAttribute("aria-expanded") === "true") { setMenu(false); btn.focus(); } });
+// Un lien vers la page déjà ouverte (« /guides#candidater ») ne recharge rien : on ferme le menu nous-mêmes.
+menu && menu.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
+// Retour arrière du téléphone : la page revient telle qu'on l'a quittée, on ne la rend pas avec le menu ouvert.
+addEventListener("pageshow", (e) => { if (e.persisted) setMenu(false); });
+// Le menu du compte et celui des rubriques ne s'ouvrent jamais l'un sur l'autre.
+document.querySelector("[data-me]")?.addEventListener("click", () => { if (btn && btn.getAttribute("aria-expanded") === "true") setMenu(false); });
 matchMedia("(min-width: 1101px)").addEventListener("change", (m) => m.matches && setMenu(false));
 
 // Sous-menus des rubriques : bouton flèche (clavier, tactile) ; survol à la souris géré en CSS.
@@ -43,6 +49,42 @@ items.forEach((li) => {
   li.addEventListener("focusout", (e) => { if (!li.contains(e.relatedTarget)) { li.classList.remove("is-open"); b.setAttribute("aria-expanded", "false"); } });
 });
 document.addEventListener("click", (e) => { if (!e.target.closest("[data-dd]")) closeAll(); });
+
+// Pied de page sur téléphone : chaque colonne se déplie au toucher (les liens restent dans la page).
+if (matchMedia("(max-width: 680px)").matches) {
+  document.querySelectorAll(".foot nav").forEach((n, i) => {
+    const h = n.querySelector(".foot__h"), ul = n.querySelector("ul");
+    if (!h || !ul) return;
+    ul.id = `foot-${i}`;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = h.textContent;
+    b.setAttribute("aria-controls", ul.id);
+    b.setAttribute("aria-expanded", "false");
+    b.addEventListener("click", () => b.setAttribute("aria-expanded", String(n.classList.toggle("is-open"))));
+    h.replaceChildren(b);
+    n.classList.add("is-fold");
+  });
+}
+
+// Sommaire d'un guide sur téléphone : il se referme quand on a choisi une partie.
+document.querySelector(".tocm")?.addEventListener("click", (e) => { if (e.target.closest("a")) e.currentTarget.open = false; });
+
+// Vidéo d'une destination : les commandes du navigateur recouvraient le texte de l'image. Un seul bouton
+// au départ, les commandes arrivent avec la lecture.
+document.querySelectorAll(".dvid__v").forEach((v) => {
+  const box = document.createElement("div");
+  box.className = "dvid__box";
+  v.replaceWith(box);
+  box.append(v);
+  v.controls = false;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "dvid__play";
+  b.setAttribute("aria-label", "Lire la vidéo");
+  box.append(b);
+  b.addEventListener("click", () => { v.controls = true; b.remove(); v.play().catch(() => {}); v.focus(); });
+});
 
 export function toast(msg, ms = 2800) {
   const t = document.querySelector("[data-toast]");
