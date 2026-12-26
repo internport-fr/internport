@@ -23,6 +23,7 @@ export const IC = {
   all: svg('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'),
   globe: svg('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z"/>'),
   pupil: svg('<path d="M7 8.5V7a5 5 0 0 1 10 0v1.5M5.5 20.5v-8a4 4 0 0 1 4-4h5a4 4 0 0 1 4 4v8zM8.5 20.5v-5h7v5M10 12h4"/>'),
+  compass: svg('<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>'),
   search: svg('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>'),
 };
 
@@ -61,8 +62,9 @@ export function setNavData(D, guideList = []) {
       ...["Pays basque & Landes", "Bordeaux & Nouvelle-Aquitaine", "Béarn & Bigorre", "Étranger"].map((z) => [`/offres?zone=${encodeURIComponent(z)}`, z, `${zone(z)} offre${zone(z) > 1 ? "s" : ""}`]),
       ["/partager-une-offre", "Publier une offre", "Gratuit, vérifiée avant publication"],
     ] },
-    { id: "guides", label: "Guides", href: "/guides", match: ["/guides", "/simulateur-gratification-stage"], items: [
+    { id: "guides", label: "Guides", href: "/guides", match: ["/guides", "/simulateur-gratification-stage", "/quel-stage-choisir"], items: [
       ["/guides", "Tous les guides", "Des méthodes tirées des témoignages", "book"],
+      ["/quel-stage-choisir", "Quel stage choisir ?", "Le test : métiers et destination", "compass"],
       ...GUIDE_CATS.filter((c) => c.id !== "3e-et-2de").map((c) => [catHref(c), c.label, c.desc, c.icon]),
       ["/guides#par-pays", "Guides par pays", "Visa, convention, logement", "globe"],
       ["/simulateur-gratification-stage", "Simulateur de gratification", "Ton montant mois par mois", "coins"],
@@ -70,6 +72,7 @@ export function setNavData(D, guideList = []) {
     // Rubrique à part : le public et les règles sont différents. `pages` : ses guides, à ne pas surligner dans « Guides ».
     { id: "eleves", label: "3e et 2de", href: "/stage-3e-seconde", match: ["/stage-3e-seconde"], pages: pupilGuides, items: [
       ["/stage-3e-seconde", "Trouver une idée de stage", "Des lieux selon ce que tu aimes", "pupil"],
+      ["/quel-stage-choisir#p=eleve", "Quel stage de 3e ou de 2de choisir ?", "Le test, à cliquer", "compass"],
       ["/guides/stage-de-3e", "Stage de 3e", "5 jours, aux dates du collège", "case"],
       ["/guides/stage-de-seconde", "Stage de seconde", "2 semaines en juin", "case"],
       ["/guides/lettre-motivation-stage-3e-seconde", "Lettre et mail", "Des modèles à adapter", "mail"],

@@ -1183,7 +1183,7 @@ ${CHECK.map(([t, L]) => `<h3>${t}</h3><ul>${L.map(([k, l]) => `<li><label><input
     sections: [
       ["Comment trouver un stage : la méthode en 6 étapes", `<p>Trouver un stage se fait en six étapes, dans cet ordre : savoir ce que tu cherches, préparer tes documents, lister les entreprises, candidater par plusieurs canaux, relancer, puis vérifier l’offre avant de dire oui.</p>
 <ol class="gtime">
-<li><b>Définis ton stage</b><span>Domaine, missions, dates, durée, ville ou pays, et ce que tu peux dépenser si le stage n’est pas payé.</span></li>
+<li><b>Définis ton stage</b><span>Domaine, missions, dates, durée, ville ou pays, et ce que tu peux dépenser si le stage n’est pas payé. Tu hésites ? <a href="/quel-stage-choisir">Le test « Quel stage choisir ? »</a> propose des métiers et une destination.</span></li>
 <li><b>Prépare ton CV et un message court</b><span>Un CV d’une page et un mail de motivation de quelques lignes, à adapter à chaque entreprise.</span></li>
 <li><b>Liste 30 à 50 entreprises</b><span>Celles qui t’attirent, celles où des étudiants ont déjà fait un stage, et les PME de ta ville.</span></li>
 <li><b>Candidate par plusieurs canaux</b><span>Candidatures spontanées, réseau, école et sites d’offres en même temps, par vagues de quelques jours.</span></li>

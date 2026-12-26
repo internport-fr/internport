@@ -110,6 +110,7 @@ export const OG_PAGES = {
   "partager-une-offre": ["Gratuit", "Publier une offre de stage", "guide-convention"],
   alertes: ["Alertes", "Reçois les nouveaux avis et les nouvelles offres", "guide-relance"],
   "simulateur-gratification-stage": ["Simulateur", "Combien ton stage doit être payé", "guide-aides"],
+  "quel-stage-choisir": ["Le test", "Quel stage est fait pour toi ?", "sac-a-dos"],
   "comment-ca-marche": ["Stagavis", "Comment fonctionne Stagavis", "guide-rapport"],
   "stage-3e-seconde": ["Stage de 3e et de 2de", "Trouve où faire ton stage d'observation", "eleves-atelier"],
   "a-propos": ["Notre histoire", "Pourquoi on a créé Stagavis", "hero-ville"],

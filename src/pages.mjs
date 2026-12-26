@@ -7,6 +7,7 @@ import { page, photo, crumbs, crumbsLd, faq, faqLd, abs, GUIDE_CATS, IC } from "
 import { SITE, PHOTOS, photoUrl, photoSrcset } from "./config.mjs";
 import { guides } from "./content/guides.mjs";
 import { pupilsPage as pupilsHub, pupilFormPage, pupilStrip, pupilBlock, PUPIL_PATH, PUPIL_FORM } from "./pupils.mjs";
+import { testBand, testStrip } from "./orientation.mjs";
 import { REPORTS, COMPANIES, PLACES, CITY_SCORES } from "./data/context.mjs";
 import { VISAS, VISA_CHECKED, ACCIDENT_NOTE } from "./data/visas.mjs";
 // Vidéos de présentation des pays (public/assets/img/video), nom daté pour le cache long.
@@ -229,6 +230,7 @@ export function home(D) {
   </div>
 </section>
 
+${testStrip()}
 ${pupilStrip()}
 
 <section class="board" aria-labelledby="board-h">
@@ -237,6 +239,7 @@ ${pupilStrip()}
     <div class="board__table">
       <p class="board__cols lbl" aria-hidden="true"><span></span><span>Je veux…</span><span>Tu y trouves</span></p>
       <ul class="board__rows">${[
+        ["compass", "Savoir quel stage chercher", "Un test à cliquer : des métiers et une destination", "/quel-stage-choisir", "1", "test"],
         ["building", "Lire les avis sur une entreprise", "L'annuaire des entreprises qui prennent des stagiaires", "/entreprises", String(stats.companies), "entreprises"],
         ["plane", "Partir en stage à l'étranger", "Les pays, avec visa, convention et logement", "/destinations", String(abroadC.length), "pays"],
         ["map", "Trouver un stage en France", "Par région et par ville", "/france", fr ? String(fr.items.length) : "", "avis"],
@@ -635,6 +638,7 @@ export function destinationsIndex(D) {
   ${crumbs(cr)}
   <h1 class="h1">Stage à l'étranger, pays par pays</h1>
   <p class="lead">${plural(ab.length, "pays raconté", "pays racontés")} par ${plural(nAb, "étudiant", "étudiants")}. Choisis une destination pour lire les témoignages, voir les entreprises et préparer ton départ : visa, convention, logement.</p>
+  ${testBand("/quel-stage-choisir#p=etranger", "Tu ne sais pas où partir ?", "Langue, budget, soleil, visa : le test te propose trois pays.")}
 </div></section>
 <section class="section section--tight"><div class="wrap">
   <div class="dests dests--index">${ab.map((c) => destCard(c)).join("")}</div>
@@ -1341,6 +1345,7 @@ export function guidesPages(D) {
   <h1 class="h1">Les guides</h1>
   <p class="lead">Des méthodes concrètes, appuyées sur ce que racontent les étudiants qui ont décroché leur place. Choisis un thème ou cherche un mot.</p>
   <a class="toolband" href="/simulateur-gratification-stage">${IC.coins}<span><b>Simulateur de gratification</b><small>Tes dates et tes horaires : ton montant mois par mois, au minimum légal.</small></span><span class="toolband__go" aria-hidden="true">→</span></a>
+  ${testBand()}
 </div></section>
 <section class="section section--tight gdx" data-guides><div class="wrap">
   <div class="gdx__bar" data-gbar hidden>

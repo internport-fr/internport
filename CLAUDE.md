@@ -83,6 +83,14 @@ Site statique de témoignages de stage (français, tutoiement). Dépôt : github
 - Beaucoup d'auteurs sont mineurs : toujours anonyme, sans compte, photo, messagerie, cœur ni nom d'établissement. Avant 15 ans, l'accord d'un parent est demandé dans le formulaire ; ni l'âge ni cet accord ne sont enregistrés, car un avis publié est lisible en entier. Relire ces avis avec plus d'attention.
 - Couleurs de la souche : voir `DESIGN.md`. Les questions adressées à un professionnel sont au vouvoiement, le reste au tutoiement.
 
+## Test « Quel stage choisir ? » (/quel-stage-choisir)
+- Page et données du build : `src/orientation.mjs`. Questions, métiers (`METIERS`), destinations (`DESTS`) et calcul : `public/assets/js/orientation-data.mjs`. Enchaînement et résultat : `public/assets/js/orientation.mjs`. Après une modification : `node scripts/test-orientation.mjs` (profils types et 20 000 parcours au hasard).
+- Quatre entrées : France, étranger, 3e et 2de, « j'hésite ». Pays ou métier déjà connu : les questions correspondantes sautent. Lien direct vers un parcours : `/quel-stage-choisir#p=eleve` (ou `etranger`, `france`, `hesite`).
+- Aucune réponse n'est envoyée ni enregistrée : elles sont dans l'adresse, après le `#`. Beaucoup de lecteurs sont mineurs : garder ce principe.
+- Jamais de pourcentage de compatibilité. Chaque résultat montre les réponses qui l'ont fait monter. Les avis cités sont choisis sur l'intitulé du poste (`re`) ; sans avis, la carte le dit.
+- Un nouveau pays avec un témoignage n'est proposé que s'il a une entrée dans `DESTS` : phrases à tirer de `visas.mjs`, `context.mjs` ou d'une source citée (prix : Eurostat). Relire ces phrases quand une fiche visa change.
+- Les métiers réservés aux élèves (`pour: "eleve"`) sont ceux dont le stage étudiant dépend d'une formation précise.
+
 ## Offres proposées par les visiteurs (/partager-une-offre)
 - Publication depuis /admin, onglet « Offres proposées » (Publier / Refuser), après la règle d'accès `supabase/2026-12-18_offres_admin.sql`.
 - Page `offerSharePage` dans `src/pages.mjs`, script `public/assets/js/propose.mjs`. Règle d'accès : `supabase/2026-12-09_offres_proposees.sql`.

@@ -51,7 +51,7 @@ export function pupilsPage(D, { guides, guideCard }) {
   <div class="phead__grid">
     <div><h1 class="h1">Stage de 3e et de 2de : <br>trouve où aller</h1>
       <p class="lead">Cinq jours ou deux semaines pour voir un métier de près. Pas de contact, pas d'idée ? Pars de ce que tu aimes : voici des lieux où demander, quoi leur dire, et les règles à connaître.</p>
-      <p class="phead__acts"><a class="btn btn--signal" href="#idees">Trouver une idée</a><a class="btn btn--ghost" href="${PUPIL_FORM}">Raconter mon stage</a></p></div>
+      <p class="phead__acts"><a class="btn btn--signal" href="/quel-stage-choisir#p=eleve">Faire le test</a><a class="btn btn--ghost" href="#idees">Voir les idées</a><a class="btn btn--ghost" href="${PUPIL_FORM}">Raconter mon stage</a></p></div>
     <div class="phead__img">${photo("eleves-atelier", { eager: true, sizes: "(min-width: 900px) 440px, 100vw" })}</div>
   </div>
   <div class="lvcards">

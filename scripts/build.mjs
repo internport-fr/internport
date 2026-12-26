@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { loadData, shape } from "../src/lib/data.mjs";
 import * as P from "../src/pages.mjs";
 import { accountPage } from "../src/account.mjs";
+import { orientationPage } from "../src/orientation.mjs";
 import { guides } from "../src/content/guides.mjs";
 import { SITE } from "../src/config.mjs";
 import { setNavData, VERSION } from "../src/lib/html.mjs";
@@ -92,6 +93,7 @@ async function main() {
     ...P.guidesPages(D),
     ...P.pupilPages(D),
     P.simulatorPage(D),
+    orientationPage(D),
     P.aboutPage(D),
     P.privacyPage(D),
     P.methodPage(D),
@@ -197,6 +199,7 @@ Au ${frDate(S.lastUpdate)} : ${S.n} témoignages, ${S.companies} entreprises, ${
 - [Stage en France](${SITE.url}/france) : témoignages et offres par région et par ville
 - [Stage à l'étranger](${SITE.url}/destinations) : témoignages par pays et conseils pour partir (visa, convention, logement)
 - [Offres de stage](${SITE.url}/offres) : offres du moment avec les conseils des étudiants
+- [Quel stage choisir ?](${SITE.url}/quel-stage-choisir) : test à cliquer qui propose des métiers et une destination (étudiants, 3e et 2de)
 - [Partager son stage](${SITE.url}/partager)
 - [Stage de 3e et de 2de](${SITE.url}/stage-3e-seconde) : idées de lieux par centre d'intérêt, dates, règles, modèles de lettre et avis anonymes (rubrique séparée, jamais comptée avec les témoignages d'étudiants)
 - [Notre histoire](${SITE.url}/a-propos)
