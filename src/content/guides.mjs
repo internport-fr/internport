@@ -1,5 +1,7 @@
 // Guides : texte éditorial + chiffres calculés à partir des témoignages publiés.
 import { esc, PAY, isPaid, abroad, plural, slug } from "../../public/assets/js/shared.mjs";
+import { norm } from "../../public/assets/js/shared.mjs";
+import { REPORTS } from "../data/context.mjs";
 import { pupilGuides } from "./guides-eleves.mjs";
 
 const cta = `<div class="wrap"><div class="card card--signal invite"><div><h2 class="h3">Tu es déjà passé par là ?</h2><p>Ton témoignage rendra ce guide plus juste pour la promo suivante.</p></div><a class="btn btn--ink" href="/partager">Partager mon stage</a></div></div>`;
@@ -168,9 +170,11 @@ ${stA1.length ? `<p>Sur les ${stA1.length} stages à l'étranger racontés ici, 
     short: "Gratification de stage",
     photo: "equipe-table",
     author: { name: "Iban Saint Pierre", role: "cofondateur de Stagavis" },
-    title: "Gratification de stage 2027 : montant et calcul | Stagavis",
+    published: "2026-12-06",
+    modified: "2026-12-26",
+    title: "Gratification de stage 2027 : minimum légal et règles | Stagavis",
     h1: "Gratification de stage 2027 : le minimum légal et ce que touchent vraiment les étudiants",
-    description: `Gratification de stage 2027 : 4,50 € de l'heure, obligatoire après 2 mois. Calcul mois par mois, impôts, étranger, et ce que déclarent ${stats.n} étudiants.`,
+    description: `Gratification de stage 2027 : 4,50 € de l'heure, obligatoire après 2 mois. Règles, impôts, stage à l'étranger, et ce que déclarent ${stats.n} étudiants.`,
     lead: "Le droit fixe un minimum. Les témoignages montrent ce que les étudiants touchent vraiment. Voici les deux, avec les calculs.",
     brief: `En France, un stage étudiant de plus de deux mois dans le même organisme doit être gratifié à partir de la 309e heure. En 2027, le minimum est de 4,50 € par heure de présence : ${eur(H * 140)} pour 20 jours à 7 heures et ${eur(H * 154)} pour 22 jours. Sur Stagavis, ${stats.paid} des ${stats.n} témoignages indiquent une gratification ou un salaire ; la base mélange stages, alternances et jobs, et n'est pas représentative de tous les étudiants.`,
     sections: [
@@ -205,7 +209,7 @@ ${stA1.length ? `<p>Sur les ${stA1.length} stages à l'étranger racontés ici, 
 <li><b>Stage de 6 mois</b> au maximum de 924 heures : ${eur(H * 924)} au total</li>
 </ul>
 <p>L'entreprise peut te payer le nombre réel d'heures de chaque mois, ou lisser le total pour te verser la même somme tous les mois. Elle paie à la fin de chaque mois, pas à la fin du stage. Pendant un congé maternité, paternité ou une autre absence autorisée, elle n'est pas obligée de maintenir la gratification. Si le stage s'arrête plus tôt, le montant est recalculé sur les heures réellement faites.</p>
-<p>Pour vérifier ton cas, utilise ${spSimu}.</p>`],
+<p>Pour un calcul avec tes dates, utilise <a href="/simulateur-gratification-stage">le simulateur de gratification de stage 2027</a> : la page donne aussi le minimum de chaque mois, jours fériés retirés. Pour un cas particulier, vérifie avec ${spSimu}.</p>`],
       ["Brut, net, impôts : ce que tu touches vraiment", `<p>Au minimum légal, tu touches exactement le montant calculé : <b>pas de cotisations, pas de CSG ni de CRDS</b>, donc pas de différence entre brut et net.</p>
 <ul>
 <li><b>Au-delà de 4,50 € de l'heure</b> : la gratification est soumise à cotisations et contributions sociales. Ton net sera un peu plus bas que le brut.</li>
@@ -280,9 +284,11 @@ ${stAb.length ? `<p>Sur les ${stAb.length} stages à l'étranger racontés ici, 
     short: "Candidature spontanée",
     photo: "etudiants-discussion",
     author: { name: "Iban Saint Pierre", role: "cofondateur de Stagavis" },
+    published: "2026-12-06",
+    modified: "2026-12-26",
     title: "Candidature spontanée stage : méthode et modèles | Stagavis",
     h1: "Candidature spontanée de stage : la méthode pour décrocher une place sans offre",
-    description: `Sur les témoignages Stagavis, ${pct(stats.spontaneous)} % mentionnent une candidature spontanée. Les chiffres décrivent les récits publiés, pas l'ensemble des étudiants. Méthode et modèles de mail.`,
+    description: `Candidature spontanée de stage : la méthode étape par étape, des modèles de mail, la relance, et ce que racontent ${stats.n} étudiants sur Stagavis.`,
     lead: "Pas besoin d'attendre une offre pour candidater. Voici une méthode étape par étape, nourrie par les récits publiés sur Stagavis et complétée par des conseils pratiques, avec des modèles à adapter.",
     brief: `Une candidature spontanée consiste à proposer ta candidature sans attendre une offre. Sur Stagavis, ${stats.spontaneous} récits sur ${stats.n} en mentionnent une comme moyen d'accès au stage, à l'alternance ou au job. Ce corpus est auto-déclaré et non représentatif ; il donne des pistes, pas une probabilité de réussite. La méthode : cibler des structures compatibles avec ton projet, écrire un mail précis et relancer sans arrêter les autres candidatures.`,
     sections: [
@@ -585,23 +591,39 @@ ${spAb.length ? "<p>Dans les témoignages publiés, " + spAb.length + " candidat
     short: "Entretien de stage",
     photo: "guide-entretien",
     published: "2026-12-17",
-    modified: "2026-12-17",
+    modified: "2026-12-26",
     author: { name: "Iban Saint Pierre", role: "cofondateur de Stagavis" },
-    title: "Entretien de stage : questions et préparation | Stagavis",
-    h1: "Entretien de stage : comment te préparer et quelles questions poser",
-    description: "Prépare ton entretien de stage : recherche sur l’entreprise, présentation, exemples à donner, questions à poser et suivi après l’échange.",
+    title: "Entretien de stage : questions à poser et préparation | Stagavis",
+    h1: "Entretien de stage : les questions à poser et comment te préparer",
+    description: "Entretien de stage : 18 questions à poser classées par thème, celles à éviter, comment te présenter, quels exemples donner et que faire après l’échange.",
     lead: "Un entretien de stage sert à parler de tes compétences, mais aussi à comprendre les missions et l’encadrement proposés. Une préparation courte et ciblée t’aide à faire les deux.",
     brief: "Relis l’offre, renseigne-toi sur l’activité de l’entreprise et prépare deux exemples concrets tirés de tes études ou expériences. Prévois aussi quelques questions sur les missions, l’équipe, le tutorat et les prochaines étapes. L’entretien est un échange : tu peux vérifier que le stage correspond à ton cursus et à tes attentes.",
     sections: [
       ["Comprends le stage avant de préparer tes réponses", "<p>Relis l’offre et note les missions, les dates, les compétences demandées et ce qui n’est pas précisé. Consulte le site de l’entreprise et repère une activité ou un projet que tu peux mentionner sans réciter toute sa page « À propos ».</p>" +
-        "<p>Prépare une feuille avec trois colonnes : ce que le stage demande, un exemple qui le prouve chez toi, la question que tu veux poser. Cette préparation fait apparaître les sujets à éclaircir et t’évite d’improviser toute la rencontre.</p>"],
+        "<p>Prépare une feuille avec trois colonnes : ce que le stage demande, un exemple qui le prouve chez toi, la question que tu veux poser. Cette préparation fait apparaître les sujets à éclaircir et t’évite d’improviser toute la rencontre.</p>" +
+        "<p>Regarde aussi si l’entreprise a une fiche dans <a href='/entreprises'>l’annuaire de Stagavis</a>, ou lis <a href='/experiences'>les témoignages de stage</a> du même métier : les étudiants y racontent leurs missions et leur recrutement. C’est une bonne source de questions précises.</p>"],
       ["Présente ton parcours en quelques phrases", "<p>Tu peux structurer ta présentation ainsi : ta formation, le type de stage que tu cherches, une expérience ou un projet pertinent, puis ce que tu voudrais apprendre. Vise une minute environ et garde un ton naturel. Il ne s’agit pas de réciter ton CV, mais d’ouvrir la discussion.</p>" +
         "<p>Si tu n’as pas encore travaillé dans ce domaine, parle d’un cours, d’un projet, d’un job ou d’une activité où tu as utilisé une compétence liée aux missions. Explique ta contribution personnelle et ce que tu en as appris. France Travail recommande de préparer des exemples concrets plutôt que des affirmations générales.</p>"],
       ["Prépare des réponses avec un exemple réel", "<p>On peut te demander pourquoi tu as choisi cette formation, ce qui t’intéresse dans l’entreprise, comment tu t’organises en équipe ou comment tu réagis face à un problème. Prépare deux ou trois situations réelles : le contexte, ce que tu as fait, le résultat ou la leçon retenue.</p>" +
         "<p>Si tu ne connais pas une réponse, dis-le simplement et explique comment tu chercherais. N’invente pas une compétence ou un niveau de langue : les questions de suivi rendent vite une réponse fragile.</p>"],
-      ["Pose tes questions pendant l’échange", `<p>Prépare des questions qui t’aident à comprendre le stage. France Travail recommande notamment de demander quelles seront les responsabilités, comment l’équipe s’organise et quelles sont les prochaines étapes du recrutement (${srcInterview}).</p>` +
-        "<ul><li>Quelles seront mes missions principales pendant les premières semaines ?</li><li>Qui sera mon tuteur et à quelle fréquence ferons-nous le point ?</li><li>Avec quelle équipe et quels outils vais-je travailler ?</li><li>Quel livrable ou résultat attendez-vous à la fin du stage ?</li><li>Quels sont les horaires, le lieu de travail et les modalités de gratification indiqués pour ce stage ?</li><li>Quelles sont les prochaines étapes et quand puis-je espérer une réponse ?</li></ul>" +
+      ["Quelles questions poser en entretien de stage ?", `<p>Prépare cinq ou six questions qui t’aident à comprendre le stage, et pose celles qui restent sans réponse à la fin. France Travail recommande notamment de demander quelles seront les responsabilités, comment l’équipe s’organise et quelles sont les prochaines étapes du recrutement (${srcInterview}).</p>` +
+        "<p><b>Sur les missions</b></p><ul><li>Quelles seront mes missions principales pendant les premières semaines ?</li><li>Sur quel projet l’équipe travaille-t-elle en ce moment ?</li><li>Quel résultat attendez-vous à la fin du stage ?</li><li>Quelle part du travail se fait en autonomie ?</li></ul>" +
+        "<p><b>Sur l’équipe et le tuteur</b></p><ul><li>Qui sera mon tuteur et à quelle fréquence ferons-nous le point ?</li><li>Avec quelles personnes vais-je travailler au quotidien ?</li><li>Avez-vous déjà accueilli des stagiaires sur ce poste ? Qu’ont-ils fait ensuite ?</li><li>Comment se passe la première semaine ?</li></ul>" +
+        "<p><b>Sur l’entreprise</b></p><ul><li>Quels sont les objectifs du service cette année ?</li><li>Quels outils et logiciels utilisez-vous ?</li><li>Qu’est-ce qui vous plaît dans votre travail ici ?</li></ul>" +
+        "<p><b>Sur l’organisation</b></p><ul><li>Quels sont les horaires et le lieu de travail ? Le télétravail est-il possible ?</li><li>Quelle est la gratification prévue ? Y a-t-il des titres-restaurant ou une aide au transport ?</li><li>Puis-je m’absenter pour mes examens, dont voici les dates ?</li><li>Qui s’occupe de la convention de stage chez vous ?</li></ul>" +
+        "<p><b>Sur la suite</b></p><ul><li>Quelles sont les prochaines étapes et quand puis-je espérer une réponse ?</li><li>Y a-t-il un point de ma candidature que vous aimeriez que je précise ?</li><li>Une embauche ou une alternance est-elle parfois proposée après le stage ?</li></ul>" +
+        "<p><b>À éviter</b> : une question dont la réponse est écrite dans l’offre ou sur la première page du site, et une série de questions qui ne portent que sur les horaires et les jours de repos.</p>" +
         "<p>Tu n’as pas besoin de toutes les poser. Choisis celles auxquelles l’offre et l’échange n’ont pas déjà répondu. Les questions pratiques font partie de ta décision ; tu peux les poser avec simplicité.</p>"],
+      ["Les questions que le recruteur pose souvent", `<p>Derrière chaque question, il y a une chose que le recruteur veut vérifier. Réponds à celle-là, avec un exemple.</p>
+<div class="gtable"><table><caption>Questions fréquentes en entretien de stage</caption><thead><tr><th scope="col">Question</th><th scope="col">Ce qu’il veut savoir</th><th scope="col">Ta réponse</th></tr></thead><tbody>
+<tr><th scope="row">Parle-moi de toi</th><td>Si ton parcours colle au stage</td><td>Études, une expérience, ce que tu cherches : une minute</td></tr>
+<tr><th scope="row">Pourquoi nous ?</th><td>Si tu t’es renseigné</td><td>Un produit, un projet ou un client précis, et ton lien avec lui</td></tr>
+<tr><th scope="row">Tes qualités ?</th><td>Si tu te connais</td><td>Une seule, prouvée par une situation réelle</td></tr>
+<tr><th scope="row">Un défaut ?</th><td>Si tu es honnête</td><td>Un vrai point à améliorer, et ce que tu fais déjà pour ça</td></tr>
+<tr><th scope="row">Et après tes études ?</th><td>Si le stage a du sens pour toi</td><td>Une direction, même provisoire, reliée aux missions</td></tr>
+<tr><th scope="row">Quand es-tu libre ?</th><td>Si le calendrier est possible</td><td>Tes dates exactes, tes examens, et la convention de ton école</td></tr>
+</tbody></table></div>
+<p>L’entretien se passe en anglais ? Des réponses prêtes à adapter sont dans <a href="/guides/entretien-stage-en-anglais">le guide de l’entretien en anglais</a>.</p>`],
       ["Prépare le format et la logistique", "<p>Pour un entretien en présentiel, vérifie l’adresse, le trajet et le nom de la personne à demander. Pour une visio, teste le lien, le son et la caméra, puis choisis un endroit calme avec une connexion stable. Garde l’offre, ton CV et tes notes à portée de main.</p>" +
         "<p>Connecte-toi quelques minutes avant, mais pas très longtemps à l’avance si tu es dans une salle d’attente virtuelle. Si un imprévu t’empêche d’être présent, préviens dès que possible et propose un autre créneau.</p>"],
       ["Après l’entretien : note les suites", "<p>Juste après, écris les missions évoquées, les réponses à tes questions, les points à vérifier avec ton école et la date annoncée pour un retour. Si tu en as envie, envoie un message de remerciement court qui rappelle un sujet concret de l’échange.</p>" +
@@ -610,6 +632,7 @@ ${spAb.length ? "<p>Dans les témoignages publiés, " + spAb.length + " candidat
     after: cta,
     faq: [
       ["Comment se présenter en entretien pour un stage ?", "Présente ta formation, le stage recherché, une expérience ou un projet utile aux missions, puis ce que tu veux apprendre. Une minute de présentation claire suffit pour démarrer la discussion."],
+      ["Quelle question poser à un recruteur pour faire bonne impression ?", "Une question qui montre que tu as lu l’offre et le site : « Vous avez lancé tel projet cette année, est-ce que le stagiaire y participe ? » Une question précise sur les missions vaut mieux qu’une formule toute faite. Écoute la réponse et rebondis dessus : l’entretien devient une vraie discussion."],
       ["Quelles questions poser à la fin d’un entretien de stage ?", "Demande ce que tu feras concrètement, qui sera ton tuteur, comment l’équipe s’organise et quelles sont les prochaines étapes. Tu peux aussi clarifier les dates, horaires et conditions pratiques qui ne figurent pas dans l’offre."],
       ["Que répondre si l’on n’a aucune expérience ?", "Choisis un exemple réel de tes études, d’un job, d’une association ou d’un projet personnel. Décris le contexte, ta contribution et ce que tu as appris. Ne prétends pas avoir déjà fait une mission que tu n’as pas réalisée."],
       ["Faut-il envoyer un message après l’entretien ?", "Ce n’est pas obligatoire. Un remerciement bref peut rappeler ton intérêt et un point concret discuté. Si le recruteur a annoncé une date de réponse, attends ce délai avant de relancer."],
@@ -625,7 +648,7 @@ ${spAb.length ? "<p>Dans les témoignages publiés, " + spAb.length + " candidat
     short: "Convention de stage",
     photo: "guide-convention",
     published: "2026-12-17",
-    modified: "2026-12-23",
+    modified: "2026-12-26",
     author: { name: "Yohanin Thirion", role: "cofondateur de Stagavis" },
     title: "Convention de stage : modèle, mentions, signatures | Stagavis",
     h1: "Convention de stage : qui la fait, qui la signe et ce qu’elle doit contenir",
@@ -633,7 +656,9 @@ ${spAb.length ? "<p>Dans les témoignages publiés, " + spAb.length + " candidat
     lead: "Tu as reçu un accord pour ton stage ? La convention vient ensuite. Elle fixe les missions, les dates et les conditions du stage : lance les démarches tôt et garde une version complète signée avant de commencer.",
     brief: "La convention de stage est obligatoire pour tout stage étudiant en France, même court ou non payé. Ton école fournit le modèle, tu le fais compléter par l’entreprise, puis cinq parties le signent avant le premier jour : toi, l’entreprise, ton établissement, ton enseignant référent et ton tuteur. Elle fixe les missions, les dates, les horaires, la gratification, les congés et l’assurance. Un même stage ne peut pas dépasser six mois, soit 924 heures de présence, par entreprise et par année d’enseignement.",
     sections: [
-      ["Demande le modèle dès que le stage est confirmé", "<p>La convention est le document qui encadre le stage entre toi, l’organisme d’accueil et ton établissement de formation. Ton école fournit le modèle et la procédure à suivre ; demande-les dès que tu as un accord, même si toutes les informations ne sont pas encore réunies.</p>" +
+      ["Comment obtenir une convention de stage ?", "<p>Demande-la à ton école, pas à l’entreprise : c’est ton établissement de formation qui la fournit. La démarche tient en quatre étapes.</p>" +
+        "<ol><li><b>Obtiens l’accord de l’entreprise</b> par écrit : un mail avec les dates et les missions suffit.</li><li><b>Fais ta demande de convention</b> au service des stages, ou sur la plateforme en ligne de ton école.</li><li><b>Fais compléter le document</b> par l’entreprise : ses informations, ton tuteur, tes missions, la gratification.</li><li><b>Récupère toutes les signatures</b> avant le premier jour.</li></ol>" +
+        "<p>La convention est le document qui encadre le stage entre toi, l’organisme d’accueil et ton établissement de formation. Ton école fournit le modèle et la procédure à suivre ; demande-les dès que tu as un accord, même si toutes les informations ne sont pas encore réunies.</p>" +
         `<p>Service-Public rappelle que la convention est obligatoire et qu’elle doit être signée avant le début du stage. Le ${srcStageGuide} précise aussi que l’établissement fournit le document et que l’étudiant le fait compléter par l’organisme d’accueil.</p>` +
         "<p>Ne réserve pas le dernier jour pour la faire signer : les validations pédagogiques, les informations de l’entreprise et les signatures peuvent prendre du temps. Si l’entreprise utilise son propre modèle, demande à ton école de vérifier qu’il convient avant de le remplir.</p>"],
       ["Où trouver un modèle de convention de stage ?", `<p>Utilise d’abord celui de ton école : beaucoup d’établissements ont leur propre document ou une plateforme en ligne, et ils peuvent refuser un autre format. Demande au service des stages le lien et le délai de traitement.</p>
@@ -928,7 +953,22 @@ ${motivQ.length ? `<p>Plusieurs étudiants le disent dans leurs conseils : montr
 
   // ---------- Rapport de stage ----------
   const srcAnnuaire = ext("https://annuaire-entreprises.data.gouv.fr/", "l’Annuaire des Entreprises de l’État");
+  const srcInpi = ext("https://www.inpi.fr/ressources/propriete-intellectuelle/rechercher-une-entreprise-base-entreprises", "INPI, la base DATA INPI");
   const nMis = X.filter((x) => (x.missions || "").trim().length > 40).length;
+  // Fiches entreprise avec des repères sourcés (REPORTS de context.mjs) : ajoutées ici toutes seules.
+  const repLinks = (D.companies || []).filter((c) => REPORTS[norm(c.name)]).map((c) => `<a href="/entreprises/${c.slug}#rapport-de-stage">rapport de stage ${esc(c.name)}</a>`);
+  const themes = [
+    ["Commerce, vente", "L’accueil et la fidélité des clients", "Comment donner envie à un client de revenir après un premier achat ?"],
+    ["Marketing, communication", "La présence sur les réseaux sociaux", "Comment une petite marque peut-elle se faire connaître avec peu de budget ?"],
+    ["Management", "L’intégration des nouveaux", "Comment un manager aide-t-il une nouvelle recrue à devenir autonome ?"],
+    ["Ressources humaines", "Le recrutement", "Comment attirer des candidats sur un métier qui en manque ?"],
+    ["Banque, assurance", "La relation avec le client", "Quel est le rôle du conseiller quand tout se fait sur une application ?"],
+    ["Comptabilité, gestion", "Les factures et les relances", "Comment réduire les retards de paiement des clients ?"],
+    ["Logistique, transport", "La préparation des commandes", "Comment limiter les erreurs sans ralentir l’équipe ?"],
+    ["Hôtellerie, restauration", "Le service aux heures de pointe", "Comment garder un bon accueil quand la salle est pleine ?"],
+    ["Informatique", "Un nouvel outil dans l’équipe", "Comment faire adopter un logiciel par des personnes qui n’en veulent pas ?"],
+  ];
+  const themesTable = `<div class="gtable"><table><caption>Exemples de thèmes de rapport de stage par domaine</caption><thead><tr><th scope="col">Domaine</th><th scope="col">Thème et problématique</th></tr></thead><tbody>${themes.map(([d, t, p]) => `<tr><th scope="row">${d}</th><td><b>${t}</b>${p}</td></tr>`).join("")}</tbody></table></div>`;
   const g12 = {
     slug: "rapport-de-stage",
     cat: "organiser-son-stage",
@@ -936,10 +976,10 @@ ${motivQ.length ? `<p>Plusieurs étudiants le disent dans leurs conseils : montr
     photo: "guide-rapport",
     author: { name: "Iban Saint Pierre", role: "cofondateur de Stagavis" },
     published: "2026-12-18",
-    modified: "2026-12-23",
-    title: "Rapport de stage : plan, exemple et conseils | Stagavis",
-    h1: "Rapport de stage : le plan, les exemples et les conseils pour le réussir",
-    description: "Rapport de stage : le plan type, comment présenter l’entreprise et tes missions, modèles d’introduction et de conclusion, annexes, soutenance et erreurs à éviter.",
+    modified: "2026-12-26",
+    title: "Rapport de stage : plan, exemples de thèmes, introduction | Stagavis",
+    h1: "Rapport de stage : le plan, des exemples de thèmes et des modèles",
+    description: "Rapport de stage : le plan type, des thèmes et problématiques par domaine, les chiffres clés de l’entreprise, des modèles d’introduction et de conclusion.",
     lead: "Ton rapport raconte ce que tu as fait, appris et compris pendant ton stage. Voici le plan qui convient à la plupart des écoles, et comment remplir chaque partie avec du concret plutôt qu’avec des généralités.",
     brief: `Un rapport de stage suit en général ce plan : page de garde, remerciements, sommaire, introduction, présentation de l’entreprise, missions et réalisations, analyse, conclusion, annexes. Le plan exact, la longueur et la date de remise dépendent de ton école : sa consigne passe avant tout modèle. Ce qui fait la différence pour le jury, c’est l’analyse : ce que tu as compris de l’entreprise et de ton métier, pas seulement la liste de tes tâches.`,
     sections: [
@@ -970,8 +1010,19 @@ ${fig("guide-rapport", "Une ligne de notes par jour de stage, et ton rapport s�
 <li><b>Son marché</b> : ses concurrents, ses enjeux du moment.</li>
 <li><b>Son organisation</b> : un organigramme simple, avec ton service mis en évidence.</li>
 </ul>
-<p>Pour les données légales (date de création, activité, tranche d’effectif), ${srcAnnuaire} donne les informations publiques de chaque entreprise française. Pour le reste, appuie-toi sur son site, son rapport annuel ou la presse, et cite tes sources. Si ton entreprise a <a href="/entreprises">une fiche sur Stagavis</a>, tu y verras aussi ce que d’autres stagiaires y ont fait.</p>
-<p>Deux fiches vont plus loin, avec des repères sourcés et des idées de sujets : <a href="/entreprises/carrefour#rapport-de-stage">rapport de stage chez Carrefour</a> et <a href="/entreprises/credit-agricole#rapport-de-stage">rapport de stage au Crédit Agricole</a>.</p>`],
+<p>Si ton entreprise a <a href="/entreprises">une fiche sur Stagavis</a>, tu y verras aussi ce que d’autres stagiaires y ont fait.</p>
+${repLinks.length ? `<p><b>Des repères déjà prêts</b>, avec leurs sources et des idées de sujets : ${lst1(repLinks)}.</p>` : ""}`],
+      ["Où trouver les chiffres clés d’une entreprise ?", `<p>Quatre ou cinq chiffres suffisent : date de création, effectif, chiffre d’affaires, nombre de sites, pays. Prends-les à la source, et note l’année à côté de chacun.</p>
+<ul>
+<li><b>Date de création, activité, effectif</b> : ${srcAnnuaire} donne les informations publiques de chaque entreprise française.</li>
+<li><b>Chiffre d’affaires et résultat</b> : l’INPI met en ligne les comptes annuels que les entreprises déposent, sauf quand elles ont demandé la confidentialité (${srcInpi}). C’est fréquent chez les petites sociétés.</li>
+<li><b>Grands groupes</b> : cherche le rapport annuel dans la rubrique « Finance » ou « Investisseurs » de leur site.</li>
+<li><b>Ton service</b> : demande à ton tuteur le nombre de personnes, de clients ou de dossiers, et s’il est d’accord pour que tu les cites.</li>
+</ul>
+<p>Présente-les dans un petit tableau, avec la source en dessous. Un chiffre sans date ni source affaiblit ton rapport, même s’il est juste.</p>`],
+      ["Exemples de thèmes et de problématiques de rapport de stage", `<p>Un bon thème part de ce que tu as vu pendant ton stage. La problématique le transforme en question, à laquelle tes missions apportent une réponse. Voici des exemples à adapter :</p>
+${themesTable}
+<p>Pour trouver la tienne, complète cette phrase : « Pendant mon stage, j’ai remarqué que [constat]. Comment [l’entreprise ou le service] peut-il [objectif] ? » Fais-la valider par ton enseignant référent avant d’écrire la suite.</p>`],
       ["Décrire tes missions : du concret, des résultats", `<p>C’est le cœur du rapport. Pour chaque mission importante, donne le contexte, ce que tu as fait et le résultat. Des verbes d’action, des chiffres quand tu as le droit de les donner, et ce que tu as appris.</p>
 <div class="template"><p><b>Exemple fictif à adapter :</b> « L’équipe voulait savoir pourquoi les clients ne revenaient pas après leur premier achat. J’ai analysé 400 avis et appelé 15 clients, puis j’ai présenté trois pistes à l’équipe. Deux ont été testées pendant mon stage. J’ai appris à préparer un entretien client et à présenter des résultats à des personnes plus expérimentées. »</p></div>
 <p>Regroupe tes tâches par mission plutôt que de suivre l’ordre des semaines. ${nMis ? `Sur Stagavis, ${nMis} étudiants décrivent leurs missions dans leur témoignage : <a href="/experiences">lis ceux de ton secteur</a> pour voir comment d’autres racontent un stage proche du tien.` : ""}</p>`],
@@ -991,9 +1042,17 @@ ${fig("guide-rapport", "Une ligne de notes par jour de stage, et ton rapport s�
 <li><b>Annexes</b> : seulement ce qui est utile (un document produit, un organigramme, un tableau), numérotées et citées dans le texte (« voir annexe 2 »).</li>
 <li><b>Mise en page</b> : une police lisible, des titres numérotés identiques au sommaire, des pages numérotées.</li>
 <li><b>Relecture</b> : relis à voix haute, puis fais relire par quelqu’un d’autre. Vérifie le nom de l’entreprise et de ton tuteur.</li>
-<li><b>Format</b> : rends un PDF, sauf consigne contraire de ton école.</li>
 <li><b>Intelligence artificielle</b> : elle peut t’aider à reformuler, pas à écrire à ta place. Ton rapport doit raconter ton stage, avec tes faits ; vérifie aussi ce que ton école autorise.</li>
 </ul>`],
+      ["Imprimer, relier et rendre ton rapport", `<p>Regarde d’abord la consigne : beaucoup d’écoles acceptent un simple PDF, d’autres veulent aussi un ou deux exemplaires papier.</p>
+<ol>
+<li><b>Exporte en PDF</b> et relis ce fichier-là, page par page : les sauts de page et les images bougent souvent à l’export.</li>
+<li><b>Donne un nom clair au fichier</b> : « Rapport de stage, Prénom Nom, Entreprise, année ».</li>
+<li><b>Imprime une page de test</b> en couleur, puis le reste. Prévois une marge plus large à gauche pour la reliure.</li>
+<li><b>Relie</b> avec une spirale ou un dos collé, une feuille transparente devant et un carton derrière. Un magasin de reprographie ou l’imprimerie de ton école peut le faire.</li>
+<li><b>Garde deux jours d’avance</b> sur la date de remise : une imprimante en panne n’est pas une excuse.</li>
+<li><b>Envoie un exemplaire à ton tuteur</b> : c’est correct, et il aura une trace de ton travail.</li>
+</ol>`],
       ["La soutenance : présenter ton rapport à l’oral", `<p>Si ton école prévoit une soutenance, prépare-la comme un résumé vivant de ton rapport, dans le temps imposé.</p>
 <ol>
 <li><b>Une phrase d’accroche</b> : ce que tu as fait, où, et ce que ça t’a appris.</li>
@@ -1006,6 +1065,7 @@ ${fig("guide-rapport", "Une ligne de notes par jour de stage, et ton rapport s�
     ],
     after: cta,
     faq: [
+      ["Quel thème choisir pour un rapport de stage ?", "Choisis un sujet que tu as vraiment observé et sur lequel tu as des exemples : l’accueil des clients, l’organisation d’un atelier, l’intégration d’un nouveau salarié, l’usage d’un logiciel. Transforme-le en question, puis réponds-y avec tes missions. Fais valider ta problématique par ton enseignant référent avant de rédiger."],
       ["Combien de pages doit faire un rapport de stage ?", "Ça dépend de ton école et de ton niveau : regarde d’abord sa consigne, qui fixe souvent un nombre de pages hors annexes. Sans consigne, vise un rapport court et dense, où chaque partie apporte un fait ou une analyse : mieux vaut moins de pages bien remplies qu’un rapport délayé."],
       ["Quel est le plan d’un rapport de stage ?", "Page de garde, remerciements, sommaire, introduction, présentation de l’entreprise, missions et réalisations, analyse, conclusion et annexes. C’est le plan le plus courant quand l’école n’en impose pas. Si ton établissement donne un plan, suis-le exactement, avec les mêmes titres."],
       ["Comment présenter l’entreprise dans un rapport de stage ?", "En une à deux pages : ce qu’elle fait, pour qui, où, sa taille, son marché et son organisation, jusqu’à ton service. Utilise des sources fiables (son site, son rapport annuel, l’Annuaire des Entreprises de l’État pour les données légales) et cite-les. Évite de recopier sa page « Qui sommes-nous »."],
@@ -1125,8 +1185,9 @@ ${CHECK.map(([t, L]) => `<h3>${t}</h3><ul>${L.map(([k, l]) => `<li><label><input
   addTo(g1, "Où partent les étudiants en stage à l'étranger ?", fig("thailande", "Bangkok, où Yohanin a fait son stage de six mois dans une start-up française. Photo : Mentozs Sys, Unsplash."));
   addTo(g1, "Où trouver un stage à l'étranger", yoSpont);
   addTo(g1, "Candidater dans la langue du pays, et relancer", `${story("iban", "Iban", `<p>« En Irlande, j’ai trouvé ma place dans un hôtel familial de Clonmel par le bouche-à-oreille, puis à force de relancer. Quelques mails de relance, et ça a marché. »</p>`)}<p>Délais, canal et modèles : tout est dans <a href="/guides/relancer-candidature-stage">le guide pour relancer une candidature de stage</a>.</p>`);
-  addTo(g2, "Comment calculer ta gratification mois par mois", `<p class="gtool"><a class="btn btn--signal" href="/simulateur-gratification-stage">Calculer ma gratification</a><span>Tes dates et tes horaires, et tu as le montant mois par mois.</span></p>`);
+  addTo(g2, "Comment calculer ta gratification mois par mois", `<p class="gtool"><a class="btn btn--signal" href="/simulateur-gratification-stage">Ouvrir le simulateur de gratification</a><span>Tes dates et tes horaires, et tu as le montant mois par mois.</span></p>`);
   addTo(g3, "Mail, LinkedIn, téléphone ou sur place ?", yoSpont);
+  addTo(g3, "Cibler les entreprises avant d'écrire", `<p>Tu es de l’autre côté, dans une entreprise qui cherche un stagiaire ? Va plutôt sur <a href="/partager-une-offre">publier une offre de stage</a>.</p>`);
   addTo(g3, "Relancer ta candidature spontanée", `<p>Pour aller plus loin (combien de fois relancer, après un entretien, à l’étranger), lis <a href="/guides/relancer-candidature-stage">le guide complet de la relance</a>.</p>`);
   addTo(g8, "Prépare le format et la logistique", story("yohanin", "Yohanin", `<p>« Mon entretien pour Bangkok s’est fait en visio, depuis la France, après un premier échange sur WhatsApp. »</p>`));
   addTo(g8, "Après l’entretien : note les suites", `<p>Sans nouvelles après la date annoncée, relance : <a href="/guides/relancer-candidature-stage">quand et comment relancer après un entretien</a>.</p>`);
@@ -1174,7 +1235,7 @@ ${CHECK.map(([t, L]) => `<h3>${t}</h3><ul>${L.map(([k, l]) => `<li><label><input
     photo: "guide-trouver-stage",
     author: { name: "Yohanin Thirion", role: "cofondateur de Stagavis" },
     published: "2026-12-19",
-    modified: "2026-12-19",
+    modified: "2026-12-26",
     title: "Comment trouver un stage : les canaux qui marchent | Stagavis",
     h1: "Comment trouver un stage : les canaux qui marchent vraiment",
     description: `Comment trouver un stage, même sans réseau : par quels canaux ${nCh} étudiants ont eu leur place, les sites utiles, le bon calendrier et les pièges à éviter.`,
@@ -1271,7 +1332,8 @@ ${abCountries.length ? `<p>Pour voir où partent les étudiants et comment ils o
 <li><b>La convention</b> : signée par tout le monde avant le premier jour.</li>
 <li><b>Les avis des anciens stagiaires</b> : cherche l’entreprise dans <a href="/entreprises">l’annuaire de Stagavis</a> pour lire ce qu’ils en disent.</li>
 </ul>
-<p>Et quand ton stage sera fini, <a href="/partager">raconte-le sur Stagavis</a> : la façon dont tu as trouvé ta place aidera la promo suivante.</p>`],
+<p>Et quand ton stage sera fini, <a href="/partager">raconte-le sur Stagavis</a> : la façon dont tu as trouvé ta place aidera la promo suivante.</p>
+<p>Tu lis cette page parce que tu recrutes ? La page <a href="/partager-une-offre">publier une offre de stage</a> t’explique où diffuser ton annonce et comment trouver un stagiaire.</p>`],
     ],
     after: cta,
     faq: [
@@ -1421,11 +1483,11 @@ ${altCh.length ? `<p>Les alternants qui témoignent sur Stagavis ont trouvé leu
     photo: "guide-droits",
     author: { name: "Yohanin Thirion", role: "cofondateur de Stagavis" },
     published: "2026-12-19",
-    modified: "2026-12-23",
-    title: "Droits du stagiaire : horaires, congés, tickets resto | Stagavis",
-    h1: "Droits du stagiaire : horaires, congés, tickets resto, transport",
-    description: "Droits du stagiaire en 2027 : horaires et repos, congés, gratification, tickets resto, transport, tâches interdites, fin de stage : ce que dit la loi.",
-    lead: "Un stagiaire n’est pas salarié, mais il n’est pas sans droits : horaires, repos, congés, repas, transport, tâches interdites. Voici ce que prévoit la loi française, point par point, et ce que tu peux faire si ce n’est pas respecté.",
+    modified: "2026-12-26",
+    title: "Droits du stagiaire : horaires, tickets resto, transport | Stagavis",
+    h1: "Droits du stagiaire : horaires, tickets resto, transport et tâches interdites",
+    description: "Droits du stagiaire en 2027 : horaires et repos, tickets restaurant, transport, tâches interdites, accident, fin de stage. Ce que dit la loi, et que faire.",
+    lead: "Un stagiaire n’est pas salarié, mais il n’est pas sans droits : horaires, repos, repas, transport, tâches interdites. Voici ce que prévoit la loi française, point par point, et ce que tu peux faire si ce n’est pas respecté.",
     brief: `Le stagiaire n’est pas salarié, mais la loi lui donne plusieurs droits des salariés : les mêmes durées maximales de présence et les mêmes repos, l’accès au restaurant d’entreprise ou aux titres-restaurant, la prise en charge de son abonnement de transport et l’accès aux activités du CSE. Il ne peut pas faire d’heures supplémentaires ni remplacer un salarié. Au-delà de deux mois, il touche au moins 4,50 € par heure de présence et la convention doit prévoir des congés. Sur Stagavis, ${longSt} des ${STG.length} stages racontés durent plus de deux mois.`,
     sections: [
       ["Le stagiaire est-il un salarié ?", `<p>Non : le stagiaire reste étudiant. Il n’a pas de contrat de travail mais une convention de stage, signée par lui, l’entreprise, son établissement, son enseignant référent et son tuteur (${srcF16734}).</p>
@@ -1444,14 +1506,8 @@ ${droitsTable}
 </ul>
 <p>Tes horaires et ta durée de présence par semaine sont écrits dans la convention, et l’entreprise doit tenir un décompte de tes heures de présence. Si tu as moins de 18 ans, les règles des jeunes travailleurs s’appliquent : 8 heures par jour et 35 heures par semaine au plus, 12 heures de repos quotidien (${srcDreets}).</p>
 ${horQ.slice(0, 1).map(quote).join("")}`],
-      ["Congés et absences pendant un stage", `<p>Si ton stage dure plus de deux mois, la convention doit prévoir la possibilité de prendre des congés et des autorisations d’absence. Pour un stage de deux mois ou moins, ce n’est pas obligatoire (${srcF16734}).</p>
-<ul>
-<li><b>Le nombre de jours</b> : la loi ne le fixe pas. C’est la convention qui le dit : lis-la avant de signer.</li>
-<li><b>La rémunération des congés</b> : elle est facultative. L’entreprise peut maintenir ta gratification pendant tes congés, ou non.</li>
-<li><b>Grossesse, paternité, adoption</b> : tu as droit à des congés et autorisations d’absence d’une durée équivalente à celle des salariés. Le maintien de la gratification pendant ces absences n’est pas obligatoire.</li>
-<li><b>Examens et cours</b> : si ton école te convoque pendant le stage, préviens ton tuteur tôt et vérifie ce que prévoit la convention.</li>
-</ul>
-<p>Combien de jours demander, comment les demander et que faire en cas de refus : tout est dans <a href="/guides/conges-stagiaire">le guide des congés du stagiaire</a>.</p>`],
+      ["S’absenter pendant un stage", `<p>Au-delà de deux mois de stage, la convention doit prévoir la possibilité de t’absenter et de prendre des jours. La loi ne fixe ni leur nombre ni leur paiement (${srcF16734}). Combien en demander, comment les demander, que faire en cas de refus : tout est dans <a href="/guides/conges-stagiaire">le guide des congés du stagiaire</a>.</p>
+<p>Pour un examen ou un cours, préviens ton tuteur dès que tu connais la date, et vérifie ce que prévoit la convention.</p>`],
       ["Gratification : quand et comment elle est versée", `<p>La gratification est obligatoire quand le stage dure plus de deux mois, soit plus de 308 heures, consécutives ou non, dans la même année d’enseignement. Elle est due dès le premier jour et versée chaque mois (${srcDreets}).</p>
 <ul>
 <li><b>Le minimum</b> : 4,50 € par heure de présence en 2027, comme en 2026.</li>
@@ -1503,7 +1559,6 @@ ${horQ.slice(0, 1).map(quote).join("")}`],
     after: cta,
     faq: [
       ["Un stagiaire a-t-il droit aux tickets restaurant ?", "Oui. Le stagiaire a accès au restaurant d’entreprise ou aux titres-restaurant dans les mêmes conditions que les salariés. Si l’entreprise donne des titres-restaurant à ses salariés, elle doit aussi en donner à ses stagiaires. Demande-les dès ton arrivée : ils ne sont pas toujours proposés spontanément."],
-      ["Un stagiaire a-t-il droit à des congés ?", "Si le stage dure plus de deux mois, la convention doit prévoir la possibilité de congés et d’autorisations d’absence. La loi ne fixe pas de nombre de jours, et la rémunération de ces congés est facultative. Pour un stage de deux mois ou moins, les congés ne sont pas obligatoires. En cas de grossesse, de paternité ou d’adoption, les congés ont la même durée que pour les salariés."],
       ["Combien d’heures peut travailler un stagiaire ?", "Le stagiaire suit les durées maximales des salariés : pour un adulte, 10 heures par jour et 48 heures sur une même semaine, ou 44 heures en moyenne sur 12 semaines, avec 11 heures de repos entre deux journées. Il ne peut pas faire d’heures supplémentaires. Ses horaires sont écrits dans la convention, et l’entreprise doit décompter ses heures de présence."],
       ["L’entreprise doit-elle rembourser le transport d’un stagiaire ?", "Oui, s’il utilise les transports en commun : l’entreprise prend en charge une partie de son abonnement, dans les mêmes conditions que pour les salariés, soit 50 % du tarif de l’abonnement sur le trajet le plus court. Les tickets à l’unité ne sont pas remboursés. La prise en charge des frais de voiture ou de vélo est facultative."],
       ["Un stagiaire peut-il travailler le week-end ou le soir ?", "Le stagiaire suit les règles des salariés pour le travail de nuit, le repos hebdomadaire et les jours fériés. Le repos hebdomadaire est d’au moins 24 heures, en principe le dimanche, avec des dérogations selon les secteurs. Ses horaires doivent figurer dans la convention : en cas de doute, vérifie-les avec ton école avant de signer."],
@@ -1619,6 +1674,7 @@ ${cvLinks.length ? `<p>Pour voir comment les étudiants ont été recrutés dans
   };
 
   // ---------- Année de césure (19/12/2026) ----------
+  const srcCesBac = ext("https://www.onisep.fr/orientation/l-enseignement-superieur/parcoursup-2027/cesure-parcoursup-comment-faire-une-pause-dans-ses-etudes", "Onisep, la césure sur Parcoursup 2027");
   const srcCesure = ext("https://www.etudiant.gouv.fr/fr/la-cesure-comment-ca-marche-1453", "etudiant.gouv.fr, la césure, comment ça marche (page publiée le 29 août 2022)");
   const srcGuideStages = ext("https://www.enseignementsup-recherche.gouv.fr/sites/default/files/2025-06/guide-des-stages-2026-37111.pdf", "Ministère de l’Enseignement supérieur, guide des stages 2026, partie « Le stage sous forme de césure »");
   const sixM = STG.filter((x) => x.duration === "5 à 6 mois").length;
@@ -1630,8 +1686,8 @@ ${cvLinks.length ? `<p>Pour voir comment les étudiants ont été recrutés dans
     photo: "guide-cesure",
     author: { name: "Yohanin Thirion", role: "cofondateur de Stagavis" },
     published: "2026-12-19",
-    modified: "2026-12-19",
-    title: "Année de césure : règles, demande et stage | Stagavis",
+    modified: "2026-12-26",
+    title: "Année de césure : règles, demande, après le bac, stage | Stagavis",
     h1: "Année de césure : les règles, la demande et le stage pendant la césure",
     description: "Année de césure : durée, demande et lettre de motivation, frais, bourse, retour en formation, et comment faire un stage pendant ta césure, en France ou à l’étranger.",
     lead: "Une césure, c’est mettre tes études en pause pour un semestre ou une année, sans perdre ta place. Beaucoup en profitent pour faire un stage, souvent à l’étranger. Voici les règles officielles, comment la demander, et ce qui change quand ta césure prend la forme d’un stage.",
@@ -1663,6 +1719,14 @@ ${cvLinks.length ? `<p>Pour voir comment les étudiants ont été recrutés dans
 <li><b>Signe la convention de césure</b><span>Elle fixe l’accompagnement, la validation et ta réintégration.</span></li>
 </ol>
 <p>En cas de refus, la décision doit être motivée, et tu peux faire un recours.</p>`],
+      ["Faire une césure après le bac", `<p>C’est possible, à condition de passer par Parcoursup : tu gardes ainsi ta place dans la formation qui t’a accepté. Si tu ne t’inscris nulle part, ce n’est plus une césure mais une année sabbatique, sans statut étudiant ni place réservée. L’Onisep décrit la marche à suivre (${srcCesBac}) :</p>
+<ol>
+<li><b>Coche la case « césure »</b> dans ton dossier Parcoursup, au moment des vœux.</li>
+<li><b>Attends les réponses</b> : ta demande n’est transmise à l’établissement qu’une fois sa proposition acceptée. Elle ne joue pas sur l’examen de tes vœux.</li>
+<li><b>Confirme la demande</b> lors de ton inscription administrative.</li>
+<li><b>Signe la convention de césure</b> si l’établissement accepte ton projet.</li>
+</ol>
+<p>À la fin de l’année, tu entres dans la formation prévue sans repasser par Parcoursup. Si tu veux en changer, il faut candidater de nouveau. La césure peut se faire en France ou à l’étranger : <a href="/quel-stage-choisir#p=etranger">notre test t’aide à choisir un pays</a>, et <a href="/guides/stage-a-l-etranger">le guide du stage à l’étranger</a> détaille les démarches.</p>`],
       ["La lettre de motivation de césure", `<p>Ta lettre doit convaincre que ta césure est un vrai projet, utile pour ta formation ou ton orientation. Elle tient sur une page et répond à quatre questions :</p>
 <ul>
 <li><b>Quoi</b> : le stage, l’emploi ou le volontariat prévu, avec l’organisme s’il est déjà trouvé.</li>
@@ -1705,6 +1769,8 @@ ${abCountries.length ? `<p>Les destinations les plus racontées sur Stagavis : $
     ],
     after: cta,
     faq: [
+      ["Peut-on faire une année de césure après le bac ?", "Oui. Coche la case « césure » dans ton dossier Parcoursup au moment des vœux, accepte une proposition d’admission, puis confirme ta demande à l’inscription. Si l’établissement accepte, une convention est signée et ta place t’attend l’année suivante, sans repasser par Parcoursup. La demande n’influence pas l’examen de tes vœux."],
+      ["Quelle différence entre année sabbatique et année de césure ?", "Pendant une césure, tu restes inscrit dans un établissement : tu gardes ton statut d’étudiant, un accompagnement et ta place au retour. Une année sabbatique se fait hors de ce cadre : tu n’es plus étudiant, et tu devras refaire une demande d’admission pour reprendre des études. Sans établissement, tu ne peux pas non plus avoir de convention de stage."],
       ["Combien de temps dure une année de césure ?", "Une césure dure au plus une année universitaire, soit deux semestres, et ne peut être prise qu’une fois par cycle (licence, master, doctorat). Elle peut durer un seul semestre. Si elle prend la forme d’un stage, celui-ci est limité à 6 mois par organisme et par année d’enseignement : une césure d’un an demande donc deux stages ou un stage et une autre activité."],
       ["Comment faire une demande de césure ?", "Lis d’abord le règlement des études de ton établissement, qui fixe le calendrier et le dossier. Écris ensuite une lettre de motivation au président ou au directeur, qui décrit la nature, les modalités et les objectifs de ta césure. Une commission l’examine. Si elle est acceptée, tu signes une convention de césure qui garantit ton retour en formation."],
       ["Peut-on faire un stage pendant une année de césure ?", "Oui. Depuis 2021, une césure peut prendre la forme d’un stage, même sans lien avec ton cursus. Il faut une convention de stage adaptée à la césure, le stage est limité à 6 mois par organisme, et la gratification est obligatoire au-delà de deux mois. Un stage obligatoire pour ton diplôme ne peut pas être fait en césure."],
@@ -1825,7 +1891,7 @@ ${intQ.slice(0, 2).map(quote).join("")}
     photo: "guide-embauche",
     author: { name: "Yohanin Thirion", role: "cofondateur de Stagavis" },
     published: "2026-12-19",
-    modified: "2026-12-19",
+    modified: "2026-12-26",
     title: "Embauche après un stage : période d’essai, ancienneté | Stagavis",
     h1: "Être embauché après son stage : période d’essai, ancienneté et comment le provoquer",
     description: "Embauche après un stage : durée du stage déduite de la période d’essai, ancienneté, et comment transformer ton stage de fin d’études en premier emploi.",
@@ -1874,6 +1940,14 @@ ${essaiTable}
 <li><b>le salaire</b> et la convention collective de l’entreprise, qui fixe souvent un minimum par poste ;</li>
 <li><b>la durée de la période d’essai</b> écrite dans le contrat, pour vérifier que la déduction a bien été faite.</li>
 </ul>`],
+      ["Côté entreprise : embaucher un stagiaire en CDI", `<p>Rien de spécial à demander : un ancien stagiaire s’embauche comme n’importe quel salarié, en CDI ou en CDD, avec un contrat de travail et une déclaration préalable à l’embauche. Ce qui change, c’est la prise en compte du stage (${srcEssaiStage}).</p>
+<ul>
+<li><b>Le moment</b> : l’embauche peut avoir lieu dès la fin du stage. Si elle a lieu dans les 3 mois, la durée du stage est déduite de la période d’essai, dans les conditions vues plus haut.</li>
+<li><b>L’ancienneté</b> : un stage d’au moins deux mois compte.</li>
+<li><b>Avant la fin du stage</b> : si le stagiaire doit valider son année, l’école doit donner son accord avant d’écourter la convention.</li>
+<li><b>Le salaire</b> : c’est un vrai salaire, au moins au Smic ou au minimum de la convention collective, et non plus une gratification.</li>
+</ul>
+<p>Tu recrutes et tu cherches encore la bonne personne ? Tu peux <a href="/partager-une-offre">publier une offre de stage gratuitement</a> sur Stagavis.</p>`, "embaucher-un-stagiaire-cdi"],
       ["Si l’entreprise ne te propose rien", `<p>Une absence de proposition ne veut pas dire que ton stage a échoué : beaucoup d’entreprises n’ont simplement pas de poste ouvert au bon moment.</p>
 <ul>
 <li><b>Demande une recommandation</b> à ton tuteur, par écrit ou sur LinkedIn.</li>
@@ -1887,6 +1961,7 @@ ${essaiTable}
     faq: [
       ["La durée du stage est-elle déduite de la période d’essai ?", "Oui, si tu es embauché dans les 3 mois après la fin d’un stage fait en dernière année d’études. La durée du stage est déduite entièrement si le poste correspond à tes missions de stage, et dans la limite de la moitié de la période d’essai si le poste est différent. Au-delà de 3 mois, rien n’est déduit, sauf convention collective plus favorable."],
       ["Le stage compte-t-il dans l’ancienneté ?", "Oui, si le stage a duré au moins deux mois, qu’il a été fait pendant ta dernière année d’études et qu’il est suivi d’une embauche dans la même entreprise. Sa durée compte alors pour l’ouverture et le calcul des droits liés à l’ancienneté. Un stage plus court ne compte pas, sauf convention plus favorable."],
+      ["Comment embaucher un stagiaire en CDI ?", "Comme un autre salarié : un contrat de travail et une déclaration préalable à l’embauche. Si l’embauche a lieu dans les 3 mois après un stage fait en dernière année d’études, la durée du stage est déduite de la période d’essai, en totalité si le poste correspond aux missions du stage. Un stage d’au moins deux mois compte dans l’ancienneté."],
       ["Combien de temps après le stage peut-on être embauché ?", "Il n’y a pas de délai pour être embauché, mais pour que la durée du stage soit déduite de ta période d’essai, l’embauche doit intervenir dans les 3 mois qui suivent la fin du stage. Au-delà, tu gardes une période d’essai complète, sauf si la convention collective de l’entreprise prévoit mieux."],
       ["Comment demander une embauche à la fin de son stage ?", "Dis tôt à ton tuteur que tu aimerais rester, demande un point à mi-stage pour savoir si un recrutement est envisagé, et note tes résultats tout au long du stage. À la fin, prépare un bilan de ce que tu as fait et de ce que tu pourrais apporter dans un poste, et demande à quel moment l’entreprise décide de ses recrutements."],
       ["Quelle est la durée de la période d’essai d’un CDI ?", "La période d’essai initiale d’un CDI dure au plus 2 mois pour un employé ou un ouvrier, 3 mois pour un agent de maîtrise ou un technicien et 4 mois pour un cadre. Elle peut être renouvelée une fois sous conditions. Après un stage de fin d’études, elle est réduite de la durée du stage si l’embauche a lieu dans les 3 mois."],
@@ -1998,6 +2073,8 @@ ${logQ.slice(0, 2).map(quote).join("")}`],
   const srcAN15840 = ext("https://www.assemblee-nationale.fr/dyn/16/questions/QANR5L16QE15840", "réponse du ministère de l’Éducation nationale à la question écrite n° 15840, Journal officiel du 21 mai 2024");
   const srcGuide26 = ext("https://www.enseignementsup-recherche.gouv.fr/sites/default/files/2025-06/guide-des-stages-2026-37111.pdf", "ministère de l’Enseignement supérieur, Guide des stages 2026 (PDF)");
   const srcF2918 = ext("https://www.service-public.gouv.fr/particuliers/vosdroits/F2918", "Service-Public, contrat d’apprentissage (fiche vérifiée le 1er décembre 2026)");
+  const srcRtt = ext("https://www.justice.fr/fiche/reduction-temps-travail-rtt", "Justice.fr, réduction du temps de travail");
+  const srcRttAN = ext("https://questions.assemblee-nationale.fr/dyn/13/questions/QANR5L13QE74599.pdf", "réponse à la question écrite n° 74599");
   const cgLong = STG.filter((x) => ["3 à 4 mois", "5 à 6 mois"].includes(x.duration));
   const congesTable = `<div class="gtable"><table><caption>Congés du stagiaire selon la durée du stage</caption><thead><tr><th scope="col">Durée du stage</th><th scope="col">Congés dans la convention</th><th scope="col">Nombre de jours</th></tr></thead><tbody>
 <tr><th scope="row">2 mois ou moins</th><td>Facultatifs</td><td>Ce que l’entreprise accepte</td></tr>
@@ -2012,10 +2089,10 @@ ${logQ.slice(0, 2).map(quote).join("")}`],
     photo: "guide-conges",
     author: { name: "Yohanin Thirion", role: "cofondateur de Stagavis" },
     published: "2026-12-23",
-    modified: "2026-12-23",
-    title: "Congés d’un stagiaire : combien de jours, payés ou non | Stagavis",
+    modified: "2026-12-26",
+    title: "Congés stagiaire : combien de jours pour 3, 4 ou 6 mois ? | Stagavis",
     h1: "Un stagiaire a-t-il droit à des congés ? Jours, paiement et demande",
-    description: "Un stagiaire a-t-il droit à des congés ? Ce que dit la loi pour un stage de 2, 3 ou 6 mois, combien de jours, s’ils sont payés, et un modèle de mail.",
+    description: "Un stagiaire a-t-il droit à des congés ? Ce que dit la loi pour un stage de 2, 3 ou 6 mois : nombre de jours, paiement, RTT, et un modèle de mail.",
     lead: "Un mariage en plein stage, des partiels, une semaine pour souffler au bout de quatre mois : peux-tu poser des jours quand tu es stagiaire ? Oui, mais pas comme un salarié. Voici ce que dit la loi, et comment demander tes jours sans te compliquer la vie.",
     brief: "Oui, un stagiaire peut prendre des congés. Si le stage dure plus de deux mois, la convention doit même prévoir cette possibilité (article L. 124-13 du Code de l’éducation). En revanche, la loi ne fixe aucun nombre de jours minimum et n’oblige pas l’entreprise à les payer : tout se décide dans la convention de stage. Pour un stage de deux mois ou moins, l’entreprise n’est pas obligée d’en accorder. Le bon réflexe : demander tes jours avant de signer.",
     sections: [
@@ -2033,6 +2110,13 @@ ${congesTable}
 <li><b>Si tu es payé par lissage</b> (le même montant chaque mois), l’entreprise régularise selon les heures vraiment faites.</li>
 <li><b>Pour calculer ta gratification</b> avec ou sans ces jours, utilise <a href="/simulateur-gratification-stage">le simulateur de gratification</a>.</li>
 </ul>`],
+      ["Un stagiaire a-t-il droit aux RTT ?", `<p>Pas automatiquement. Les jours de RTT compensent, pour un salarié, une durée de travail supérieure à 35 heures par semaine, et c’est l’accord appliqué dans l’entreprise qui dit qui en profite (${srcRtt}). Un stagiaire n’est pas salarié : il n’y a droit que si l’entreprise l’étend aux stagiaires ou si sa convention le prévoit.</p>
+<ul>
+<li><b>Tu fais 35 heures</b> : la question ne se pose pas, même pour un salarié.</li>
+<li><b>Ton équipe fait 37 ou 39 heures avec des RTT</b> : demande avant de signer si tu suivras le même rythme, et si tu auras les mêmes jours. Fais-le écrire dans la convention.</li>
+<li><b>Dans une administration de l’État</b> : le ministère de l’Écologie avait répondu en 2010 qu’il n’y a pas de droit formel aux RTT pour ses stagiaires, et que la convention fixe la règle. En pratique, ils suivaient souvent le régime de leur service (${srcRttAN}).</li>
+</ul>
+<p>Dans tous les cas, ta gratification se calcule sur tes heures de présence : si tu fais plus de 35 heures, ces heures comptent aussi.</p>`],
       ["Comment demander des congés pendant un stage", `<p>Le meilleur moment, c’est avant de signer la convention : le ministère rappelle que l’étudiant peut négocier ses congés à ce moment-là, ou plus tard avec un avenant (${srcGuide26}).</p>
 <ol>
 <li><b>Avant la signature</b> : donne les dates que tu connais déjà (examens, mariage, voyage réservé) et demande qu’elles soient écrites dans la convention.</li>
@@ -2071,6 +2155,7 @@ ${congesTable}
     faq: [
       ["Un stagiaire a-t-il droit à des congés payés ?", "Non, pas au sens des salariés : un stagiaire ne cumule pas de congés payés. Pour un stage de plus de deux mois, la convention doit prévoir la possibilité de prendre des congés, mais leur paiement est facultatif. L’entreprise les paie seulement si la convention de stage ou un accord applicable chez elle le prévoit."],
       ["Combien de jours de congés pour un stage de 6 mois ?", "La loi ne donne aucun chiffre. Pour un stage de 6 mois, la convention doit prévoir la possibilité de prendre des congés, mais le nombre de jours se négocie entre toi, l’entreprise et ton école. Demande-le avant de signer et fais-le écrire dans la convention."],
+      ["Un stagiaire a-t-il droit aux RTT ?", "Pas automatiquement : les RTT sont prévus pour les salariés qui travaillent plus de 35 heures par semaine, par un accord dans l’entreprise. Un stagiaire en bénéficie seulement si l’entreprise les étend aux stagiaires ou si sa convention le prévoit. Si ton équipe fait plus de 35 heures, pose la question avant de signer."],
       ["Un stagiaire de 2 mois peut-il prendre des congés ?", "C’est possible si l’entreprise est d’accord, mais elle n’est pas obligée : pour un stage de deux mois ou moins, la convention n’a pas à prévoir de congés. Si tu as une date importante, annonce-la dès l’entretien et fais-la noter dans la convention."],
       ["Peut-on poser des congés sans l’accord de son tuteur ?", "Non. Une absence non autorisée peut être signalée à ton établissement, et les heures non faites peuvent être retirées de ta gratification. Demande par écrit, attends la réponse et garde-la. Si l’absence change la date de fin du stage, il faut un avenant à la convention."],
       ["Un stagiaire travaille-t-il les jours fériés ?", "Il suit les règles de l’entreprise, comme les salariés. Si le jour férié est chômé dans l’entreprise, le stagiaire ne vient pas. Si l’entreprise travaille ce jour-là, il peut être présent, sauf le 1er mai, en principe chômé pour tous."],
