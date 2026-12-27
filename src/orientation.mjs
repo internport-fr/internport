@@ -1,7 +1,7 @@
 // Test « Quel stage choisir ? » (/quel-stage-choisir) : page, bandeau de renvoi et données calculées au build.
 // Questions, métiers, destinations et calcul : public/assets/js/orientation-data.mjs. Navigateur : orientation.mjs.
 import { norm, reviewPath, clean, plural } from "../public/assets/js/shared.mjs";
-import { METIERS, DESTS, QUESTIONS, questionHTML, OIC } from "../public/assets/js/orientation-data.mjs";
+import { METIERS, FAMILLES, DESTS, QUESTIONS, questionHTML, OIC } from "../public/assets/js/orientation-data.mjs";
 import { page, crumbs, crumbsLd, faq, faqLd, abs } from "./lib/html.mjs";
 
 export const TEST_PATH = "/quel-stage-choisir";
@@ -28,8 +28,8 @@ export function orientationPage(D) {
   const nd = data.pays.filter((c) => DESTS[c.slug]).length;
   const nEtu = METIERS.filter((m) => m.pour !== "eleve").length, nEl = METIERS.filter((m) => m.pour !== "etu").length;
   const FAQ = [
-    ["Comment choisir son stage quand on ne sait pas quoi faire ?", `Pars de ce que tu aimes faire, pas d'un nom de métier. Demande-toi si tu veux voir du monde ou travailler au calme, bouger ou avoir ta place à un bureau, et ce que tu refuses vraiment. Le test de cette page pose ces questions une par une, puis propose des métiers. Ensuite, lis deux ou trois <a href="/experiences">témoignages</a> pour voir à quoi ressemblent les journées.`],
-    ["Quel stage de 3e choisir ?", `Un lieu qui te rend curieux, même si tu ne veux pas en faire ton métier : le stage sert à observer. Choisis « Un stage de 3e ou de 2de » dans le test : il part de tes matières préférées et de ce que tu aimes, et te donne des lieux où demander près de chez toi. Les règles et les dates sont sur la page <a href="/stage-3e-seconde">Stage de 3e et de 2de</a>.`],
+    ["Comment choisir son stage quand on ne sait pas quoi faire ?", `Pars de ce que tu aimes faire, pas d'un nom de métier. Demande-toi à quoi ressemblerait une bonne journée : avec des clients, au calme, dehors, de tes mains, en équipe. Et note ce que tu refuses vraiment. Le test de cette page pose ces questions une par une, puis propose des métiers. Ensuite, lis deux ou trois <a href="/experiences">témoignages</a> pour voir à quoi ressemblent les journées.`],
+    ["Quel stage de 3e choisir ?", `Un lieu qui te rend curieux, même si tu ne veux pas en faire ton métier : le stage sert à observer. Choisis « Un stage de 3e ou de 2de » dans le test : il part de tes matières préférées, ou de ta filière si tu es en prépa-métiers ou en lycée pro, puis de ce que tu aimes, et te donne des lieux où demander près de chez toi. Les règles et les dates sont sur la page <a href="/stage-3e-seconde">Stage de 3e et de 2de</a>.`],
     ["Dans quel pays faire son stage ?", `Cela dépend de ce qui compte pour toi : la langue, le budget, la distance et les démarches. Dans l'Union européenne, pas de visa. Hors d'Europe, il en faut presque toujours un, à demander longtemps avant. Le test compare ${nd} pays qui ont chacun <a href="/destinations">leur page sur Stagavis</a>, avec au moins un témoignage.`],
     ["Vaut-il mieux faire son stage en France ou à l'étranger ?", "En France, tu restes proche de chez toi et la gratification est obligatoire au-delà de deux mois. À l'étranger, tu progresses dans une langue et tu découvres une autre façon de travailler, mais il faut prévoir le logement, l'assurance et parfois un visa. Si tu hésites, choisis « J'hésite » dans le test : la France est alors comparée aux autres pays."],
     ["Comment le résultat est-il calculé ?", "Chaque réponse ajoute ou retire des points à chaque métier et à chaque pays, et ton premier choix compte plus que le troisième. Sous chaque résultat, tu vois les réponses qui l'ont fait monter. L'équipe de Stagavis a écrit ces règles à la main : ce n'est ni un test psychologique ni un avis de conseiller d'orientation."],
@@ -50,7 +50,7 @@ export function orientationPage(D) {
 
 <section class="section section--white" aria-labelledby="met-h" data-more><div class="wrap">
   <div class="shead"><h2 class="h2" id="met-h">Les métiers du test</h2><p>${plural(nEtu, "piste", "pistes")} pour les étudiants, ${nEl} pour les élèves de 3e et de 2de. Ce sont des points de départ, pas une liste complète.</p></div>
-  <ul class="oq-list">${METIERS.map(li).join("")}</ul>
+  <div class="oq-famlist">${Object.entries(FAMILLES).map(([f, nom]) => { const L = METIERS.filter((m) => m.fam === f); return `<details><summary><b>${nom}</b><small>${L.length} métiers</small></summary><ul class="oq-list">${L.map(li).join("")}</ul></details>`; }).join("")}</div>
 </div></section>
 ${faq(FAQ)}`;
   return {

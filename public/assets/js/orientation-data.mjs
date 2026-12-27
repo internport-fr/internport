@@ -1,9 +1,13 @@
 // Test « Quel stage choisir ? » (/quel-stage-choisir) : questions, métiers, destinations et calcul.
+// La liste des métiers est dans orientation-metiers.mjs.
 // Aucun accès à la page ici : utilisé par le navigateur (orientation.mjs), par le build (src/orientation.mjs)
 // et par le contrôle `node scripts/test-orientation.mjs`.
 //
 // Le calcul est simple et explicable : chaque réponse ajoute ou retire des points, et chaque résultat
 // affiche les réponses qui l'ont fait monter. Jamais de pourcentage de « compatibilité » : il ne voudrait rien dire.
+
+import { METIERS, FAMILLES } from "./orientation-metiers.mjs";
+export { METIERS, FAMILLES };
 
 /* ---------- icônes au trait (24 × 24, comme IC dans src/lib/html.mjs) ---------- */
 const svg = (d) => `<svg class="ic2" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">${d}</svg>`;
@@ -42,11 +46,39 @@ export const OIC = Object.fromEntries(Object.entries({
   pieces: '<ellipse cx="9" cy="7" rx="5.5" ry="2.5"/><path d="M3.5 7v4c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5V7M3.5 11v4c0 1.4 2.5 2.5 5.5 2.5 1 0 1.9-.1 2.7-.3"/><ellipse cx="16" cy="15" rx="4.5" ry="2"/><path d="M11.5 15v3c0 1.1 2 2 4.5 2s4.5-.9 4.5-2v-3"/>',
   billet: '<rect x="3.5" y="6.5" width="17" height="11" rx="1.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v5M17.5 9.5v5"/>',
   globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z"/>',
+  route: '<path d="M8 3.5 4.5 20.5M16 3.5l3.5 17M12 4v2.5M12 10.5v3M12 17.5v3"/>',
   train: '<rect x="6" y="3.5" width="12" height="13.5" rx="3"/><path d="M6 11.5h12M9 20.5l1.5-3.5M15 20.5 13.5 17M9.5 14.2h.1M14.5 14.2h.1"/>',
   vague: '<path d="M2.5 9.5c2.4-2 4.7-2 7.1 0s4.7 2 7.1 0c1.6-1.3 3.2-1.8 4.8-1.3M2.5 15.5c2.4-2 4.7-2 7.1 0s4.7 2 7.1 0c1.6-1.3 3.2-1.8 4.8-1.3"/>',
   hasard: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 8.5h.1M15.5 8.5h.1M12 12h.1M8.5 15.5h.1M15.5 15.5h.1" stroke-width="2.6"/>',
   oui: '<circle cx="12" cy="12" r="8.5"/><path d="m8 12.5 2.7 2.7L16 9.5"/>',
   boussole: '<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+  cle: '<circle cx="8" cy="15.5" r="4"/><path d="m11 12.5 8-8M16 7.5l2.5 2.5M13.5 10l2 2"/>',
+  calendrier: '<rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4M8.5 15l2.3 2.2 4.4-4.2"/>',
+  livre: '<path d="M12 6.5C10 5 7 4.5 3.5 5v13.5C7 18 10 18.5 12 20c2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V20"/>',
+  loupe: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
+  bouclier: '<path d="M12 3.5 5 6v5.5c0 4.5 2.8 7.5 7 9 4.2-1.5 7-4.5 7-9V6zM9 12l2.2 2.2L15.2 10"/>',
+  telephone: '<path d="M7.5 4 5 5.5c-.8 6 7.5 14.3 13.5 13.5L20 16.5l-4-2.7-2 1.5c-2-.9-4.4-3.3-5.3-5.3l1.5-2z"/>',
+  fusee: '<path d="M12 3.5c3 2.2 4.3 5.5 4 9.5l-1.5 2.5h-5L8 13c-.3-4 1-7.3 4-9.5zM8 11.5 5 14.5V18l3.5-1.5M16 11.5l3 3V18l-3.5-1.5M12 18v3"/><circle cx="12" cy="9.5" r="1.5"/>',
+  balance: '<path d="M12 4v16M8 20h8M5 7h14M5 7l-2.5 6.5h5zM19 7l-2.5 6.5h5z"/>',
+  manette: '<path d="M7.5 7.5h9a4 4 0 0 1 4 3.5l.8 4.5a2.4 2.4 0 0 1-4.2 2L15 15H9l-2.1 2.5a2.4 2.4 0 0 1-4.2-2L3.5 11a4 4 0 0 1 4-3.5zM8.5 9.8v3M7 11.3h3M15.5 10.3h.1M17.5 12.3h.1"/>',
+  engrenage: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.3"/><path d="M12 3v2.7M12 18.3V21M3 12h2.7M18.3 12H21M5.6 5.6l2 2M16.4 16.4l2 2M18.4 5.6l-2 2M7.6 16.4l-2 2"/>',
+  usine: '<path d="M3.5 20.5V10l5.5 3.5V10l5.5 3.5V4h4l2 16.5zM7.5 17h2M12.5 17h2"/>',
+  avion: '<path d="M20.5 3.5c-1.5-.7-3 .3-4 1.3L13.5 8 5.5 5.7 4 7.2l6.5 3.8-3 3.2-2.5-.4-1.3 1.3 3.2 1.9 1.9 3.3 1.3-1.3-.4-2.5 3.2-3 3.8 6.5 1.5-1.5L16 10.5l3.2-3c1-1 2-2.5 1.3-4z"/>',
+  carton: '<path d="M12 3.5 4 7.5v9l8 4 8-4v-9zM4 7.5l8 4 8-4M12 11.5v9M8 5.5l8 4"/>',
+  marteau: '<path d="m4 20 8.5-9.5M9.5 5.5 13 4l6 5.5-2.5 3-2-1.7-1.5 1.7-2.5-2.3 1.3-1.6z"/>',
+  volant: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2"/><path d="M3.7 10.5c2.8-.8 5.5-1 8.3-1s5.5.2 8.3 1M11 13.8l-1.5 6.3M13 13.8l1.5 6.3"/>',
+  regle: '<path d="M4 20.5V5l15.5 15.5zM8 16.5v-3.5l3.5 3.5zM4 9h2M4 12.5h1.5"/>',
+  canape: '<path d="M5.5 11V8a2.5 2.5 0 0 1 2.5-2.5h8A2.5 2.5 0 0 1 18.5 8v3M3 12.5a2 2 0 0 1 4 0V14h10v-1.5a2 2 0 0 1 4 0V18H3zM5.5 18v2M18.5 18v2"/>',
+  tasse: '<path d="M4.5 9.5h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM16.5 11h1.5a2.5 2.5 0 0 1 0 5h-1.8M8 3.5c-1 1.3 1 2.2 0 3.5M12.5 3.5c-1 1.3 1 2.2 0 3.5"/>',
+  gateau: '<path d="M4 20h16M5.5 20v-7.5h13V20M5.5 15.5c1.6 1.5 2.7 1.5 4.3 0 1.6 1.5 2.8 1.5 4.4 0 1.6 1.5 2.7 1.5 4.3 0M12 12.5v-4M12 6.5c-1.3-1-.7-2 0-3 .7 1 1.3 2 0 3z"/>',
+  ciseaux: '<circle cx="6.5" cy="6.5" r="2.5"/><circle cx="6.5" cy="17.5" r="2.5"/><path d="M8.6 8 20 17M8.6 16 20 7"/>',
+  gemme: '<path d="M7 4.5h10l4 5.5-9 10L3 10zM3 10h18M9 10l3 10 3-10-3-5.5z"/>',
+  note: '<circle cx="7" cy="17.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/><path d="M9.5 17.5V6.5l10-2v11M9.5 10l10-2"/>',
+  masque: '<path d="M4.5 5c5 1.5 10 1.5 15 0v6.5c0 4.5-3.5 8-7.5 8s-7.5-3.5-7.5-8zM8 10.3h2.2M13.8 10.3H16M8.8 14c1.9 1.8 4.5 1.8 6.4 0"/>',
+  colonne: '<path d="M3.5 9 12 4l8.5 5zM3.5 20h17M6 9v8M10 9v8M14 9v8M18 9v8M5 17h14"/>',
+  tete: '<path d="M9.5 20.5V17H8a2 2 0 0 1-2-2v-2l-1.8-.8L6 9a6.3 6.3 0 1 1 11 5c-.8 1-1.5 2-1.5 3.5v3M10 9.5c0-2 3.3-2 3.3 0 0 1.3-1.6 1.3-1.6 2.7"/>',
+  patte: '<path d="M12 12c-2.5 0-5 2.8-5 5.2 0 2.8 2.8 2.3 5 2.3s5 .5 5-2.3C17 14.8 14.5 12 12 12z"/><ellipse cx="5.5" cy="11" rx="1.6" ry="2"/><ellipse cx="9.3" cy="6.5" rx="1.7" ry="2.2"/><ellipse cx="14.7" cy="6.5" rx="1.7" ry="2.2"/><ellipse cx="18.5" cy="11" rx="1.6" ry="2"/>',
+  fleur: '<circle cx="12" cy="8.5" r="2"/><path d="M12 6.5c-2.5-4 2.5-4 0 0zM14 8c4-2.5 4 2.5 0 1M10 8c-4-2.5-4 2.5 0 1M11 10.3c-3.5 3-.2 4.2 1 .2 1.2 4 4.5 2.8 1-.2M12 13.5v7M12 18c1-2 2.7-2.7 4.5-2.5"/>',
 }).map(([k, d]) => [k, svg(d)]));
 
 /* ---------- réponses possibles : [valeur, libellé, icône, mot repris dans « Ce qui colle avec toi »] ---------- */
@@ -54,116 +86,105 @@ const AIME = [
   ["convaincre", "Convaincre, vendre", "bulle"], ["ecrire", "Écrire, raconter", "plume"], ["creer", "Dessiner, créer", "palette"],
   ["organiser", "Organiser", "liste"], ["chiffres", "Compter, analyser", "graph"], ["tech", "Coder, bidouiller", "code"],
   ["aider", "Aider, accueillir", "coeur"], ["cuisiner", "Cuisiner", "toque"], ["fabriquer", "Fabriquer, réparer", "outil"],
-  ["bouger", "Bouger, faire du sport", "ballon"], ["nature", "La nature, les animaux", "feuille"], ["chercher", "Chercher, comprendre", "fiole"],
+  ["bouger", "Bouger, faire du sport", "ballon"], ["nature", "La nature, les animaux", "feuille"], ["chercher", "Chercher, comprendre", "loupe"],
 ];
-const LIEUX = [
-  ["bureau", "Un bureau", "bureau"], ["boutique", "Une boutique, une agence", "boutique"], ["accueil", "Un hôtel, un restaurant", "hotel"], ["atelier", "Un atelier, un chantier", "casque"],
-  ["dehors", "Dehors", "arbre"], ["soin", "Un lieu de soin, un labo", "soin"], ["ecole", "Une école, une association", "ecole"], ["scene", "Un studio, une salle, un stade", "scene"],
+// Une seule question pour le lieu, le rythme, le contact et l'autonomie : une journée type dit tout cela d'un coup.
+const JOUR = [
+  ["client", "Face à des clients : accueillir, conseiller", "boutique", "Voir des clients"],
+  ["groupe", "Devant un groupe : animer, expliquer", "ecole", "Animer un groupe"],
+  ["soutien", "Avec quelqu'un qui a besoin de moi", "coeur", "Accompagner quelqu'un"],
+  ["projet", "En équipe, pour lancer un projet", "gens", "Un projet en équipe"],
+  ["dossier", "Au calme, concentré sur un dossier", "calme", "Travailler au calme"],
+  ["creation", "Sur mon écran, à créer quelque chose", "bureau", "Créer sur écran"],
+  ["mains", "Dans un atelier ou une cuisine, avec mes mains", "marteau", "Travailler de tes mains"],
+  ["labo", "À faire des tests et des mesures", "fiole", "Tester, mesurer"],
+  ["dehors", "Dehors, par tous les temps", "arbre", "Être dehors"],
+  ["route", "Jamais au même endroit, toujours en route", "route", "Changer d'endroit"],
+  ["scene", "En coulisses, sur un tournage ou une scène", "scene", "Les coulisses"],
+  ["urgence", "Dans l'action, quand ça va vite", "eclair", "L'action"],
 ];
 const EVITE = [
-  ["chiffres", "Les tableaux de chiffres", "graph"], ["vendre", "Devoir vendre", "bulle"], ["ecran", "Rester sur un écran", "bureau"],
-  ["debout", "Rester debout longtemps", "marche"], ["horaires", "Les soirs et les week-ends", "soleil"], ["sang", "Le sang, les soins", "soin"],
+  ["chiffres", "Les tableaux de chiffres", "graph"], ["vendre", "Devoir vendre", "bulle"], ["ecran", "Rester sur un écran", "bureau"], ["public", "Parler devant un groupe", "gens"],
+  ["debout", "Rester debout longtemps", "marche"], ["horaires", "Les soirs et les week-ends", "calendrier"], ["sang", "Le sang, les soins", "soin"], ["salir", "Me salir", "outil"],
 ];
 const ENVIES = [
-  ["anglais", "Progresser en anglais", "langue"], ["soleil", "Du soleil et la mer", "soleil"], ["ville", "Une grande ville", "ville"], ["nature", "De grands espaces", "montagne"],
+  ["anglais", "Progresser en anglais", "langue"], ["espagnol", "Parler espagnol", "bulle"], ["soleil", "Du soleil et la mer", "soleil"], ["ville", "Une grande ville", "ville"], ["nature", "De grands espaces", "montagne"],
   ["cout", "Dépenser moins", "pieces"], ["paye", "Être payé", "billet"], ["depays", "Changer de monde", "globe"], ["proche", "Rentrer facilement", "train"],
 ];
 const ETUDES = [
-  ["commerce", "Commerce, gestion"], ["com", "Communication, marketing"], ["finance", "Comptabilité, finance"], ["tourisme", "Tourisme, hôtellerie, restauration"],
-  ["info", "Informatique"], ["ingenieur", "Ingénieur, industrie, BTP"], ["sciences", "Sciences, environnement"], ["droit", "Droit"],
-  ["art", "Art, design, architecture"], ["lettres", "Langues, lettres, médias"], ["sante", "Santé"], ["social", "Social, enseignement"], ["sport", "Sport"], ["", "Autre chose"],
+  ["commerce", "Commerce, gestion"], ["com", "Communication, marketing"], ["finance", "Comptabilité, finance"], ["droit", "Droit, science politique"],
+  ["info", "Informatique"], ["ingenieur", "Ingénieur, industrie"], ["btp", "Bâtiment, architecture"], ["sciences", "Sciences, environnement"],
+  ["sante", "Santé"], ["social", "Social, enseignement"], ["shs", "Psychologie, histoire, sociologie"], ["sport", "Sport"],
+  ["lettres", "Langues, lettres, journalisme"], ["art", "Art, design, mode"], ["culture", "Audiovisuel, spectacle"], ["tourisme", "Tourisme, hôtellerie, restauration"],
+  ["transport", "Logistique, transport"], ["agri", "Agriculture, agroalimentaire"], ["", "Autre chose"],
 ];
+
+/* Classes : la 3e prépa-métiers et la 2de pro ont une filière en tête, les autres partent de leurs matières.
+   Matières : [valeur, libellé, classes où tout le monde l'a, classes où c'est une option, matières des métiers touchées].
+   Sources relevées le 27/12/2026 : education.gouv.fr (horaires du collège, enseignements de 2de GT, familles de métiers), Onisep (options de 2de, 22/12/2025 ; 3e prépa-métiers). */
+export const NIVEAUX = {
+  "3e": { court: "3e", nom: "3e", type: "Stage d'observation" }, "3pm": { court: "3e", nom: "3e prépa-métiers", type: "Stage d'observation", pro: true },
+  "2de": { court: "2de", nom: "2de générale et technologique", type: "Stage d'observation" }, "2pro": { court: "2de", nom: "2de professionnelle", type: "Stage en entreprise", pro: true },
+};
+export const pro = (r) => !!(NIVEAUX[r.niveau] || {}).pro;
 const MATIERES = [
-  ["francais", "Français"], ["maths", "Maths"], ["histoire", "Histoire-géo"], ["langues", "Langues"], ["svt", "SVT"], ["physique", "Physique-chimie"],
-  ["techno", "Technologie, SNT"], ["arts", "Arts, musique"], ["eps", "Sport (EPS)"], ["aucune", "Aucune, franchement"],
+  ["francais", "Français", "3e 2de", "", "francais"], ["maths", "Maths", "3e 2de", "", "maths"], ["histoire", "Histoire-géo, EMC", "3e 2de", "", "histoire"], ["langues", "Langues vivantes", "3e 2de", "", "langues"],
+  ["ses", "SES (économie)", "2de", "", "eco"], ["svt", "SVT", "3e 2de", "", "svt"], ["physique", "Physique-chimie", "3e 2de", "", "physique"], ["techno", "Technologie", "3e", "", "techno info"], ["snt", "SNT (numérique)", "2de", "", "info"],
+  ["arts", "Arts plastiques", "3e", "2de", "arts"], ["musique", "Musique", "3e", "2de", "musique"], ["eps", "Sport (EPS)", "3e 2de", "", "eps"],
+  ["latin", "Latin, grec", "", "3e 2de", "histoire francais"], ["scene", "Théâtre, cinéma, danse, cirque", "", "2de", "arts francais"], ["lsf", "Langue des signes", "", "2de", "langues sante"],
+  ["gestion", "Management et gestion", "", "2de", "eco"], ["santesoc", "Santé et social", "", "2de", "sante"], ["si", "Sciences de l'ingénieur, innovation", "", "2de", "techno physique"], ["biolabo", "Laboratoire, biotechnologies", "", "2de", "physique svt"],
+  ["design", "Création et culture-design", "", "2de", "arts techno"], ["agro", "Agronomie, écologie, équitation", "", "2de", "nature svt"], ["hotellerie", "Hôtellerie-restauration (STHR)", "", "2de", "cuisine langues"],
+].map(([v, nom, base, opt, tags]) => { const o = [v, nom]; o.base = base.split(" "); o.option = opt.split(" "); o.tags = tags.split(" ").filter(Boolean); return o; });
+// Les 14 familles de métiers de la 2de professionnelle, puis les principales filières hors famille.
+const FILIERES = [
+  ["btp", "Bâtiment, travaux publics", "casque"], ["etudesbat", "Plans et études du bâtiment", "regle"], ["bois", "Menuiserie, agencement, meubles", "marteau"], ["elec", "Électricité, énergie, numérique", "eclair"],
+  ["vehicules", "Réparation de véhicules et d'engins", "volant"], ["machines", "Pilotage et maintenance de machines", "engrenage"], ["usinage", "Mécanique, métal, usinage", "usine"], ["aero", "Aéronautique", "avion"],
+  ["hotel", "Cuisine et service en salle", "toque"], ["alim", "Boulangerie, boucherie, pâtisserie", "gateau"], ["client", "Vente et accueil", "boutique"], ["gestion", "Gestion, transport, logistique", "carton"],
+  ["graph", "Imprimerie, communication visuelle", "palette"], ["beaute", "Coiffure, esthétique", "ciseaux"], ["soin", "Soins, aide à la personne, enfance", "soin"], ["mode", "Couture, métiers d'art", "gemme"],
+  ["agri", "Nature, animaux, agriculture", "feuille"], ["secu", "Métiers de la sécurité", "bouclier"], ["", "Autre, ou je ne sais pas encore", "boussole"],
 ];
 
 /* ---------- questions ----------
-   type : cartes (photos) · choix (une réponse) · duel (deux grandes cases et « un peu des deux ») · rang (jusqu'à `max`, dans l'ordre)
+   type : cartes (photos) · classes (billets colorés) · choix (une réponse ; `large` : grandes lignes) · rang (jusqu'à `max`, dans l'ordre)
           · plusieurs (jusqu'à `max`) · pays et metier (listes remplies au build).
-   si : la question n'est posée que si la fonction répond oui. */
+   si : la question n'est posée que si la fonction répond oui · filtre : réponses proposées selon le parcours.
+   Avant d'ajouter une question, chercher si une réponse existante peut donner l'information : dix écrans au maximum. */
 const ETU = (r) => r.p !== "eleve";
-const VOYAGE = (r) => (r.p === "etranger" && r.spays === "non") || r.p === "hesite";
+const VOYAGE = (r) => (r.p === "etranger" && r.spays && r.spays !== "oui") || r.p === "hesite";
 const CHERCHE = (r) => r.p === "eleve" || r.smetier === "non" || r.metier === "autre";
 export const QUESTIONS = [
   { id: "p", type: "cartes", q: "Tu cherches quoi ?", opts: [
     ["france", "Un stage en France", "fr-pays-basque", "Études supérieures"], ["etranger", "Un stage à l'étranger", "australie", "Études supérieures"],
     ["eleve", "Un stage de 3e ou de 2de", "eleves-atelier", "Collège, lycée"], ["hesite", "France ou étranger, j'hésite", "sac-a-dos", "On t'aide à trancher"]] },
-  { id: "niveau", type: "duel", si: (r) => r.p === "eleve", q: "Tu es en quelle classe ?", opts: [["3e", "En 3e", "", "5 jours d'observation"], ["2de", "En 2de", "", "2 semaines en juin"]] },
+  { id: "niveau", type: "classes", si: (r) => r.p === "eleve", q: "Tu es en quelle classe ?", opts: [
+    ["3e", "3e générale", "", "Une semaine d'observation"], ["3pm", "3e prépa-métiers ou Segpa", "", "Plusieurs stages dans l'année"],
+    ["2de", "2de générale et technologique", "", "Deux semaines en juin"], ["2pro", "2de professionnelle ou CAP", "", "Des stages liés à ta filière"]] },
 
   // Destination
-  { id: "spays", type: "duel", si: (r) => r.p === "etranger", q: "Tu sais déjà dans quel pays ?", opts: [["oui", "Oui, j'ai mon pays", "oui"], ["non", "Non, aide-moi à choisir", "boussole"]] },
-  { id: "pays", type: "pays", si: (r) => r.p === "etranger" && r.spays === "oui", q: "Lequel ?" },
+  { id: "spays", type: "choix", large: true, si: (r) => r.p === "etranger", q: "Tu sais déjà où partir ?", opts: [
+    ["oui", "Oui, j'ai mon pays", "oui"], ["europe", "En Europe, sans savoir où", "train", "En Europe"], ["loin", "À l'autre bout du monde", "globe", "Loin de l'Europe"], ["egal", "Aucune idée, propose-moi", "boussole"]] },
+  { id: "pays", type: "pays", si: (r) => r.p === "etranger" && r.spays === "oui", q: "Quel pays ?" },
   { id: "envies", type: "rang", max: 3, si: VOYAGE, q: "Qu'est-ce qui compte le plus dans ta destination ?", opts: ENVIES },
-  { id: "langue", type: "plusieurs", max: 3, si: VOYAGE, q: "Au travail, tu te vois parler…", aide: "Plusieurs réponses possibles.", opts: [["fr", "Français"], ["en", "Anglais, même hésitant"], ["es", "Espagnol"], ["toutes", "Peu importe, je m'adapte"]] },
-  { id: "loin", type: "choix", si: VOYAGE, q: "Jusqu'où tu veux bien aller ?", opts: [["europe", "En Europe", "train"], ["loin", "À l'autre bout du monde", "globe"], ["egal", "Peu importe", "hasard"]] },
-  { id: "visa", type: "duel", si: VOYAGE, q: "Un visa à demander des mois avant, ça te va ?", opts: [["non", "Non, je veux partir simplement", "eclair"], ["oui", "Oui, si le pays le vaut", "methode"]] },
+  { id: "bloque", type: "plusieurs", max: 5, vide: "Rien ne me bloque", si: VOYAGE, q: "Qu'est-ce qui te bloquerait ?", aide: "Choisis tout ce qui te ferait renoncer.", filtre: (r, o) => o[0] !== "loin" || r.p === "hesite", opts: [
+    ["visa", "Demander un visa des mois avant", "liste"], ["langue", "Ne pas pouvoir travailler en français", "langue"], ["loyer", "Un logement rare ou très cher", "cle"], ["gratuit", "Ne pas être payé", "billet"], ["loin", "Partir hors d'Europe", "avion"]] },
   { id: "region", type: "choix", si: (r) => r.p === "france", q: "Tu te vois où, en France ?", aide: "Stagavis connaît surtout le Sud-Ouest pour l'instant.", opts: [
     ["pays-basque", "Océan et villages basques", "vague", "Pays basque"], ["landes", "Forêt, plages et surf", "arbre", "Landes"], ["bearn-bigorre", "Au pied des Pyrénées", "montagne", "Béarn et Bigorre"], ["gironde", "Une grande ville", "ville", "Bordeaux et Gironde"], ["ailleurs", "Ailleurs en France", "train"], ["egal", "Peu importe", "hasard"]] },
 
   // Métier
-  { id: "smetier", type: "duel", si: ETU, q: "Tu sais déjà dans quel métier ?", opts: [["oui", "Oui, j'ai mon idée", "oui"], ["non", "Non, aide-moi à trouver", "boussole"]] },
+  { id: "smetier", type: "choix", large: true, si: ETU, q: "Tu sais déjà dans quel métier ?", opts: [["oui", "Oui, j'ai mon idée", "oui"], ["non", "Non, aide-moi à trouver", "boussole"]] },
   { id: "metier", type: "metier", si: (r) => ETU(r) && r.smetier === "oui", q: "Lequel s'en rapproche le plus ?" },
   { id: "etudes", type: "choix", serre: true, si: (r) => ETU(r) && CHERCHE(r), q: "Tu étudies quoi ?", opts: ETUDES },
-  { id: "matieres", type: "plusieurs", max: 2, si: (r) => r.p === "eleve", q: "Tes deux matières préférées ?", opts: MATIERES },
+  { id: "filiere", type: "choix", serre: true, si: (r) => r.p === "eleve" && pro(r), q: "Quelle filière ?", aide: "La tienne, ou celle qui t'attire.", opts: FILIERES },
+  { id: "matieres", type: "plusieurs", max: 3, vide: "Aucune, franchement", si: (r) => r.p === "eleve" && !pro(r), q: "Tes matières préférées ?", aide: "Trois au maximum.", filtre: (r, o) => o.base.includes(r.niveau) || o.option.includes(r.niveau), option: (r, o) => o.option.includes(r.niveau), opts: MATIERES },
   { id: "aime", type: "rang", max: 3, si: CHERCHE, q: "Qu'est-ce que tu aimes faire ?", opts: AIME },
-  { id: "s", type: "duel", si: CHERCHE, q: "Tu préfères…", milieu: "Un peu des deux", opts: [["1", "Voir du monde toute la journée", "gens", "Voir du monde"], ["-1", "Me concentrer au calme", "calme", "Travailler au calme"]] },
-  { id: "m", type: "duel", si: CHERCHE, q: "Et plutôt…", milieu: "Un peu des deux", opts: [["1", "Bouger, être sur le terrain", "marche", "Être sur le terrain"], ["-1", "Avoir ma place à un bureau", "bureau", "Un poste fixe"]] },
-  { id: "f", type: "duel", si: CHERCHE, q: "Quand tu travailles, tu aimes…", milieu: "Un peu des deux", opts: [["1", "Inventer, improviser", "idee", "Inventer, improviser"], ["-1", "Suivre une méthode claire", "methode", "Une méthode claire"]] },
-  { id: "v", type: "duel", si: CHERCHE, q: "Ce qui te satisfait le plus :", milieu: "Un peu des deux", opts: [["1", "Voir le résultat le jour même", "eclair", "Un résultat tout de suite"], ["-1", "Faire avancer un long projet", "jalon", "De longs projets"]] },
-  { id: "lieux", type: "plusieurs", max: 2, si: CHERCHE, q: "Tu te vois où, la journée ?", aide: "Deux lieux au maximum.", opts: LIEUX },
+  { id: "jour", type: "rang", max: 2, si: CHERCHE, q: "Quelle journée te ressemble ?", aide: "Une ou deux, celle qui te plaît le plus en premier.", opts: JOUR },
   { id: "evite", type: "plusieurs", max: 3, vide: "Rien ne me dérange", si: CHERCHE, q: "Et ce que tu ne veux surtout pas ?", opts: EVITE },
 ];
 export const steps = (r) => QUESTIONS.filter((q) => !q.si || q.si(r));
+export const optsFor = (q, r) => (q.opts || []).filter((o) => !q.filtre || q.filtre(r, o));
 export const answered = (q, r) => (Array.isArray(r[q.id]) ? r[q.id].length > 0 || (!!q.vide && r[q.id].vide === true) : r[q.id] != null);
 export const nextStep = (r) => steps(r).find((q) => !answered(q, r)) || null;
 export const optOf = (id, v) => { const q = QUESTIONS.find((x) => x.id === id); return ((q && q.opts) || []).find((o) => o[0] === v) || null; };
-
-/* ---------- métiers ----------
-   aime : poids de chaque goût (0 à 1) · t : [monde, terrain, invention, résultat rapide] de -1 à 1 · lieux · evite : ce que le métier impose
-   etudes / matieres : formations et matières qui y mènent · dom : domaine des offres du site · re : intitulés de poste des avis
-   mots : intitulés à taper dans une recherche d'offres · ou : lieux où demander (élèves) · seul : formations obligatoires
-   pour : "tous" (étudiants et élèves), "etu" ou "eleve". */
-const J = (id, nom, ic, quoi, o) => ({ id, nom, ic, quoi, pour: "tous", evite: [], etudes: [], matieres: [], mots: [], ou: [], ...o });
-export const METIERS = [
-  J("marketing", "Marketing", "idee", "Comprendre ce que veulent les clients, puis préparer des campagnes et mesurer ce qui marche.", { pour: "etu", aime: { convaincre: .7, creer: .7, chiffres: .4, ecrire: .5 }, t: [.2, -.6, .6, -.2], lieux: ["bureau"], evite: ["ecran"], etudes: ["commerce", "com"], dom: "Marketing & communication", re: /marketing|marque|seo/, mots: ["Assistant marketing", "Chargé de marketing", "Trade marketing"] }),
-  J("reseaux", "Communication et réseaux sociaux", "bulle", "Écrire des publications, préparer des visuels, répondre à la communauté, faire connaître un projet.", { aime: { ecrire: 1, creer: .8, convaincre: .4 }, t: [.4, -.4, .8, .7], lieux: ["bureau", "scene"], evite: ["ecran"], etudes: ["com", "lettres", "art"], matieres: ["francais", "arts", "langues"], dom: "Marketing & communication", re: /communication|content|reseaux|community/, mots: ["Assistant communication", "Community manager", "Social media"], ou: ["Service communication d'une mairie", "Agence de communication", "Club sportif ou association", "Office de tourisme"], q: "Comment savez-vous qu'une publication a marché ?" }),
-  J("evenement", "Événementiel", "scene", "Organiser des salons, des concerts ou des séminaires, puis être sur place le jour J.", { aime: { organiser: 1, aider: .5, convaincre: .4, creer: .3 }, t: [.9, .6, .5, .5], lieux: ["scene", "bureau", "accueil"], evite: ["horaires", "debout"], etudes: ["com", "tourisme", "commerce"], matieres: ["langues", "arts"], dom: "Événementiel & tourisme", re: /evenement|event|billetterie/, mots: ["Assistant événementiel", "Chargé de projet événementiel"], ou: ["Salle de spectacle", "Service culture d'une mairie", "Agence événementielle", "Palais des congrès"], q: "Quel est le dernier imprévu que vous avez dû régler ?" }),
-  J("commercial", "Commercial, développement commercial", "bulle", "Trouver des clients, comprendre leur besoin, leur proposer une offre et les suivre.", { pour: "etu", aime: { convaincre: 1, organiser: .4, bouger: .2 }, t: [1, .4, .3, .6], lieux: ["bureau", "boutique"], evite: ["vendre"], etudes: ["commerce"], dom: "Commerce & vente", re: /commercial|business development|carrefour pro/, mots: ["Assistant commercial", "Business developer", "Sales intern"] }),
-  J("vente", "Vente et conseil en boutique", "boutique", "Accueillir, conseiller, mettre les produits en valeur, tenir la caisse et le stock.", { aime: { convaincre: .9, aider: .7, creer: .2 }, t: [1, .6, .1, .9], lieux: ["boutique"], evite: ["vendre", "debout", "horaires"], etudes: ["commerce"], matieres: ["maths", "langues", "francais"], dom: "Commerce & vente", re: /vente|vendeu|caissi|boutique|merchandising/, mots: ["Conseiller de vente", "Assistant manager magasin", "Merchandising"], ou: ["Magasin de vêtements ou de sport", "Librairie", "Bijouterie", "Supermarché"], q: "Comment choisissez-vous ce que vous mettez en vitrine ?" }),
-  J("achats", "Achats et négoce", "billet", "Choisir des fournisseurs, comparer les prix, négocier et suivre les commandes.", { pour: "etu", aime: { convaincre: .7, chiffres: .8, organiser: .5 }, t: [.3, -.3, -.3, 0], lieux: ["bureau"], evite: ["chiffres", "ecran"], etudes: ["commerce", "ingenieur"], dom: "Supply chain & achats", re: /achat|achet|negoce/, mots: ["Assistant achats", "Acheteur junior", "Approvisionneur"] }),
-  J("logistique", "Logistique et transport", "jalon", "Faire arriver les bons produits au bon endroit : stocks, entrepôt, transport.", { aime: { organiser: 1, chiffres: .5, fabriquer: .2 }, t: [0, .4, -.8, .4], lieux: ["atelier", "bureau"], evite: ["debout"], etudes: ["commerce", "ingenieur"], matieres: ["maths", "techno", "histoire"], dom: "Supply chain & achats", re: /logisti|supply|transport/, mots: ["Assistant logistique", "Supply chain", "Gestionnaire de stock"], ou: ["Entrepôt d'une entreprise locale", "Transporteur", "Réserve d'un grand magasin", "Port ou aéroport"], q: "Que se passe-t-il quand une livraison n'arrive pas ?" }),
-  J("international", "Commerce international", "globe", "Vendre ou acheter à l'étranger : clients d'autres pays, douanes, livraisons, langues.", { pour: "etu", aime: { convaincre: .8, organiser: .6, ecrire: .3 }, t: [.5, -.2, .1, -.3], lieux: ["bureau"], evite: ["vendre", "ecran"], etudes: ["commerce", "lettres"], dom: "Commerce & vente", re: /international|export/, mots: ["Assistant export", "Commerce international", "Administration des ventes"] }),
-  J("compta", "Comptabilité et gestion", "graph", "Enregistrer les dépenses et les ventes, vérifier que tout tombe juste, préparer les bilans.", { aime: { chiffres: 1, organiser: .6 }, t: [-.6, -1, -1, 0], lieux: ["bureau"], evite: ["chiffres", "ecran"], etudes: ["finance", "commerce"], matieres: ["maths"], dom: "Finance & gestion", re: /compta|audit|controle de gestion/, mots: ["Assistant comptable", "Contrôle de gestion", "Auditeur junior"], ou: ["Cabinet comptable", "Service comptabilité d'une entreprise", "Trésorerie d'une association"], q: "À quel moment de l'année avez-vous le plus de travail, et pourquoi ?" }),
-  J("banque", "Banque et patrimoine", "pieces", "Conseiller des clients sur leur argent : comptes, crédits, épargne, assurance.", { aime: { chiffres: .8, convaincre: .7, aider: .5 }, t: [.7, -.7, -.6, -.2], lieux: ["boutique", "bureau"], evite: ["chiffres", "vendre"], etudes: ["finance", "commerce", "droit"], matieres: ["maths", "francais"], dom: "Finance & gestion", re: /banque|patrimoine|financ/, mots: ["Conseiller clientèle", "Assistant gestion de patrimoine", "Analyste financier"], ou: ["Agence bancaire", "Cabinet d'assurances", "Cabinet de gestion de patrimoine"], q: "Quelle question les clients vous posent-ils le plus souvent ?" }),
-  J("rh", "Ressources humaines", "gens", "Recruter, accueillir les nouveaux, suivre les contrats et la formation des équipes.", { pour: "etu", aime: { aider: .9, organiser: .8, ecrire: .3 }, t: [.7, -.6, -.4, -.1], lieux: ["bureau"], evite: ["ecran"], etudes: ["commerce", "droit", "social"], dom: "Ressources humaines", re: /\brh\b|ressources humaines|recrut/, mots: ["Assistant RH", "Chargé de recrutement", "Assistant formation"] }),
-  J("projet", "Gestion de projet", "liste", "Coordonner une équipe, tenir un planning, débloquer ce qui coince jusqu'à la livraison.", { pour: "etu", aime: { organiser: 1, chiffres: .4, convaincre: .4 }, t: [.5, -.3, 0, -.9], lieux: ["bureau"], evite: ["ecran"], etudes: ["commerce", "ingenieur", "info"], dom: "Data & gestion de projet", re: /projet|operations|assistant manager/, mots: ["Assistant chef de projet", "Business operations", "PMO"] }),
-  J("data", "Analyse de données", "graph", "Trier des données, trouver ce qu'elles racontent et le montrer clairement.", { pour: "etu", aime: { chiffres: 1, tech: .7, chercher: .7 }, t: [-.8, -1, -.2, -.4], lieux: ["bureau"], evite: ["chiffres", "ecran"], etudes: ["info", "ingenieur", "finance", "sciences"], dom: "Data & gestion de projet", re: /\bdata\b|analys/, mots: ["Data analyst", "Assistant data", "Business analyst"] }),
-  J("web", "Développement web et informatique", "code", "Construire des sites et des applications, corriger des bugs, faire marcher les machines.", { aime: { tech: 1, chercher: .5, creer: .3, chiffres: .3 }, t: [-.9, -1, .3, -.3], lieux: ["bureau"], evite: ["ecran"], etudes: ["info", "ingenieur"], matieres: ["techno", "maths", "physique"], re: /develop.*web|informati/, mots: ["Développeur web", "Technicien support", "Développeur front-end"], ou: ["Agence web", "Service informatique d'une mairie", "Magasin de réparation", "Studio de jeu vidéo"], q: "Sur quel problème avez-vous passé le plus de temps cette semaine ?" }),
-  J("design", "Graphisme et design", "palette", "Dessiner des logos, des affiches, des écrans, et défendre ses choix devant un client.", { aime: { creer: 1, tech: .4, ecrire: .2 }, t: [-.4, -.7, 1, 0], lieux: ["bureau", "scene"], evite: ["ecran"], etudes: ["art", "com"], matieres: ["arts", "techno"], dom: "Marketing & communication", re: /graphi|design/, mots: ["Graphiste", "Assistant direction artistique", "UX/UI designer"], ou: ["Agence de graphisme", "Imprimerie", "Agence de communication", "Magasin de décoration"], q: "Comment passez-vous de la demande du client au résultat ?" }),
-  J("video", "Photo, vidéo, son", "scene", "Préparer un tournage, filmer, enregistrer, monter : raconter avec des images et du son.", { aime: { creer: 1, tech: .5, ecrire: .5, bouger: .2 }, t: [.1, .4, .9, .2], lieux: ["scene", "dehors"], evite: ["horaires"], etudes: ["art", "com", "lettres"], matieres: ["arts", "techno", "francais"], re: /video|photo|content creator/, mots: ["Assistant vidéo", "Monteur vidéo", "Créateur de contenu"], ou: ["Photographe", "Studio d'enregistrement", "Radio ou télévision locale", "Salle de spectacle"], q: "Combien de personnes travaillent sur ce que le public voit ?" }),
-  J("journal", "Journalisme et édition", "plume", "Chercher une information, interroger des gens, vérifier, puis écrire pour être lu.", { aime: { ecrire: 1, chercher: .8, convaincre: .2 }, t: [.5, .3, .5, .7], lieux: ["bureau", "dehors", "scene"], evite: ["horaires"], etudes: ["lettres", "com"], matieres: ["francais", "histoire", "langues"], re: /journal|redact|traduct/, mots: ["Stage rédaction", "Assistant d'édition", "Rédacteur web"], ou: ["Journal local", "Radio locale", "Librairie", "Maison d'édition"], q: "Comment vérifiez-vous une information avant de la publier ?" }),
-  J("hotel", "Hôtellerie, réception", "hotel", "Accueillir les voyageurs, gérer les arrivées, répondre aux demandes, souvent en plusieurs langues.", { aime: { aider: 1, organiser: .6, convaincre: .3 }, t: [1, .3, -.3, .8], lieux: ["accueil"], evite: ["horaires", "debout"], etudes: ["tourisme", "lettres", "commerce"], matieres: ["langues", "francais"], dom: "Hôtellerie & restauration", re: /reception|hotel|accueil/, mots: ["Réceptionniste", "Front office", "Guest relations"], ou: ["Hôtel", "Camping ou village vacances", "Résidence de tourisme"], q: "Quelle est la demande de client la plus surprenante que vous avez eue ?" }),
-  J("resto", "Cuisine et salle", "toque", "Préparer, dresser, servir : une équipe, un rythme, et des clients contents tout de suite.", { aime: { cuisiner: 1, aider: .4, fabriquer: .4, bouger: .2 }, t: [.6, 1, .1, 1], lieux: ["accueil"], evite: ["horaires", "debout"], etudes: ["tourisme"], matieres: ["techno", "langues"], dom: "Hôtellerie & restauration", re: /serveu|cuisin|f&b|salle|repas|restaur/, mots: ["Commis de cuisine", "Serveur", "Food and beverage"], ou: ["Restaurant", "Traiteur", "Cantine ou cuisine centrale"], q: "À quelle heure commence votre journée, et pourquoi ?" }),
-  J("tourisme", "Tourisme et voyage", "globe", "Conseiller des voyageurs, préparer des séjours, faire découvrir une région.", { aime: { aider: .8, organiser: .7, convaincre: .5, bouger: .3 }, t: [.9, .2, .2, .3], lieux: ["boutique", "accueil", "dehors"], evite: ["horaires"], etudes: ["tourisme", "lettres"], matieres: ["histoire", "langues"], dom: "Événementiel & tourisme", re: /touris|voyage|croisiere|matelot/, mots: ["Conseiller en séjour", "Agent de voyages", "Chargé de projet tourisme"], ou: ["Office de tourisme", "Agence de voyages", "Musée ou monument", "Parc de loisirs"], q: "Qu'est-ce que les visiteurs vous demandent le plus ?" }),
-  J("rse", "Environnement et qualité", "feuille", "Réduire les déchets, contrôler les produits, faire respecter des règles et proposer mieux.", { aime: { nature: .9, chercher: .7, organiser: .6 }, t: [.1, .2, -.4, -.7], lieux: ["bureau", "dehors", "atelier"], etudes: ["sciences", "ingenieur", "commerce"], matieres: ["svt", "histoire", "physique"], dom: "Qualité & RSE", re: /qualite|\brse\b|environnement/, mots: ["Assistant qualité", "Chargé de mission RSE", "Assistant QHSE"], ou: ["Service environnement d'une mairie", "Association de protection de la nature", "Centre de tri", "Parc naturel"], q: "Qu'est-ce qui a changé grâce à votre travail ?" }),
-  J("labo", "Laboratoire et recherche", "fiole", "Préparer des échantillons, faire des mesures, noter, recommencer, comprendre.", { aime: { chercher: 1, nature: .3, chiffres: .4 }, t: [-.8, 0, -.8, -.6], lieux: ["soin"], etudes: ["sciences", "sante", "ingenieur"], matieres: ["svt", "physique", "maths"], re: /laborat|recherche/, mots: ["Technicien de laboratoire", "Assistant recherche et développement"], ou: ["Laboratoire d'analyses", "Université ou centre de recherche", "Laboratoire d'une usine"], q: "Quelle question essayez-vous de résoudre en ce moment ?" }),
-  J("droit", "Droit et justice", "methode", "Lire des dossiers, connaître les règles, conseiller ou défendre des gens.", { aime: { chercher: .8, ecrire: .7, convaincre: .6, aider: .4 }, t: [.1, -.7, -.7, -.8], lieux: ["bureau"], evite: ["ecran"], etudes: ["droit"], matieres: ["francais", "histoire"], re: /jurid|avocat|notair/, mots: ["Assistant juridique", "Stage en cabinet d'avocats", "Juriste"], ou: ["Cabinet d'avocats", "Étude de notaire", "Commissaire de justice", "Mairie"], q: "Quelle part de votre temps passez-vous à écrire ?" }),
-  J("immo", "Immobilier", "boutique", "Faire visiter des logements, estimer un bien, accompagner acheteurs et locataires.", { aime: { convaincre: .9, aider: .4, bouger: .4 }, t: [.9, .6, 0, .1], lieux: ["boutique"], evite: ["vendre"], etudes: ["commerce", "droit"], matieres: ["maths", "histoire"], dom: "Commerce & vente", re: /immobili/, mots: ["Assistant immobilier", "Négociateur immobilier", "Gestion locative"], ou: ["Agence immobilière", "Syndic d'immeubles", "Promoteur"], q: "Comment fixez-vous le prix d'un logement ?" }),
-  J("btp", "Chantier et bâtiment", "casque", "Préparer et suivre des travaux : plans, équipes, matériaux, sécurité.", { aime: { fabriquer: 1, organiser: .5, bouger: .5 }, t: [.4, 1, -.2, .2], lieux: ["atelier", "dehors"], evite: ["debout"], etudes: ["ingenieur"], matieres: ["techno", "maths", "physique"], re: /batiment|travaux|chantier/, mots: ["Assistant conducteur de travaux", "Aide chef de chantier"], ou: ["Menuiserie", "Électricien ou plombier", "Entreprise du bâtiment", "Service technique d'une mairie"], q: "Comment avez-vous appris votre métier ?" }),
-  J("archi", "Architecture et décoration", "palette", "Imaginer un lieu, dessiner des plans, choisir des matières, suivre le projet.", { aime: { creer: .9, fabriquer: .5, chiffres: .3 }, t: [0, -.2, .8, -.8], lieux: ["bureau", "atelier"], etudes: ["art", "ingenieur"], matieres: ["arts", "maths", "techno"], re: /archi|decora/, mots: ["Stage en agence d'architecture", "Assistant décorateur", "Dessinateur-projeteur"], ou: ["Cabinet d'architectes", "Décorateur d'intérieur", "Cuisiniste", "Géomètre"], q: "Combien de temps entre le premier dessin et la fin des travaux ?" }),
-  J("asso", "Association et action sociale", "coeur", "Accompagner des personnes, monter des actions, chercher des soutiens.", { aime: { aider: 1, organiser: .5, ecrire: .2 }, t: [.9, .3, .3, -.2], lieux: ["ecole"], etudes: ["social", "lettres", "droit"], matieres: ["francais", "histoire"], re: /associat|social worker|humanitaire/, mots: ["Chargé de mission associative", "Assistant de projet solidaire"], ou: ["Association d'aide", "Centre social", "Maison de retraite", "Mission locale"], q: "Qu'est-ce qui est le plus difficile avec les personnes que vous aidez ?" }),
-  J("sport", "Sport et animation", "ballon", "Encadrer un groupe, préparer des séances, faire vivre un club.", { aime: { bouger: 1, aider: .6, organiser: .4 }, t: [.9, 1, .4, .6], lieux: ["scene", "dehors", "ecole"], evite: ["horaires", "debout"], etudes: ["sport", "social"], matieres: ["eps", "svt"], re: /sport|animat/, mots: ["Assistant club sportif", "Animateur sportif", "Marketing sportif"], ou: ["Club ou association sportive", "Salle de sport", "Piscine", "Service des sports de la mairie"], q: "Combien de temps passez-vous à organiser, par rapport au terrain ?" }),
-  J("sante", "Santé et soins", "soin", "Accueillir des patients, écouter, soigner, expliquer un traitement.", { aime: { aider: 1, chercher: .7 }, t: [.8, .4, -.7, .3], lieux: ["soin"], evite: ["sang", "debout"], etudes: ["sante"], seul: ["sante"], matieres: ["svt", "physique"], re: /infirm|pharma|sante|soign/, mots: ["Stage infirmier", "Stage officinal", "Stage paramédical"], ou: ["Pharmacie", "Cabinet dentaire ou d'infirmiers", "Kinésithérapeute", "Opticien"], q: "Qu'est-ce qui est le plus difficile avec les patients ?" }),
-  // Élèves de 3e et de 2de seulement : métiers à observer, dont l'accès étudiant passe par une formation précise.
-  J("animaux", "Animaux : vétérinaire, soigneur", "feuille", "Soigner, nourrir, rassurer les animaux, et conseiller leurs maîtres.", { pour: "eleve", aime: { nature: 1, aider: .5, chercher: .4 }, t: [.3, .6, -.4, .3], lieux: ["soin", "dehors"], evite: ["sang"], matieres: ["svt"], ou: ["Clinique vétérinaire", "Refuge ou association", "Centre équestre", "Élevage ou ferme"], q: "Quelle partie du métier les gens ne voient jamais ?" }),
-  J("jardin", "Fleurs, jardins et ferme", "arbre", "Planter, tailler, récolter, composer un bouquet : travailler avec les saisons.", { pour: "eleve", aime: { nature: 1, fabriquer: .5, creer: .3, bouger: .4 }, t: [-.1, 1, .2, .3], lieux: ["dehors", "boutique"], evite: ["debout"], matieres: ["svt", "arts"], ou: ["Fleuriste", "Pépinière, jardinerie", "Ferme", "Espaces verts de la mairie"], q: "Qu'est-ce qui change dans votre travail selon la saison ?" }),
-  J("boulange", "Boulangerie, pâtisserie", "toque", "Pétrir, cuire, décorer, et voir la vitrine se vider dans la journée.", { pour: "eleve", aime: { cuisiner: 1, fabriquer: .6, creer: .4 }, t: [.1, .9, .1, 1], lieux: ["boutique", "atelier", "accueil"], evite: ["horaires", "debout"], matieres: ["techno", "physique", "arts"], ou: ["Boulangerie", "Pâtisserie", "Chocolatier", "Glacier"], q: "Quelle recette vous a demandé le plus d'essais ?" }),
-  J("meca", "Mécanique et réparation", "outil", "Chercher la panne, démonter, réparer, tester.", { pour: "eleve", aime: { fabriquer: 1, tech: .6, chercher: .4 }, t: [-.2, .9, -.3, .8], lieux: ["atelier"], evite: ["debout"], matieres: ["techno", "physique"], ou: ["Garage auto ou moto", "Atelier de vélos", "Réparateur de téléphones", "Atelier d'une usine"], q: "Comment trouvez-vous d'où vient une panne ?" }),
-  J("enfants", "École et petite enfance", "ecole", "Faire apprendre, jouer, consoler : s'occuper d'un groupe d'enfants.", { pour: "eleve", aime: { aider: .9, creer: .4, organiser: .5, ecrire: .2 }, t: [1, .5, .4, .1], lieux: ["ecole"], matieres: ["francais", "histoire", "arts"], ou: ["École maternelle ou primaire", "Crèche", "Centre de loisirs", "Bibliothèque jeunesse"], q: "Comment préparez-vous une journée avec un groupe ?" }),
-  J("securite", "Pompiers, police, gendarmerie", "casque", "Protéger, intervenir, s'entraîner, travailler en équipe avec des règles strictes.", { pour: "eleve", aime: { bouger: .9, aider: .8 }, t: [.7, 1, -.7, .6], lieux: ["dehors"], evite: ["horaires", "sang"], matieres: ["eps", "histoire"], ou: ["Centre de secours", "Police municipale", "Gendarmerie", "Service de sécurité d'un lieu public"], q: "À quoi ressemble une journée où il ne se passe rien d'exceptionnel ?" }),
-  J("mode", "Couture et mode", "palette", "Choisir un tissu, tracer, coudre, ajuster sur une personne.", { pour: "eleve", aime: { creer: 1, fabriquer: .8 }, t: [-.1, .2, .8, .3], lieux: ["atelier", "boutique"], matieres: ["arts", "techno"], ou: ["Atelier de couture ou de retouches", "Boutique de créateur", "Costumier d'un théâtre", "Coiffeur"], q: "Combien d'heures de travail y a-t-il dans cette pièce ?" }),
-];
 export const jobsFor = (r) => METIERS.filter((m) => (r.p === "eleve" ? m.pour !== "etu" : m.pour !== "eleve") && !(r.p !== "eleve" && m.seul && !m.seul.includes(r.etudes)));
 
 /* ---------- destinations ----------
@@ -174,48 +195,61 @@ const EURO = "Les prix y sont plus bas qu'en France, selon Eurostat (2024).";
 export const DESTS = {
   "france": { langues: ["fr"], visa: false, loin: false, w: { proche: 1, paye: .8, cout: .4, ville: .4, nature: .5, soleil: .2 }, pourquoi: { proche: "Tu restes à quelques heures de chez toi.", paye: "Gratification obligatoire dès que le stage dépasse deux mois.", cout: "Pas de billet d'avion, et parfois pas de deuxième loyer.", ville: "Bordeaux, par exemple, avec des TGV vers Paris en un peu plus de deux heures.", nature: "Entre l'océan et les Pyrénées, dans le Sud-Ouest.", soleil: "La côte basque et les Landes." }, savoir: "Convention de stage obligatoire, comme partout." },
   "belgique": { langues: ["fr"], visa: false, loin: false, w: { proche: 1, ville: .7, anglais: .2 }, pourquoi: { proche: "Bruxelles est à environ 1 h 30 de Paris en train.", ville: "Bruxelles, capitale très internationale.", anglais: "Beaucoup d'équipes internationales à Bruxelles." }, savoir: "Pas de visa. Pense à te déclarer à la commune en arrivant." },
-  "luxembourg": { langues: ["fr"], visa: false, loin: false, w: { proche: .8, paye: 1, ville: .3, anglais: .2 }, pourquoi: { proche: "Juste de l'autre côté de la frontière.", paye: "Un stage obligatoire d'au moins 4 semaines y est payé, sauf exception prévue par ton école.", ville: "Un grand centre de la finance et des institutions européennes.", anglais: "Un pays où l'on passe d'une langue à l'autre." }, savoir: "Loyers parmi les plus élevés d'Europe : beaucoup vivent côté français." },
-  "pays-bas": { langues: ["en"], visa: false, loin: false, w: { anglais: .8, ville: .8, proche: .7 }, pourquoi: { anglais: "L'anglais est parlé partout au travail.", ville: "Amsterdam, Rotterdam ou La Haye.", proche: "Un pays voisin de la Belgique, facile à rejoindre." }, savoir: "Pas de visa, mais logement rare et cher : cherche plusieurs mois avant." },
-  "irlande": { langues: ["en"], visa: false, loin: false, w: { anglais: 1, nature: .8, paye: .9, ville: .4, proche: .3 }, pourquoi: { anglais: "Un pays anglophone de l'Union européenne.", nature: "La campagne et la côte ne sont jamais loin.", paye: "Un stage y est en principe payé au salaire minimum : à confirmer avec l'entreprise.", ville: "Dublin et Cork, où sont installées de nombreuses entreprises de la tech.", proche: "Un vol direct depuis plusieurs villes françaises." }, savoir: "Pas de visa. Forte crise du logement : anticipe." },
+  "luxembourg": { cher: true, langues: ["fr"], visa: false, loin: false, w: { proche: .8, paye: 1, ville: .3, anglais: .2 }, pourquoi: { proche: "Juste de l'autre côté de la frontière.", paye: "Un stage obligatoire d'au moins 4 semaines y est payé, sauf exception prévue par ton école.", ville: "Un grand centre de la finance et des institutions européennes.", anglais: "Un pays où l'on passe d'une langue à l'autre." }, savoir: "Loyers parmi les plus élevés d'Europe : beaucoup vivent côté français." },
+  "pays-bas": { cher: true, langues: ["en"], visa: false, loin: false, w: { anglais: .8, ville: .8, proche: .7 }, pourquoi: { anglais: "L'anglais est parlé partout au travail.", ville: "Amsterdam, Rotterdam ou La Haye.", proche: "Un pays voisin de la Belgique, facile à rejoindre." }, savoir: "Pas de visa, mais logement rare et cher : cherche plusieurs mois avant." },
+  "irlande": { cher: true, langues: ["en"], visa: false, loin: false, w: { anglais: 1, nature: .8, paye: .9, ville: .4, proche: .3 }, pourquoi: { anglais: "Un pays anglophone de l'Union européenne.", nature: "La campagne et la côte ne sont jamais loin.", paye: "Un stage y est en principe payé au salaire minimum : à confirmer avec l'entreprise.", ville: "Dublin et Cork, où sont installées de nombreuses entreprises de la tech.", proche: "Un vol direct depuis plusieurs villes françaises." }, savoir: "Pas de visa. Forte crise du logement : anticipe." },
   "malte": { langues: ["en"], visa: false, loin: false, w: { anglais: .9, soleil: 1, cout: .5, proche: .3 }, pourquoi: { anglais: "L'anglais y est langue officielle, avec le maltais.", soleil: "Un archipel de la Méditerranée.", cout: EURO, proche: "L'Europe, l'euro, et un vol court." }, savoir: "Pas de visa. Les colocations sont courantes autour de Sliema et de St Julian's." },
-  "espagne": { langues: ["es"], visa: false, loin: false, w: { soleil: .9, ville: .7, cout: .5, proche: .8 }, pourquoi: { soleil: "Deux façades, Atlantique et Méditerranée.", ville: "Madrid, Barcelone, Valence ou Bilbao.", cout: EURO, proche: "Un pays voisin, à portée de route depuis le Sud-Ouest." }, savoir: "Pas de visa. Demande ton NIE, le numéro d'étranger, avant ou en arrivant." },
+  "espagne": { langues: ["es"], visa: false, loin: false, w: { espagnol: 1, soleil: .9, ville: .7, cout: .5, proche: .8 }, pourquoi: { espagnol: "Tu le parles toute la journée, au travail comme dehors.", soleil: "Deux façades, Atlantique et Méditerranée.", ville: "Madrid, Barcelone, Valence ou Bilbao.", cout: EURO, proche: "Un pays voisin, à portée de route depuis le Sud-Ouest." }, savoir: "Pas de visa. Demande ton NIE, le numéro d'étranger, avant ou en arrivant." },
   "portugal": { langues: ["en"], visa: false, loin: false, w: { soleil: .8, cout: .7, nature: .5, ville: .4, anglais: .3 }, pourquoi: { soleil: "Une longue côte atlantique.", cout: EURO, nature: "Des plages, des collines, et tout reste assez proche.", ville: "Lisbonne et Porto.", anglais: "L'anglais sert dans les équipes internationales." }, savoir: "Pas de visa. Demande ton NIF, le numéro fiscal, dès le début." },
   "suede": { langues: ["en"], visa: false, loin: false, w: { nature: .9, anglais: .7, ville: .5, depays: .4 }, pourquoi: { nature: "Des lacs et des forêts, même autour de Stockholm.", anglais: "Beaucoup d'entreprises travaillent en anglais.", ville: "Stockholm, construite sur des îles.", depays: "Des nuits d'été très claires et des hivers très sombres." }, savoir: "Pays de l'Union européenne : pas de visa." },
-  "royaume-uni": { langues: ["en"], visa: true, loin: false, w: { anglais: 1, ville: 1, paye: .8, proche: .4 }, pourquoi: { anglais: "Tout se passe en anglais, du matin au soir.", ville: "Londres, à 2 h 20 de Paris en Eurostar.", paye: "Le visa de stage exige un poste payé au moins au salaire minimum.", proche: "Paris est à 2 h 20 en train depuis Londres." }, savoir: "Visa obligatoire depuis le Brexit, avec un sponsor agréé." },
+  "royaume-uni": { cher: true, langues: ["en"], visa: true, loin: false, w: { anglais: 1, ville: 1, paye: .8, proche: .4 }, pourquoi: { anglais: "Tout se passe en anglais, du matin au soir.", ville: "Londres, à 2 h 20 de Paris en Eurostar.", paye: "Le visa de stage exige un poste payé au moins au salaire minimum.", proche: "Paris est à 2 h 20 en train depuis Londres." }, savoir: "Visa obligatoire depuis le Brexit, avec un sponsor agréé." },
   "canada": { langues: ["fr", "en"], visa: true, loin: true, w: { nature: 1, anglais: .6, ville: .6, depays: .6 }, pourquoi: { nature: "Le deuxième plus grand pays du monde.", anglais: "Un pays bilingue : tu peux commencer en français et progresser en anglais.", ville: "Montréal ou Toronto, très internationales.", depays: "L'Amérique du Nord, avec une porte d'entrée francophone." }, savoir: "Permis « Stage coop » à demander : le stage doit être exigé par ton cursus." },
-  "etats-unis": { langues: ["en"], visa: true, loin: true, w: { anglais: 1, ville: 1, depays: .8, nature: .5 }, pourquoi: { anglais: "Immersion totale en anglais.", ville: "San Francisco, New York et les autres.", depays: "Une autre façon de travailler.", nature: "Des déserts aux grands parcs." }, savoir: "Visa J-1 avec un sponsor : des mois de démarches, et un vrai budget." },
-  "australie": { langues: ["en"], visa: true, loin: true, w: { anglais: 1, soleil: .9, nature: .9, depays: .9 }, pourquoi: { anglais: "Un pays anglophone, loin des Français.", soleil: "L'été en décembre, au bord de l'océan.", nature: "Océan, désert et forêts.", depays: "De l'autre cÃ´tÃ© du globe, avec les saisons inversÃ©es." }, savoir: "Visa qui autorise le travail obligatoire : l'eVisitor gratuit ne suffit pas." },
-  "thailande": { langues: ["en"], visa: true, loin: true, w: { cout: 1, depays: 1, soleil: 1, ville: .7, paye: -.6 }, pourquoi: { cout: "Le coût de la vie est bas par rapport à l'Europe.", depays: "Temples, marchés de rue et gratte-ciel.", soleil: "Un climat tropical et les plages du sud.", ville: "Bangkok, immense métropole." }, savoir: "Le visa de stage n'est pas le visa touriste : il faut une lettre de ton école et une de l'entreprise." },
-  "indonesie": { langues: ["en"], visa: true, loin: true, w: { depays: 1, soleil: 1, cout: .9, nature: .9, paye: -2 }, pourquoi: { depays: "Un archipel de plus de 17 000 îles.", soleil: "Un climat tropical, à Bali ou à Lombok.", cout: "Des logements abordables, souvent meublés.", nature: "Volcans, rizières et vagues." }, savoir: "Visa de stage obligatoire, et il interdit d'être payé sur place." },
+  "etats-unis": { cher: true, langues: ["en"], visa: true, loin: true, w: { anglais: 1, ville: 1, depays: .8, nature: .5 }, pourquoi: { anglais: "Immersion totale en anglais.", ville: "San Francisco, New York et les autres.", depays: "Une autre façon de travailler.", nature: "Des déserts aux grands parcs." }, savoir: "Visa J-1 avec un sponsor : des mois de démarches, et un vrai budget." },
+  "australie": { langues: ["en"], visa: true, loin: true, w: { anglais: 1, soleil: .9, nature: .9, depays: .9 }, pourquoi: { anglais: "Un pays anglophone, loin des Français.", soleil: "L'été en décembre, au bord de l'océan.", nature: "Océan, désert et forêts.", depays: "De l'autre côté du globe, avec les saisons inversées." }, savoir: "Visa qui autorise le travail obligatoire : l'eVisitor gratuit ne suffit pas." },
+  "thailande": { gratuit: true, langues: ["en"], visa: true, loin: true, w: { cout: 1, depays: 1, soleil: 1, ville: .7, paye: -.6 }, pourquoi: { cout: "Le coût de la vie est bas par rapport à l'Europe.", depays: "Temples, marchés de rue et gratte-ciel.", soleil: "Un climat tropical et les plages du sud.", ville: "Bangkok, immense métropole." }, savoir: "Le visa de stage n'est pas le visa touriste : il faut une lettre de ton école et une de l'entreprise." },
+  "indonesie": { gratuit: true, langues: ["en"], visa: true, loin: true, w: { depays: 1, soleil: 1, cout: .9, nature: .9, paye: -2 }, pourquoi: { depays: "Un archipel de plus de 17 000 îles.", soleil: "Un climat tropical, à Bali ou à Lombok.", cout: "Des logements abordables, souvent meublés.", nature: "Volcans, rizières et vagues." }, savoir: "Visa de stage obligatoire, et il interdit d'être payé sur place." },
   "emirats-arabes-unis": { langues: ["en"], visa: true, loin: true, w: { ville: .9, soleil: .9, depays: .7, anglais: .6 }, pourquoi: { ville: "Dubaï et ses tours.", soleil: "Du soleil presque tous les jours.", depays: "Des collègues venus du monde entier.", anglais: "L'anglais est la langue de travail courante." }, savoir: "L'entreprise doit obtenir ton permis de travail avant ton premier jour." },
   "nouvelle-caledonie": { langues: ["fr"], visa: false, loin: true, w: { soleil: 1, nature: 1, depays: 1 }, pourquoi: { soleil: "Un lagon, toute l'année.", nature: "Récifs, montagnes et mangroves.", depays: "Le Pacifique, sans changer de langue." }, savoir: "Aucun visa pour un Français, mais des démarches de santé avec la CAFAT." },
 };
 
 /* ---------- calcul ---------- */
 const RANG = [5, 3.5, 2];
-const TRAITS = ["s", "m", "f", "v"];
 const inter = (a, b) => (a || []).filter((v) => (b || []).includes(v));
 const label = (id, v) => { const o = optOf(id, v); return o ? o[3] || o[1] : v; };
+const tagsOf = (v) => (MATIERES.find((o) => o[0] === v) || { tags: [] }).tags;
 
 export function scoreJob(m, r) {
   let pts = 0;
   const why = []; // [poids, texte]
   const add = (n, txt) => { pts += n; if (n > 1 && txt) why.push([n, txt]); };
   (r.aime || []).forEach((v, i) => add(RANG[i] * (m.aime[v] || 0), (m.aime[v] || 0) >= .4 ? label("aime", v) : ""));
-  TRAITS.forEach((k, i) => { const a = Number(r[k]) || 0; add(1.8 * a * m.t[i], a && a * m.t[i] >= .5 ? label(k, r[k]) : ""); });
-  if (r.lieux && r.lieux.length) { const hit = inter(r.lieux, m.lieux); add(hit.length ? 2.5 + .5 * (hit.length - 1) : -1.5, hit.length ? label("lieux", hit[0]) : ""); }
-  if (r.p !== "eleve" && r.etudes) add(m.etudes.includes(r.etudes) ? 3.5 : -1.5, m.etudes.includes(r.etudes) ? "Ta formation" : "");
-  if (r.p === "eleve") inter(r.matieres, m.matieres).forEach((v) => add(1.5, label("matieres", v)));
+  // Journée type : la plus typique du métier compte plus, et le premier choix plus que le second.
+  (r.jour || []).forEach((v, i) => { const k = m.jour.indexOf(v); add(k < 0 ? (i ? -.5 : -1.5) : (k ? 3 : 4.5) * (i ? .7 : 1), label("jour", v)); });
+  if (r.p !== "eleve" && r.etudes) { const ok = m.etudes.includes(r.etudes); add(!ok ? -1.5 : m.etudes[0] === r.etudes ? 4.5 : 3, ok ? "Ta formation" : ""); }
+  if (r.filiere) { const ok = m.fil.includes(r.filiere); const n = m.fil[0] === r.filiere ? 6 : 4; add(ok ? n : -3, ok ? "Ta filière" : ""); }
+  (r.matieres || []).forEach((v) => { const n = inter(tagsOf(v), m.mat).length; if (n) add(n > 1 ? 2.2 : 1.6, label("matieres", v)); });
   pts -= 5 * inter(r.evite, m.evite).length;
   return { m, pts, why: why.sort((a, b) => b[0] - a[0]).map((w) => w[1]).slice(0, 4) };
 }
-export const rankJobs = (r) => jobsFor(r).map((m) => scoreJob(m, r)).sort((a, b) => b.pts - a.pts || a.m.nom.localeCompare(b.m.nom, "fr"));
+// Classement varié : un métier de la même famille qu'un métier déjà retenu perd un peu de points, pour ne pas proposer trois fois la même chose.
+export function rankJobs(r) {
+  const rest = jobsFor(r).map((m) => scoreJob(m, r)).sort((a, b) => b.pts - a.pts || a.m.nom.localeCompare(b.m.nom, "fr"));
+  const out = [], vus = {};
+  while (rest.length) {
+    let k = 0, best = -Infinity;
+    rest.forEach((j, i) => { const p = j.pts - 1.2 * Math.min(vus[j.m.fam] || 0, 3); if (p > best) { best = p; k = i; } });
+    const [j] = rest.splice(k, 1);
+    vus[j.m.fam] = (vus[j.m.fam] || 0) + 1;
+    out.push(j);
+  }
+  return out;
+}
 
 // Métiers proches d'un métier déjà choisi : mêmes goûts, mêmes lieux, mêmes formations.
 export function nearJobs(id, r) {
   const a = METIERS.find((m) => m.id === id);
   if (!a) return [];
-  const sim = (b) => Object.keys(a.aime).reduce((n, k) => n + a.aime[k] * (b.aime[k] || 0), 0) * 2 + inter(a.etudes, b.etudes).length * .5 + inter(a.lieux, b.lieux).length * .4 - a.t.reduce((n, v, i) => n + Math.abs(v - b.t[i]), 0) * .3;
+  const sim = (b) => Object.keys(a.aime).reduce((n, k) => n + a.aime[k] * (b.aime[k] || 0), 0) * 2 + inter(a.etudes, b.etudes).length * .5 + inter(a.jour, b.jour).length * .8 + (a.fam === b.fam ? .6 : 0);
   return jobsFor(r).filter((m) => m !== a).map((m) => ({ m, pts: sim(m), why: Object.keys(a.aime).filter((k) => (m.aime[k] || 0) >= .4).map((k) => label("aime", k)).slice(0, 3) })).sort((x, y) => y.pts - x.pts);
 }
 
@@ -226,10 +260,15 @@ export function rankDests(r, slugs, lien = () => 0) {
     let pts = 0;
     const why = [];
     (r.envies || []).forEach((v, i) => { const w = d.w[v] || 0; pts += RANG[i] * w; if (w >= .3 && d.pourquoi[v]) why.push([v, d.pourquoi[v]]); });
-    if (r.langue && r.langue.length && !r.langue.includes("toutes") && !inter(r.langue, d.langues).length) pts -= 6;
-    if (r.loin === "europe" && d.loin) pts -= 8;
-    if (r.loin === "loin") pts += d.loin ? 2 : -6;
-    if (r.visa === "non" && d.visa) pts -= 8;
+    const non = r.bloque || [];
+    if (non.includes("visa") && d.visa) pts -= 8;
+    if (non.includes("langue") && !d.langues.includes("fr")) pts -= 8;
+    if (non.includes("loyer") && d.cher) pts -= 5;
+    if (non.includes("gratuit") && d.gratuit) pts -= 6;
+    if (non.includes("loin") && d.loin) pts -= 8;
+    if (r.spays === "europe" && d.loin) pts -= 12;
+    if (r.spays === "loin") pts += d.loin ? 2 : -12;
+    if (!d.langues.some((l) => l !== "es") && !(r.envies || []).includes("espagnol")) pts -= 2; // on y travaille surtout en espagnol
     return { slug, d, pts: pts + lien(slug), why };
   }).sort((a, b) => b.pts - a.pts || a.slug.localeCompare(b.slug));
 }
@@ -247,12 +286,12 @@ export function decode(hash, { pays = [] } = {}) {
   for (const q of QUESTIONS) {
     if (!h.has(q.id) || (q.si && !q.si(r))) continue;
     const raw = h.get(q.id);
-    const ok = q.type === "pays" ? pays : q.type === "metier" ? [...jobsFor({ ...r, etudes: "" }).map((m) => m.id), "autre"] : q.opts.map((o) => o[0]);
+    const ok = q.type === "pays" ? pays : q.type === "metier" ? [...jobsFor({ ...r, etudes: "sante" }).map((m) => m.id), "autre"] : optsFor(q, r).map((o) => o[0]);
     if (q.type === "rang" || q.type === "plusieurs") {
       const L = [...new Set(raw.split("."))].filter((v) => ok.includes(v)).slice(0, q.max);
       if (L.length) r[q.id] = L;
       else if (raw === "0" && q.vide) r[q.id] = none();
-    } else if (raw === "0" && (q.milieu || ok.includes(""))) r[q.id] = q.milieu ? "0" : "";
+    } else if (raw === "0" && ok.includes("")) r[q.id] = "";
     else if (ok.includes(raw)) r[q.id] = raw;
   }
   return r;
@@ -267,13 +306,22 @@ export function questionHTML(q, r, { n = 1, total = 0, pays = [] } = {}) {
   const btn = (x, cls, inner) => `<button class="${cls}" type="button" data-o="${E(x)}" aria-pressed="${on(x)}">${inner}</button>`;
   const multi = q.type === "rang" || q.type === "plusieurs";
   const tile = (o) => btn(o[0], `oq-tile${o[2] ? "" : " oq-tile--t"}`, `${o[2] ? OIC[o[2]] : ""}<span><b>${E(o[1])}</b>${q.id === "region" && o[3] ? `<small>${E(o[3])}</small>` : ""}</span>${multi ? `<i class="oq-n" aria-hidden="true"></i>` : ""}`);
+  const O = optsFor(q, r);
   let body;
-  if (q.type === "cartes") body = `<div class="oq-cards">${q.opts.map((o) => btn(o[0], "oq-card", `<img src="/assets/img/photos/${o[2]}-640.webp" alt="" width="640" height="427" decoding="async"><span><small>${E(o[3])}</small><b>${E(o[1])}</b></span>`)).join("")}</div>`;
-  else if (q.type === "duel") body = `<div class="oq-duel">${q.opts.map((o) => btn(o[0], "oq-side", `${o[2] ? OIC[o[2]] : `<span class="lv lv--${E(o[0])}">${E(o[0])}</span>`}<b>${E(o[1])}</b>${q.id === "niveau" ? `<small>${E(o[3])}</small>` : ""}`)).join("")}</div>${q.milieu ? btn("0", "oq-mid", E(q.milieu)) : ""}`;
+  if (q.type === "cartes") body = `<div class="oq-cards">${O.map((o) => btn(o[0], "oq-card", `<img src="/assets/img/photos/${o[2]}-640.webp" alt="" width="640" height="427" decoding="async"><span><small>${E(o[3])}</small><b>${E(o[1])}</b></span>`)).join("")}</div>`;
+  else if (q.type === "classes") body = `<div class="oq-classes">${O.map((o) => btn(o[0], `oq-classe oq-classe--${NIVEAUX[o[0]].court}`, `<i aria-hidden="true">${NIVEAUX[o[0]].court}</i><span><b>${E(o[1])}</b><small>${E(o[3])}</small></span>`)).join("")}</div>`;
   else if (q.type === "pays") body = `<div class="oq-pays">${pays.map((c) => btn(c.slug, "oq-pay", `${c.photo ? `<img src="/assets/img/photos/${c.photo}-640.webp" alt="" width="640" height="427" loading="lazy" decoding="async">` : ""}<span><i class="mono">${E(c.iso)}</i><b>${E(c.nom)}</b></span>`)).join("")}</div><p class="oq-aide">Ton pays n'y est pas ? Personne ne l'a encore raconté ici : choisis le plus proche, les métiers proposés ne changent pas.</p>`;
-  else if (q.type === "metier") body = `<div class="oq-chips">${jobsFor({ ...r, etudes: "" }).map((m) => btn(m.id, "oq-tile oq-tile--s", `${OIC[m.ic]}<span><b>${E(m.nom)}</b></span>`)).join("")}${btn("autre", "oq-tile oq-tile--s", `${OIC.boussole}<span><b>Pas dans la liste</b></span>`)}</div>`;
-  else body = `<div class="oq-grid${q.serre || (multi && !q.opts[0][2]) ? " oq-grid--t" : ""}">${q.opts.map(tile).join("")}</div>`;
-  const aide = q.type === "rang" ? "Clique dans l'ordre : d'abord ce qui compte le plus. Trois choix au maximum." : q.aide;
+  else if (q.type === "metier") {
+    const J = jobsFor({ ...r, etudes: "sante" });
+    body = `<div class="oq-fams">${Object.entries(FAMILLES).map(([f, nom]) => { const L = J.filter((m) => m.fam === f); return L.length ? `<section><h3>${E(nom)}</h3><div class="oq-pills">${L.map((m) => btn(m.id, "oq-pill", E(m.nom))).join("")}</div></section>` : ""; }).join("")}<section><h3>Rien ne correspond ?</h3><div class="oq-pills">${btn("autre", "oq-pill", "Pas dans la liste, aide-moi")}</div></section></div>`;
+  } else {
+    const cls = q.large ? " oq-grid--l" : q.serre || (multi && !O[0][2]) ? " oq-grid--t" : [1, 2].includes(O.length % 4) ? " oq-grid--3" : ""; // pas de case isolée en fin de grille
+    let opt = q.option ? O.filter((o) => q.option(r, o)) : [];
+    if (opt.length < 3) opt = []; // une ou deux options (3e) : avec les autres
+    const base = O.filter((o) => !opt.includes(o));
+    body = `<div class="oq-grid${cls}">${base.map(tile).join("")}</div>${opt.length ? `<h3 class="oq-sub">Si tu as une option</h3><div class="oq-grid oq-grid--2${cls}">${opt.map(tile).join("")}</div>` : ""}`;
+  }
+  const aide = q.aide ? q.aide : q.type === "rang" ? "Clique dans l'ordre : d'abord ce qui compte le plus. Trois choix au maximum." : "";
   return `<p class="oq-k mono">Question ${n}${total ? ` sur ${total}` : ""}</p>
 <h2 class="oq-q" tabindex="-1">${E(q.q)}</h2>
 ${aide ? `<p class="oq-aide">${E(aide)}</p>` : ""}${body}`;
