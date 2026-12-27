@@ -115,6 +115,8 @@ function trackSearch() {
 }
 
 /* ---------- carte (chargée à la demande) ---------- */
+// Style de la carte chargé sans bloquer la page, puis activé ici (un « onload » dans le HTML est interdit par la politique de sécurité).
+document.querySelectorAll("link[data-late-css]").forEach((l) => { l.media = "all"; });
 let map, cluster, markers = new Map(), fitted = false, mapLoading;
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
 async function initMap() {

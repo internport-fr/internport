@@ -11,6 +11,9 @@ on:
     types: [completed]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: indexnow
   cancel-in-progress: true

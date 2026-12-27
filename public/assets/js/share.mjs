@@ -540,7 +540,7 @@ async function send() {
     finish(photoNote);
   } catch (er) {
     console.warn(er);
-    err("L'envoi a échoué. Vérifie ta connexion et réessaie : ton brouillon est conservé.");
+    err(er.status === 429 ? "Il y a beaucoup d'envois en ce moment. Réessaie dans une heure : ton brouillon est conservé." : "L'envoi a échoué. Vérifie ta connexion et réessaie : ton brouillon est conservé.");
     btn.disabled = false; btn.textContent = "Envoyer mon avis";
   }
 }

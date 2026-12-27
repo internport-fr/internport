@@ -13,7 +13,6 @@ const rpc = async (fn, args) => {
   if (!r.ok) throw new Error((d && (d.message || d.hint)) || `Erreur ${r.status}`);
   return d;
 };
-const mail = (action, token) => fetch(`${SUPA.url}/functions/v1/alerts`, { method: "POST", headers: H, body: JSON.stringify({ action, token }) }).then((r) => r.json()).catch(() => ({ ok: false }));
 const store = { get: () => { try { return localStorage.getItem(KEY); } catch { return null; } }, set: (v) => { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch {} } };
 
 const form = document.querySelector("[data-alerts]");
@@ -122,33 +121,6 @@ async function openSignedIn() {
   if (a.alerts) { form.want_reviews.checked = a.alerts.want_reviews; form.want_offers.checked = a.alerts.want_offers; pick(a.alerts.countries || []); }
   form.querySelector("[data-consent-row]").hidden = true;
   submit.textContent = "Enregistrer mes alertes";
-}
-
-// ----- Ancienne création (lien secret), gardée pour mémoire -----
-async function create() {
-  const v = values();
-  if (form.hp_check.value) { form.hidden = true; return say(`<p class="lbl">Compte créé</p><h2 class="h3">C'est noté, merci !</h2>`, "ok"); } // robot : faux succès
-  const m = check(v, { needEmail: true });
-  if (m) return fail(m);
-  submit.disabled = true; submit.textContent = "Création…";
-  try {
-    const r = await rpc("alert_signup", { p_email: v.email, p_first_name: v.first_name, p_countries: v.countries, p_reviews: v.reviews, p_offers: v.offers });
-    if (r.status === "exists") {
-      say(`<h2 class="h3">Cette adresse a déjà un compte</h2><p>Pour changer tes pays, utilise le lien « Modifier mes pays » en bas de nos mails. ${store.get() ? `Ou <a href="/alertes?t=${store.get()}">ouvre ton compte enregistré sur cet appareil</a>.` : ""}</p>`);
-      return;
-    }
-    track("alerte-inscription", { pays: v.countries.includes("*") ? "tous" : v.countries.length });
-    token = r.token;
-    store.set(token);
-    const sent = await mail("confirm", token);
-    history.replaceState(null, "", `/alertes?t=${token}`);
-    form.hidden = true;
-    say(sent.ok
-      ? `<p class="lbl">Compte créé</p><h2 class="h3">Vérifie ta boîte mail</h2><p>On vient d'envoyer un lien de confirmation à <b>${escapeHtml(v.email)}</b>. Clique dessus pour activer tes alertes (pense à regarder dans les spams).</p>`
-      : `<p class="lbl">Compte créé</p><h2 class="h3">C'est noté, ${v.first_name ? escapeHtml(v.first_name) : "merci"} !</h2><p>Les envois de mails démarrent très bientôt : tu recevras d'abord un mail pour confirmer ton adresse <b>${escapeHtml(v.email)}</b>. Tu peux revenir modifier tes pays depuis cet appareil, sur cette page.</p>`, "ok");
-  } catch (e) {
-    fail(`Impossible de créer le compte : ${e.message}`);
-  } finally { submit.disabled = false; submit.textContent = "Créer mon compte"; }
 }
 
 // ----- Compte existant (lien secret) -----

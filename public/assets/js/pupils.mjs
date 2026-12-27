@@ -117,7 +117,7 @@ if (form) {
     };
     send.disabled = true; send.textContent = "Envoi…";
     try { await insert("experiences", row); last = Date.now(); finish(); }
-    catch (er) { console.warn(er); fail("", "L'envoi n'a pas marché. Vérifie ta connexion et réessaie : tes réponses sont gardées."); }
+    catch (er) { console.warn(er); fail("", er.status === 429 ? "Il y a beaucoup d'envois en ce moment. Réessaie dans une heure : tes réponses sont gardées." : "L'envoi n'a pas marché. Vérifie ta connexion et réessaie : tes réponses sont gardées."); }
     send.disabled = false; send.textContent = "Envoyer mon avis";
   });
 }
