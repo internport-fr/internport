@@ -18,8 +18,8 @@ const tidy1 = (v) => {
   t = t.replace(/^Etre\b/, "Être").replace(/^etre\b/, "Être");
   return t ? t[0].toLocaleUpperCase("fr") + t.slice(1) : t;
 };
-// Réponses réservées à l'équipe et jeton de rattachement : jamais dans les fichiers du site.
-export const PRIVATE_DETAILS = ["claim", "recommend", "score", "scores"];
+// Réponses réservées à l'équipe, jeton de rattachement et photos pas encore relues : jamais dans les fichiers du site.
+export const PRIVATE_DETAILS = ["claim", "recommend", "score", "scores", "pending_photos", "avatar_pending", "photos_waiting", "upload_id"];
 export function withoutPrivate(x) {
   const { rating, ...rest } = x;
   if (!rest.details || typeof rest.details !== "object") return rest;

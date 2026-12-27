@@ -42,6 +42,14 @@ Site statique de témoignages de stage (français, tutoiement). Dépôt : github
 - Ne jamais mettre de secret dans le dépôt (il est public). La clé Supabase présente dans `shared.mjs` est la clé publique, prévue pour le navigateur.
 - Supabase : les règles d'accès sont dans `supabase/`. Ne pas modifier la base sans le dire à l'équipe.
 
+## Sécurité
+- Politique de sécurité du navigateur (`Content-Security-Policy` dans `vercel.json`, appliquée aussi par `npm run dev`) : aucun script dans le HTML (`<script>` avec du code, `onclick=`, `onload=`), aucun fichier, image ou appel vers un site qui n'est pas dans la liste. Un nouveau service (mesure d'audience Umami, par exemple) doit y être ajouté : `script-src` pour son script, `connect-src` pour ses appels. Sinon il est bloqué sans message pour le visiteur (l'erreur est dans la console).
+- Base : `supabase/2026-12-27_securite.sql`. Les envois des visiteurs passent par les déclencheurs `stagavis_a_guard` : limites par heure (avis 40 par connexion, offres 15, signalements 10), champs réservés à l'équipe retirés (`photos`, `avatar`, `tasks`…), une photo en attente n'appartient qu'à un avis. Trop d'envois : réponse 429, message dans les formulaires. L'équipe et le SQL Editor ne sont pas limités.
+- Nouvelle table : activer RLS et retirer les droits par défaut (`revoke all … from anon, authenticated`). Nouvelle fonction : `security definer` avec `set search_path`, contrôle de `auth.uid()`, puis `revoke` et `grant` explicites.
+- Après toute modification de `supabase/` : `npm i --no-save @electric-sql/pglite && node scripts/test-securite.mjs` (Postgres local, rejoue les migrations, les usages normaux et les attaques).
+- Le dépôt est public : appliquer un correctif de faille dans Supabase avant de pousser le fichier qui la décrit.
+- Tout texte venu de la base passe par `esc`, tout lien par `safeUrl` ou `webUrl`.
+
 ## Importer les réponses du questionnaire Tally
 - Les réponses du formulaire Tally « Ton stage peut aider quelqu'un » sont recopiées dans la table `experiences` avec `source = 'tally'`, d'abord en `status = 'pending'`, puis passées en `published` après relecture.
 - Publier sous le prénom seulement si la personne l'a choisi, et n'afficher que le prénom (jamais le nom de famille). Sinon, `author_display` reste vide (anonyme).

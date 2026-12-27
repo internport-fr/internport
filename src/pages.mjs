@@ -388,7 +388,7 @@ export function experiences(D) {
       description: `Lis ${stats.n} témoignages de stage, d'alternance et de job étudiant : missions, gratification, recrutement, conseils, sur une carte. ${stats.countries} pays, ${stats.companies} entreprises.`,
       body,
       jsonld: [crumbsLd(cr), { "@context": "https://schema.org", "@type": "CollectionPage", name: "Témoignages de stage", url: abs("/experiences"), isPartOf: { "@id": abs("/") + "#site" }, mainEntity: { "@type": "ItemList", numberOfItems: items.length, itemListElement: items.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: abs(reviewPath(x)), name: `${x.role || x.type || "Stage"} chez ${x.company}` })) } }],
-      preload: PRECONNECT + `<link rel="stylesheet" href="/assets/vendor/leaflet.css" media="print" onload="this.media='all'">`,
+      preload: PRECONNECT + `<link rel="stylesheet" href="/assets/vendor/leaflet.css" media="print" data-late-css>`,
       scripts: ["/assets/js/explorer.mjs"],
       close: false,
       bodyClass: "is-explorer",
@@ -1640,6 +1640,7 @@ export function privacyPage() {
 <p>Quand tu partages un témoignage : les réponses du questionnaire (entreprise, ville, pays, poste, durée, gratification, points forts, récit, conseils, vie sur place ; ta réponse à « Tu le recommanderais ? » reste visible de l'équipe seulement) et, seulement si tu les ajoutes, ton prénom affiché, ta photo de profil, tes photos de stage, ton école, ton niveau d'études et ton profil LinkedIn. Nous ne demandons ni nom de famille, ni email, ni téléphone.</p>
 <p>Les photos sont réduites et débarrassées de leurs métadonnées (dont la localisation GPS) sur ton appareil avant l'envoi. Elles restent privées jusqu'à leur vérification par l'équipe ; seules celles que nous validons sont publiées, les autres sont supprimées.</p>
 <p>${audience} Ton brouillon de questionnaire est enregistré uniquement dans ton navigateur, jusqu'à l'envoi.</p>
+<p>Pour bloquer les envois automatiques, quand tu envoies un témoignage, une offre ou un signalement, nous comptons les envois faits depuis la même connexion. Ton adresse IP n'est pas enregistrée dans notre base : seulement une empreinte chiffrée, qui change chaque jour, n'est pas reliée à ton avis et est effacée au bout de deux heures au plus. Base légale : notre intérêt légitime à protéger le site.</p>
 <h2 id="alertes">Si tu crées un compte alertes</h2>
 <p>Le compte alertes est facultatif. Nous enregistrons ton email, ton prénom si tu le donnes, les pays cochés, les types de mails choisis et la date de ton accord. Ils servent uniquement à t'envoyer les nouveaux témoignages publiés dans tes pays et les nouvelles offres de stage. Base légale : ton consentement, donné en cochant la case. Ton adresse n'est jamais publiée, vendue ni partagée.</p>
 <p>Chaque mail contient un lien pour modifier tes pays ou supprimer ton compte : la suppression efface immédiatement toutes ces données. Les mails sont envoyés par un service d'envoi spécialisé, qui ne reçoit que ton adresse et le contenu du mail.</p>

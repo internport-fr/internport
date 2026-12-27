@@ -62,6 +62,7 @@ form.addEventListener("submit", async (e) => {
     done.scrollIntoView({ block: "start", behavior: "smooth" });
   } catch (er) {
     if (er.status === 409 || /duplicate|unique/i.test(er.body || "")) fail("Cette offre est déjà sur Stagavis, ou quelqu'un l'a déjà proposée. Merci quand même !", "url");
+    else if (er.status === 429) fail("Il y a beaucoup d'envois en ce moment. Réessaie dans une heure.");
     else fail("L'envoi n'a pas marché. Vérifie ta connexion et réessaie dans un instant.");
   }
   submit.disabled = false;
