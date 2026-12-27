@@ -1045,6 +1045,14 @@ dl.facts dd { font-size: 1.12rem; font-weight: 750; letter-spacing: -0.01em; }
 .adm-ph.is-missing img { opacity: .3; }
 .adm-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px 14px; }
 .adm-danger { color: var(--c-eviter); }
+.adm-news { gap: 10px; }
+.adm-news--urgent { border: 2px solid var(--c-eviter); }
+.adm-news--ignore { background: transparent; }
+.adm-news__b { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.adm-news__t { margin: var(--s-4) 0 0; }
+.adm-news__t span { color: var(--ink-2); font-weight: 550; }
+.adm-news__w { margin: 0; }
+.adm-news__d summary { cursor: pointer; padding: 10px 0; font-weight: 700; }
 .adm-set { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
 .adm-set .field { flex: 1 1 360px; }
 @media (max-width: 760px) {

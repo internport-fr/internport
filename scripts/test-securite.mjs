@@ -88,6 +88,8 @@ await passes("un lecteur signale l'avis", as(null, `insert into reports (experie
 await passes("offre proposée", as(null, `insert into offers (title, company, url, active, proposed, source) values ('a','b','https://ex.test/1', false, true, 'Proposée par un étudiant')`));
 ok("l'équipe voit signalement et offre", (await as(ADM, `select 1 from reports`)).rows.length === 1 && (await as(ADM, `select 1 from offers where proposed`)).rows.length === 1);
 await passes("lecture publique des avis et des offres", as(null, `select e.id from experiences e left join offers o on true`));
+await db.query(`insert into admin_journal (level, title) values ('urgent', 'Essai')`).catch(() => {});
+ok("l'équipe lit les nouveautés et les marque traitées", (await as(ADM, `select 1 from admin_journal`).catch(() => ({ rows: [] }))).rows.length === 1 && (await as(ADM, `update admin_journal set done_at = now()`).catch(() => ({}))).affectedRows === 1);
 await passes("import de l'équipe dans le SQL Editor", db.query(`insert into experiences (company, country, rating, source, status, created_at) values ('Import','France','bien','tally','pending','2025-01-01')`));
 
 console.log("\n— Attaques —");
@@ -108,6 +110,10 @@ await refused("inscrire l'adresse d'un autre aux alertes", as(null, `select aler
 await refused("se nommer admin", as(B, `insert into admins values ('b@ex.test')`), /permission|row-level/);
 await refused("modifier un avis publié", as(B, `update experiences set company = 'x'`));
 for (const t of ["profiles", "conversations", "messages", "alert_accounts", "experience_owners", "experience_private", "visitor_hits", "admin_settings", "reports"]) await refused(`lire ${t} (compte d'un autre)`, as(B, `select 1 from ${t} where true`), /permission|exist/);
+await refused("lire les nouveautés de l'équipe (sans compte)", as(null, `select 1 from admin_journal`), /permission/);
+await refused("lire les nouveautés de l'équipe (compte étudiant)", as(B, `select 1 from admin_journal`));
+await refused("marquer une nouveauté traitée (compte étudiant)", as(B, `update admin_journal set done_at = null`));
+await refused("ajouter une nouveauté (compte étudiant)", as(B, `insert into admin_journal (level, title) values ('info', 'x')`), /permission/);
 await refused("fichier au nom inattendu", put(null, "pending/x/virus.html"), /row-level/);
 
 console.log("\n— Envois en boucle —");

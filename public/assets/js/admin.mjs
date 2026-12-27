@@ -14,7 +14,7 @@ const tabsEl = root.querySelector("[data-tabs]");
 const deployBtn = root.querySelector("[data-deploy]");
 const PUBLIC = (p) => `${SUPA.url}/storage/v1/object/public/photos/${p}`;
 
-let X = [], PRIV = new Map(), R = [], P = [], O = [], C = [], offersOk = true, convOk = true, SETTINGS = {}, tab = "pending";
+let X = [], PRIV = new Map(), R = [], P = [], O = [], C = [], J = [], offersOk = true, convOk = true, journalOk = true, SETTINGS = {}, tab = "news";
 const blobs = new Map(); // aperçus des photos en attente
 
 /* ---------- connexion (code reçu par e-mail) ---------- */
@@ -79,6 +79,8 @@ async function load() {
   try { O = await api(`/rest/v1/offers?select=id,title,company,city,country,zone,domain,pay,url,note,posted_at,created_at&proposed=eq.true&active=eq.false&order=created_at.desc`); offersOk = true; } catch { O = []; offersOk = false; }
   // Conversations signalées de la messagerie (supabase/2026-12-18_messagerie.sql) : seules celles-ci sont lisibles par l'équipe.
   try { C = await rpc("admin_reported_conversations"); convOk = true; } catch { C = []; convOk = false; }
+  // Nouveautés, messages reçus et alertes (supabase/2026-12-27_journal_admin.sql).
+  try { J = await api(`/rest/v1/admin_journal?select=*&order=created_at.desc&limit=200`); journalOk = true; } catch { J = []; journalOk = false; }
   try { SETTINGS = Object.fromEntries((await api(`/rest/v1/admin_settings?select=*`)).map((s) => [s.key, s.value])); } catch { SETTINGS = {}; }
   deployBtn.hidden = !SETTINGS.deploy_hook;
   render();
@@ -89,8 +91,9 @@ const photosWaiting = () => X.filter((x) => x.status === "published" && ((x.deta
 const openReports = () => R.filter((r) => !r.resolved);
 
 function render() {
-  const T = [["pending", "À valider", by("pending").length + photosWaiting().length], ["avatars", "Photos de profil", P.length], ["published", "Publiés", by("published").length], ["rejected", "Refusés", by("rejected").length], ["offers", "Offres proposées", O.length], ["reports", "Signalements", openReports().length], ["convs", "Messages signalés", C.length], ["settings", "Réglages", null]];
+  const T = [["news", "À savoir", J.filter(toDo).length], ["pending", "À valider", by("pending").length + photosWaiting().length], ["avatars", "Photos de profil", P.length], ["published", "Publiés", by("published").length], ["rejected", "Refusés", by("rejected").length], ["offers", "Offres proposées", O.length], ["reports", "Signalements", openReports().length], ["convs", "Messages signalés", C.length], ["settings", "Réglages", null]];
   tabsEl.innerHTML = T.map(([k, l, n]) => `<button class="chip chip--btn" role="tab" type="button" data-tab="${k}" aria-selected="${tab === k}" aria-pressed="${tab === k}">${l}${n != null ? ` <b>${n}</b>` : ""}</button>`).join("");
+  if (tab === "news") return renderNews();
   if (tab === "reports") return renderReports();
   if (tab === "avatars") return renderAvatars();
   if (tab === "offers") return renderOffers();
@@ -277,6 +280,48 @@ listEl.addEventListener("click", async (e) => {
     if (!confirm("Retirer la photo de profil ?")) return;
     return run("…", async () => { await patch(x, { details: { ...d, avatar: null } }); await removeFiles("photos", [path1(d.avatar)].filter(Boolean)).catch(() => {}); toast("Photo de profil retirée."); });
   }
+});
+
+/* ---------- à savoir : ce qui attend l'équipe, nouveautés et alertes ---------- */
+const LEVELS = [["urgent", "Urgent"], ["todo", "À faire"], ["info", "Bon à savoir"], ["ignore", "Sans intérêt : publicité, spam"]];
+const toDo = (j) => !j.done_at && (j.level === "urgent" || j.level === "todo");
+const linkOk = (u) => (/^(https:\/\/|\/(?!\/))/.test(u || "") ? u : "");
+let newsDone = false;
+function newsItem(j) {
+  const u = linkOk(j.url);
+  return `<article class="card adm-card adm-news adm-news--${LEVELS.some(([k]) => k === j.level) ? j.level : "info"}" data-news="${esc(j.id)}">
+    <div><p class="adm-card__co">${esc(j.title)}</p><p class="adm-card__m">${esc([j.source, frDate(j.created_at), j.done_at ? `traité le ${frDate(j.done_at)}` : ""].filter(Boolean).join(" · "))}</p></div>
+    ${j.body ? `<p class="adm-news__b">${esc(j.body)}</p>` : ""}
+    <div class="adm-acts">${u ? `<a class="tlink" href="${esc(u)}" target="_blank" rel="noopener">Ouvrir</a>` : ""}<button class="btn btn--ghost btn--s" type="button" data-news-act="${j.done_at ? "undo" : "done"}">${j.done_at ? "Remettre à traiter" : "Marquer comme traité"}</button></div>
+  </article>`;
+}
+function renderNews() {
+  const week = Date.now() - 7 * 864e5;
+  const waiting = [["pending", by("pending").length, "avis à valider"], ["pending", photosWaiting().length, "avis avec de nouvelles photos"], ["avatars", P.length, "photo(s) de profil"], ["offers", O.length, "offre(s) proposée(s)"], ["reports", openReports().length, "signalement(s) d'avis"], ["convs", C.length, "conversation(s) signalée(s)"]].filter(([, n]) => n);
+  const recent = X.filter((x) => +new Date(x.created_at) > week).length;
+  const head = `<div class="card adm-card"><h2 class="h3">En attente sur le site</h2>
+    ${waiting.length ? `<div class="adm-tabs adm-news__w">${waiting.map(([k, n, l]) => `<button class="chip chip--btn" type="button" data-go="${k}"><b>${n}</b> ${l}</button>`).join("")}</div>` : `<p>Rien n'attend l'équipe.</p>`}
+    <p class="adm-card__m">${by("published").length} avis publiés en tout · ${recent} reçu${recent > 1 ? "s" : ""} ces 7 derniers jours</p></div>`;
+  if (!journalOk) { listEl.innerHTML = `${head}<p class="rv-empty">Les nouveautés ne sont pas lisibles : lance une fois <code>supabase/2026-12-27_journal_admin.sql</code> dans Supabase (SQL Editor).</p>`; return; }
+  const open = J.filter((j) => !j.done_at), done = J.filter((j) => j.done_at);
+  listEl.innerHTML = head
+    + LEVELS.map(([k, l]) => { const L = open.filter((j) => j.level === k); return L.length ? `<h2 class="h3 adm-news__t">${l} <span>${L.length}</span></h2>${L.map(newsItem).join("")}` : ""; }).join("")
+    + (open.length ? "" : `<p class="rv-empty">Aucune nouveauté à lire.</p>`)
+    + (done.length ? `<details class="adm-news__d"${newsDone ? " open" : ""}><summary>Déjà traité (${done.length})</summary><div class="adm-list">${done.map(newsItem).join("")}</div></details>` : "");
+}
+listEl.addEventListener("click", async (e) => {
+  const go = e.target.closest("[data-go]");
+  if (go) { tab = go.dataset.go; return render(); }
+  const b = e.target.closest("[data-news-act]");
+  if (!b) return;
+  const j = J.find((y) => String(y.id) === b.closest("[data-news]").dataset.news);
+  const done_at = b.dataset.newsAct === "done" ? new Date().toISOString() : null;
+  newsDone = !!listEl.querySelector(".adm-news__d")?.open;
+  b.disabled = true;
+  try {
+    await api(`/rest/v1/admin_journal?id=eq.${encodeURIComponent(j.id)}`, { method: "PATCH", json: { done_at }, headers: { Prefer: "return=minimal" } });
+    j.done_at = done_at; render();
+  } catch { toast("L'action a échoué. Réessaie."); b.disabled = false; }
 });
 
 /* ---------- photos de profil des comptes ---------- */
