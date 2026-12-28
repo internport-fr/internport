@@ -2553,10 +2553,19 @@ html.cpop-lock, html.cpop-lock body { overflow: hidden; }
 .mfacts dd small { display: block; margin-top: 2px; font-weight: 500; font-size: .84rem; letter-spacing: 0; color: var(--ink-2); }
 .metier .prose section { scroll-margin-top: calc(var(--header) + 20px); }
 .metier .prose h3 { margin: var(--s-5) 0 10px; font-weight: 700; font-size: 1.14rem; line-height: 1.35; letter-spacing: -.01em; }
-.metier .msteps { list-style: none; counter-reset: m; padding: 0; gap: 0; }
-.msteps li { counter-increment: m; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 2px 8px; padding: 14px 0; border-top: 1px dashed var(--line-2); }
-.msteps li::before { content: counter(m); grid-row: 1 / 3; font: 800 1.5rem/1.15 var(--f-ui); color: var(--signal-ink); }
-.msteps li span { color: var(--ink-2); font-size: 1rem; line-height: 1.55; }
+.metier .mday { list-style: none; padding: 0; gap: 0; }
+.mday li { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 4px 20px; padding: 0 0 22px; position: relative; }
+.mday__h { font: 700 .95rem/1.4 var(--f-ui); color: var(--signal-ink); padding-top: 2px; }
+.mday li > div { border-left: 2px solid var(--line-2); padding: 0 0 0 20px; margin-bottom: -22px; padding-bottom: 22px; position: relative; }
+.mday li > div::before { content: ""; position: absolute; left: -7px; top: 7px; width: 12px; height: 12px; border-radius: 50%; background: var(--signal); }
+.mday li:last-child, .mday li:last-child > div { padding-bottom: 0; margin-bottom: 0; }
+.mday p { margin: 4px 0 0; color: var(--ink-2); font-size: 1rem; line-height: 1.55; }
+@media (max-width: 560px) {
+  .mday li { grid-template-columns: 1fr; padding: 0 0 0 20px; border-left: 2px solid var(--line-2); }
+  .mday li > div { border: 0; padding: 0 0 22px; margin: 0; position: static; }
+  .mday li > div::before { top: 6px; }
+  .mday li:last-child > div { padding-bottom: 0; }
+}
 .mduo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 32px; }
 .metier .mduo h3 { margin: 0 0 14px; font-size: 1.1rem; }
 .mduo--card { gap: 14px; }

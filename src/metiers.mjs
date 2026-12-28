@@ -1,6 +1,7 @@
 // Fiches métiers (/metiers/<slug>) : une fiche complète par métier, toutes sur le même modèle.
 // Contenu : un fichier par métier dans src/content/metiers/ (ajouté tout seul). Les titres de partie viennent d'ici,
 // pour que chaque information soit toujours au même endroit d'une fiche à l'autre.
+// Journée (`etapes`) : une vraie journée, moment par moment [quand, quoi, détail], jamais la liste des gestes d'une seule tâche.
 // Règles : un chiffre = une source datée, en lien ; pas de source, pas de chiffre. Salaires : src/data/salaires.mjs.
 import fs from "node:fs";
 import { esc, frDate } from "../public/assets/js/shared.mjs";
@@ -27,7 +28,7 @@ function sectionsOf(f) {
   const bySlug = new Map(FICHES.map((x) => [x.slug, x]));
   return [
     ["metier", `C'est quoi, le métier ${f.de} ?`, f.metier],
-    ["journee", `À quoi ressemble une journée ${f.de} ?`, `${f.journeeIntro}<ol class="msteps">${f.etapes.map(([t, p]) => `<li><b>${t}</b><span>${p}</span></li>`).join("")}</ol>${f.journeeApres || ""}`],
+    ["journee", `À quoi ressemble une journée ${f.de} ?`, `${f.journeeIntro}<ol class="mday">${f.etapes.map(([h, t, p]) => `<li><span class="mday__h">${h}</span><div><b>${t}</b><p>${p}</p></div></li>`).join("")}</ol>${f.journeeApres || ""}`],
     ["lieux", `Où travaille ${f.un} ?`, f.lieux],
     ["pour-qui", `${f.nom} : est-ce que c'est pour toi ?`, pair("mduo--card", ["C'est fait pour toi si", li(f.oui)], ["Réfléchis bien si", li(f.non)])],
     ["avantages", `Les avantages et les inconvénients du métier`, pair("", ["Les avantages", points(f.plus)], ["Les inconvénients", points(f.moins)])],

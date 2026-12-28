@@ -18,6 +18,8 @@ export default ({ ext, table }) => {
     inrs: ext("https://www.inrs.fr/metiers/commerce-service/boulangerie-patisserie.html", "INRS, les risques du métier en boulangerie"),
     cnbpf: ext("https://boulangerie.org/wp-content/uploads/DP-FDP-2025.pdf", "Confédération nationale de la boulangerie-pâtisserie, dossier 2025"),
     unesco: ext("https://ich.unesco.org/fr/RL/les-savoir-faire-artisanaux-et-la-culture-de-la-baguette-de-pain-01883", "Unesco"),
+    jt: ext("https://www.youschool.fr/metiers-de-bouche/boulanger/journee-type-boulanger", "YouSchool, la journée type d'un boulanger"),
+    mapa: ext("https://www.mapa-assurances.fr/boulangerie/journee-type", "MAPA, une journée en boulangerie"),
     immersion: ext("https://immersion-facile.beta.gouv.fr/", "Immersion Facilitée"),
   };
   // Grille nationale de la boulangerie artisanale (avenant n° 139, 1er janvier 2026), en euros bruts par heure.
@@ -51,16 +53,18 @@ export default ({ ext, table }) => {
 <p>Le boulanger travaille surtout des pâtes qui lèvent : pains, croissants, brioches. Le pâtissier fait des gâteaux, des crèmes, des entremets et des décors. Beaucoup de boutiques font les deux, mais ce sont deux CAP différents.</p>
 <h3>Tout le monde ne peut pas s'appeler « boulangerie »</h3>
 <p>Pour utiliser ce nom, il faut pétrir, faire lever, mettre en forme et cuire le pain sur le lieu de vente, sans jamais congeler la pâte ni le pain. Sinon, l'amende peut aller jusqu'à 300 000 € (${S.sp}, fiche vérifiée le 21 février 2026). Un magasin qui réchauffe du pain livré n'est donc pas une boulangerie. Si tu cherches un stage ou un patron, vérifie ce point : c'est là que tu apprendras tout le métier.</p>`,
-    journeeIntro: `<p>La journée suit le rythme de la pâte, et la pâte n'attend pas. Selon l'Onisep, elle commence vers 4 h et compte 3 à 10 fournées. Chaque fournée passe par les mêmes étapes.</p>`,
+    journeeIntro: `<p>Le boulanger ne fait pas un pain après l'autre : il mène plusieurs pâtes en même temps. Pendant qu'une lève, une autre est mise en forme et une troisième cuit. Selon l'Onisep, il sort ainsi 3 à 10 fournées par jour. Voici un exemple de journée en boulangerie artisanale ; les heures changent d'une boutique à l'autre.</p>`,
     etapes: [
-      ["Peser", "Farine, eau, sel, levure ou levain. Les quantités changent un peu selon la farine et la température."],
-      ["Pétrir", "Au pétrin mécanique, parfois à la main. On surveille la pâte à l'œil et au toucher."],
-      ["Laisser lever", "La pâte repose dans une chambre de fermentation. Pendant ce temps, tu lances la suivante."],
-      ["Façonner", "Diviser la pâte, puis donner leur forme aux baguettes, aux boules et aux viennoiseries."],
-      ["Cuire", "Entailler le dessus, enfourner, surveiller la couleur de la croûte, défourner."],
-      ["Nettoyer et préparer demain", "Le plan de travail, les machines, le sol. L'hygiène fait partie du métier."],
+      ["Vers 4 h", "Lancer le four et les premières cuissons", "Certaines boulangeries préparent les premières pâtes la veille : elles sont prêtes à cuire à l'arrivée. Ailleurs, tout commence par le pétrissage. Pendant que la première pâte lève, tu lances la suivante."],
+      ["De 5 h à 7 h", "Remplir la boutique", "Baguettes, pains spéciaux, croissants : tout doit être prêt pour l'ouverture, souvent vers 7 h. C'est le moment le plus intense."],
+      ["De 7 h à 11 h", "Enchaîner les fournées", "Tu cuis en plusieurs fois pour avoir du pain frais toute la matinée. Entre deux fournées, tu fais les commandes et les sandwichs, ou tu aides à la vente."],
+      ["En fin de matinée", "Préparer le lendemain", "Tu prépares ce qui peut l'être pour le jour suivant, tu vérifies les stocks de farine et de beurre, puis tu nettoies les machines et le sol."],
+      ["L'après-midi", "Repos, ou deuxième service", "Le salarié du matin a fini. Dans certaines boutiques, quelqu'un cuit encore pour la sortie des bureaux."],
     ],
-    journeeApres: `<p>Un salarié finit sa journée quand la fabrication est terminée. Un patron reste souvent pour la boutique, les commandes et les papiers, parfois jusqu'à la fermeture.</p>`,
+    journeeApres: `<p>Avec des pâtes préparées la veille, on peut commencer un peu plus tard. Un patron, lui, reste souvent pour la boutique, les commandes et les papiers, parfois jusqu'à la fermeture. Pose la question en entretien : c'est ce qui change le plus d'une maison à l'autre.</p>
+<h3>Les étapes d'une fournée</h3>
+<p>Peser, pétrir, laisser lever, diviser et donner la forme, laisser lever encore, entailler, cuire, laisser refroidir. Compte environ 5 heures par fournée, d'où l'intérêt d'en mener plusieurs à la fois.</p>
+<p>Sources : ${S.onisep} ; ${S.jt} ; ${S.mapa}.</p>`,
     lieux: `${table("Les trois grands lieux de travail", ["Où", "Ce que tu y fais", "Le rythme"], [
       ["Boulangerie artisanale", "Tout, de la pesée à la cuisson. Souvent seul au fournil ou avec un apprenti.", "Très tôt le matin, week-ends et jours fériés"],
       ["Boulangerie industrielle", "Tu règles et tu surveilles les machines, tu contrôles la fabrication.", "En équipe, à horaires tournants"],
