@@ -15,7 +15,8 @@ export const testStrip = () => `<section class="pstrip" aria-label="Test : quel 
   <span class="pstrip__t"><b>Tu ne sais pas quel stage chercher ?</b><small>Fais le test : France ou étranger, ce que tu aimes, et tu repars avec des métiers et une destination.</small></span>
   <span class="pstrip__go" aria-hidden="true">→</span></a></div></section>`;
 
-export function orientationPage(D) {
+// fichesOf(id) : fiches métiers d'une entrée du test (src/metiers.mjs, passé en paramètre pour éviter un import en boucle).
+export function orientationPage(D, fichesOf = () => []) {
   const cr = [["/", "Accueil"], [TEST_PATH, "Quel stage choisir ?"]];
   const data = {
     pays: D.countries.filter((c) => c.slug !== "france").map((c) => ({ slug: c.slug, nom: c.name, iso: c.meta.iso, photo: c.meta.photo, n: c.items.length })).sort((a, b) => a.nom.localeCompare(b.nom, "fr")),
@@ -23,6 +24,7 @@ export function orientationPage(D) {
     regions: Object.fromEntries(D.france.regions.map((r) => [r.slug, { nom: r.name, dans: r.in, path: r.path, n: r.items.length, zone: ZONE[r.slug] || "" }])),
     // Témoignages dont l'intitulé de poste correspond vraiment au métier (jamais un simple « même domaine »).
     avis: Object.fromEntries(METIERS.filter((m) => m.re).map((m) => [m.id, D.X.filter((x) => m.re.test(norm(x.role))).map((x) => ({ h: reviewPath(x), e: x.company, r: x.role, v: clean(x.city) || x.meta.name, p: x.meta.slug, n: x.meta.name }))]).filter((e) => e[1].length)),
+    fiches: Object.fromEntries(METIERS.map((m) => [m.id, fichesOf(m.id)]).filter((e) => e[1].length)),
     offres: D.offers.reduce((m, o) => { if (o.domain) { const z = (m[o.domain] ||= {}); z[o.zone] = (z[o.zone] || 0) + 1; } return m; }, {}),
   };
   const nd = data.pays.filter((c) => DESTS[c.slug]).length;
@@ -35,7 +37,7 @@ export function orientationPage(D) {
     ["Comment le résultat est-il calculé ?", "Chaque réponse ajoute ou retire des points à chaque métier et à chaque pays, et ton premier choix compte plus que le troisième. Sous chaque résultat, tu vois les réponses qui l'ont fait monter. L'équipe de Stagavis a écrit ces règles à la main : ce n'est ni un test psychologique ni un avis de conseiller d'orientation."],
     ["Mes réponses sont-elles enregistrées ?", "Non. Le calcul se fait dans ton navigateur et rien n'est envoyé au site. Tes réponses sont seulement écrites à la fin de l'adresse de la page, pour que tu puisses garder ou partager ton résultat."],
   ];
-  const li = (m) => `<li>${OIC[m.ic]}<span><b>${m.nom}</b>${m.pour === "eleve" ? ` <i class="oq-only">3e et 2de</i>` : ""}<small>${m.quoi}</small></span></li>`;
+  const li = (m) => `<li>${OIC[m.ic]}<span><b>${m.nom}</b>${m.pour === "eleve" ? ` <i class="oq-only">3e et 2de</i>` : ""}<small>${m.quoi}</small>${fichesOf(m.id).length ? `<small class="oq-fiches">Lire la fiche : ${fichesOf(m.id).map((f) => `<a href="${f.h}">${f.n}</a>`).join(", ")}</small>` : ""}</span></li>`;
   const body = `
 <section class="oq" data-oq><div class="wrap">
   <div class="oq-intro">${crumbs(cr)}

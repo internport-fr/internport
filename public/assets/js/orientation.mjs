@@ -166,9 +166,10 @@ function jobCard(j, i, ds, { known = false, vus = [] } = {}) {
     ? `<div class="oq-ou"><p class="lbl">Où demander</p><ul>${m.ou.map((o) => `<li>${esc(o)}</li>`).join("")}</ul></div><p class="oq-ask"><span class="lbl">À demander sur place</span>${nb(`« ${m.q} »`)}</p>`
     : `${A.length ? `<div class="oq-ou"><p class="lbl">Des étudiants l'ont fait</p><ul>${A.map((a) => `<li><a href="${a.h}">${esc(a.r)}<small>${esc(a.e)}, ${esc(a.v)}</small></a></li>`).join("")}</ul></div>` : `<p class="oq-none">Personne n'a encore raconté ce métier ici.</p>`}
        <p class="oq-ask"><span class="lbl">À taper dans une recherche d'offres</span>${m.mots.map(esc).join(" · ")}</p>${offersLink(m)}`;
+  const F = (B.fiches || {})[m.id] || [];
   const V = i === 0 && !known ? voisins(m, vus) : [];
   return `<li class="oq-job${i === 0 ? " oq-job--1" : ""}"><div class="oq-job__h"><span class="oq-job__ic">${OIC[m.ic]}</span><div><h3>${esc(m.nom)}</h3><p>${nb(m.quoi)}</p></div></div>
-    ${known ? "" : chips(j.why, jobKnown() ? "En commun" : undefined)}${inner}${V.length ? `<p class="oq-ask oq-vois"><span class="lbl">Dans le même esprit</span>${V.map((x) => esc(x.nom)).join(" · ")}</p>` : ""}
+    ${known ? "" : chips(j.why, jobKnown() ? "En commun" : undefined)}${inner}${F.length ? `<p class="oq-ask"><span class="lbl">Fiche métier</span>${F.map((f) => `<a class="tlink" href="${esc(f.h)}">${esc(f.n)}</a>`).join(" ")}</p>` : ""}${V.length ? `<p class="oq-ask oq-vois"><span class="lbl">Dans le même esprit</span>${V.map((x) => esc(x.nom)).join(" · ")}</p>` : ""}
     ${known ? "" : `<button class="linkbtn oq-no" type="button" data-refus="${m.id}">Pas pour moi<span class="sr"> : ${esc(m.nom)}</span></button>`}</li>`;
 }
 function jobsHTML() {

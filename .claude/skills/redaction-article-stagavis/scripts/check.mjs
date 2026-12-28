@@ -12,7 +12,8 @@ if (!slug) {
   console.error("Usage : node .claude/skills/redaction-article-stagavis/scripts/check.mjs <slug>");
   process.exit(1);
 }
-const file = [path.join(ROOT, "dist/guides", `${slug}.html`), path.join(ROOT, "dist/guides", slug, "index.html")].find((f) => fs.existsSync(f));
+// Fiche métier : passer « metiers/<slug> ».
+const file = [path.join(ROOT, "dist", `${slug}.html`), path.join(ROOT, "dist/guides", `${slug}.html`), path.join(ROOT, "dist/guides", slug, "index.html")].find((f) => fs.existsSync(f));
 if (!file) {
   console.error(`Page introuvable : dist/guides/${slug}.html (lance d'abord npm run build, et vérifie le slug).`);
   process.exit(1);
@@ -26,7 +27,7 @@ const title = decode((html.match(/<title>([^<]*)<\/title>/) || [])[1] || "");
 const desc = decode((html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || "");
 const h1 = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => strip(m[1]));
 
-const a = html.indexOf('<article class="guide">');
+const a = html.search(/<article class="guide[" ]/);
 // Fin du guide : la balise </article> qui ferme la sienne (les cartes d'avis sont aussi des <article>).
 const b = (() => {
   if (a < 0) return -1;

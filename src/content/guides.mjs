@@ -1,4 +1,5 @@
 // Guides : texte éditorial + chiffres calculés à partir des témoignages publiés.
+import { SMIC } from "../data/salaires.mjs";
 import { esc, PAY, isPaid, abroad, plural, slug } from "../../public/assets/js/shared.mjs";
 import { norm } from "../../public/assets/js/shared.mjs";
 import { REPORTS } from "../data/context.mjs";
@@ -1353,7 +1354,7 @@ ${abCountries.length ? `<p>Pour voir où partent les étudiants et comment ils o
   const srcPro = ext("https://www.service-public.gouv.fr/particuliers/vosdroits/F15478", "Service-Public, contrat de professionnalisation (fiche vérifiée le 1er décembre 2026)");
   const srcGratCT = ext("https://code.travail.gouv.fr/fiche-ministere-travail/les-stages-etudiants-en-milieu-professionnel", "Code du travail numérique, stages étudiants");
   const srcLBA = ext("https://labonnealternance.apprentissage.beta.gouv.fr/", "La bonne alternance");
-  const SMIC_M = 1897.35; // Smic mensuel brut, 35 h, en vigueur depuis le 1er décembre 2026 (Service-Public F2300)
+  const SMIC_M = SMIC.mois; // Smic mensuel brut, 35 h : src/data/salaires.mjs
   const euro = (v) => `${(Math.round(v * 100) / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
   const APP = [["16 à 17 ans", [27, 39, 55]], ["18 à 20 ans", [43, 51, 67]], ["21 à 25 ans", [53, 61, 78]], ["26 ans et plus", [100, 100, 100]]];
   const appTable = `<div class="gtable"><table><caption>Salaire minimum brut mensuel de l’apprenti, pour 35 heures par semaine, sur la base du Smic au 1er décembre 2026</caption><thead><tr><th scope="col">Âge</th><th scope="col">1re année</th><th scope="col">2e année</th><th scope="col">3e année</th></tr></thead><tbody>${APP.map(([age, P]) => `<tr><th scope="row">${age}</th>${P.map((p) => `<td><b>${p} %</b><span>${euro((SMIC_M * p) / 100)}</span></td>`).join("")}</tr>`).join("")}</tbody></table></div>`;

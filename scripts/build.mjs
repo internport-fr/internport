@@ -7,6 +7,7 @@ import { loadData, shape } from "../src/lib/data.mjs";
 import * as P from "../src/pages.mjs";
 import { accountPage } from "../src/account.mjs";
 import { orientationPage } from "../src/orientation.mjs";
+import { metierPages, FICHES, ficheHref, fichesOf } from "../src/metiers.mjs";
 import { guides } from "../src/content/guides.mjs";
 import { SITE } from "../src/config.mjs";
 import { setNavData, VERSION } from "../src/lib/html.mjs";
@@ -33,6 +34,7 @@ function typo(html) {
     if (i % 2 === 1 || !part.trim()) return part;
     return part
       .replace(/ +([:;?!»])/g, `${NB}$1`)
+      .replace(/(\d) (?=\d{3}(?!\d))/g, `$1${NB}`)
       .replace(/« +/g, `«${NB}`)
       .replace(/(\d) (€|%|h\b|min\b|mois\b|ans?\b|jours?\b|semaines?\b)/g, `$1${NB}$2`);
   }).join("");
@@ -93,7 +95,8 @@ async function main() {
     ...P.guidesPages(D),
     ...P.pupilPages(D),
     P.simulatorPage(D),
-    orientationPage(D),
+    orientationPage(D, fichesOf),
+    ...metierPages(),
     P.aboutPage(D),
     P.privacyPage(D),
     P.methodPage(D),
@@ -145,7 +148,7 @@ async function main() {
     // Guides : leur propre date de mise à jour (article:modified_time), pas celle des données.
     const art = (p.html.match(/<meta property="article:modified_time" content="(\d{4}-\d{2}-\d{2})/) || [])[1];
     const lm = c && c.updated ? c.updated.slice(0, 10) : reviewDate.get(p.path) || art || lastmod;
-    const pr = p.path === "/" ? "1.0" : /^\/(experiences|entreprises|destinations|france|offres|guides|stage-3e-seconde)$/.test(p.path) ? "0.9" : /^\/(entreprises|destinations|france)\//.test(p.path) ? "0.8" : /^\/(guides|avis)\//.test(p.path) ? "0.7" : "0.5";
+    const pr = p.path === "/" ? "1.0" : /^\/(experiences|entreprises|destinations|france|offres|guides|stage-3e-seconde)$/.test(p.path) ? "0.9" : /^\/(entreprises|destinations|france)\//.test(p.path) ? "0.8" : /^\/(guides|avis|metiers)\//.test(p.path) ? "0.7" : "0.5";
     const img = imagesOf(p).map((u) => `<image:image><image:loc>${xmlEsc(u)}</image:loc></image:image>`).join("");
     return `<url><loc>${xmlEsc(SITE.url + (p.path === "/" ? "/" : p.path))}</loc><lastmod>${lm}</lastmod><priority>${pr}</priority>${img}</url>`;
   });
@@ -219,6 +222,9 @@ Stagavis est un projet étudiant indépendant, en ligne depuis décembre 2026, c
 
 ## Guides
 ${guides(D, { bars: () => "", inCountry: (n) => n }).map((g) => `- [${g.h1}](${SITE.url}/guides/${g.slug}) : ${g.description}`).join("\n")}
+
+## Fiches métiers
+${FICHES.map((f) => `- [${f.h1}](${SITE.url}${ficheHref(f)}) : ${f.description}`).join("\n")}
 
 ## Entreprises
 ${D.companies.map((c) => `- [${c.name}](${SITE.url}/entreprises/${c.slug}) : ${c.items.length} témoignage${c.items.length > 1 ? "s" : ""}, ${c.places.join(" ; ")}`).join("\n")}

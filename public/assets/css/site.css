@@ -2544,3 +2544,43 @@ html.cpop-lock, html.cpop-lock body { overflow: hidden; }
   .ticket .ticket__type { font-size: .69rem; letter-spacing: .05em; }
   dl.facts dt, .ticket dt, .rv dt, .dstat dt, dl dt, .gcard .gcard__meta { font-size: .7rem; }
 }
+
+/* ---------- fiches métiers (/metiers/…) ---------- */
+.mkick { display: flex; align-items: center; gap: 10px; }
+.mkick svg { width: 22px; height: 22px; color: var(--signal-ink); }
+.gtable--l tbody th { white-space: normal; width: 27%; }
+.mfacts { margin-top: clamp(24px, 3vw, 40px); }
+.mfacts dd small { display: block; margin-top: 2px; font-weight: 500; font-size: .84rem; letter-spacing: 0; color: var(--ink-2); }
+.metier .prose section { scroll-margin-top: calc(var(--header) + 20px); }
+.metier .prose h3 { margin: var(--s-5) 0 10px; font-weight: 700; font-size: 1.14rem; line-height: 1.35; letter-spacing: -.01em; }
+.metier .msteps { list-style: none; counter-reset: m; padding: 0; gap: 0; }
+.msteps li { counter-increment: m; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 2px 8px; padding: 14px 0; border-top: 1px dashed var(--line-2); }
+.msteps li::before { content: counter(m); grid-row: 1 / 3; font: 800 1.5rem/1.15 var(--f-ui); color: var(--signal-ink); }
+.msteps li span { color: var(--ink-2); font-size: 1rem; line-height: 1.55; }
+.mduo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 32px; }
+.metier .mduo h3 { margin: 0 0 14px; font-size: 1.1rem; }
+.mduo--card { gap: 14px; }
+.mduo--card .mduo__c { padding: 20px 22px; border-radius: var(--r-m); background: var(--card); box-shadow: 0 0 0 1px var(--line); }
+.mduo ul { margin: 0; font-size: 1rem; line-height: 1.5; }
+.metier .mpts { list-style: none; padding: 0; gap: 0; }
+.mpts li { padding: 12px 0; border-top: 1px dashed var(--line-2); }
+.mpts b { display: block; }
+.mpts span { color: var(--ink-2); font-size: .98rem; line-height: 1.55; }
+.mtest { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 8px 32px; margin-top: var(--s-5); padding: 4px 22px 14px; border-radius: var(--r-m); background: var(--card); box-shadow: 0 0 0 1px var(--line); }
+.mtest ul, .mtest ol { font-size: 1rem; line-height: 1.5; }
+.metier .mnear { list-style: none; padding: 0; gap: 0; }
+.mnear li { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 2px 16px; padding: 12px 0; border-top: 1px dashed var(--line-2); }
+.mnear a { font-weight: 700; }
+.mnear span { color: var(--ink-2); font-size: 1rem; line-height: 1.55; }
+.metier .toolband { text-decoration: none; color: var(--ink); }
+.oq-fiches a { color: var(--signal-ink); }
+@media (max-width: 680px) {
+  .mduo, .mtest { grid-template-columns: minmax(0, 1fr); }
+  .mnear li { grid-template-columns: minmax(0, 1fr); }
+  /* Tableau à quatre colonnes : une fiche par ligne, l'intitulé de la colonne devant chaque valeur. */
+  .gtable--l thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .gtable--l table, .gtable--l caption, .gtable--l tbody, .gtable--l tr, .gtable--l th, .gtable--l td { display: block; }
+  .gtable--l tr { padding: 12px 14px; border-top: 1px solid var(--line); }
+  .gtable.gtable--l tbody th:first-child, .gtable.gtable--l tbody td { width: auto; padding: 2px 0; border: 0; font-size: .95rem; }
+  .gtable--l td::before { content: attr(data-l) " : "; color: var(--ink-2); }
+}

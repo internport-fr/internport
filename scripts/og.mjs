@@ -12,6 +12,7 @@ import { esc, LOGOS, slug } from "../public/assets/js/shared.mjs";
 import { guides } from "../src/content/guides.mjs";
 import { inCountry } from "../src/pages.mjs";
 import { OG_PAGES, PHOTOS, photoUrl } from "../src/config.mjs";
+import { FICHES } from "../src/metiers.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PUB = path.join(ROOT, "public");
@@ -109,6 +110,12 @@ for (const g of guides(D, { tickets: () => "", bars: () => "", photo: () => "", 
   await shoot(`guide-${g.slug}`, `<div class="ph" style="background-image:url(${photo(g.photo)})"></div>
 <div style="position:absolute;left:64px;top:64px;width:620px"><p class="lbl">Guide Stagavis</p>
 <h1 style="font-size:62px;margin-top:22px">${esc(g.h1)}</h1></div>${brand()}`);
+}
+
+for (const f of FICHES) {
+  await shoot(`metier-${f.slug}`, `<div class="ph" style="background-image:url(${photo(f.photo)})"></div>
+<div style="position:absolute;left:64px;top:64px;width:620px"><p class="lbl">Fiche métier</p>
+<h1 style="font-size:62px;margin-top:22px">${esc(f.h1)}</h1></div>${brand()}`);
 }
 
 // Icônes
