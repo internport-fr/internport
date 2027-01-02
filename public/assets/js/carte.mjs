@@ -83,12 +83,12 @@ export async function createMap(el, { onMove = () => {} } = {}) {
   let raf = 0, anim = null, moved = false, labels = [], lkey = "", wheelIdle = 0;
 
   const scale = (z = v.z) => TILE * 2 ** z;
-  const zmin = () => clamp(Math.log2(Math.max(w / 0.97, 300) / TILE), 0.4, 3);
+  const zmin = () => clamp(Math.log2(Math.max(w / 1.04, 250) / TILE), 0, 3);
   const sx = (x) => (x - v.x) * scale() + w / 2, sy = (y) => (y - v.y) * scale() + h / 2;
   function limit() {
     v.z = clamp(v.z, zmin(), ZMAX);
     const mx = w / 2 / scale(), y0 = toY(80), y1 = toY(-58), my = h / 2 / scale();
-    v.x = mx * 2 >= 1 ? 0.5 : clamp(v.x, mx, 1.03 - mx);
+    v.x = mx * 2 >= 1 ? 0.515 : clamp(v.x, mx, 1.03 - mx);
     v.y = my * 2 >= y1 - y0 ? (y0 + y1) / 2 : clamp(v.y, y0 + my, y1 - my);
   }
   const ask = () => { if (!raf) raf = requestAnimationFrame(frame); };
@@ -267,7 +267,7 @@ export async function createMap(el, { onMove = () => {} } = {}) {
     fly({ x: (a + b) / 2 + (padR - padL) / 2 / scale(z), y: (c + d) / 2 + (padB - padT) / 2 / scale(z), z }, ms);
   }
   const box = (o, s, e, n) => [{ x: toX(o), y: toY(n) }, { x: toX(e), y: toY(s) }];
-  const GO = { pb: box(-1.85, 43.3, -0.95, 43.75), fr: box(-4.5, 42.5, 8, 51), eu: box(-10, 36.5, 18, 59), w: box(-170, -42, 135, 68) };
+  const GO = { pb: box(-1.85, 43.3, -0.95, 43.75), fr: box(-4.5, 42.5, 8, 51), eu: box(-10, 36.5, 18, 59), w: box(-170, -42, 179, 68) };
 
   const fingers = new Map(); let track = [], tap = null, pinch = null, lastTap = null;
   const at = (e) => { const r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
