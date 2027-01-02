@@ -30,6 +30,7 @@ const TOOLS = {
 };
 export const tasksFor = (dom) => TASKS[dom] || TASKS[""];
 export const toolsFor = (dom) => TOOLS[dom] || TOOLS[""];
+export const ALL_TOOLS = [...new Set(Object.values(TOOLS).flat())];
 
 /* ---------- réponses à cocher : libellé affiché → phrase du récit ---------- */
 export const HOURS = {

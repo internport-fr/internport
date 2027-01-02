@@ -3,6 +3,8 @@
 import { insert, upload, toJpeg } from "./api.mjs";
 import { esc, norm, slug, PAY, DURATIONS, TYPES, CHANNELS, HIGHLIGHTS, domainOf, ratingFromRecommend, track } from "./shared.mjs";
 import { tasksFor, toolsFor, HOURS, TEAM, TUTOR, AUTONOMY, STEPS, isInterview, cleanSteps, compose, finalStory, words, vague, BLOCKS, LIMITS } from "./recit.mjs";
+import { one, many, scales, oneCountry, shortText, tidySpeech, command } from "./voix.mjs";
+import { supported as canSpeak, listen } from "./micro.mjs";
 import { signedIn, me, headers as authHeaders, addClaim, rpc as authRpc } from "./auth.mjs";
 
 const root = document.querySelector("[data-quiz]");
@@ -48,7 +50,7 @@ const Q = [
 
   { id: "did", sec: "Ton quotidien", title: "Tu faisais quoi, au quotidien ?", hint: "Coche ce qui te correspond, jusqu'à 6, et ajoute ce qui manque.", type: "picks", req: true, max: 6, story: true, opts: () => tasksFor(dom()), add: "ex. préparer les commandes", check: (v) => (v.length >= 2 ? "" : "Choisis-en au moins deux, ou ajoute les tiennes.") },
   { id: "main", sec: "Ton quotidien", title: "Qu'est-ce qui te prenait le plus de temps ?", type: "choice", story: true, when: () => (A.did || []).length > 2, opts: () => A.did },
-  { id: "example", sec: "Ton quotidien", title: "Raconte un truc précis que tu as fait", hint: "Un projet, un événement, un dossier. Sur téléphone, tu peux dicter avec le micro du clavier.", type: "short", req: true, story: true, lead: "Par exemple,", max: 300, ph: "j'ai préparé le stand d'un salon et accueilli les visiteurs pendant deux jours", starters: ["j'ai créé", "j'ai organisé", "j'ai géré", "j'ai aidé à", "j'ai présenté"], check: (v) => (vague(v) || v.length < 25 ? "Ajoute un détail : c'était quoi, pour qui, avec quel résultat ?" : "") },
+  { id: "example", sec: "Ton quotidien", title: "Raconte un truc précis que tu as fait", hint: "Un projet, un événement, un dossier.", type: "short", req: true, story: true, lead: "Par exemple,", max: 300, ph: "j'ai préparé le stand d'un salon et accueilli les visiteurs pendant deux jours", starters: ["j'ai créé", "j'ai organisé", "j'ai géré", "j'ai aidé à", "j'ai présenté"], check: (v) => (vague(v) || v.length < 25 ? "Ajoute un détail : c'était quoi, pour qui, avec quel résultat ?" : "") },
   { id: "tools", sec: "Ton quotidien", title: "Avec quels outils ?", hint: "Logiciels, applis, machines. Utile pour savoir quoi réviser avant d'y aller.", type: "picks", max: 6, story: true, opts: () => toolsFor(dom()), add: "Un autre outil" },
   { id: "day", sec: "Ton quotidien", title: "Une journée normale, ça donne quoi ?", type: "fields", story: true, items: [["day_am", "Le matin,", "j'ouvre la boutique et je prépare les commandes", 240], ["day_pm", "L'après-midi,", "je conseille les clients et je tiens la caisse", 240]] },
   { id: "hours", sec: "Ton quotidien", title: "Et tes horaires ?", type: "choice", story: true, opts: () => Object.keys(HOURS) },
@@ -173,6 +175,7 @@ function shell(q, inner, foot = "") {
     <p class="qz__sec">${esc(q.sec)}</p>
     <h2 class="qz__t" id="qz-t" tabindex="-1">${esc(T(q.title))}</h2>
     ${q.hint ? `<p class="qz__hint">${esc(q.hint)}</p>` : ""}
+    ${voiceBar(q)}
     <div class="qz__a">${inner}</div>
     <p class="qz__err" role="alert" data-err></p>
     <div class="qz__foot">${foot}${editing && q.type !== "recap" ? `<button class="linkbtn" type="button" data-to-recap>Retour au récapitulatif</button>` : ""}</div>
@@ -181,7 +184,9 @@ function shell(q, inner, foot = "") {
 const skip = (q) => (q.req ? "" : `<button class="linkbtn" type="button" data-skip>Passer</button>`);
 const cont = (label = "Continuer") => `<button class="btn btn--ink" type="button" data-continue>${label}</button>`;
 
-function render() {
+// open = question qui vient d'arriver : en mode vocal, le micro s'ouvre.
+function render(open = true) {
+  stopVoice();
   const q = byId[cur];
   let html = "";
   if (q.type === "choice") {
@@ -196,7 +201,7 @@ function render() {
   } else if (q.type === "short") {
     html = shell(q, `${q.lead ? `<p class="qz__lead" id="qz-l">${esc(q.lead)}</p>` : ""}<textarea class="qz__input qz__area qz__area--s" data-input data-grow aria-labelledby="qz-t${q.lead ? " qz-l" : ""}" rows="2" maxlength="${q.max}" placeholder="${esc(q.ph || "")}"${q.lead || q.append ? ' autocapitalize="none"' : ""}>${esc(A[q.id] || "")}</textarea>${q.starters ? `<div class="qz__chips"><span class="qz__chipsl">${q.append ? "Idées :" : "Pour démarrer :"}</span>${q.starters.map((s) => `<button class="chip chip--btn" type="button" data-start="${esc(s)}">${esc(s)}${q.append ? "" : "…"}</button>`).join("")}</div>` : ""}`, `${skip(q)}${cont()}`);
   } else if (q.type === "fields") {
-    html = shell(q, `<div class="qz__fields">${q.items.map(([k, l, ph, max]) => `<label class="qz__field"><span>${esc(l)}</span><textarea class="qz__input qz__area qz__area--s" data-f="${k}" data-grow rows="2" maxlength="${max}" placeholder="${esc(ph)}"${/,$/.test(l) ? ' autocapitalize="none"' : ""}>${esc(A[k] || "")}</textarea></label>`).join("")}</div>`, `${skip(q)}${cont()}`);
+    html = shell(q, `<div class="qz__fields">${q.items.map(([k, l, ph, max]) => `<div class="qz__field"><div class="qz__fl"><label for="f-${k}">${esc(l)}</label>${micBtn(k, l)}</div><textarea class="qz__input qz__area qz__area--s" id="f-${k}" data-f="${k}" data-grow rows="2" maxlength="${max}" placeholder="${esc(ph)}"${/,$/.test(l) ? ' autocapitalize="none"' : ""}>${esc(A[k] || "")}</textarea></div>`).join("")}</div>`, `${skip(q)}${cont()}`);
   } else if (q.type === "group") {
     html = shell(q, `<div class="qz__groups">${q.items.map(([k, l, opts]) => `<div class="qz__group" role="group" aria-labelledby="g-${k}"><p class="qz__gl" id="g-${k}">${esc(l)}</p><div class="qz__pills">${opts().map((o) => `<button class="chip chip--btn" type="button" data-g="${k}" data-v="${esc(o)}" aria-pressed="${A[k] === o}">${esc(o)}</button>`).join("")}</div></div>`).join("")}</div>`, `${skip(q)}${cont()}`);
   } else if (q.type === "picks") {
@@ -224,11 +229,12 @@ function render() {
   const node = stage.firstElementChild;
   if (!reduce && old) node.classList.add("is-in");
   progress();
-  const focusEl = node.querySelector("[data-company]") || node.querySelector("[data-f]") || [...node.querySelectorAll("[data-input]")].find((el) => !el.closest("[hidden]")) || node.querySelector(".qz__t");
+  const focusEl = (voice && speaks(q) && node.querySelector(".qz__t")) || node.querySelector("[data-company]") || node.querySelector("[data-f]") || [...node.querySelectorAll("[data-input]")].find((el) => !el.closest("[hidden]")) || node.querySelector(".qz__t");
   if (focusEl) focusEl.focus({ preventScroll: true });
   if (q.type === "company") comboUpdate();
   node.querySelectorAll("[data-grow]").forEach(grow);
   if (stage.getBoundingClientRect().top < 0) root.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+  if (open && voice && speaks(q) && !filled(q)) startVoice(q.type === "fields" ? q.items[0][0] : "", true);
 }
 // Le champ grandit avec le texte : on voit toujours tout ce qu'on a écrit.
 function grow(el) { el.style.height = "auto"; el.style.height = `${el.scrollHeight + 3}px`; }
@@ -290,6 +296,158 @@ function recapUI() {
   <input class="hp" type="text" data-hp tabindex="-1" autocomplete="off" aria-hidden="true">
   <button class="btn btn--signal btn--block qz__send" type="button" data-send>Envoyer mon avis</button>`;
 }
+
+/* ---------- répondre à voix haute ---------- */
+// Le navigateur transcrit la voix (micro.mjs), voix.mjs cherche la réponse correspondante. Stagavis ne reçoit aucun son.
+let voice = false;      // mode « à voix haute » : le micro s'ouvre tout seul à chaque question
+let rec = null;         // écoute en cours : { stop, abort }
+let pending = 0;        // passage automatique à la question suivante
+const NO_VOICE = ["contact", "linkedin"]; // adresses web : impossible à dicter proprement
+const speaks = (q) => canSpeak && !NO_VOICE.includes(q.id) && !["photos", "avatar", "story", "recap"].includes(q.type);
+const MIC = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>';
+const SAY = { company: "Dis son nom", country: "Dis le pays", when: "Par exemple : « trois mois, en 2026 »", did: "Raconte tes tâches, on coche pour toi", team: "Par exemple : « on était quatre, je voyais mon tuteur tous les jours »", tools: "Cite les outils", steps: "Par exemple : « un CV puis un entretien en visio »", city_scores: "Par exemple : « transports 4, logement 2 »", living: "Par exemple : « en colocation, 450 euros, en anglais »", pay: "Dis le montant par mois" };
+const micBtn = (k, l) => (canSpeak ? `<button class="vx__mini" type="button" data-mic="${k}" aria-pressed="false" aria-label="Dicter : ${esc(l)}">${MIC}<span>Dicter</span></button>` : "");
+function voiceBar(q) {
+  if (!speaks(q)) return "";
+  const state = `<p class="vx__said" data-heard role="status"></p>`;
+  if (q.id === "company" && !voice) return `<div class="vx vx--hero"><button class="btn btn--signal vx__go" type="button" data-voice-on>${MIC}Raconter à voix haute</button>
+    <p><b>Plus rapide que d'écrire.</b> Les questions s'affichent, tu parles, on remplit pour toi. Tu relis tout avant l'envoi.</p>${state}
+    <p class="vx__priv">Ta voix est transcrite par ton navigateur (Google, Apple ou Microsoft). Stagavis ne l'enregistre pas. <a href="/confidentialite#voix" target="_blank">En savoir plus</a></p></div>`;
+  const off = voice ? `<button class="linkbtn" type="button" data-voice-off>Arrêter le vocal</button>` : "";
+  if (q.type === "fields") return `<div class="vx">${off}${state}</div>`;
+  return `<div class="vx"><button class="vx__btn" type="button" data-mic="" aria-pressed="false">${MIC}<span>Répondre à voix haute</span></button>${off}${state}</div>`;
+}
+const heard = (t) => { const e = stage.querySelector("[data-heard]"); if (e) e.textContent = t; };
+function micLook(key, on) {
+  stage.querySelectorAll("[data-mic]").forEach((b) => {
+    const mine = on && b.dataset.mic === key;
+    b.setAttribute("aria-pressed", String(mine));
+    b.querySelector("span").textContent = mine ? "Je t'écoute… touche pour finir" : b.classList.contains("vx__mini") ? "Dicter" : "Répondre à voix haute";
+  });
+}
+function stopVoice() { if (rec) { const r = rec; rec = null; r.abort(); micLook("", false); } }
+const ERR = {
+  denied: "Le micro est bloqué. Autorise-le pour stagavis.fr dans les réglages du navigateur, ou réponds en touchant l'écran.",
+  nomic: "Aucun micro trouvé sur cet appareil.",
+  service: "Ce navigateur ne sait pas transcrire la voix. Ouvre stagavis.fr dans Chrome ou Safari, ou utilise le micro de ton clavier.",
+};
+// auto = ouverture sans geste (question suivante) : certains téléphones la refusent, on laisse alors le bouton sans message d'erreur.
+function startVoice(key = "", auto = false) {
+  stopVoice();
+  const q = byId[cur];
+  const box = key ? stage.querySelector(`[data-f="${key}"]`) : q.type === "short" ? stage.querySelector("[data-input]") : null;
+  const ctx = { base: box ? box.value.trim() : "", picked: Array.isArray(A[q.id]) ? A[q.id].slice() : [] };
+  const choice = q.type === "choice" || q.type === "company";
+  const mine = rec = listen({
+    long: !choice,
+    onText(text, final) {
+      if (rec !== mine) return;
+      if (box) writeVoice(q, box, key, ctx.base, tidySpeech(command(text).text));
+      else heard(`« ${text} »`);
+      if (final && !box && !choice) understand(q, command(text).text, ctx);
+    },
+    onEnd(text, error) {
+      if (rec !== mine) return;
+      rec = null; micLook("", false);
+      if (error) {
+        if (auto && error === "denied") return;
+        if (error === "denied" || error === "service") voice = false;
+        err(ERR[error] || "La transcription a échoué. Réessaie, ou réponds en touchant l'écran."); return;
+      }
+      if (!text && mine.next) { submitStep(); return; }
+      if (!text) { if (!auto) heard("Je n'ai rien entendu. Touche le micro pour réessayer."); return; }
+      const { text: said, cmd } = command(text);
+      if (cmd === "skip") { const s = stage.querySelector("[data-skip]"); if (s) s.click(); else err("Cette réponse est nécessaire pour continuer."); return; }
+      if (box) heard("C'est écrit. Relis, corrige si besoin, ou touche le micro pour ajouter une suite.");
+      else if (said && !understand(q, said, ctx, true)) { heard(`J'ai entendu « ${said} », mais je ne suis pas sûr de la réponse. Choisis-la ci-dessous ou redis-la.`); return; }
+      if (cmd === "next" || mine.next) { clearTimeout(pending); submitStep(); }
+    },
+  });
+  micLook(key, true);
+  heard(SAY[q.id] || (choice ? "Dis ta réponse" : "Parle normalement, comme à un ami"));
+  err("");
+}
+function writeVoice(q, box, key, base, said) {
+  const glue = !base ? "" : /[.!?…,]$/.test(base) ? " " : ". ";
+  box.value = (said ? base + glue + (glue === " " || !glue ? said : said[0].toLocaleUpperCase("fr") + said.slice(1)) : base).slice(0, box.maxLength > 0 ? box.maxLength : undefined);
+  A[key || q.id] = box.value; grow(box); save();
+}
+// Reporte la réponse à l'écran. Renvoie false si rien n'est assez sûr.
+function understand(q, said, ctx, end = false) {
+  // Le temps de lire ce qui a été compris avant la question suivante ; un geste entre-temps annule.
+  const later = (fn) => { if (end) { const at = cur; clearTimeout(pending); pending = setTimeout(() => { if (cur === at) fn(); }, 900); } };
+  const press = (sel, k, v) => stage.querySelectorAll(sel).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset[k] === v)));
+  if (q.type === "company") {
+    const input = stage.querySelector("[data-company]");
+    input.value = shortText("company", said, DATA.companies.map((c) => c.n)); hi = 0; comboUpdate();
+    heard("Vérifie le nom, puis touche-le dans la liste.");
+    return true;
+  }
+  if (q.type === "choice") {
+    const opts = q.opts();
+    const v = q.id === "country" ? oneCountry(said, [...new Set([...opts, ...DATA.allCountries])]) : one(q.id, said, opts);
+    if (!v) return false;
+    if (!opts.includes(v)) {
+      stage.querySelector("[data-otherbox]").hidden = false; stage.querySelector("[data-otherbox] [data-input]").value = v;
+      heard(`Compris : ${v}`); later(() => submitStep()); return true;
+    }
+    press("[data-pick]", "pick", v); heard(`Compris : ${v}`);
+    later(() => { const b = [...stage.querySelectorAll("[data-pick]")].find((x) => x.dataset.pick === v); if (b) b.click(); });
+    return true;
+  }
+  if (q.type === "text") {
+    const v = shortText(q.id, said, q.sugg ? q.sugg() : []);
+    stage.querySelector("[data-input]").value = v; heard("Vérifie l'orthographe, puis continue.");
+    return !!v;
+  }
+  if (q.type === "group") {
+    const got = q.items.map(([k, , opts]) => [k, one(k, said, opts())]).filter(([, v]) => v);
+    for (const [k, v] of got) { A[k] = v; press(`[data-g="${k}"]`, "v", v); }
+    if (!got.length) return false;
+    save(); heard(`Compris : ${got.map(([, v]) => v).join(" · ")}`);
+    if (filled(q)) later(() => submitStep());
+    return true;
+  }
+  if (q.type === "scales") {
+    const got = scales(said);
+    if (!Object.keys(got).length) return false;
+    A[q.id] = { ...(A[q.id] || {}), ...got };
+    for (const [k, n] of Object.entries(got)) press(`[data-scale="${k}"] [data-rate]`, "rate", String(n));
+    save(); heard("Notes cochées. Vérifie, puis continue.");
+    return true;
+  }
+  if (q.type === "picks") {
+    const { sel, extra } = many(q.id, said, q.opts());
+    const add = [...sel, ...(q.add ? extra : [])];
+    if (!add.length) return false;
+    let all = [...new Set([...ctx.picked, ...add])];
+    if (q.id === "steps") for (const s of sel) all = cleanSteps(all, s);
+    const over = all.length > q.max; all = all.slice(0, q.max);
+    if (all.some((x) => !q.opts().includes(x)) && !end) { setPicks(q, all.filter((x) => q.opts().includes(x))); return true; }
+    if (all.some((x) => !q.opts().includes(x))) { setPicks(q, all); render(false); }
+    else setPicks(q, all);
+    heard(over ? `${q.max} réponses au maximum : on a gardé les premières.` : `Compris : ${add.join(", ")}. Décoche ce qui ne va pas.`);
+    return true;
+  }
+  return false;
+}
+// Dès que la personne touche une réponse ou écrit, le micro se coupe : sa main a toujours le dernier mot.
+stage.addEventListener("click", (e) => {
+  const mic = e.target.closest("[data-mic]");
+  if (e.isTrusted || mic) clearTimeout(pending);
+  if (e.target.closest("[data-voice-on]")) { voice = true; track("questionnaire-vocal"); render(); if (!rec) startVoice(""); e.stopImmediatePropagation(); return; }
+  if (e.target.closest("[data-voice-off]")) { voice = false; render(); e.stopImmediatePropagation(); return; }
+  if (mic) {
+    e.stopImmediatePropagation();
+    if (rec && mic.getAttribute("aria-pressed") === "true") { rec.stop(); return; }
+    track("questionnaire-micro", { question: cur }); startVoice(mic.dataset.mic); return;
+  }
+  // « Continuer » pendant l'écoute : on attend les derniers mots avant d'avancer.
+  if (rec && e.target.closest("[data-continue]")) { e.stopImmediatePropagation(); rec.next = true; rec.stop(); return; }
+  if (rec && e.target.closest("button, li, label")) stopVoice();
+}, true);
+stage.addEventListener("input", (e) => { if (e.isTrusted) { clearTimeout(pending); stopVoice(); } }, true);
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopVoice(); });
 
 /* ---------- événements ---------- */
 stage.addEventListener("click", (e) => {

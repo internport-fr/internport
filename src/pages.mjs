@@ -1040,7 +1040,7 @@ export function sharePage(D) {
 <section class="pagehead pagehead--tight share-head"><div class="wrap">
   ${crumbs(cr)}
   <h1 class="h1">Partage ton avis de stage</h1>
-  <p class="lead">De petites questions, presque toutes en un clic. À la fin, tes réponses forment un vrai récit, que tu relis et corriges avant de l'envoyer. Compte environ 5 minutes.</p>
+  <p class="lead">De petites questions, à l'écrit ou à voix haute. À la fin, tes réponses forment un vrai récit, que tu relis et corriges avant de l'envoyer. Compte environ 5 minutes.</p>
   <p class="share-alt">C'était un stage de 3e ou de 2de ? <a href="${PUPIL_FORM}">Prends plutôt le questionnaire court</a>.</p>
 </div></section>
 <section class="section section--flush"><div class="wrap">
@@ -1640,6 +1640,8 @@ export function privacyPage() {
 <p>Quand tu partages un témoignage : les réponses du questionnaire (entreprise, ville, pays, poste, durée, gratification, points forts, récit, conseils, vie sur place ; ta réponse à « Tu le recommanderais ? » reste visible de l'équipe seulement) et, seulement si tu les ajoutes, ton prénom affiché, ta photo de profil, tes photos de stage, ton école, ton niveau d'études et ton profil LinkedIn. Nous ne demandons ni nom de famille, ni email, ni téléphone.</p>
 <p>Les photos sont réduites et débarrassées de leurs métadonnées (dont la localisation GPS) sur ton appareil avant l'envoi. Elles restent privées jusqu'à leur vérification par l'équipe ; seules celles que nous validons sont publiées, les autres sont supprimées.</p>
 <p>${audience} Ton brouillon de questionnaire est enregistré uniquement dans ton navigateur, jusqu'à l'envoi.</p>
+<h2 id="voix">Si tu réponds à voix haute</h2>
+<p>Le micro du questionnaire est facultatif. Il s'ouvre seulement si tu choisis de répondre à voix haute et si tu l'autorises dans ton navigateur. Il se coupe après chaque réponse, puis se rouvre à la question suivante tant que tu n'arrêtes pas le vocal. C'est la fonction de dictée de ton navigateur qui transforme ta voix en texte : selon le navigateur, le son peut être traité par Google (Chrome), Apple (Safari) ou Microsoft (Edge), avec leurs propres règles. Stagavis ne reçoit et n'enregistre aucun son : nous recevons seulement le texte que tu as relu et envoyé.</p>
 <p>Pour bloquer les envois automatiques, quand tu envoies un témoignage, une offre ou un signalement, nous comptons les envois faits depuis la même connexion. Ton adresse IP n'est pas enregistrée dans notre base : seulement une empreinte chiffrée, qui change chaque jour, n'est pas reliée à ton avis et est effacée au bout de deux heures au plus. Base légale : notre intérêt légitime à protéger le site.</p>
 <h2 id="alertes">Si tu crées un compte alertes</h2>
 <p>Le compte alertes est facultatif. Nous enregistrons ton email, ton prénom si tu le donnes, les pays cochés, les types de mails choisis et la date de ton accord. Ils servent uniquement à t'envoyer les nouveaux témoignages publiés dans tes pays et les nouvelles offres de stage. Base légale : ton consentement, donné en cochant la case. Ton adresse n'est jamais publiée, vendue ni partagée.</p>
