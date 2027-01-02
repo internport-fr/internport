@@ -9,7 +9,7 @@ const CLEISS_UE = ["Cleiss : stage dans l'UE, l'EEE ou en Suisse", "https://www.
 const CLEISS_MONDE = ["Cleiss : stage hors de l'Europe", "https://www.cleiss.fr/particuliers/partir/stage/autres.html"];
 
 // Couverture accident du travail (Cleiss), commune à tous les stages à l'étranger.
-export const ACCIDENT_NOTE = ["Accident du travail", "Si ta gratification ne dépasse pas 15 % du plafond horaire de la Sécurité sociale (4,50 € de l'heure en 2026), que ton stage dure 6 mois au plus et que la convention est signée par les trois parties, la couverture accident du travail française te suit. Au-delà, elle s'arrête : renseigne-toi sur le régime du pays et prends une assurance (CFE ou assureur privé)."];
+export const ACCIDENT_NOTE = ["Accident du travail", "Si ta gratification ne dépasse pas 15 % du plafond horaire de la Sécurité sociale (4,50 € de l'heure en 2027), que ton stage dure 6 mois au plus et que la convention est signée par les trois parties, la couverture accident du travail française te suit. Au-delà, elle s'arrête : renseigne-toi sur le régime du pays et prends une assurance (CFE ou assureur privé)."];
 
 export const VISAS = {
   "Irlande": {

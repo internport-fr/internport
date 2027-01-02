@@ -1,6 +1,6 @@
 // Témoignages : filtres, tri, carte, synchronisation de l'adresse.
 import { experiences, offers } from "./api.mjs";
-import { ticket, norm, slug, richness, PAY, countryMeta, esc, isPaid, place, offerRow, domainOf, track } from "./shared.mjs";
+import { ticket, norm, slug, richness, PAY, countryMeta, esc, isPaid, place, offerRow, domainOf, track, logo } from "./shared.mjs";
 import { loadReviewLikes, reviewLikeCount, paintReviewLikes } from "./likes.mjs";
 
 const root = document.querySelector("[data-explorer]");
@@ -23,8 +23,9 @@ form.q.value = st.q;
 form.ou.value = st.ou;
 
 let D = [], O = null;
-const COORD = { bayonne: [43.49, -1.475], anglet: [43.48, -1.52], biarritz: [43.48, -1.56], bidart: [43.44, -1.59], ciboure: [43.385, -1.67], paris: [48.86, 2.35], bordeaux: [44.84, -0.58], bruxelles: [50.85, 4.35], amsterdam: [52.37, 4.9], luxembourg: [49.61, 6.13], dublin: [53.35, -6.26], londres: [51.51, -0.13], barcelone: [41.39, 2.17], madrid: [40.42, -3.7], lisbonne: [38.72, -9.14], berlin: [52.52, 13.4], montreal: [45.5, -73.57], "new york": [40.71, -74], bangkok: [13.75, 100.5], singapour: [1.35, 103.82], dubai: [25.2, 55.27], tokyo: [35.68, 139.69] };
-const PAYS = { france: [46.6, 2.4], belgique: [50.6, 4.6], luxembourg: [49.7, 6.1], "pays-bas": [52.2, 5.5], irlande: [53.2, -8], malte: [35.9, 14.45], "norvege / groenland": [69.65, 18.96], canada: [46.8, -71.2], "etats-unis": [39.5, -98.5], thailande: [13.75, 100.5], espagne: [40.3, -3.7], portugal: [39.6, -8], allemagne: [51, 10.3], italie: [42.8, 12.6], suisse: [46.8, 8.2], "royaume-uni": [53.5, -1.5] };
+const COORD = { bayonne: [43.49, -1.475], anglet: [43.48, -1.52], biarritz: [43.48, -1.56], bidart: [43.44, -1.59], ciboure: [43.385, -1.67], paris: [48.86, 2.35], bordeaux: [44.84, -0.58], bruxelles: [50.85, 4.35], amsterdam: [52.37, 4.9], luxembourg: [49.61, 6.13], dublin: [53.35, -6.26], londres: [51.51, -0.13], barcelone: [41.39, 2.17], madrid: [40.42, -3.7], lisbonne: [38.72, -9.14], berlin: [52.52, 13.4], montreal: [45.5, -73.57], "new york": [40.71, -74], bangkok: [13.75, 100.5], singapour: [1.35, 103.82], dubai: [25.2, 55.27], tokyo: [35.68, 139.69], dax: [43.708, -1.054], cestas: [44.74, -0.68], "serres-castet": [43.38, -0.36], pau: [43.296, -0.37], pampelune: [42.817, -1.645], stockholm: [59.33, 18.07], cork: [51.898, -8.471], "st julian's": [35.918, 14.49], "saint-jean-de-luz": [43.388, -1.663], hendaye: [43.359, -1.774], capbreton: [43.642, -1.431], "mont-de-marsan": [43.89, -0.5], toulouse: [43.6, 1.44], lyon: [45.76, 4.84], marseille: [43.3, 5.37], nantes: [47.22, -1.55], lille: [50.63, 3.06] };
+// Centre de chaque pays proposé dans le questionnaire : sans lui, un avis sans ville connue disparaît de la carte.
+const PAYS = { france: [46.6, 2.4], belgique: [50.6, 4.6], luxembourg: [49.7, 6.1], "pays-bas": [52.2, 5.5], irlande: [53.2, -8], malte: [35.9, 14.45], "norvege / groenland": [69.65, 18.96], canada: [46.8, -71.2], "etats-unis": [39.5, -98.5], thailande: [13.75, 100.5], espagne: [40.3, -3.7], portugal: [39.6, -8], allemagne: [51, 10.3], italie: [42.8, 12.6], grece: [39.1, 22.9], autriche: [47.6, 14.1], pologne: [52.1, 19.4], suede: [60.5, 15.5], norvege: [61, 9], danemark: [56, 9.5], finlande: [62.5, 26], suisse: [46.8, 8.2], "royaume-uni": [53.5, -1.5], mexique: [23.6, -102.5], "costa rica": [9.9, -84.1], bresil: [-10.8, -52.9], argentine: [-35.4, -65.2], chili: [-33.5, -70.7], maroc: [31.9, -6.3], tunisie: [34.1, 9.6], senegal: [14.4, -14.5], "emirats arabes unis": [24, 54.3], inde: [22.9, 79.6], chine: [35, 103], japon: [36.5, 138.3], "coree du sud": [36.4, 127.8], vietnam: [16.2, 107.6], indonesie: [-7.3, 110], singapour: [1.35, 103.82], "hong kong": [22.35, 114.15], australie: [-25.6, 134.4], "nouvelle-zelande": [-41.8, 172.5], "nouvelle-caledonie": [-21.3, 165.5] };
 const pos = (x) => (x.lat != null && x.lon != null ? [x.lat, x.lon, true] : COORD[norm(x.city)] ? [...COORD[norm(x.city)], true] : PAYS[norm(x.country)] ? [...PAYS[norm(x.country)], false] : null);
 
 /* ---------- recherche tolérante ----------
@@ -115,49 +116,32 @@ function trackSearch() {
 }
 
 /* ---------- carte (chargée à la demande) ---------- */
-// Style de la carte chargé sans bloquer la page, puis activé ici (un « onload » dans le HTML est interdit par la politique de sécurité).
-document.querySelectorAll("link[data-late-css]").forEach((l) => { l.media = "all"; });
-let map, cluster, markers = new Map(), fitted = false, mapLoading;
-function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
-async function initMap() {
+let map, fitted = false, mapLoading;
+function initMap() {
   if (map || mapLoading) return mapLoading;
-  mapLoading = (async () => {
-    try {
-      await loadScript("/assets/vendor/leaflet.js");
-      await loadScript("/assets/vendor/leaflet.markercluster.js");
-    } catch { mapEl.innerHTML = '<p class="map__fb">La carte n\'a pas pu se charger. La liste reste disponible.</p>'; return; }
-    const L = window.L;
-    mapEl.innerHTML = "";
-    map = L.map(mapEl, { scrollWheelZoom: false, worldCopyJump: true, minZoom: 2 }).setView([46, 2], 4);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">les contributeurs OpenStreetMap</a>' }).addTo(map);
-    cluster = L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: innerWidth < 700 ? 30 : 46, iconCreateFunction: (c) => L.divIcon({ className: "", html: `<div class="clu">${c.getChildCount()}</div>`, iconSize: [42, 42] }) });
-    map.addLayer(cluster);
-    map.on("focus", () => map.scrollWheelZoom.enable());
-    map.on("blur", () => map.scrollWheelZoom.disable());
-    map.on("moveend", () => { if (follow.checked) { st.bounds = map.getBounds(); rerender(); } });
-    render();
-  })();
+  mapLoading = import("./carte.mjs")
+    .then((m) => m.createMap(mapEl, { onMove: (b) => { if (follow.checked) { st.bounds = b; rerender(); } } }))
+    .then((m) => {
+      map = m;
+      // Avis dont on ne connaît que le pays : une ville connue de la carte donne une position plus juste.
+      for (const x of D) if (x._pos && !x._pos[2]) { const c = map.city(x.city, x._pos); if (c) x._pos = [...c, true]; }
+      render();
+    })
+    .catch((e) => { console.warn(e); mapLoading = null; mapEl.innerHTML = '<p class="map__fb">La carte n\'a pas pu se charger. La liste reste disponible.</p>'; });
   return mapLoading;
 }
-const pinIcon = (hot) => window.L.divIcon({ className: "", html: `<div class="pin${hot ? " is-hot" : ""}"><span></span></div>`, iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -28] });
+const pinHtml = (x) => `<a class="pop" href="/entreprises/${slug(x.company)}#t-${esc(x.id)}">${logo(x.company, "s")}<span><b class="pop__co">${esc(x.company)}</b><span class="pop__p">${esc([x.role, place(x)].filter(Boolean).join(" · "))}${x._pos[2] ? "" : " (position approximative)"}</span></span></a>`;
 function drawPins(B) {
   if (!map) return;
-  const L = window.L;
-  cluster.clearLayers();
-  markers.clear();
-  for (const x of B) {
-    if (!x._pos) continue;
-    const m = L.marker([x._pos[0], x._pos[1]], { icon: pinIcon(false), title: x.company, keyboard: true });
-    m.bindPopup(`<span class="pop__co">${esc(x.company)}</span><span class="pop__p">${esc(x.role || "")} · ${esc(place(x))}${x._pos[2] ? "" : " (position approximative)"}</span><a class="tlink" href="/entreprises/${slug(x.company)}#t-${esc(x.id)}">Lire le témoignage</a>`);
-    markers.set(String(x.id), m);
-    cluster.addLayer(m);
-  }
-  if (!fitted && markers.size && mapEl.offsetWidth) {
+  const P = B.filter((x) => x._pos);
+  map.setPoints(P.map((x) => ({ id: String(x.id), lat: x._pos[0], lon: x._pos[1], title: x.company, city: x.city || "", iso: countryMeta(x.country).iso, both: /groenland/i.test(x.country), html: pinHtml(x) })));
+  if (fitted || !P.length) return;
+  const go = () => {
     fitted = true;
-    const pts = B.filter((x) => x._pos).map((x) => [x._pos[0], x._pos[1]]);
-    const eu = pts.filter(([la, lo]) => lo > -15 && lo < 30 && la > 34 && la < 72);
-    map.fitBounds(L.latLngBounds(eu.length > 2 ? eu : pts).pad(0.15), { maxZoom: 7 });
-  }
+    const eu = P.filter(({ _pos: [la, lo] }) => lo > -15 && lo < 30 && la > 34 && la < 62);
+    map.fit(new Set((eu.length > 2 ? eu : P).map((x) => String(x.id))), { maxZoom: 7, ms: 0 });
+  };
+  if (map.ready) go(); else map.onsize = go;
 }
 /* ---------- offres sous les témoignages : même recherche (quoi + où) ---------- */
 const words = (s) => norm(s).split(/[\s,;/]+/).filter(Boolean);
@@ -193,13 +177,7 @@ function renderOffers() {
   all.textContent = R.length > 6 ? `Voir les ${R.length} offres` : "Toutes les offres";
 }
 
-function hot(id, on) {
-  const m = markers.get(String(id));
-  if (!m || !cluster) return;
-  const vis = cluster.getVisibleParent(m);
-  if (vis === m) m.setIcon(pinIcon(on));
-  else if (vis && vis._icon) vis._icon.querySelector(".clu")?.classList.toggle("is-hot", on);
-}
+const hot = (id, on) => map && map.hot(String(id), on);
 
 /* ---------- événements ---------- */
 let deb;
@@ -222,7 +200,7 @@ form.addEventListener("click", (e) => {
   form.querySelectorAll(".chip--btn").forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.k === "type" ? st.type.has(c.dataset.v) : c.dataset.k === "zone" ? st.zone === c.dataset.v : st.paid)));
   rerender();
 });
-follow.addEventListener("change", () => { st.bounds = follow.checked && map ? map.getBounds() : null; rerender(); });
+follow.addEventListener("change", () => { st.bounds = follow.checked && map ? map.bounds() : null; rerender(); });
 listEl.addEventListener("click", (e) => {
   if (e.target.closest("[data-more]")) {
     const first = limit;
@@ -255,7 +233,7 @@ root.querySelector(".viewtoggle").addEventListener("click", (e) => {
   root.querySelectorAll(".viewtoggle button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
   // Sur téléphone, la carte commençait sous l'écran : on remonte la barre « Liste / Carte » en haut.
   if (matchMedia("(max-width: 960px)").matches) scrollTo({ top: root.querySelector(".explorer__bar").getBoundingClientRect().top + scrollY - 84, behavior: "smooth" });
-  if (b.dataset.view === "map") initMap().then(() => map && setTimeout(() => { map.invalidateSize(); fitted = false; render(); }, 60));
+  if (b.dataset.view === "map") initMap().then(() => map && map.resize());
 });
 
 /* ---------- démarrage ---------- */
@@ -270,4 +248,4 @@ if (desktop.matches) {
   if ("IntersectionObserver" in window) new IntersectionObserver((en, o) => { if (en.some((x) => x.isIntersecting)) { o.disconnect(); initMap(); } }).observe(mapEl);
   else initMap();
 }
-desktop.addEventListener("change", (m) => { if (m.matches) { initMap().then(() => map && map.invalidateSize()); } });
+desktop.addEventListener("change", (m) => { if (m.matches) initMap(); });

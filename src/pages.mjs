@@ -388,7 +388,7 @@ export function experiences(D) {
       description: `Lis ${stats.n} témoignages de stage, d'alternance et de job étudiant : missions, gratification, recrutement, conseils, sur une carte. ${stats.countries} pays, ${stats.companies} entreprises.`,
       body,
       jsonld: [crumbsLd(cr), { "@context": "https://schema.org", "@type": "CollectionPage", name: "Témoignages de stage", url: abs("/experiences"), isPartOf: { "@id": abs("/") + "#site" }, mainEntity: { "@type": "ItemList", numberOfItems: items.length, itemListElement: items.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: abs(reviewPath(x)), name: `${x.role || x.type || "Stage"} chez ${x.company}` })) } }],
-      preload: PRECONNECT + `<link rel="stylesheet" href="/assets/vendor/leaflet.css" media="print" data-late-css>`,
+      preload: PRECONNECT,
       scripts: ["/assets/js/explorer.mjs"],
       close: false,
       bodyClass: "is-explorer",
@@ -598,7 +598,7 @@ ${related.length ? `<section class="section section--white" aria-labelledby="rel
 const ZONE_NOTES = {
   fr: [
     ["Convention de stage", "Obligatoire pour tout stage : elle est signée par ton école, l'entreprise et toi avant le début du stage."],
-    ["Gratification", "Obligatoire au-delà de deux mois de stage (plus de 308 heures). En 2026, le minimum légal est de 4,50 € par heure, soit environ 680 € pour un mois complet à 35 heures par semaine. <a href=\"/guides/gratification-de-stage\">Tout comprendre sur la gratification</a>."],
+    ["Gratification", "Obligatoire au-delà de deux mois de stage (plus de 308 heures). En 2027, le minimum légal est de 4,50 € par heure, soit environ 680 € pour un mois complet à 35 heures par semaine. <a href=\"/guides/gratification-de-stage\">Tout comprendre sur la gratification</a>."],
   ],
   ue: [
     ["Visa", "Aucun visa ni permis de travail pour un citoyen de l'Union européenne. Au-delà de trois mois, certains pays demandent de t'enregistrer auprès de la commune."],
@@ -1664,7 +1664,7 @@ export function privacyPage() {
 <h2>Tes droits</h2>
 <p>Tu peux accéder à tes données, les corriger ou les faire supprimer. Pour cela, ${contact}utilise le bouton « Signaler » sur ton témoignage avec le motif « Donnée personnelle visible » ou « Autre », en précisant ta demande : nous le traitons rapidement. Tu peux aussi saisir la CNIL (cnil.fr).</p>
 <h2>Les cartes et les liens</h2>
-<p>La carte des témoignages charge ses fonds de carte depuis les serveurs d'OpenStreetMap : comme tout serveur web, ils reçoivent ton adresse IP. Les photos d'illustration (Unsplash) sont hébergées sur Stagavis : aucune n'est chargée depuis un autre site. Les liens vers les offres et les sites des entreprises t'emmènent sur des sites tiers, avec leurs propres règles.</p>
+<p>La carte des témoignages est hébergée sur Stagavis : elle ne charge rien depuis un autre site. Les photos d'illustration (Unsplash) sont hébergées sur Stagavis : aucune n'est chargée depuis un autre site. Les liens vers les offres et les sites des entreprises t'emmènent sur des sites tiers, avec leurs propres règles.</p>
 </div></div></section>`;
   return { path: "/confidentialite", html: page({ path: "/confidentialite", title: "Confidentialité | Stagavis", description: "Les données collectées par Stagavis, pourquoi, combien de temps, et comment exercer tes droits.", body, jsonld: [crumbsLd(cr)], close: false }) };
 }
@@ -1686,7 +1686,7 @@ export function legalPage() {
 <ul>${Object.entries(PHOTOS).map(([k, p]) => `<li>${esc(p.alt)} : ${p.creditUrl ? `<a href="${esc(p.creditUrl)}" target="_blank" rel="noopener">${esc(p.by)}</a>` : esc(p.by)}, <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> (licence Unsplash).</li>`).join("")}</ul>
 <p>Ces photos illustrent les destinations et la vie étudiante ; les personnes photographiées ne sont pas des contributeurs de Stagavis.</p>
 <h2>Polices et carte</h2>
-<p>Schibsted Grotesk et IBM Plex Mono (SIL Open Font License), Yellowtail (licence Apache 2.0). Carte : Leaflet, © les contributeurs OpenStreetMap.</p>
+<p>Schibsted Grotesk et IBM Plex Mono (SIL Open Font License), Yellowtail (licence Apache 2.0). Carte dessinée par Stagavis à partir des données Natural Earth (domaine public).</p>
 </div></div></section>`;
   return { path: "/mentions-legales", html: page({ path: "/mentions-legales", title: "Mentions légales | Stagavis", description: "Éditeur, hébergement, crédits photos et licences de Stagavis, la plateforme de témoignages de stage écrits par des étudiants.", body, jsonld: [crumbsLd(cr)], close: false }) };
 }

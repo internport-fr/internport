@@ -23,6 +23,7 @@ Site statique de témoignages de stage (français, tutoiement). Dépôt : github
 - Données : `src/lib/data.mjs` (lecture Supabase au moment du build, sinon `src/data/snapshot.json`).
 - Composants partagés navigateur et build (carte d'avis, note sur 5, offres) : `public/assets/js/shared.mjs`.
 - Styles : `public/assets/css/site.css`. Système de design : `DESIGN.md`. Produit : `PRODUCT.md`.
+- Carte de /experiences : `public/assets/js/carte.mjs` (moteur maison sur canvas, aucune bibliothèque, aucun serveur extérieur ; petits dessins : `DOODLES`), branchée par `explorer.mjs` (`PAYS` : tout pays ajouté à `COUNTRIES` doit y avoir un centre, sinon ses avis disparaissent de la carte ; contrôle : `node scripts/test-carte.mjs`). Fond : `public/assets/vendor/carte-<date>*.json`, fabriqué par `scripts/carte.mjs` ; gardé un an en cache, donc changer la date dans le nom à chaque nouvelle version.
 - Menus déroulants : `public/assets/js/select.mjs` (chargé par `app.mjs`) habille tous les `<select>` aux couleurs du site ; le `<select>` reste la source de vérité. `data-native` pour garder le menu du navigateur.
 - Cœurs : `public/assets/js/likes.mjs` (bouton `reviewLikeButton` de `shared.mjs`, dans la souche des cartes).
 - Messagerie : `public/assets/js/messages.mjs` (bouton « Écrire à… » des pages d'avis), onglet « Messages » de `compte.mjs`, onglet « Messages signalés » de `admin.mjs`. Voir la section « Messagerie » plus bas.
